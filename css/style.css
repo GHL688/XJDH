@@ -78,8 +78,13 @@ p { margin-bottom: 1em; }
 
 .navbar {
     position: fixed; top: 0; left: 0; width: 100%; height: 60px;
-    background: var(--bg-primary); border-bottom: none !important; box-shadow: none !important;
+    background: var(--bg-primary); border-bottom: 1px solid var(--border-color);
+    /* 强行覆盖删掉了，添加好看的柔和阴影 */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     z-index: var(--z-navbar);
+}
+.dark-mode .navbar {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }
 .nav-container { display: flex; justify-content: space-between; align-items: center; height: 100%; max-width: 1200px; margin: 0 auto; padding: 0 var(--container-padding-xs); }
 .nav-brand { display: flex; align-items: center; gap: 10px; }
