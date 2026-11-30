@@ -5,7 +5,6 @@ const ASSETS = [
   '/assets/logo.png'
 ];
 
-// 安装时缓存基础资源
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
@@ -13,7 +12,6 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
 
-// 激活时清理旧缓存
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) => {
@@ -29,13 +27,12 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// 拦截网络请求：网络优先，失败回退到缓存
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   
-  // 后台页面不缓存，直接走网络
+  // 后台页面和接口不缓存，直接走网络
   const url = new URL(e.request.url);
-  if (url.pathname.includes('admin.html') || url.pathname.includes('/admin')) {
+  if (url.pathname.includes('admin.html') || url.pathname.includes('/admin') || url.pathname.includes('/csp-report')) {
       return;
   }
 
