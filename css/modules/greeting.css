@@ -1,6 +1,5 @@
-/* greeting.css - 完整修改版（统一使用 padding-bottom: 10px） */
+/* greeting.css */
 .greeting-section { padding: 0 0 10px 0; position: relative; }
-
 .greeting-container {
     display: flex;
     flex-direction: column;
@@ -23,9 +22,11 @@
     .greeting-section { padding: 0 0 10px 0; }
 }
 
+/* 问候主卡片：连续曲率 */
 .greeting-main-card {
     background: var(--bg-card);
-    border-radius: 10px;
+    border-radius: 16px;
+    corner-shape: squircle;
     border: 1px solid var(--border-color);
     padding: 8px;
     display: flex;
@@ -51,7 +52,8 @@
     gap: 8px;
     padding: 8px;
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
+    corner-shape: squircle;
     background: var(--bg-card);
 }
 
@@ -101,7 +103,8 @@
 .primary-holiday .holiday-countdown {
     background: rgba(67,97,238,.15);
     padding: 2px 8px;
-    border-radius: 20px;
+    border-radius: 10px;
+    corner-shape: squircle;
     font-size: .7em;
     font-weight: 500;
     color: #fff !important;
@@ -126,7 +129,8 @@
     align-items: center;
     background: rgba(67,97,238,.08);
     padding: 4px 10px;
-    border-radius: 20px;
+    border-radius: 12px;
+    corner-shape: squircle;
     font-size: 11px;
     color: var(--text-primary);
     max-width: 100%;
@@ -134,10 +138,12 @@
 }
 .secondary-name { display: inline-block; }
 
+/* 日期卡片：连续曲率 */
 .datetime {
     background: var(--bg-card);
     padding: 8px;
-    border-radius: 8px;
+    border-radius: 12px;
+    corner-shape: squircle;
     border: 1px solid var(--border-color);
     box-shadow: 0 2px 4px rgba(0,0,0,.05);
     display: flex;
@@ -157,7 +163,8 @@
     background: transparent;
     border: 1px solid var(--border-color);
     padding: 2px 8px;
-    border-radius: 20px;
+    border-radius: 10px;
+    corner-shape: squircle;
     font-size: 10px;
     cursor: pointer;
     color: var(--primary-color);
@@ -197,6 +204,7 @@
     margin-top: 12px;
 }
 
+/* 木鱼按钮：连续曲率 */
 .fish-btn {
     position: relative;
     display: flex;
@@ -205,7 +213,8 @@
     padding: 6px 10px;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 12px;
+    corner-shape: squircle;
     cursor: pointer;
     transition: transform .2s ease, box-shadow .2s ease;
     min-height: 44px;
@@ -252,13 +261,15 @@
     font-weight: 700;
     background: rgba(0,0,0,.05);
     padding: 2px 6px;
-    border-radius: 6px;
+    border-radius: 8px;
+    corner-shape: squircle;
     min-width: 26px;
     text-align: center;
     transition: all .2s ease;
     text-shadow: 0 1px 1px rgba(0,0,0,.1);
 }
 
+/* 书签按钮：连续曲率 */
 .bookmark-btn {
     display: flex;
     align-items: center;
@@ -266,7 +277,8 @@
     gap: 8px;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 12px;
+    corner-shape: squircle;
     padding: 10px 16px;
     text-decoration: none;
     color: #9575CD;
@@ -287,7 +299,7 @@
     pointer-events: none;
 }
 
-/* 响应式 - 大屏到中屏 */
+/* 响应式 */
 @media (max-width:992px) {
     .greeting-main-card { padding: 6px; gap: 6px; }
     .greeting-top-row { gap: 6px; }
