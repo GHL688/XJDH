@@ -381,13 +381,18 @@
             async function apiFetch(endpoint, opt = {}, retryCount = 0) {
                 const headers = { 'Content-Type': 'application/json', ...opt.headers };
                 try {
-                    const res = await fetch(API_BASE + endpoint, { ...opt, headers });
+                    // ===== 修复：加上 credentials: 'include'，让请求携带 Cloudflare Access 的 Cookie =====
+                    const res = await fetch(API_BASE + endpoint, { ...opt, headers, credentials: 'include' });
                     if (!res.ok) {
                         let errMsg = '请求失败';
-                        try {
-                            const data = await res.json();
-                            errMsg = data.error?.message || data.error || errMsg;
-                        } catch (e) {}
+                        if (res.status === 401) {
+                            errMsg = '未授权，请检查是否已给 API 子域配置 Cloudflare Access';
+                        } else {
+                            try {
+                                const data = await res.json();
+                                errMsg = data.error?.message || data.error || errMsg;
+                            } catch (e) {}
+                        }
                         throw new Error(errMsg);
                     }
                     return res.json();
