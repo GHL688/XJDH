@@ -182,16 +182,11 @@
             }
         }
 
-        /* ===== 为悬浮导航栏留出顶部空间 ===== */
+        /* ===== 主页顶部到导航栏间距为 0 ===== */
         .main-content {
-            margin-top: 84px; /* 12px悬浮间距 + 60px高度 + 12px底部缓冲 */
+            margin-top: 60px;
             padding-top: 0;
             min-height: calc(100vh - 120px);
-        }
-        @media (max-width: 768px) {
-            .main-content {
-                margin-top: 76px; /* 8px + 56px + 12px */
-            }
         }
         .wallpaper-section {
             margin-top: 0;
@@ -330,17 +325,14 @@
         }
 
         .navbar {
-            position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-            width: calc(100% - 32px); max-width: 1200px; height: 60px;
-            background: var(--bg-primary); border: 1px solid var(--border-color);
-            border-radius: 16px; corner-shape: squircle;
-            z-index: var(--z-navbar); box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-            transition: box-shadow 0.3s ease;
+            position: fixed; top: 0; left: 0; width: 100%; height: 60px;
+            background: var(--bg-primary); border-bottom: 1px solid var(--border-color);
+            z-index: var(--z-navbar); box-shadow: var(--shadow);
         }
-        .nav-container { display: flex; justify-content: space-between; align-items: center; height: 100%; margin: 0 auto; padding: 0 var(--container-padding-sm); }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; height: 100%; max-width: 1200px; margin: 0 auto; padding: 0 var(--container-padding-xs); }
         .nav-brand { display: flex; align-items: center; gap: 10px; }
         .logo {
-            width: 32px; height: 32px; border-radius: 8px; corner-shape: squircle;
+            width: 32px; height: 32px; border-radius: 8px;
             background: #ffffff; color: var(--text-primary);
             display: flex; align-items: center; justify-content: center;
             font-size: 14px; border: 1px solid var(--border-color);
@@ -350,12 +342,12 @@
         }
         .logo picture { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
         .logo picture img, .logo picture source {
-            width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 6px; corner-shape: squircle;
+            width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 6px;
         }
         .brand-text { font-size: 16px; font-weight: 600; color: var(--text-primary); }
         .nav-actions { display: flex; gap: 8px; }
         .nav-btn {
-            width: 36px; height: 36px; border: none; border-radius: 8px; corner-shape: squircle;
+            width: 36px; height: 36px; border: none; border-radius: 6px;
             background: var(--bg-secondary); color: var(--text-secondary);
             cursor: pointer; transition: var(--transition);
             display: flex; align-items: center; justify-content: center; font-size: 14px;
@@ -656,7 +648,7 @@
     <script defer src="./js/xfyy/plugin-manager.js"></script>
     <script defer src="./js/xfyy/music-player.js"></script>
     <script defer src="./js/xfyy/music-main.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/twikoo@2.0.15/dist/twikoo.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/twikoo@2.0.18/dist/twikoo.min.js"></script>
     <script defer src="./js/modules/comment.js"></script>
     <script defer src="./js/modules/submit.js"></script>
     <script defer src="./js/modules/theme.js"></script>
@@ -804,7 +796,7 @@
                 </div>
                 <div class="footer-disclaimer-card" style="margin-top: 10px;">
                     <div class="disclaimer-header"><span class="disclaimer-title">免责声明：</span><span class="disclaimer-version">v2.0.8</span></div>
-                    <div class="disclaimer-text">本站资源均源于公开网络，<strong>仅供个人学习与研究</strong>，不保证可用性及安全，使用者需自行承担风险。若涉及版权问题，请通过 <span class="email-text">2028749228@qq.com</span> 联系处理。严禁用于商业或非法目的。</div>
+                    <div class="disclaimer-text">本站资源均源于公开网络，<strong>仅供个人学习与研究</strong>，不保证可用性及安全，使用者需自行承担风险。若涉及版权问题，请通过 <span class="email-text">1595126534@qq.com</span> 联系处理。严禁用于商业或非法目的。</div>
                 </div>
             </div>
         </section>
@@ -820,7 +812,7 @@
                 </div>
                 <div class="footer-disclaimer-card">
                     <div class="disclaimer-header"><span class="disclaimer-title">免责声明：</span><span class="disclaimer-version">v2.0.8</span></div>
-                    <div class="disclaimer-text">本站资源均源于公开网络，<strong>仅供个人学习与研究</strong>，不保证可用性及安全，使用者需自行承担风险。若涉及版权问题，请通过 <span class="email-text">2028749228@qq.com</span> 联系处理。严禁用于商业或非法目的。</div>
+                    <div class="disclaimer-text">本站资源均源于公开网络，<strong>仅供个人学习与研究</strong>，不保证可用性及安全，使用者需自行承担风险。若涉及版权问题，请通过 <span class="email-text">1595126534@qq.com</span> 联系处理。严禁用于商业或非法目的。</div>
                 </div>
             </div>
         </footer>
