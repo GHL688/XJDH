@@ -1,11 +1,6 @@
 const CACHE_NAME = 'starlink-static-v1';
-const ASSETS = [
-  '/',
-  '/index.html',
-  '/assets/logo.png'
-];
+const ASSETS = ['/', '/index.html', '/assets/logo.png'];
 
-// 安装时缓存基础静态资源
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
@@ -13,7 +8,6 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
 
-// 激活时清理旧缓存
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) => {
@@ -27,12 +21,11 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// 拦截网络请求：只对静态资源做缓存，API 请求直接放行
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   
-  // 排除 API 请求和跨域请求，直接交给浏览器处理
-  if (url.pathname.startsWith('/api/') || url.hostname !== self.location.hostname) {
+  // 核心安全策略：只要是请求你的 API 域名，或者任何跨域请求，直接放行，不经过缓存层
+  if (url.hostname === 'api.xjdh688.ccwu.cc' || url.hostname !== self.location.hostname) {
     return;
   }
   
