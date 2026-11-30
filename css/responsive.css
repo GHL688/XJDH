@@ -6,14 +6,13 @@
     .tag-label { font-size: 14px; }
     .navigation-left { width: 160px; }
     .navigation-middle { width: 180px; }
-    /* 1600px 屏幕下，排 9 列 */
+    /* 保持原有列宽 */
     .level3-content { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
 }
 
 @media (min-width: 1200px) and (max-width: 1599px) {
     .tags-grid { grid-template-columns: repeat(8, 1fr); gap: 12px; }
     .minimal-tag { padding: 12px 16px; min-height: 50px; }
-    /* 1200px 屏幕下，排 9 列，必须严格 <= 90px */
     .level3-content { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
 }
 
@@ -21,11 +20,15 @@
     .tags-grid { grid-template-columns: repeat(7, 1fr); gap: 10px; }
     .minimal-tag { padding: 10px 14px; min-height: 46px; }
     .navigation-left, .navigation-middle { width: 130px; }
-    /* 992px 屏幕下，排 9 列，设 85px 保证塞得下 */
     .level3-content { grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); }
 }
 
 @media (min-width: 768px) and (max-width: 991px) {
+    /* 针对平板调整悬浮导航栏的宽度留白 */
+    .navbar {
+        width: calc(100% - 48px);
+        top: 16px;
+    }
     .navigation-body { flex-direction: column; }
     .navigation-left, .navigation-middle {
         width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); overflow: hidden;
@@ -49,7 +52,6 @@
         border-right: 1px solid var(--border-color); 
         border-bottom: none;
     }
-    /* 平板端 100% 宽度，排 7 列设 90px 保证在 768px 也能塞下 */
     .level3-content { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; }
     .tags-grid { grid-template-columns: repeat(6, 1fr); gap: 10px; }
     .minimal-tag { padding: 8px 12px; min-height: 42px; }
@@ -58,6 +60,10 @@
 }
 
 @media (min-width: 576px) and (max-width: 767px) {
+    .navbar {
+        width: calc(100% - 32px);
+        top: 12px;
+    }
     .navigation-body { flex-direction: column; }
     .navigation-left, .navigation-middle {
         width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); overflow: hidden;
@@ -91,6 +97,10 @@
 }
 
 @media (max-width: 575px) {
+    .navbar {
+        width: calc(100% - 24px);
+        top: 8px;
+    }
     .navigation-body { flex-direction: column; }
     .navigation-left, .navigation-middle {
         width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); overflow: hidden;
