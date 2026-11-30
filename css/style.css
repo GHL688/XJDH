@@ -76,41 +76,31 @@ p { margin-bottom: 1em; }
 
 .stat-number, .view-count, .time-text { font-family: 'SF Mono', 'Roboto Mono', Consolas, 'Courier New', monospace; font-weight: 600; }
 
-/* 由于 navbar.css 里重写了，这里把原来的 navbar 覆盖掉，确保基础属性正确 */
 .navbar {
-    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-    width: calc(100% - 32px); max-width: 1200px; height: 60px;
-    background: var(--bg-primary); border: 1px solid var(--border-color);
-    border-radius: 16px; corner-shape: squircle;
-    z-index: var(--z-navbar); box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-    transition: box-shadow 0.3s ease;
+    position: fixed; top: 0; left: 0; width: 100%; height: 60px;
+    background: var(--bg-primary); border-bottom: none !important; box-shadow: none !important;
+    z-index: var(--z-navbar);
 }
-.nav-container { display: flex; justify-content: space-between; align-items: center; height: 100%; margin: 0 auto; padding: 0 var(--container-padding-sm); }
+.nav-container { display: flex; justify-content: space-between; align-items: center; height: 100%; max-width: 1200px; margin: 0 auto; padding: 0 var(--container-padding-xs); }
 .nav-brand { display: flex; align-items: center; gap: 10px; }
 .logo {
-    width: 32px; height: 32px; border-radius: 8px; corner-shape: squircle;
-    background: #ffffff; color: var(--text-primary);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; border: 1px solid var(--border-color);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    overflow: hidden; padding: 2px; box-sizing: border-box;
-    flex-shrink: 0; aspect-ratio: 1 / 1;
+    width: 36px; height: 36px; border-radius: 12px; corner-shape: squircle; background: #ffffff;
+    border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    padding: 2px; flex-shrink: 0;
 }
-.logo picture { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-.logo picture img, .logo picture source {
-    width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 6px; corner-shape: squircle;
-}
+.logo img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 8px; corner-shape: squircle; }
 .brand-text { font-size: 16px; font-weight: 600; color: var(--text-primary); }
 .nav-actions { display: flex; gap: 8px; }
 .nav-btn {
-    width: 36px; height: 36px; border: none; border-radius: 8px; corner-shape: squircle;
+    width: 36px; height: 36px; border: none; border-radius: 12px; corner-shape: squircle;
     background: var(--bg-secondary); color: var(--text-secondary);
     cursor: pointer; transition: var(--transition);
     display: flex; align-items: center; justify-content: center; font-size: 14px;
 }
 .nav-btn:hover { background: var(--primary-color); color: white; }
 
-.main-content { margin-top: 84px; min-height: calc(100vh - 120px); }
+.main-content { margin-top: 60px; min-height: calc(100vh - 120px); }
 .container { max-width: 1200px; margin: 0 auto; padding: 0 var(--container-padding-xs); width: 100%; }
 @media (min-width: 576px) { .container { padding: 0 var(--container-padding-sm); } }
 @media (min-width: 768px) { .container { padding: 0 var(--container-padding-md); } }
@@ -138,6 +128,7 @@ p { margin-bottom: 1em; }
 @media (max-width: 768px) { .floating-buttons { bottom: 16px; right: 16px; gap: 10px; } .floating-btn { width: 44px; height: 44px; font-size: 18px; } }
 @media (max-width: 480px) { .floating-buttons { bottom: 12px; right: 12px; gap: 8px; } .floating-btn { width: 40px; height: 40px; font-size: 16px; } }
 
+/* 弹窗容器：连续曲率 */
 .feedback-modal {
     position: fixed; inset: 0; background: transparent; z-index: 10002;
     opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
@@ -194,6 +185,7 @@ p { margin-bottom: 1em; }
     .toast-content { font-size: 0.7rem; white-space: normal; word-break: keep-all; }
 }
 
+/* 投稿表单 */
 #submitModal .form-row { margin-bottom: 10px; }
 #submitModal .form-row label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 3px; font-weight: 500; }
 #submitModal .required-star { color: var(--error-color); }
@@ -238,6 +230,7 @@ p { margin-bottom: 1em; }
 .url-check-result.unsafe { background: rgba(239,68,68,0.1); color: #dc2626; border: 1px solid rgba(239,68,68,0.2); }
 .url-check-result.checking { background: rgba(245,158,11,0.1); color: #d97706; border: 1px solid rgba(245,158,11,0.2); }
 
+/* 笔记弹窗 */
 #notebookModal { position: fixed; inset: 0; background: transparent; z-index: 10002; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; align-items: center; justify-content: flex-start; padding: 60px 12px 12px; box-sizing: border-box; pointer-events: none; }
 #notebookModal.active { opacity: 1; visibility: visible; pointer-events: auto; }
 #notebookModal .feedback-modal-content { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; corner-shape: squircle; box-shadow: 0 20px 40px rgba(0,0,0,0.12); width: 100%; max-width: 600px; display: flex; flex-direction: column; transform: scale(0.95); opacity: 0; transition: transform 0.3s cubic-bezier(0.2,0.9,0.4,1.1), opacity 0.3s ease; overflow: hidden; margin: auto 0; max-height: 100%; }
@@ -399,6 +392,7 @@ img:not(.lazy-icon):not(.js-img-fallback) { max-width: 100%; height: auto; }
 @media (max-width: 375px) { .footer-compact-container { padding-bottom: 32px; } }
 @media (max-width: 320px) { .footer-compact-container { padding-bottom: 28px; } }
 
+/* 统计卡片和免责卡片：连续曲率 */
 .footer-disclaimer-card { background: var(--bg-card, #ffffff); border: 1px solid var(--border-color, #e9ecef); border-radius: 14px; corner-shape: squircle; padding: 10px 12px; margin-bottom: 10px; box-shadow: var(--shadow, 0 2px 4px rgba(0,0,0,.05)); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; }
 .disclaimer-header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px solid var(--border-color, #e9ecef); }
 .disclaimer-title { font-size: 11px; font-weight: 700; color: var(--text-primary, #2b2d42); }
