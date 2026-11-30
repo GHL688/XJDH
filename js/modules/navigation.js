@@ -1,4 +1,4 @@
-/* navigation.js - 异步分页加载 + 卡片重构 + 二次确认 */
+/* navigation.js - 极简渲染版 */
 class OptimizedNavigation {
     constructor() {
         if (window.Starlink && window.Starlink.navigation) return window.Starlink.navigation;
@@ -7,7 +7,6 @@ class OptimizedNavigation {
         this.categoryCache = {};
         this.currentLevel1 = null;
         this.currentLevel2 = null;
-        this.currentSites = [];
         this.isInitialized = false;
         this.totalSites = 0;
         this.searchQuery = '';
@@ -78,7 +77,6 @@ class OptimizedNavigation {
 
     _escapeHtml(str) { return Utils.escapeHtml(str); }
     
-    // 数字格式化：支持 K 和 W
     _formatViews(views) {
         if (views >= 10000) return (views / 10000).toFixed(1).replace(/\.0$/, '') + 'W';
         if (views >= 1000) return (views / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
@@ -101,127 +99,112 @@ class OptimizedNavigation {
 
         this.hasMoreData = sites.length >= this.pageSize;
 
-        const fragment = document.createDocumentFragment();
-        sites.forEach((site) => {
-            fragment.appendChild(this._createSiteCard(site));
+        // 使用 innerHTML 一次性渲染，比 appendChild 减少重排次数（移动端优化）
+        let html = '';
+        sites.forEach(site => {
+            const views = site.views || 0;
+            const formattedViews = this._formatViews(views);
+            const desc = site.description || '暂无描述';
+            const domain = this._getDomain(site.url);
+            
+            let imgSrc = site.icon && (site.icon.startsWith('http')) ? site.icon : '';
+            if (!imgSrc && domain) {
+                const cachedIcon = this._getCachedIcon(domain);
+                imgSrc = cachedIcon || `https://icon.horse/icon/${domain}?size=128`;
+            }
+            const isHighViews = views >= 100;
+            const viewsClass = isHighViews ? 'high-views' : '';
+            const fallbackDisplay = imgSrc ? 'none' : 'flex';
+
+            html += `
+                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card" data-id="${site.id}" data-views="${views}">
+                    <div class="site-logo-wrap">
+                        ${imgSrc ? `<img src="${imgSrc}" class="site-logo" loading="lazy">` : ''}
+                        <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
+                    </div>
+                    <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
+                    <div class="card-info">
+                        <span class="site-title">${this._escapeHtml(site.title)}</span>
+                        <span class="view-count ${viewsClass}">${formattedViews}</span>
+                    </div>
+                    <div class="card-desc">
+                        <div class="card-desc-inner">${this._escapeHtml(desc)}</div>
+                    </div>
+                </a>
+            `;
         });
 
-        container.innerHTML = '';
-        container.appendChild(fragment);
-        this.updateLoadMoreTrigger();
-    }
+        container.innerHTML = html;
 
-    // ===== 核心：重构网站卡片 =====
-    _createSiteCard(site) {
-        const card = document.createElement('a');
-        card.className = 'site-card';
-        card.href = site.url;
-        card.target = '_blank';
-        card.rel = 'noopener noreferrer';
+        // 为生成的 DOM 绑定事件
+        container.querySelectorAll('.site-card').forEach(card => {
+            const id = parseInt(card.dataset.id);
+            const site = sites.find(s => s.id === id);
+            if (!site) return;
 
-        const views = site.views || 0;
-        const formattedViews = this._formatViews(views);
-        const desc = site.description || '暂无描述';
-        const domain = this._getDomain(site.url);
-        
-        let imgSrc = site.icon && (site.icon.startsWith('http')) ? site.icon : '';
-        if (!imgSrc && domain) {
-            const cachedIcon = this._getCachedIcon(domain);
-            imgSrc = cachedIcon || `https://icon.horse/icon/${domain}?size=128`;
-        }
+            const imgEl = card.querySelector('.site-logo');
+            const fallbackEl = card.querySelector('.site-logo-fallback');
+            if (imgEl) {
+                imgEl.onload = () => {
+                    const domain = this._getDomain(site.url);
+                    if (domain && imgEl.src) this._setCachedIcon(domain, imgEl.src);
+                };
+                imgEl.onerror = () => {
+                    imgEl.style.display = 'none';
+                    fallbackEl.style.display = 'flex';
+                };
+            }
 
-        const isHighViews = views >= 100;
-        const viewsClass = isHighViews ? 'high-views' : '';
-
-        // DOM 结构
-        card.innerHTML = `
-            <div class="site-logo-wrap">
-                ${imgSrc ? `<img src="${imgSrc}" class="site-logo" loading="lazy">` : ''}
-                <div class="site-logo-fallback" style="display:${imgSrc ? 'none' : 'flex'};">${this._escapeHtml(site.title.charAt(0))}</div>
-            </div>
-            <button class="card-report-btn" title="报告死链"><i class="fas fa-exclamation"></i></button>
-            <div class="card-info">
-                <span class="site-title">${this._escapeHtml(site.title)}</span>
-                <span class="view-count ${viewsClass}" data-views="${views}">${formattedViews}</span>
-            </div>
-            <div class="card-desc">
-                <div class="card-desc-inner">${this._escapeHtml(desc)}</div>
-            </div>
-        `;
-
-        // 图片加载处理
-        const imgEl = card.querySelector('.site-logo');
-        const fallbackEl = card.querySelector('.site-logo-fallback');
-        if (imgEl) {
-            imgEl.onload = () => {
-                if (domain && imgEl.src) this._setCachedIcon(domain, imgEl.src);
-            };
-            imgEl.onerror = () => {
-                imgEl.style.display = 'none';
-                fallbackEl.style.display = 'flex';
-            };
-        }
-
-        // 点击卡片统计
-        card.addEventListener('click', async (e) => {
-            if (e.target.closest('.card-report-btn')) return;
-            const viewEl = card.querySelector('.view-count');
-            if (!viewEl) return;
-            const oldViews = parseInt(viewEl.dataset.views) || 0;
-            const optimisticViews = oldViews + 1;
-            
-            viewEl.dataset.views = optimisticViews;
-            viewEl.textContent = this._formatViews(optimisticViews);
-            if (optimisticViews >= 100) viewEl.classList.add('high-views');
-            
-            viewEl.classList.add('increasing');
-            setTimeout(() => viewEl.classList.remove('increasing'), 300);
-
-            let updateSuccess = false;
-            try {
-                const response = await Utils.safeFetch(`${this.apiBase}/click`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id: site.id, url: site.url }),
-                    keepalive: true
-                });
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.views !== undefined) {
-                        const correctedViews = data.views;
-                        viewEl.dataset.views = correctedViews;
-                        viewEl.textContent = this._formatViews(correctedViews);
-                        if (correctedViews >= 100) viewEl.classList.add('high-views');
-                        else viewEl.classList.remove('high-views');
-                        updateSuccess = true;
+            card.addEventListener('click', async (e) => {
+                if (e.target.closest('.card-report-btn')) return;
+                const viewEl = card.querySelector('.view-count');
+                const oldViews = parseInt(viewEl.dataset.views) || 0;
+                const optimisticViews = oldViews + 1;
+                
+                viewEl.dataset.views = optimisticViews;
+                viewEl.textContent = this._formatViews(optimisticViews);
+                if (optimisticViews >= 100) viewEl.classList.add('high-views');
+                
+                let updateSuccess = false;
+                try {
+                    const response = await Utils.safeFetch(`${this.apiBase}/click`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: site.id, url: site.url }),
+                        keepalive: true
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.views !== undefined) {
+                            const correctedViews = data.views;
+                            viewEl.dataset.views = correctedViews;
+                            viewEl.textContent = this._formatViews(correctedViews);
+                            if (correctedViews >= 100) viewEl.classList.add('high-views');
+                            else viewEl.classList.remove('high-views');
+                            updateSuccess = true;
+                        }
                     }
+                } catch (err) {}
+
+                if (!updateSuccess) {
+                    viewEl.dataset.views = oldViews;
+                    viewEl.textContent = this._formatViews(oldViews);
+                    if (oldViews >= 100) viewEl.classList.add('high-views');
+                    else viewEl.classList.remove('high-views');
                 }
-            } catch (err) {
-                if (window.errorHandler) window.errorHandler.reportError(err, 'navigation.clickUpdate');
-            }
+            });
 
-            if (!updateSuccess) {
-                viewEl.dataset.views = oldViews;
-                viewEl.textContent = this._formatViews(oldViews);
-                if (oldViews >= 100) viewEl.classList.add('high-views');
-                else viewEl.classList.remove('high-views');
-            }
-        });
-
-        // 反馈按钮事件
-        const reportBtn = card.querySelector('.card-report-btn');
-        if (reportBtn) {
+            const reportBtn = card.querySelector('.card-report-btn');
             reportBtn.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 this._showReportConfirm(site, card);
             });
-        }
+        });
 
-        return card;
+        this.updateLoadMoreTrigger();
     }
 
-    // ===== 二次确认弹窗 =====
     _showReportConfirm(site, card) {
         const existing = document.getElementById('reportConfirmModal');
         if (existing) existing.remove();
@@ -240,18 +223,15 @@ class OptimizedNavigation {
             </div>
         `;
         document.body.appendChild(modal);
-
         requestAnimationFrame(() => { modal.classList.add('active'); });
 
         const close = () => {
             modal.classList.remove('active');
-            setTimeout(() => modal.remove(), 300);
+            setTimeout(() => modal.remove(), 200);
         };
 
         modal.querySelector('.btn-cancel').addEventListener('click', close);
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) close();
-        });
+        modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
 
         modal.querySelector('.btn-confirm').addEventListener('click', async (e) => {
             const btn = e.currentTarget;
@@ -296,11 +276,108 @@ class OptimizedNavigation {
             return;
         }
 
-        const fragment = document.createDocumentFragment();
-        sites.forEach((site) => {
-            fragment.appendChild(this._createSiteCard(site));
+        let html = '';
+        sites.forEach(site => {
+            const views = site.views || 0;
+            const formattedViews = this._formatViews(views);
+            const desc = site.description || '暂无描述';
+            const domain = this._getDomain(site.url);
+            
+            let imgSrc = site.icon && (site.icon.startsWith('http')) ? site.icon : '';
+            if (!imgSrc && domain) {
+                const cachedIcon = this._getCachedIcon(domain);
+                imgSrc = cachedIcon || `https://icon.horse/icon/${domain}?size=128`;
+            }
+            const isHighViews = views >= 100;
+            const viewsClass = isHighViews ? 'high-views' : '';
+            const fallbackDisplay = imgSrc ? 'none' : 'flex';
+
+            html += `
+                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card" data-id="${site.id}" data-views="${views}">
+                    <div class="site-logo-wrap">
+                        ${imgSrc ? `<img src="${imgSrc}" class="site-logo" loading="lazy">` : ''}
+                        <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
+                    </div>
+                    <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
+                    <div class="card-info">
+                        <span class="site-title">${this._escapeHtml(site.title)}</span>
+                        <span class="view-count ${viewsClass}">${formattedViews}</span>
+                    </div>
+                    <div class="card-desc">
+                        <div class="card-desc-inner">${this._escapeHtml(desc)}</div>
+                    </div>
+                </a>
+            `;
         });
-        container.appendChild(fragment);
+
+        // 插入新节点
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = html;
+        const newNodes = Array.from(tempDiv.children);
+        
+        newNodes.forEach(node => {
+            container.appendChild(node);
+            
+            // 绑定事件
+            const id = parseInt(node.dataset.id);
+            const site = sites.find(s => s.id === id);
+            if (!site) return;
+            
+            const imgEl = node.querySelector('.site-logo');
+            const fallbackEl = node.querySelector('.site-logo-fallback');
+            if (imgEl) {
+                imgEl.onload = () => {
+                    const domain = this._getDomain(site.url);
+                    if (domain && imgEl.src) this._setCachedIcon(domain, imgEl.src);
+                };
+                imgEl.onerror = () => {
+                    imgEl.style.display = 'none';
+                    fallbackEl.style.display = 'flex';
+                };
+            }
+            
+            node.addEventListener('click', async (e) => {
+                if (e.target.closest('.card-report-btn')) return;
+                const viewEl = node.querySelector('.view-count');
+                const oldViews = parseInt(viewEl.dataset.views) || 0;
+                const optimisticViews = oldViews + 1;
+                
+                viewEl.dataset.views = optimisticViews;
+                viewEl.textContent = this._formatViews(optimisticViews);
+                if (optimisticViews >= 100) viewEl.classList.add('high-views');
+                
+                let updateSuccess = false;
+                try {
+                    const response = await Utils.safeFetch(`${this.apiBase}/click`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ id: site.id, url: site.url }),
+                        keepalive: true
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.views !== undefined) {
+                            viewEl.dataset.views = data.views;
+                            viewEl.textContent = this._formatViews(data.views);
+                            if (data.views >= 100) viewEl.classList.add('high-views');
+                            else viewEl.classList.remove('high-views');
+                            updateSuccess = true;
+                        }
+                    }
+                } catch (err) {}
+                
+                if (!updateSuccess) {
+                    viewEl.dataset.views = oldViews;
+                    viewEl.textContent = this._formatViews(oldViews);
+                }
+            });
+
+            node.querySelector('.card-report-btn').addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                this._showReportConfirm(site, node);
+            });
+        });
 
         this.hasMoreData = sites.length >= this.pageSize;
         this.updateLoadMoreTrigger();
@@ -310,7 +387,6 @@ class OptimizedNavigation {
         const container = this.level3Content;
         if (!container) return;
         let html = '';
-        // 根据列数生成大概两行的骨架屏
         for (let i = 0; i < 18; i++) {
             html += `<div class="skeleton-card"></div>`;
         }
