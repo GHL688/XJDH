@@ -8,13 +8,15 @@
     --sidebar-transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
 }
 
+/* 侧边栏整体：连续曲率 */
 .sidebar {
     position: fixed;
     left: var(--container-padding-xs, 16px);
     bottom: 20px;
     width: var(--sidebar-width);
     background: var(--sidebar-bg);
-    border-radius: 8px;
+    border-radius: 16px;
+    corner-shape: squircle;
     border: 1px solid var(--border-color, #e0e0e0);
     box-shadow: var(--sidebar-shadow);
     z-index: 1001;
@@ -33,7 +35,8 @@
     aspect-ratio: 16/9;
     background-size: cover;
     background-position: center;
-    border-radius: 8px 8px 0 0;
+    border-radius: 16px 16px 0 0;
+    corner-shape: squircle;
     flex-shrink: 0;
     overflow: hidden;
 }
@@ -90,7 +93,8 @@
     margin: 12px 16px;
     padding: 0;
     background: var(--bg-card, #ffffff);
-    border-radius: 8px;
+    border-radius: 12px;
+    corner-shape: squircle;
 }
 .daily-quote-card p {
     font-size: 12px;
@@ -110,10 +114,12 @@
 }
 .sidebar-categories::-webkit-scrollbar { display: none; }
 
+/* 侧边栏分类块：连续曲率 */
 .category-group {
     margin-bottom: 12px;
     background: var(--bg-card, #ffffff);
-    border-radius: 8px;
+    border-radius: 14px;
+    corner-shape: squircle;
     border: 1px solid var(--border-color, #e0e0e0);
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     overflow: hidden;
@@ -194,6 +200,8 @@
     background: var(--bg-card, #ffffff);
     flex-shrink: 0;
 }
+
+/* 侧边栏底部按钮：连续曲率 */
 .footer-btn {
     flex: 1;
     display: flex;
@@ -202,7 +210,8 @@
     padding: 8px 0;
     background: var(--bg-card, #ffffff);
     border: 1px solid var(--border-color, #e0e0e0);
-    border-radius: 8px;
+    border-radius: 12px;
+    corner-shape: squircle;
     cursor: pointer;
     transition: all 0.2s ease;
     font-size: 20px;
