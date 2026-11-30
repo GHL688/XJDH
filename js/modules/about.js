@@ -25,7 +25,7 @@ class AboutModule {
         this.isShowing = false;
         this.isInitialized = false;
         this.version = 'v1.6.8';
-        this.updateDate = '2026-06-06';
+        this.updateDate = '2026-12-01';
         this.developer = '神木Ai';
         this.wallpaperUrl = './assets/images/wallpaper-about.jpg';
         this.logoUrl = './assets/logo.png';
@@ -126,7 +126,7 @@ class AboutModule {
                             </div>
                             <div class="card-content">
                                 <h3>简介</h3>
-                                <p>星聚导航是一个现代化的个人导航网站，致力于收集整理网络上的优质资源和个人开发的小工具，为用户提供便捷的上网导航体验。</p>
+                                <p>一个免费开源的个人导航，致力于收集并整理公开互联网上的优质资源和个人开发的小工具，为用户提供便捷的上网导航体验！</p>
                             </div>
                         </div>
                         <div class="about-card white-bg">
@@ -135,7 +135,7 @@ class AboutModule {
                             </div>
                             <div class="card-content">
                                 <h3>免责声明</h3>
-                                <p>本站所有资源均来自互联网收集整理，仅供个人学习交流使用，不得用于商业用途。如有侵犯您的权益，请联系我们删除。</p>
+                                <p>本站所有资源均来自公开的互联网收集并整理，仅供个人学习交流使用，不得用于商业用途。如有侵犯您的权益，请联系我们删除！</p>
                             </div>
                         </div>
                     </div>
@@ -205,7 +205,7 @@ class AboutModule {
         const githubBtn = document.getElementById('aboutGithubBtn');
         if (githubBtn) {
             githubBtn.addEventListener('click', () => {
-                window.open('https://github.com/Git-688/XLDH', '_blank');
+                window.open('https://github.com/GHL688/XJDH', '_blank');
             });
         }
         const donateBtn = document.getElementById('aboutDonateBtn');
