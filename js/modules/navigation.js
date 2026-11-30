@@ -1,4 +1,4 @@
-/* navigation.js - 异步分页加载 + 卡片重构 */
+/* navigation.js - 异步分页加载 + 卡片重构 + 二次确认 */
 class OptimizedNavigation {
     constructor() {
         if (window.Starlink && window.Starlink.navigation) return window.Starlink.navigation;
@@ -78,7 +78,7 @@ class OptimizedNavigation {
 
     _escapeHtml(str) { return Utils.escapeHtml(str); }
     
-    // 修复格式化规则：支持 K 和 W
+    // 数字格式化：支持 K 和 W
     _formatViews(views) {
         if (views >= 10000) return (views / 10000).toFixed(1).replace(/\.0$/, '') + 'W';
         if (views >= 1000) return (views / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
@@ -108,7 +108,6 @@ class OptimizedNavigation {
 
         container.innerHTML = '';
         container.appendChild(fragment);
-
         this.updateLoadMoreTrigger();
     }
 
@@ -125,46 +124,56 @@ class OptimizedNavigation {
         const desc = site.description || '暂无描述';
         const domain = this._getDomain(site.url);
         
-        // 尝试获取 Logo
         let imgSrc = site.icon && (site.icon.startsWith('http')) ? site.icon : '';
         if (!imgSrc && domain) {
             const cachedIcon = this._getCachedIcon(domain);
             imgSrc = cachedIcon || `https://icon.horse/icon/${domain}?size=128`;
         }
 
-        // 拼装 HTML
+        const isHighViews = views >= 100;
+        const viewsClass = isHighViews ? 'high-views' : '';
+
+        // DOM 结构
         card.innerHTML = `
             <div class="site-logo-wrap">
-                ${imgSrc ? `<img src="${imgSrc}" class="site-logo" loading="lazy" onerror="this.style.display='none'; this.parentElement.querySelector('.site-logo-fallback').style.display='flex';">` : ''}
+                ${imgSrc ? `<img src="${imgSrc}" class="site-logo" loading="lazy">` : ''}
                 <div class="site-logo-fallback" style="display:${imgSrc ? 'none' : 'flex'};">${this._escapeHtml(site.title.charAt(0))}</div>
-                <button class="report-dead-link-btn" title="报告死链"><i class="fas fa-exclamation"></i></button>
             </div>
-            <div class="site-info">
+            <button class="card-report-btn" title="报告死链"><i class="fas fa-exclamation"></i></button>
+            <div class="card-info">
                 <span class="site-title">${this._escapeHtml(site.title)}</span>
-                <span class="view-count" data-views="${views}">${formattedViews}</span>
+                <span class="view-count ${viewsClass}" data-views="${views}">${formattedViews}</span>
             </div>
-            <div class="site-desc-tooltip">
-                <div class="tooltip-inner">${this._escapeHtml(desc)}</div>
+            <div class="card-desc">
+                <div class="card-desc-inner">${this._escapeHtml(desc)}</div>
             </div>
         `;
 
-        // 缓存加载成功的图标
+        // 图片加载处理
         const imgEl = card.querySelector('.site-logo');
+        const fallbackEl = card.querySelector('.site-logo-fallback');
         if (imgEl) {
             imgEl.onload = () => {
                 if (domain && imgEl.src) this._setCachedIcon(domain, imgEl.src);
             };
+            imgEl.onerror = () => {
+                imgEl.style.display = 'none';
+                fallbackEl.style.display = 'flex';
+            };
         }
 
-        // 点击卡片更新点击量
+        // 点击卡片统计
         card.addEventListener('click', async (e) => {
-            if (e.target.closest('.report-dead-link-btn')) return;
+            if (e.target.closest('.card-report-btn')) return;
             const viewEl = card.querySelector('.view-count');
             if (!viewEl) return;
             const oldViews = parseInt(viewEl.dataset.views) || 0;
             const optimisticViews = oldViews + 1;
+            
             viewEl.dataset.views = optimisticViews;
             viewEl.textContent = this._formatViews(optimisticViews);
+            if (optimisticViews >= 100) viewEl.classList.add('high-views');
+            
             viewEl.classList.add('increasing');
             setTimeout(() => viewEl.classList.remove('increasing'), 300);
 
@@ -182,6 +191,8 @@ class OptimizedNavigation {
                         const correctedViews = data.views;
                         viewEl.dataset.views = correctedViews;
                         viewEl.textContent = this._formatViews(correctedViews);
+                        if (correctedViews >= 100) viewEl.classList.add('high-views');
+                        else viewEl.classList.remove('high-views');
                         updateSuccess = true;
                     }
                 }
@@ -192,11 +203,13 @@ class OptimizedNavigation {
             if (!updateSuccess) {
                 viewEl.dataset.views = oldViews;
                 viewEl.textContent = this._formatViews(oldViews);
+                if (oldViews >= 100) viewEl.classList.add('high-views');
+                else viewEl.classList.remove('high-views');
             }
         });
 
-        // 点击反馈按钮
-        const reportBtn = card.querySelector('.report-dead-link-btn');
+        // 反馈按钮事件
+        const reportBtn = card.querySelector('.card-report-btn');
         if (reportBtn) {
             reportBtn.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -297,7 +310,8 @@ class OptimizedNavigation {
         const container = this.level3Content;
         if (!container) return;
         let html = '';
-        for (let i = 0; i < 8; i++) {
+        // 根据列数生成大概两行的骨架屏
+        for (let i = 0; i < 18; i++) {
             html += `<div class="skeleton-card"></div>`;
         }
         container.innerHTML = html;
@@ -353,7 +367,7 @@ class OptimizedNavigation {
                     this.loadMoreSites();
                 }
             });
-        }, { rootMargin: '0px 0px 100px 0px', threshold: 0.1 });
+        }, { rootMargin: '0px 0px 200px 0px', threshold: 0.1 });
 
         if (trigger) {
             this.intersectionObserver.observe(trigger);
