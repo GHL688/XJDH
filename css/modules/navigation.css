@@ -113,7 +113,7 @@
         0 10px 24px -4px rgba(0, 0, 0, 0.2);
 }
 
-/* Logo 区域：增加左右上边距，加圆角，去掉下边框 */
+/* Logo 区域 */
 .site-logo-wrap {
     position: relative;
     flex: 1;
@@ -122,9 +122,9 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    margin: 10px 10px 0 10px; /* 上 左右 */
-    border-radius: 6px; /* 增加圆角让它像独立画框 */
-    border-bottom: none; /* 去掉原来的分割线 */
+    margin: 10px 10px 0 10px;
+    border-radius: 6px;
+    border-bottom: none;
 }
 .site-logo {
     width: 100%;
@@ -145,7 +145,7 @@
 
 .card-report-btn {
     position: absolute;
-    top: 14px; /* 因为 Logo 有边距，按钮也要跟着往里挪一点 */
+    top: 14px;
     right: 14px;
     width: 20px;
     height: 20px;
@@ -193,30 +193,39 @@
 }
 .view-count.high-views { color: var(--error-color); }
 
-/* 悬浮气泡 */
+/* ===== 悬浮气泡 (修复了左右不对称和文字截断问题) ===== */
 .card-desc {
     position: absolute;
-    bottom: 32px;
-    left: 6px;
-    right: 6px;
+    bottom: 34px; /* 距离底部信息栏稍微有点空隙 */
+    left: 6px;   /* 左右边距完全对称 */
+    right: 6px;  /* 左右边距完全对称 */
     background: rgba(20, 20, 30, 0.9);
     color: #fff;
-    padding: 6px 8px;
+    padding: 8px 10px; /* 减小内边距，让文字显示更多 */
     border-radius: 6px;
-    font-size: 11px;
-    line-height: 1.4;
+    box-sizing: border-box; /* 确保 padding 不会撑破容器 */
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     z-index: 10;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
 }
-.site-card:hover .card-desc { opacity: 1; visibility: visible; }
+
+.site-card:hover .card-desc { 
+    opacity: 1; 
+    visibility: visible; 
+}
+
 .card-desc-inner {
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: justify; /* 两端对齐，看起来更工整 */
+    word-break: break-all; /* 保证长英文单词也能换行 */
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 3; /* 严格限制3行 */
     -webkit-box-orient: vertical;
     overflow: hidden;
-    word-break: break-all;
+    text-overflow: ellipsis;
 }
 
 /* 无效状态 */
@@ -244,8 +253,9 @@
     .view-count { font-size: 10px; }
     .card-report-btn { opacity: 1; background: rgba(255,255,255,0.8); width: 18px; height: 18px; top: 12px; right: 12px;}
     .site-logo-fallback { font-size: 20px; }
-    .card-desc { bottom: 28px; font-size: 10px; }
     .site-logo-wrap { margin: 8px 8px 0 8px; }
+    .card-desc { bottom: 28px; left: 4px; right: 4px; padding: 6px 8px; }
+    .card-desc-inner { font-size: 10px; }
 }
 
 .dark-mode .navigation-body { background: var(--bg-card); border-color: var(--border-color); }
