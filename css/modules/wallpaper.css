@@ -1,9 +1,16 @@
-/* wallpaper.css - 完整修改版（统一使用 padding-bottom: 10px） */
+/* wallpaper.css - 完整版 */
 .wallpaper-section {
-    padding: 0 0 10px 0;
+    /* 核心修改：增加上边距，和左右对齐 */
+    padding-top: var(--container-padding-xs, 16px); 
+    padding-bottom: 10px;
     position: relative;
     margin: 0;
 }
+
+@media (min-width: 576px) { .wallpaper-section { padding-top: var(--container-padding-sm, 20px); } }
+@media (min-width: 768px) { .wallpaper-section { padding-top: var(--container-padding-md, 24px); } }
+@media (min-width: 992px) { .wallpaper-section { padding-top: var(--container-padding-lg, 28px); } }
+@media (min-width: 1200px) { .wallpaper-section { padding-top: var(--container-padding-xl, 32px); } }
 
 .wallpaper-container {
     position: relative;
@@ -39,7 +46,6 @@
     top: 50%;
     transform: translateY(-50%);
     background: rgba(255,255,255,.25);
-    backdrop-filter: blur(10px);
     border: none;
     color: rgba(255,255,255,.9);
     font-size: 1.2rem;
@@ -103,11 +109,10 @@
     box-shadow: 0 0 4px rgba(0,0,0,.3);
 }
 
-/* ===== 新增：平板端专属高度优化 ===== */
 @media (min-width: 768px) and (max-width: 1024px) {
     .wallpaper-container {
-        height: 35vh; /* 高度提升 */
-        min-height: 220px; /* 强制撑开最小高度 */
+        height: 35vh;
+        min-height: 220px;
         border-radius: 12px !important;
     }
     .carousel-arrow { width: 42px; height: 42px; font-size: 1.4rem; }
@@ -116,9 +121,8 @@
     .carousel-dot { width: 10px; height: 10px; }
 }
 
-/* ===== 手机端适配 ===== */
 @media (max-width: 768px) {
-    .wallpaper-section { padding: 0 0 10px 0; }
+    .wallpaper-section { padding-bottom: 10px; }
     .wallpaper-container {
         height: 26vh;
         min-height: 130px;
@@ -130,7 +134,7 @@
 }
 
 @media (max-width: 480px) {
-    .wallpaper-section { padding: 0 0 10px 0; }
+    .wallpaper-section { padding-bottom: 10px; }
     .wallpaper-container {
         height: 26vh;
         min-height: 130px;
