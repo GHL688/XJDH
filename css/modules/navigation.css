@@ -62,11 +62,10 @@
 
 .navigation-right { flex: 0 0 auto; min-width: 0; background: var(--bg-card); padding: 0; position: relative; }
 
-/* ===== 网格布局 (固定列数，增大间距使卡片变小) ===== */
+/* ===== 网格布局 ===== */
 .level3-content { 
     display: grid; 
     grid-auto-rows: auto; 
-    /* 增大间距 */
     gap: 14px; 
     padding: 16px; 
     box-sizing: border-box; 
@@ -74,18 +73,9 @@
     align-items: start; 
     grid-template-columns: repeat(3, 1fr);
 }
-
-@media (min-width: 640px) { 
-    .level3-content { gap: 18px; padding: 18px; grid-template-columns: repeat(6, 1fr); } 
-}
-
-@media (min-width: 1024px) { 
-    .level3-content { gap: 24px; padding: 24px; grid-template-columns: repeat(8, 1fr); } 
-}
-
-@media (min-width: 1440px) { 
-    .level3-content { gap: 28px; padding: 24px; grid-template-columns: repeat(9, 1fr); } 
-}
+@media (min-width: 640px) { .level3-content { gap: 18px; padding: 18px; grid-template-columns: repeat(6, 1fr); } }
+@media (min-width: 1024px) { .level3-content { gap: 24px; padding: 24px; grid-template-columns: repeat(8, 1fr); } }
+@media (min-width: 1440px) { .level3-content { gap: 28px; padding: 24px; grid-template-columns: repeat(9, 1fr); } }
 
 .load-more-trigger { grid-column: 1 / -1; width: 100%; }
 .load-more-trigger:not(.is-end) { height: 1px; visibility: hidden; padding: 0; margin: 0; }
@@ -104,28 +94,18 @@
     overflow: hidden;
     text-decoration: none;
     color: inherit;
-    /* 移除基础阴影，悬浮时再出现 */
     box-shadow: none;
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-/* 定制悬浮阴影：
-   1. 偏移只往下 (x:0, y:2px 和 y:10px)
-   2. 模糊比偏移大 (近层 6px，远层 24px)
-   3. 扩散 0 或负数 (-1px, -4px)
-   4. 颜色：半透明黑色 rgba(0,0,0,0.12) 和 0.08 (均不超过 20%)
-   5. 两层：近层清晰，远层柔和
-*/
 .site-card:hover {
     border-color: var(--primary-color);
-    /* 轻微上浮 */
     transform: translateY(-2px);
     box-shadow: 
         0 2px 6px -1px rgba(0, 0, 0, 0.12), 
         0 10px 24px -4px rgba(0, 0, 0, 0.08);
 }
 
-/* 深色模式下的阴影稍微加深 */
 .dark-mode .site-card:hover {
     border-color: var(--nav-level1-active);
     box-shadow: 
@@ -133,6 +113,7 @@
         0 10px 24px -4px rgba(0, 0, 0, 0.2);
 }
 
+/* Logo 区域：增加左右上边距，加圆角，去掉下边框 */
 .site-logo-wrap {
     position: relative;
     flex: 1;
@@ -141,7 +122,9 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border-bottom: 1px solid var(--border-color);
+    margin: 10px 10px 0 10px; /* 上 左右 */
+    border-radius: 6px; /* 增加圆角让它像独立画框 */
+    border-bottom: none; /* 去掉原来的分割线 */
 }
 .site-logo {
     width: 100%;
@@ -162,8 +145,8 @@
 
 .card-report-btn {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    top: 14px; /* 因为 Logo 有边距，按钮也要跟着往里挪一点 */
+    right: 14px;
     width: 20px;
     height: 20px;
     border-radius: 50%;
@@ -181,14 +164,15 @@
 .site-card:hover .card-report-btn { opacity: 1; }
 .card-report-btn:hover { background: #fff; }
 
+/* 底部信息栏 */
 .card-info {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 8px;
+    padding: 6px 10px;
     background: var(--bg-card);
     flex-shrink: 0;
-    height: 30px;
+    height: 32px;
     box-sizing: border-box;
 }
 .site-title {
@@ -212,9 +196,9 @@
 /* 悬浮气泡 */
 .card-desc {
     position: absolute;
-    bottom: 30px;
-    left: 4px;
-    right: 4px;
+    bottom: 32px;
+    left: 6px;
+    right: 6px;
     background: rgba(20, 20, 30, 0.9);
     color: #fff;
     padding: 6px 8px;
@@ -226,10 +210,7 @@
     pointer-events: none;
     z-index: 10;
 }
-.site-card:hover .card-desc {
-    opacity: 1;
-    visibility: visible;
-}
+.site-card:hover .card-desc { opacity: 1; visibility: visible; }
 .card-desc-inner {
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -243,17 +224,9 @@
 .site-card.invalid::after { content: "无效"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--error-color); color: white; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 6px; z-index: 5; }
 
 /* 二次确认弹窗 */
-.report-confirm-modal {
-    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4);
-    display: flex; align-items: center; justify-content: center;
-    z-index: 10000; opacity: 0; visibility: hidden; transition: opacity 0.2s;
-}
+.report-confirm-modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; visibility: hidden; transition: opacity 0.2s; }
 .report-confirm-modal.active { opacity: 1; visibility: visible; }
-.report-confirm-content {
-    background: var(--bg-card); border-radius: 12px; padding: 20px;
-    width: 90%; max-width: 320px; text-align: center;
-    transform: scale(0.95); transition: transform 0.2s;
-}
+.report-confirm-content { background: var(--bg-card); border-radius: 12px; padding: 20px; width: 90%; max-width: 320px; text-align: center; transform: scale(0.95); transition: transform 0.2s; }
 .report-confirm-modal.active .report-confirm-content { transform: scale(1); }
 .report-confirm-content h3 { margin: 0 0 10px; font-size: 16px; color: var(--text-primary); }
 .report-confirm-content p { margin: 0 0 20px; font-size: 13px; color: var(--text-secondary); }
@@ -263,23 +236,21 @@
 .btn-cancel { background: var(--bg-secondary); color: var(--text-secondary); }
 .btn-confirm { background: var(--error-color); color: #fff; }
 
-.skeleton-card {
-    background: var(--bg-card); border: 1px solid var(--border-color);
-    border-radius: 8px; aspect-ratio: 1 / 1; opacity: 0.7;
-}
+.skeleton-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; aspect-ratio: 1 / 1; opacity: 0.7; }
 
 @media (max-width: 640px) {
-    .card-info { padding: 4px 6px; height: 26px; }
+    .card-info { padding: 4px 8px; height: 28px; }
     .site-title { font-size: 11px; }
     .view-count { font-size: 10px; }
-    .card-report-btn { opacity: 1; background: rgba(255,255,255,0.8); width: 18px; height: 18px; }
+    .card-report-btn { opacity: 1; background: rgba(255,255,255,0.8); width: 18px; height: 18px; top: 12px; right: 12px;}
     .site-logo-fallback { font-size: 20px; }
-    .card-desc { bottom: 26px; font-size: 10px; }
+    .card-desc { bottom: 28px; font-size: 10px; }
+    .site-logo-wrap { margin: 8px 8px 0 8px; }
 }
 
 .dark-mode .navigation-body { background: var(--bg-card); border-color: var(--border-color); }
 .dark-mode .site-card { background: var(--bg-card); border-color: var(--border-color); }
-.dark-mode .site-logo-wrap { background: var(--bg-secondary); border-bottom-color: var(--border-color); }
+.dark-mode .site-logo-wrap { background: var(--bg-secondary); }
 .dark-mode .site-logo-fallback { background: rgba(123, 156, 255, 0.1); color: var(--nav-level1-active); }
 .dark-mode .card-info { background: var(--bg-card); }
 .dark-mode .view-count.high-views { color: #ff6b6b; }
