@@ -57,33 +57,21 @@ body {
 }
 
 .container {
-    width: 100%;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 var(--container-padding-xs);
+    width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 var(--container-padding-xs);
 }
 @media (min-width: 576px) { .container { padding: 0 var(--container-padding-sm); } }
 @media (min-width: 768px) { .container { padding: 0 var(--container-padding-md); } }
 @media (min-width: 992px) { .container { padding: 0 var(--container-padding-lg); } }
 @media (min-width: 1200px) { .container { padding: 0 var(--container-padding-xl); } }
 
-.wallpaper-section,
-.greeting-section,
-.minimal-tags-section,
-.navigation-section,
-.desktop-stats-section,
-footer.footer {
+.wallpaper-section, .greeting-section, .minimal-tags-section, .navigation-section, .desktop-stats-section, footer.footer {
     margin-bottom: var(--section-gap);
 }
 
 .main-content {
-    margin-top: 60px;
-    flex: 1; /* 修复底部空白，自动撑开 */
-    display: flex;
-    flex-direction: column;
+    margin-top: 60px; flex: 1; display: flex; flex-direction: column;
 }
 
-/* 导航栏基础 */
 .navbar {
     position: fixed; top: 0; left: 0; width: 100%; height: 60px;
     background: var(--bg-primary); border-bottom: 1px solid var(--border-color);
@@ -95,10 +83,6 @@ footer.footer {
     display: flex; justify-content: space-between; align-items: center; height: 100%;
     max-width: 1100px; margin: 0 auto; padding: 0 var(--container-padding-xs);
 }
-@media (min-width: 576px) { .nav-container { padding: 0 var(--container-padding-sm); } }
-@media (min-width: 768px) { .nav-container { padding: 0 var(--container-padding-md); } }
-@media (min-width: 992px) { .nav-container { padding: 0 var(--container-padding-lg); } }
-@media (min-width: 1200px) { .nav-container { padding: 0 var(--container-padding-xl); } }
 
 /* 通用模态框 */
 .feedback-modal {
@@ -127,7 +111,53 @@ footer.footer {
 }
 .feedback-modal-body { padding: 16px; overflow-y: auto; flex: 1; }
 
-/* 排行榜样式 */
+/* ===== 星聚笔记内部样式 ===== */
+#notebookModal .feedback-modal-content { max-height: 75vh; max-width: 600px; }
+#notebookModal .feedback-modal-header h3 i { color: #4361ee; }
+.notebook-list { padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.notebook-item {
+    background: var(--bg-secondary); border-radius: 8px; padding: 12px;
+    border: 1px solid var(--border-color); transition: all 0.2s ease;
+}
+.notebook-item:hover { border-color: var(--primary-color); }
+.notebook-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.notebook-id { font-size: 11px; color: var(--text-secondary); background: var(--bg-card); padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+.notebook-time { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+.notebook-title { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+.notebook-content { font-size: 13px; color: var(--text-secondary); line-height: 1.6; word-break: break-word; white-space: pre-wrap; background: var(--bg-card); padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); }
+
+/* ===== 网站投稿内部样式 ===== */
+#submitModal .feedback-modal-content { max-height: 90vh; max-width: 520px; }
+#submitModal .feedback-modal-header h3 i { color: #4361ee; }
+#submitModal .form-row { margin-bottom: 12px; }
+#submitModal .form-row label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; font-weight: 500; }
+#submitModal .required-star { color: var(--error-color); }
+#submitModal .form-row input, #submitModal .form-row textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border-color);
+    border-radius: 8px; background: var(--bg-card); color: var(--text-primary);
+    font-size: 13px; outline: none; transition: border 0.2s; font-family: inherit;
+}
+#submitModal .form-row textarea { min-height: 60px; overflow-y: hidden; resize: none; }
+#submitModal .form-row input:focus, #submitModal .form-row textarea:focus {
+    border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(67,97,238,0.1);
+}
+.submit-form-buttons {
+    display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-color);
+}
+.submit-cancel-btn { padding: 8px 16px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); cursor: pointer; font-size: 13px; }
+.submit-cancel-btn:hover { background: var(--bg-secondary); }
+.submit-save-btn { padding: 8px 16px; border: none; border-radius: 8px; background: var(--primary-color); color: white; cursor: pointer; font-size: 13px; font-weight: 500; }
+.submit-save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.fetch-info-btn, .check-url-btn { padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
+.fetch-info-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
+.url-check-result { margin-top: 8px; padding: 8px 12px; border-radius: 8px; font-size: 12px; line-height: 1.4; }
+.url-check-result.safe { background: rgba(16,185,129,0.1); color: #059669; border: 1px solid rgba(16,185,129,0.2); }
+.url-check-result.unsafe { background: rgba(239,68,68,0.1); color: #dc2626; border: 1px solid rgba(239,68,68,0.2); }
+.url-check-result.checking { background: rgba(245,158,11,0.1); color: #d97706; border: 1px solid rgba(245,158,11,0.2); }
+
+/* ===== 排行榜内部样式 ===== */
+#rankModal .feedback-modal-content { max-width: 500px; max-height: 80vh; }
 .rank-list { display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
 .rank-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--bg-secondary); border-radius: 8px; transition: background 0.2s; }
 .rank-item:hover { background: rgba(67, 97, 238, 0.06); }
@@ -142,7 +172,7 @@ footer.footer {
 .dark-mode .rank-item { background: var(--bg-secondary); }
 .dark-mode .rank-count { background: rgba(123, 156, 255, 0.15); color: #7b9cff; }
 
-/* 合作伙伴样式 */
+/* ===== 合作伙伴样式 ===== */
 .partner-trigger-btn { background: none; border: none; font-size: 11px; color: var(--text-secondary); cursor: pointer; padding: 4px 10px; border-radius: 20px; background: rgba(67, 97, 238, 0.08); transition: all 0.2s; }
 .partner-trigger-btn:hover { background: rgba(67, 97, 238, 0.18); color: var(--primary-color); }
 .partner-intro { padding: 12px; margin-bottom: 12px; background: rgba(67, 97, 238, 0.06); border-radius: 8px; border-left: 3px solid var(--primary-color); }
@@ -156,12 +186,12 @@ footer.footer {
 .partner-link-btn { padding: 4px 14px; border: none; border-radius: 6px; background: var(--primary-color); color: #fff; font-size: 12px; cursor: pointer; text-decoration: none; white-space: nowrap; }
 .partner-link-btn:hover { background: var(--secondary-color); }
 
-/* Toast */
+/* ===== Toast 提示 ===== */
 .toast-manager-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
 .toast-item { background: rgba(20, 20, 30, 0.85); border-radius: 24px; padding: 8px 16px; color: #fff; font-size: 13px; opacity: 0; transform: translateY(10px); transition: all 0.2s; }
 .toast-item.show { opacity: 1; transform: translateY(0); }
 
-/* 悬浮按钮及颜色 */
+/* ===== 悬浮按钮及颜色 ===== */
 .floating-buttons { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 12px; z-index: var(--z-floating); }
 .floating-btn { width: 50px; height: 50px; border: none; border-radius: 50%; background: var(--bg-card); color: var(--text-secondary); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; font-size: 20px; transition: all 0.2s; }
 .floating-btn:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.2); transform: translateY(-2px); }
@@ -174,5 +204,12 @@ footer.footer {
 .dark-mode .floating-btn.rank-btn { color: #fbbf24 !important; }
 .dark-mode .floating-btn.comment-btn { color: #34d399 !important; }
 .dark-mode .floating-btn.weather-btn { color: #5a7aff !important; }
-@media (max-width: 768px) { .floating-buttons { bottom: 16px; right: 16px; gap: 10px; } .floating-btn { width: 44px; height: 44px; font-size: 18px; } }
-@media (max-width: 480px) { .floating-buttons { bottom: 12px; right: 12px; gap: 8px; } .floating-btn { width: 40px; height: 40px; font-size: 16px; } }
+
+@media (max-width: 768px) { 
+    .floating-buttons { bottom: 16px; right: 16px; gap: 10px; } 
+    .floating-btn { width: 44px; height: 44px; font-size: 18px; } 
+}
+@media (max-width: 480px) { 
+    .floating-buttons { bottom: 12px; right: 12px; gap: 8px; } 
+    .floating-btn { width: 40px; height: 40px; font-size: 16px; } 
+}
