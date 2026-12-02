@@ -18,6 +18,11 @@
     pointer-events: none;
 }
 
+/* 关键修复：隐藏所有原生下拉框，防止暴露在页面上 */
+.music-player select { 
+    display: none; 
+}
+
 .music-player.show {
     transform: scale(1);
     opacity: 1;
