@@ -1,4 +1,4 @@
-/* navigation.js - 极简渲染版 */
+/* navigation.js - 异步分页加载 + 精简渲染 */
 class OptimizedNavigation {
     constructor() {
         if (window.Starlink && window.Starlink.navigation) return window.Starlink.navigation;
@@ -99,7 +99,6 @@ class OptimizedNavigation {
 
         this.hasMoreData = sites.length >= this.pageSize;
 
-        // 使用 innerHTML 一次性渲染，比 appendChild 减少重排次数（移动端优化）
         let html = '';
         sites.forEach(site => {
             const views = site.views || 0;
@@ -136,7 +135,6 @@ class OptimizedNavigation {
 
         container.innerHTML = html;
 
-        // 为生成的 DOM 绑定事件
         container.querySelectorAll('.site-card').forEach(card => {
             const id = parseInt(card.dataset.id);
             const site = sites.find(s => s.id === id);
@@ -310,7 +308,6 @@ class OptimizedNavigation {
             `;
         });
 
-        // 插入新节点
         const tempDiv = document.createElement('div');
         tempDiv.innerHTML = html;
         const newNodes = Array.from(tempDiv.children);
@@ -318,7 +315,6 @@ class OptimizedNavigation {
         newNodes.forEach(node => {
             container.appendChild(node);
             
-            // 绑定事件
             const id = parseInt(node.dataset.id);
             const site = sites.find(s => s.id === id);
             if (!site) return;
@@ -421,7 +417,7 @@ class OptimizedNavigation {
         if (!this.hasMoreData || this.currentLevel2 === null) {
             const footer = document.createElement('div');
             footer.className = 'load-more-trigger is-end';
-            footer.textContent = '就这些啦!，发现好站欢迎投稿🎉';
+            footer.textContent = '已加载全部';
             container.appendChild(footer);
             return;
         }
