@@ -9,16 +9,34 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-    .carousel-track, .progress, .progress-handle, .toast-item { transition: none !important; }
-    .album-cover.playing img { animation: none !important; }
-    .fish-effect { animation: none !important; }
+    /* 利用高权重和 :where 降低对全局的破坏，不使用 !important */
+    html body *, 
+    html body *::before, 
+    html body *::after {
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+        transition-duration: 0.01ms;
+        scroll-behavior: auto;
+    }
+    
+    html body .carousel-track, 
+    html body .progress, 
+    html body .progress-handle, 
+    html body .toast-item { 
+        transition: none; 
+    }
+    
+    html body .album-cover.playing img,
+    html body .fish-effect,
+    html body .site-card::before { 
+        animation: none; 
+    }
 }
 
 @media print {
     .navbar, .sidebar, .floating-buttons, .music-player,
     .feedback-modal, .search-modal, .engine-tooltip, .footer, .wallpaper-section, .greeting-section {
-        display: none !important;
+        display: none;
     }
     body { background: white; color: black; font-size: 12pt; }
     .main-content { margin: 0; padding: 0; }
