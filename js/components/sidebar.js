@@ -525,8 +525,8 @@
             const wallpaperSection = document.querySelector('.wallpaper-section');
             if (!wallpaperSection || !this.sidebarEl) return;
             const topPos = wallpaperSection.offsetTop;
-            // 稍微把间距缩小到 12px，比原来的 16-24 高一点点，又不会太高
-            let extraOffset = 12; 
+            // 核心修改：把偏移量设为 0，完全顶到最上面（不遮挡导航栏即可）
+            let extraOffset = 0; 
             this.sidebarEl.style.top = `${topPos + extraOffset}px`;
         }
 
