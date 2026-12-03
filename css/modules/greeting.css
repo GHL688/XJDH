@@ -11,26 +11,29 @@
 .primary-holiday { display: flex; align-items: center; gap: 4px; font-size: 1rem; }
 .primary-holiday .holiday-countdown { padding: 1px 6px; font-size: 0.65em; border-radius: 10px; background: rgba(67,97,238,0.15); color: #fff; }
 
-.datetime { background: var(--bg-card); padding: 8px; gap: 4px; border-radius: 6px; border: 1px solid var(--border-color); display: flex; flex-direction: column; min-width: 120px; }
+.datetime {
+    background: var(--bg-card);
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 120px;
+}
 
-/* ========== 改动：布局控制 ========== */
-.datetime-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-}
-/* 右侧时间日期容器：垂直排列、靠右对齐 */
-.time-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-}
 .expand-holiday-btn {
     background: transparent; border: 1px solid var(--border-color);
     padding: 1px 6px; border-radius: 10px; font-size: 9px;
     cursor: pointer; color: var(--primary-color); white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.time-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* 重点：内部全部居中 */
+    gap: 2px;
 }
 #currentTime {
     font-size: 1rem; font-weight: 600; color: var(--primary-color);
@@ -38,10 +41,9 @@
 }
 #currentDate {
     font-size: 0.7rem; color: var(--text-secondary);
-    text-align: right;
     white-space: nowrap;
+    text-align: center;
 }
-/* =================================== */
 
 /* 木鱼按钮 */
 .fish-section { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 2px; }
