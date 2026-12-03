@@ -1,4 +1,4 @@
-/* comment.js - 按需加载 Twikoo */
+/* comment.js - 按需加载 Twikoo + 修复关闭弹窗导致的页面无法滑动问题 */
 class CommentModule {
     constructor() {
         this.isTwikooLoaded = false;
@@ -32,30 +32,36 @@ class CommentModule {
     }
 
     show() {
+        // 如果侧边栏开着，先关侧边栏
         if (window.Starlink?.sidebar?.isVisible?.()) {
             window.Starlink.sidebar.hide();
         }
 
         this.modal.classList.add('active');
         
+        // 核心修复：直接注册 this，而不是匿名对象，确保注册和注销是同一个引用
         if (window.Starlink?.app) {
-            window.Starlink.app.registerModal({
-                hide: () => this.hide(),
-                isVisible: () => this.modal.classList.contains('active')
-            });
+            window.Starlink.app.registerModal(this);
         }
 
         // 如果还没加载过 Twikoo，则开始加载
-        if (!this.isTwikooLoaded) {
+        if (!this.isTwikooLoaded && !this.isLoading) {
             this.loadTwikooAndInit();
         }
     }
 
     hide() {
         this.modal.classList.remove('active');
+        
+        // 核心修复：注销 this，这样 main.js 才能正确移除 modal-open，恢复页面滑动
         if (window.Starlink?.app) {
             window.Starlink.app.unregisterModal(this);
         }
+    }
+
+    // 提供给 main.js 调用的状态接口
+    isVisible() {
+        return this.modal.classList.contains('active');
     }
 
     loadTwikooAndInit() {
@@ -65,6 +71,14 @@ class CommentModule {
         const container = document.getElementById('twikoo-comment');
         if (container) {
             container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:13px;"><i class="fas fa-spinner fa-spin"></i> 评论组件加载中...</div>';
+        }
+
+        // 如果页面中已经有 twikoo 了，直接初始化
+        if (window.twikoo) {
+            this.isTwikooLoaded = true;
+            this.isLoading = false;
+            this.initTwikoo();
+            return;
         }
 
         const script = document.createElement('script');
@@ -86,19 +100,18 @@ class CommentModule {
     initTwikoo() {
         if (typeof twikoo === 'undefined') return;
         
-        twikoo.init({
-            envId: this.twikooEnvId,
-            el: '#twikoo-comment',
-            onCommentLoaded: () => {
-                // 评论加载完成后的回调
-            }
-        }).catch(err => {
-            console.error('Twikoo 初始化失败:', err);
-            const container = document.getElementById('twikoo-comment');
-            if (container) {
-                container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--error-color);">评论加载失败，请稍后重试</div>';
-            }
-        });
+        // 加上 try-catch，防止用户刚打开就关闭导致 Twikoo 内部抛出 "未知错误"
+        try {
+            twikoo.init({
+                envId: this.twikooEnvId,
+                el: '#twikoo-comment'
+            }).catch(err => {
+                console.error('Twikoo 初始化异步失败:', err);
+                // 此处不再向上抛出，防止触发全局的系统错误弹窗
+            });
+        } catch (e) {
+            console.error('Twikoo 初始化同步报错:', e);
+        }
     }
 }
 
