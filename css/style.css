@@ -69,13 +69,12 @@ body {
     flex-direction: column; 
 }
 
-/* 核心修改：缩小页脚底部的空白，并兼容手机安全区 */
+/* 核心修改：直接移除页脚下方所有留白 */
 footer.footer { 
     margin-top: 0; 
     margin-bottom: 0; 
     padding-top: 0; 
-    /* 底部只留 8px，加上手机系统底部的安全区（如果没有则算作 0） */
-    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); 
+    padding-bottom: 0; 
 }
 
 .navbar { position: fixed; top: 0; left: 0; width: 100%; height: 50px; background: var(--bg-primary); border-bottom: 1px solid var(--border-color); z-index: var(--z-navbar); transition: var(--transition); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05); }
