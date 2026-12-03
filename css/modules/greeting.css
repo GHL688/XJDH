@@ -102,13 +102,13 @@
 /* ========== datetime 只修改布局容器，时间日期完全保留原始样式 ========== */
 .datetime {
     background: var(--bg-card);
-    padding: 10px;
-    border-radius: 8px;
+    padding: 8px;              /* 10px → 8px */
+    border-radius: 12px;       /* 8px → 12px */
     border: 1px solid var(--border-color);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;                  /* 6px → 8px */
     min-width: 120px;
     flex-shrink: 0;
 }
@@ -117,12 +117,13 @@
     justify-content: space-between;
     align-items: flex-start;
     flex-wrap: nowrap;
+    gap: 8px;                  /* 新增：与目标文件一致 */
 }
 .expand-holiday-btn {
     background: transparent;
     border: 1px solid var(--border-color);
     padding: 2px 8px;
-    border-radius: 20px;
+    border-radius: 10px;       /* 20px → 10px */
     font-size: 10px;
     cursor: pointer;
     color: var(--primary-color);
@@ -144,14 +145,14 @@
 }
 /* 下面两行完全复制你原始代码，一字不改！字号、属性全部原样 */
 #currentTime {
-    font-size: 1.05rem;
+    font-size: 1.05em;         /* 1.05rem → 1.05em */
     font-weight: 600;
     color: var(--primary-color);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 #currentDate {
-    font-size: 0.75rem;
+    font-size: 0.75em;         /* 0.75rem → 0.75em */
     color: var(--text-secondary);
     display: flex;
     align-items: center;
@@ -244,8 +245,6 @@
     z-index: 1000;
     pointer-events: none;
 }
-
-/* ========== 响应式（时间/日期/展开按钮部分与目标文件完全一致） ========== */
 @media (max-width: 768px) {
     .greeting-main-card {
         padding: 10px;
@@ -261,11 +260,19 @@
         font-size: 1.2rem;
     }
     .datetime {
-        padding: 8px;
+        padding: 5px;          /* 8px → 5px */
+        gap: 5px;              /* 新增 */
         min-width: 100px;
     }
     #currentTime {
-        font-size: 0.95rem;
+        font-size: 0.85em;     /* 0.95rem → 0.85em */
+    }
+    #currentDate {
+        font-size: 0.65em;     /* 新增 */
+    }
+    .expand-holiday-btn {
+        font-size: 8px;        /* 新增 */
+        padding: 2px 5px;      /* 新增 */
     }
     .fish-section {
         gap: 8px;
@@ -293,14 +300,19 @@
         font-size: 1.1rem;
     }
     .datetime {
-        padding: 6px;
+        padding: 4px;          /* 6px → 4px */
+        gap: 4px;              /* 新增 */
         min-width: 90px;
     }
     #currentTime {
-        font-size: 0.85rem;
+        font-size: 0.8em;      /* 0.85rem → 0.8em */
     }
     #currentDate {
-        font-size: 0.65rem;
+        font-size: 0.6em;      /* 0.65rem → 0.6em */
+    }
+    .expand-holiday-btn {
+        font-size: 7px;        /* 新增 */
+        padding: 2px 4px;      /* 新增 */
     }
     .fish-section {
         gap: 6px;
@@ -321,8 +333,6 @@
         font-size: 12px;
     }
 }
-
-/* ========== 深色模式 ========== */
 .dark-mode .greeting-main-card {
     background: var(--bg-card);
     border-color: var(--border-color);
