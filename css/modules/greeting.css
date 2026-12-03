@@ -17,7 +17,6 @@
 #currentTime { font-size: 1rem; font-weight: 600; color: var(--primary-color); }
 #currentDate { font-size: 0.7rem; color: var(--text-secondary); }
 
-/* 木鱼按钮网格 */
 .fish-section {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
