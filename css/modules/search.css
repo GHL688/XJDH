@@ -17,13 +17,11 @@
     padding: calc(50px + 8vh) 12px 12px;
     box-sizing: border-box;
 }
-
 .search-modal.active {
     visibility: visible;
     opacity: 1;
     pointer-events: auto;
 }
-
 .search-modal .modal-content {
     width: 100%;
     max-width: 500px;
@@ -36,12 +34,10 @@
     opacity: 0;
     transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1), opacity 0.25s ease;
 }
-
 .search-modal.active .modal-content {
     transform: scale(1) translateY(0);
     opacity: 1;
 }
-
 .search-bar {
     display: flex;
     align-items: center;
@@ -49,7 +45,6 @@
     margin-bottom: 10px;
     position: relative;
 }
-
 .engine-trigger-btn {
     width: 34px;
     height: 34px;
@@ -64,14 +59,11 @@
     transition: all 0.2s;
     flex-shrink: 0;
 }
-
 .engine-trigger-btn:hover {
     border-color: var(--primary-color);
     color: var(--primary-color);
 }
-
 .engine-trigger-btn i { font-size: 14px; }
-
 .search-input {
     flex: 1;
     border: 1px solid var(--border-color);
@@ -84,12 +76,10 @@
     transition: border 0.2s;
     height: 34px;
 }
-
 .search-input:focus {
     border-color: var(--primary-color);
     box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.1);
 }
-
 .search-submit-btn {
     padding: 0 16px;
     background: var(--primary-color);
@@ -103,9 +93,7 @@
     white-space: nowrap;
     height: 34px;
 }
-
 .search-submit-btn:hover { background: var(--secondary-color); }
-
 .engine-dropdown {
     position: absolute;
     top: 40px;
@@ -124,14 +112,12 @@
     transition: all 0.2s ease;
     pointer-events: none;
 }
-
 .engine-dropdown.active {
     visibility: visible;
     opacity: 1;
     pointer-events: auto;
     transform: translateY(0);
 }
-
 .engine-dropdown-item {
     display: flex;
     align-items: center;
@@ -142,11 +128,9 @@
     cursor: pointer;
     transition: background 0.15s;
 }
-
 .engine-dropdown-item:hover { background: var(--bg-secondary); }
 .engine-dropdown-item.active { background: rgba(67,97,238,0.08); color: var(--primary-color); font-weight: 500; }
 .engine-dropdown-item i { width: 16px; text-align: center; color: var(--text-secondary); font-size: 12px; }
-
 .suggestions {
     max-height: 180px;
     overflow-y: auto;
@@ -158,9 +142,7 @@
     transition: all 0.2s;
     background: var(--bg-card);
 }
-
 .suggestions.active { visibility: visible; opacity: 1; }
-
 .suggestion-item {
     padding: 8px 12px;
     font-size: 12px;
@@ -169,10 +151,8 @@
     border-bottom: 1px solid var(--border-color);
     transition: background 0.15s;
 }
-
 .suggestion-item:last-child { border-bottom: none; }
 .suggestion-item:hover { background: var(--bg-secondary); }
-
 .history-panel {
     margin-top: 6px;
     padding: 10px;
@@ -181,7 +161,6 @@
     max-height: 180px;
     overflow-y: auto;
 }
-
 .history-title {
     display: flex;
     justify-content: space-between;
@@ -191,13 +170,11 @@
     color: var(--text-secondary);
     margin-bottom: 6px;
 }
-
 .clear-history-btn {
     cursor: pointer;
     color: var(--primary-color);
     font-size: 11px;
 }
-
 .history-item {
     display: flex;
     justify-content: space-between;
@@ -209,10 +186,8 @@
     color: var(--text-primary);
     transition: background 0.1s;
 }
-
 .history-item:hover { background: var(--bg-card); }
 .history-text { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-
 .delete-history {
     color: var(--text-secondary);
     padding: 4px;
@@ -220,6 +195,5 @@
     transition: all 0.15s;
     font-size: 11px;
 }
-
 .delete-history:hover { color: var(--error-color); background: rgba(239,68,68,0.1); }
 .history-empty { text-align: center; color: var(--text-secondary); font-size: 12px; padding: 10px 0; margin: 0; }
