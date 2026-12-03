@@ -73,14 +73,27 @@
     overflow: hidden;
     text-decoration: none;
     color: inherit;
-    box-shadow: none;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    /* 使用贝塞尔曲线，让上浮有微小的弹性物理感 */
+    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), 
+                box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1), 
+                border-color 0.35s ease;
     padding: 0;
 }
+
+/* ====== Hover Lift 上浮与多层阴影叠加 ====== */
 .site-card:hover { 
     border-color: transparent; 
-    transform: translateY(-2px); 
-    box-shadow: 0 0 15px rgba(255, 122, 0, 0.15), 0 10px 24px -4px rgba(0,0,0,0.08); 
+    transform: translateY(-6px) scale(1.02); /* 向上平移 6px，微微放大 2% */
+    /* 多层阴影：近处锐利阴影 + 远处柔和阴影，立体感极强 */
+    box-shadow: 
+        0 4px 6px -1px rgba(0, 0, 0, 0.05), 
+        0 12px 20px -5px rgba(0, 0, 0, 0.1), 
+        0 0 15px rgba(255, 122, 0, 0.15); 
+}
+
+.site-card:active {
+    transform: translateY(-2px) scale(0.99); /* 点击时轻微下按 */
+    transition: transform 0.1s ease;
 }
 
 /* ====== Border Beam 蓝橙撞色边缘流光 ====== */
@@ -89,8 +102,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 2px; /* 流光粗细 */
-    /* 蓝橙撞色渐变：透明 -> 主蓝色过渡 -> 亮橙色 -> 亮黄金色 */
+    padding: 2px; 
     background: conic-gradient(
         from var(--beam-angle),
         transparent 0%,
@@ -121,9 +133,13 @@
     }
 }
 
-/* ====== 暗黑模式下的流光微调（更柔和沉稳） ====== */
+/* ====== 暗黑模式下优化阴影与流光 ====== */
 .dark-mode .site-card:hover {
-    box-shadow: 0 0 15px rgba(255, 122, 0, 0.1), 0 10px 24px -4px rgba(0,0,0,0.2); 
+    /* 暗色模式下，黑色阴影不可见，改用主色/橙色的发光阴影来体现高度 */
+    box-shadow: 
+        0 4px 10px -2px rgba(0, 0, 0, 0.5), 
+        0 15px 25px -5px rgba(0, 0, 0, 0.6), 
+        0 0 18px rgba(255, 122, 0, 0.2); 
 }
 .dark-mode .site-card::before {
     background: conic-gradient(
@@ -197,7 +213,7 @@
     align-items: center; 
     justify-content: center; 
     padding: 0 8px; 
-    z-index: 3; /* 提高层级 */
+    z-index: 3; 
     cursor: default;
 }
 .site-title { 
@@ -250,6 +266,10 @@
 
 /* 无障碍动态效果减弱 */
 @media (prefers-reduced-motion: reduce) {
+    .site-card {
+        transition: none !important;
+        transform: none !important;
+    }
     .site-card::before {
         animation: none !important;
         background: #ff7a00 !important;
