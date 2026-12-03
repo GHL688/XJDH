@@ -1,4 +1,4 @@
-/* music-main.js - 精简版（音乐播放器入口 + 与统一错误处理器协同） */
+/* music-main.js - 优化版 */
 let musicPlayer = null;
 
 function tryInitMusicPlayer(retry = 0) {
@@ -11,25 +11,9 @@ function tryInitMusicPlayer(retry = 0) {
             }
             window.musicPlayer = window.Starlink.musicPlayer;
 
-            // 移动端自动播放处理
+            // 移除多余的自动播放劫持逻辑，完全交由 MusicPlayer 内部的 waitForUserGesture 处理
             if (typeof Utils?.isMobile === 'function' && Utils.isMobile()) {
                 document.body.classList.add('mobile-device');
-                if (musicPlayer?.waitingForUserGesture) {
-                    const resumePlayback = () => {
-                        if (musicPlayer?.waitingForUserGesture) {
-                            musicPlayer.waitingForUserGesture = false;
-                            if (musicPlayer.audio?.src && musicPlayer.isPlaying) {
-                                musicPlayer.play().catch(e => console.warn('自动播放失败:', e));
-                            }
-                        }
-                        document.removeEventListener('click', resumePlayback);
-                        document.removeEventListener('touchstart', resumePlayback);
-                        document.removeEventListener('keydown', resumePlayback);
-                    };
-                    document.addEventListener('click', resumePlayback);
-                    document.addEventListener('touchstart', resumePlayback);
-                    document.addEventListener('keydown', resumePlayback);
-                }
             }
 
             setTimeout(() => {
@@ -52,25 +36,20 @@ function tryInitMusicPlayer(retry = 0) {
 
 function initWhenReady() {
     const playerEl = document.getElementById('musicPlayer');
-    // ===== 修复：仅在播放器未打开时才强制隐藏，避免覆盖用户已打开的状态 =====
     if (playerEl && !playerEl.classList.contains('show')) {
         playerEl.style.display = 'none';
     }
     tryInitMusicPlayer();
 }
 
-// DOM 就绪初始化
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initWhenReady);
 } else {
     initWhenReady();
 }
 
-// ---------- 全局错误处理（与统一错误处理器协同） ----------
-// ===== 修复：若统一错误处理器已注册，则跳过全局监听，避免重复记录与上报 =====
+// ---------- 全局错误处理 ----------
 (function setupMusicGlobalErrorHandlers() {
-    // 如果 utils.js 的 setupGlobalErrorHandler 已经通过 main.js 注册过，
-    // window.errorHandler 会存在，此时不再重复挂载监听器。
     if (window._errorHandlerSetup || window.errorHandler) {
         return;
     }
@@ -88,7 +67,6 @@ if (document.readyState === 'loading') {
 
     window.addEventListener('unhandledrejection', (event) => {
         const reason = event.reason;
-        // ===== 修复：reason === null 已被 shouldIgnore(String(null) === 'null') 覆盖，无需重复判断 =====
         const msg = reason?.message || String(reason);
         if (shouldIgnore(msg)) return;
         console.error('未处理的Promise拒绝:', reason);
@@ -111,22 +89,18 @@ document.addEventListener('keydown', (e) => {
     const player = window.Starlink?.musicPlayer || window.musicPlayer;
     if (!player) return;
 
-    // 空格：播放/暂停
     if (e.code === 'Space' && !e.target.matches('input, textarea, select')) {
         e.preventDefault();
         player.togglePlay?.();
     }
-    // Ctrl+左箭头：上一首
     if (e.code === 'ArrowLeft' && e.ctrlKey) {
         e.preventDefault();
         player.previous?.();
     }
-    // Ctrl+右箭头：下一首
     if (e.code === 'ArrowRight' && e.ctrlKey) {
         e.preventDefault();
         player.next?.();
     }
-    // Ctrl+M：静音切换
     if (e.code === 'KeyM' && e.ctrlKey) {
         e.preventDefault();
         player.setVolume?.(player.volume > 0 ? 0 : 0.5);
