@@ -47,6 +47,23 @@ body {
     display: flex; flex-direction: column; 
     min-height: 100vh;
     min-height: 100dvh;
+    -webkit-text-size-adjust: 100%; /* 防止 iOS 横屏时字体突然变大 */
+}
+
+/* ====== 1. 美化全局滚动条 ====== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+/* ====== 2. 弹窗时的背景滚动锁定 ====== */
+body.modal-open { overflow: hidden !important; }
+
+/* ====== 3. 解决 iOS 点击输入框页面放大的 Bug ====== */
+@media screen and (max-width: 768px) {
+    input, textarea, select {
+        font-size: 16px !important;
+    }
 }
 
 .container {
