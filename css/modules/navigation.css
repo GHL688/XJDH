@@ -80,24 +80,24 @@
 .site-card:hover { 
     border-color: transparent; 
     transform: translateY(-2px); 
-    box-shadow: 0 0 12px rgba(67, 97, 238, 0.15), 0 10px 24px -4px rgba(0,0,0,0.08); 
+    box-shadow: 0 0 15px rgba(255, 122, 0, 0.15), 0 10px 24px -4px rgba(0,0,0,0.08); 
 }
 
-/* ====== Border Beam 边缘流光效果（增强白底对比度） ====== */
+/* ====== Border Beam 蓝橙撞色边缘流光 ====== */
 .site-card::before {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 2px; /* 加粗为 2px，更明显 */
-    /* 用青色高光代替白色高光，亮色模式下也非常醒目 */
+    padding: 2px; /* 流光粗细 */
+    /* 蓝橙撞色渐变：透明 -> 主蓝色过渡 -> 亮橙色 -> 亮黄金色 */
     background: conic-gradient(
         from var(--beam-angle),
         transparent 0%,
         transparent 60%,
-        rgba(67, 97, 238, 0.3) 70%,
-        var(--primary-color) 85%,
-        #00d2ff 100%
+        rgba(67, 97, 238, 0.2) 75%,
+        #ff7a00 90%,
+        #ffcc00 100%
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
@@ -108,6 +108,8 @@
     opacity: 0; 
     transition: opacity 0.3s ease;
 }
+
+/* 悬停或点击标题时显示流光 */
 .site-card:hover::before,
 .site-card.show-desc::before {
     opacity: 1;
@@ -117,6 +119,21 @@
     100% {
         --beam-angle: 360deg;
     }
+}
+
+/* ====== 暗黑模式下的流光微调（更柔和沉稳） ====== */
+.dark-mode .site-card:hover {
+    box-shadow: 0 0 15px rgba(255, 122, 0, 0.1), 0 10px 24px -4px rgba(0,0,0,0.2); 
+}
+.dark-mode .site-card::before {
+    background: conic-gradient(
+        from var(--beam-angle),
+        transparent 0%,
+        transparent 60%,
+        rgba(67, 97, 238, 0.1) 75%,
+        #cc5c00 90%,
+        #ffaa00 100%
+    );
 }
 
 /* ====== 卡片内部元素 ====== */
@@ -201,10 +218,10 @@
     top: 50%; 
     left: 50%; 
     transform: translate(-50%, -50%); 
-    width: calc(100% - 12px); /* 宽度微微留点边距，不贴边 */
+    width: calc(100% - 12px);
     background: rgba(20, 20, 30, 0.95); 
     color: #fff; 
-    padding: 2px 4px; /* 内边距极简 */
+    padding: 2px 4px; 
     border-radius: 4px; 
     box-sizing: border-box; 
     opacity: 0; 
@@ -235,7 +252,7 @@
 @media (prefers-reduced-motion: reduce) {
     .site-card::before {
         animation: none !important;
-        background: var(--primary-color) !important;
+        background: #ff7a00 !important;
         opacity: 0;
     }
     .site-card:hover::before,
