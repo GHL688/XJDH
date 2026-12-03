@@ -1,4 +1,3 @@
-/* navigation.js - 异步分页加载 + 精简渲染 */
 class OptimizedNavigation {
     constructor() {
         if (window.Starlink && window.Starlink.navigation) return window.Starlink.navigation;
@@ -121,10 +120,12 @@ class OptimizedNavigation {
                         ${imgSrc ? `<img src="${imgSrc}" class="site-logo" loading="lazy">` : ''}
                         <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
                     </div>
-                    <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
+                    <div class="card-top-bar">
+                        <span class="view-count ${viewsClass}">${formattedViews}</span>
+                        <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
+                    </div>
                     <div class="card-info">
                         <span class="site-title">${this._escapeHtml(site.title)}</span>
-                        <span class="view-count ${viewsClass}">${formattedViews}</span>
                     </div>
                     <div class="card-desc">
                         <div class="card-desc-inner">${this._escapeHtml(desc)}</div>
@@ -296,10 +297,12 @@ class OptimizedNavigation {
                         ${imgSrc ? `<img src="${imgSrc}" class="site-logo" loading="lazy">` : ''}
                         <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
                     </div>
-                    <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
+                    <div class="card-top-bar">
+                        <span class="view-count ${viewsClass}">${formattedViews}</span>
+                        <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
+                    </div>
                     <div class="card-info">
                         <span class="site-title">${this._escapeHtml(site.title)}</span>
-                        <span class="view-count ${viewsClass}">${formattedViews}</span>
                     </div>
                     <div class="card-desc">
                         <div class="card-desc-inner">${this._escapeHtml(desc)}</div>
