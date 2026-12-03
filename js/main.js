@@ -13,6 +13,7 @@ class App {
         this._isDestroyed = false;
 
         this._errorOverlayShown = false;
+        this.interceptToast();
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => { this.init(); });
@@ -21,10 +22,39 @@ class App {
         }
     }
 
+    interceptToast() {
+        // 等 window.toast 加载后重写
+        let toastCheckCount = 0;
+        const checkToast = setInterval(() => {
+            if (window.toast && window.toast.show && !window.toast._intercepted) {
+                const originalShow = window.toast.show;
+                window.toast.show = function(message, type, duration) {
+                    const msg = String(message);
+                    // 拦截包含这些字眼的高频异常，不提示用户
+                    if (
+                        msg.includes('未知错误') || 
+                        msg.includes('请稍后重试') || 
+                        msg.includes('网络错误') || 
+                        msg.includes('请求超时') ||
+                        msg.includes('Load failed') ||
+                        msg.includes('Failed to fetch')
+                    ) {
+                        console.warn('[静默拦截] 已阻止弹出异常提示:', msg);
+                        return; // 直接结束，不弹窗
+                    }
+                    return originalShow.call(this, message, type, duration);
+                };
+                window.toast._intercepted = true;
+                clearInterval(checkToast);
+            }
+            toastCheckCount++;
+            if (toastCheckCount > 30) clearInterval(checkToast); // 防止死循环
+        }, 100);
+    }
+
     setupGlobalErrorHandling() {
         if (this._cleanupErrorHandler) return;
         
-        // 新增：拦截全局的 Promise 未捕获异常，如果是网络请求/资源加载报错，不弹窗
         window.addEventListener('unhandledrejection', (event) => {
             const msg = event.reason?.message || String(event.reason);
             if (
@@ -35,7 +65,7 @@ class App {
                 msg.includes('timeout') ||
                 msg.includes('未知错误')
             ) {
-                event.preventDefault(); // 阻止控制台报红及全局弹窗
+                event.preventDefault();
                 console.warn('[静默拦截] 外部接口请求异常:', msg);
             }
         });
