@@ -16,9 +16,7 @@
     padding: 12px;
     box-sizing: border-box;
 }
-
 .weather-modal-card.active { opacity: 1; visibility: visible; }
-
 .weather-modal-content {
     max-width: 340px;
     width: 100%;
@@ -34,9 +32,7 @@
     overflow: hidden;
     max-height: calc(100vh - 24px);
 }
-
 .weather-modal-card.active .weather-modal-content { transform: scale(1); opacity: 1; }
-
 .weather-header {
     padding: 10px 12px;
     background: var(--bg-secondary);
@@ -46,37 +42,30 @@
     align-items: center;
     flex-shrink: 0;
 }
-
 .weather-title-container { flex: 1; min-width: 0; }
 .weather-title { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--text-primary); }
 .weather-header-actions { display: flex; gap: 4px; }
-
 .weather-icon-btn {
     background: none; border: none; color: var(--text-secondary); cursor: pointer;
     padding: 4px; border-radius: 50%; transition: all .2s ease;
     width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 12px;
 }
-
 .weather-icon-btn:hover { background: var(--bg-card); color: var(--primary-color); }
-
 .weather-body { overflow-y: auto; flex: 1; padding: 0; scrollbar-width: none; }
 .weather-body::-webkit-scrollbar { display: none; }
 
 .loading-state { padding: 30px 16px; text-align: center; }
 .loading-state p { font-size: 12px; color: var(--text-secondary); margin-top: 10px; }
-
 .error-state { padding: 30px 16px; text-align: center; }
 .error-icon { font-size: 28px; color: var(--error-color); margin-bottom: 10px; }
 .error-state p { font-size: 13px; color: var(--text-primary); margin-bottom: 6px; }
 .error-sub-text { font-size: 11px; color: var(--text-secondary); margin-bottom: 12px; }
 .error-actions { display: flex; gap: 8px; justify-content: center; }
-
 .weather-action-btn { padding: 6px 12px; font-size: 12px; border: none; border-radius: 16px; cursor: pointer; background: var(--bg-secondary); color: var(--text-primary); }
 .weather-action-btn:hover { opacity: 0.8; }
 
 .weather-location { font-size: 11px; color: var(--text-secondary); text-align: center; margin: 10px 0 4px; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; }
 .weather-update-time { font-size: 9px; margin-left: 2px; }
-
 .weather-card-container { display: flex; flex-wrap: nowrap; gap: 8px; padding: 0 12px; margin-bottom: 6px; }
 .weather-card-left { flex: 1; display: flex; align-items: center; justify-content: center; }
 .weather-card-left img { width: 100%; max-height: 60px; object-fit: contain; }
