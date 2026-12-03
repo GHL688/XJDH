@@ -11,10 +11,24 @@ class PluginManager {
     async proxyFetch(originalUrl) {
         const apiBase = Utils.getApiBase();
         const proxyUrl = `${apiBase}/music-proxy?url=${encodeURIComponent(originalUrl)}`;
-        const response = await fetch(proxyUrl);
-        if (!response.ok) throw new Error(`代理请求失败: ${response.status}`);
-        const contentType = response.headers.get('content-type') || '';
-        return contentType.includes('application/json') ? await response.json() : await response.text();
+        
+        // 增加超时机制，防止网络卡死等待
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+        try {
+            const response = await fetch(proxyUrl, { signal: controller.signal });
+            clearTimeout(timeoutId);
+            if (!response.ok) throw new Error(`代理请求失败: ${response.status}`);
+            const contentType = response.headers.get('content-type') || '';
+            return contentType.includes('application/json') ? await response.json() : await response.text();
+        } catch (error) {
+            clearTimeout(timeoutId);
+            if (error.name === 'AbortError') {
+                throw new Error('请求超时 (8s)');
+            }
+            throw error;
+        }
     }
 
     async _fetchFromMeting(server, type, id) {
@@ -34,7 +48,6 @@ class PluginManager {
                     throw new Error('上游返回数据格式错误（非数组）');
                 }
                 
-                // ===== 修复：只有歌单才认为空数组是异常。搜索返回空数组是正常现象（没搜到） =====
                 if (type !== 'search' && data.length === 0) {
                     throw new Error('上游返回空数组（可能被限流或暂时无数据）');
                 }
@@ -62,13 +75,23 @@ class PluginManager {
     }
 
     _formatSong(song, source) {
+        // 修复网易云 HTTP 混合内容问题
+        let finalSrc = song.url;
+        if (finalSrc && finalSrc.startsWith('http://')) {
+            finalSrc = finalSrc.replace('http://', 'https://');
+        }
+        let finalLrc = song.lrc;
+        if (finalLrc && finalLrc.startsWith('http://')) {
+            finalLrc = finalLrc.replace('http://', 'https://');
+        }
+
         return {
             id: song.id,
             title: song.title,
             artist: song.author,
-            src: song.url,
+            src: finalSrc,
             cover: song.pic,
-            lrc: song.lrc,
+            lrc: finalLrc,
             isOnline: true,
             source: source
         };
