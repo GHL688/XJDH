@@ -45,14 +45,16 @@
     min-width: 0;
     width: 100%;
 }
+
+/* ====== 主节日：改为 inline-flex，紧贴文字 ====== */
 .primary-holiday {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px; /* 图标、名称、标签之间的间距 */
     font-size: 1.5rem;
     min-width: 0;
+    max-width: 100%;
     flex-wrap: nowrap;
-    width: 100%;
 }
 .primary-holiday .holiday-icon {
     font-size: 1em;
@@ -65,7 +67,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-    flex: 1 1 auto;
+    flex: 0 1 auto; /* 核心：宽度根据文字内容自适应 */
 }
 .primary-holiday .holiday-countdown {
     background: rgba(67, 97, 238, 0.15);
@@ -81,6 +83,8 @@
 .primary-holiday .holiday-countdown.active-countdown {
     background: var(--success-color);
 }
+
+/* ====== 次要节日：同样保持贴合属性 ====== */
 .secondary-holidays-list {
     display: flex;
     flex-wrap: wrap;
@@ -90,6 +94,7 @@
 .secondary-holiday-item {
     display: inline-flex;
     align-items: center;
+    gap: 4px; /* 如果有天数，也和名称贴紧 */
     background: rgba(67, 97, 238, 0.08);
     padding: 4px 10px;
     border-radius: 20px;
@@ -102,15 +107,15 @@
 /* ========== datetime 布局容器（整体放大） ========== */
 .datetime {
     background: var(--bg-card);
-    padding: 16px 20px;         /* 大幅增加内边距：上/下 16px，左/右 20px */
+    padding: 16px 20px;
     border-radius: 8px;
     corner-shape: squircle;
     border: 1px solid var(--border-color);
     box-shadow: 0 2px 4px rgba(0, 0, 0, .05);
     display: flex;
     flex-direction: column;
-    gap: 8px;                   /* 增加时间和日期之间的间距 */
-    min-width: 160px;           /* 加宽卡片最小宽度 */
+    gap: 8px;
+    min-width: 160px;
     flex-shrink: 0;
 }
 .datetime-row {
@@ -146,8 +151,8 @@
     flex-shrink: 0;
 }
 #currentTime {
-    font-size: 1.4rem;          /* 时间字号加大到 1.4rem */
-    font-weight: 700;           /* 加粗 */
+    font-size: 1.4rem;
+    font-weight: 700;
     color: var(--primary-color);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -155,7 +160,7 @@
     text-align: right;
 }
 #currentDate {
-    font-size: 0.9rem;          /* 日期字号加大到 0.9rem */
+    font-size: 0.9rem;
     color: var(--text-secondary);
     display: flex;
     align-items: center;
@@ -250,7 +255,7 @@
     pointer-events: none;
 }
 
-/* ========== 响应式（同比例放大移动端字号） ========== */
+/* ========== 响应式 ========== */
 @media (max-width: 768px) {
     .greeting-main-card {
         padding: 10px;
@@ -266,15 +271,15 @@
         font-size: 1.2rem;
     }
     .datetime {
-        padding: 10px 14px;     /* 移动端内边距也相应增加 */
+        padding: 10px 14px;
         gap: 6px;
         min-width: 135px;
     }
     #currentTime {
-        font-size: 1.15rem;     /* 移动端时间放大 */
+        font-size: 1.15rem;
     }
     #currentDate {
-        font-size: 0.8rem;      /* 移动端日期放大 */
+        font-size: 0.8rem;
     }
     .expand-holiday-btn {
         font-size: 9px;
@@ -306,15 +311,15 @@
         font-size: 1.1rem;
     }
     .datetime {
-        padding: 8px 10px;      /* 极小屏幕的内边距 */
+        padding: 8px 10px;
         gap: 5px;
         min-width: 120px;
     }
     #currentTime {
-        font-size: 1.05rem;     /* 小屏时间字号 */
+        font-size: 1.05rem;
     }
     #currentDate {
-        font-size: 0.75rem;     /* 小屏日期字号 */
+        font-size: 0.75rem;
     }
     .expand-holiday-btn {
         font-size: 8px;
