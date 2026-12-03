@@ -47,14 +47,19 @@ body {
     display: flex; flex-direction: column; 
     min-height: 100vh;
     min-height: 100dvh;
-    -webkit-text-size-adjust: 100%; /* 防止 iOS 横屏时字体突然变大 */
+    -webkit-text-size-adjust: 100%;
 }
 
-/* ====== 1. 美化全局滚动条 ====== */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+/* ====== 1. 隐藏全局滚动条 ====== */
+::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+html, body {
+    scrollbar-width: none !important; /* Firefox */
+    -ms-overflow-style: none !important; /* IE/Edge */
+}
 
 /* ====== 2. 弹窗时的背景滚动锁定 ====== */
 body.modal-open { overflow: hidden !important; }
