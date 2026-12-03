@@ -228,17 +228,16 @@
     margin: 0;
 }
 
-/* ====== 简介样式：居中显示，最小内边距 ====== */
+/* ====== 简介样式：居中显示，移除多余内边距 ====== */
 .card-desc { 
     position: absolute; 
     top: 50%; 
-    left: 50%; 
-    transform: translate(-50%, -50%); 
-    width: calc(100% - 12px);
+    left: 0; 
+    width: 100%; /* 占满全宽，去除左右多余留白 */
+    transform: translateY(-50%); /* 仅垂直居中 */
     background: rgba(20, 20, 30, 0.95); 
     color: #fff; 
-    padding: 2px 4px; 
-    border-radius: 4px; 
+    padding: 6px 0; /* 仅保留上下内边距，移除了左右 */
     box-sizing: border-box; 
     opacity: 0; 
     visibility: hidden; 
@@ -250,10 +249,12 @@
 .card-desc-inner { 
     font-size: 10px; 
     line-height: 1.4; 
+    padding: 0 2px; /* 极小左右边距，防止文字切边 */
     display: -webkit-box; 
-    -webkit-line-clamp: 4; 
+    -webkit-line-clamp: 3; /* 超出3行省略 */
     -webkit-box-orient: vertical; 
     overflow: hidden; 
+    text-align: center; /* 居中显示，保证左右完美对称 */
     word-break: break-all;
 }
 
