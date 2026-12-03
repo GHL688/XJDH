@@ -36,7 +36,7 @@
     </script>
 
     <style>
-        /* ====== 引入主站的主题变量 ====== */
+        /* ====== 主题变量 ====== */
         :root {
             --primary-color: #4361ee;
             --secondary-color: #3a0ca3;
@@ -49,39 +49,37 @@
             --bg-secondary: #f8f9fa;
             --bg-card: #ffffff;
             --border-color: #e9ecef;
-            --radius: 4px; /* 缩小圆角 */
+            --radius: 4px;
             --transition: all 0.2s ease;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
         html, body { height: 100%; overflow: hidden; }
         
-        /* ====== 字体与大小全面缩小 ====== */
         body { 
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
             font-size: 12px; line-height: 1.4; color: var(--text-primary); 
             background-color: var(--bg-secondary); 
             display: flex; flex-direction: column; 
-            padding: 10px; /* 全局边距缩小 */
+            padding: 10px; 
         }
 
-        /* ====== 隐藏滚动条 ====== */
+        /* ====== 隐藏全局滚动条 ====== */
         ::-webkit-scrollbar { display: none; width: 0; height: 0; }
         * { -ms-overflow-style: none; scrollbar-width: none; }
 
         .container { flex: 1; display: flex; flex-direction: column; max-width: 1200px; margin: 0 auto; width: 100%; overflow: hidden; }
         
-        /* ====== 需求 1：统计卡片一行显示，文字在下数字在上 ====== */
+        /* ====== 统计卡片：强制一行，字下数上 ====== */
         .stats-cards { display: flex; flex-direction: row; gap: 6px; margin-bottom: 10px; flex-shrink: 0; }
         .stat-card-mini { 
-            flex: 1; /* 均分宽度 */
+            flex: 1; 
             background: var(--bg-card); 
             border-radius: var(--radius); 
             padding: 8px 4px; 
             border: 1px solid var(--border-color); 
             display: flex; 
-            flex-direction: column-reverse; /* 反转让文字在下 */
+            flex-direction: column-reverse; 
             align-items: center; 
             justify-content: center;
             text-align: center;
@@ -106,76 +104,87 @@
         .action-buttons-row { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
         .action-buttons-row button { flex-shrink: 0; min-width: 70px; white-space: nowrap; padding: 6px 10px; font-size: 12px; border-radius: var(--radius); display: inline-flex; align-items: center; justify-content: center; font-weight: 500; }
         
-        .cat-bar { width: 100%; padding: 4px 6px; background: var(--bg-secondary); border-radius: var(--radius); margin-bottom: 8px; display: flex; gap: 6px; align-items: center; overflow-x: auto; flex-wrap: nowrap; flex-shrink: 0; border: 1px solid var(--border-color); }
+        /* ====== 需求 1 & 2：一级分类横向滚动且不显示滚动条 ====== */
+        .cat-bar { 
+            width: 100%; 
+            padding: 4px 6px; 
+            background: var(--bg-secondary); 
+            border-radius: var(--radius); 
+            margin-bottom: 8px; 
+            display: flex; 
+            gap: 6px; 
+            align-items: center; 
+            overflow-x: auto; 
+            flex-wrap: nowrap; 
+            flex-shrink: 0; 
+            border: 1px solid var(--border-color); 
+        }
         
-        /* ====== 需求 2：一级分类滑动/悬停显示修改按钮 ====== */
         .cat-item { 
             position: relative; 
-            overflow: hidden; 
+            flex-shrink: 0; /* 防止被挤压，保持完整显示 */
             border-radius: var(--radius); 
             background: var(--bg-card); 
             cursor: pointer; 
             white-space: nowrap; 
             font-size: 12px; 
             font-weight: 500; 
-            display: flex; 
+            display: inline-flex; 
             align-items: center; 
             border: 1px solid var(--border-color); 
             transition: var(--transition); 
         }
         .cat-item.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
-        .cat-item span { padding: 6px 10px; display: inline-block; transition: transform 0.2s; }
+        .cat-item span { padding: 6px 10px; display: inline-block; }
         .cat-item .rename-text-btn { 
-            position: absolute; 
-            right: 0; top: 0; bottom: 0; 
+            display: none; 
             background: var(--primary-color); 
             color: #fff; 
             border: none; 
+            border-radius: 2px;
             cursor: pointer; 
             font-size: 11px; 
-            padding: 0 12px; 
-            display: flex; align-items: center; justify-content: center;
-            transform: translateX(100%); /* 默认隐藏在右侧 */
-            transition: transform 0.2s ease;
+            padding: 4px 8px; 
+            margin-right: 4px;
         }
-        .cat-item:hover .rename-text-btn,
-        .cat-item.show-actions .rename-text-btn { transform: translateX(0); }
+        .cat-item.active .rename-text-btn { background: #fff; color: var(--primary-color); }
+        /* 点击后出现 */
+        .cat-item.show-edit .rename-text-btn { display: inline-flex; align-items: center; justify-content: center; }
         
         /* ====== 核心布局：左右分栏 ====== */
         .content-layout { display: flex; gap: 8px; flex: 1; min-height: 0; flex-direction: row; }
         .sidebar, .main-content { background: var(--bg-secondary); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-color); }
-        .sidebar { flex: 0 0 220px; /* PC端略窄 */ }
+        .sidebar { flex: 0 0 220px; }
         .main-content { flex: 1; }
         
         .sub-list, .site-list, .feedback-list, .submissions-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
         
-        /* ====== 需求 3：子分类滑动/悬停显示修改按钮 ====== */
+        /* ====== 需求 3：子分类修改按钮点击后显示 ====== */
         .sub-item { 
-            position: relative; 
-            overflow: hidden; 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             background: var(--bg-card); 
             border-radius: var(--radius); 
             border: 1px solid var(--border-color); 
             cursor: pointer;
             transition: var(--transition);
         }
-        .sub-item span { display: block; padding: 8px 10px; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sub-item span { flex: 1; padding: 8px 10px; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .sub-item.active { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
         .sub-item .rename-text-btn { 
-            position: absolute; 
-            right: 0; top: 0; bottom: 0; 
+            display: none; 
             background: var(--primary-color); 
             color: #fff; 
             border: none; 
+            border-radius: 2px;
             cursor: pointer; 
             font-size: 11px; 
-            padding: 0 12px; 
-            display: flex; align-items: center; justify-content: center;
-            transform: translateX(100%); 
-            transition: transform 0.2s ease;
+            padding: 4px 8px; 
+            margin-right: 6px;
         }
-        .sub-item:hover .rename-text-btn,
-        .sub-item.show-actions .rename-text-btn { transform: translateX(0); }
+        .sub-item.active .rename-text-btn { background: #fff; color: #0369a1; }
+        .sub-item.show-edit .rename-text-btn { display: inline-flex; align-items: center; justify-content: center; }
         
         .link-item { background: var(--bg-card); border-radius: var(--radius); padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; border: 1px solid var(--border-color); }
         .link-info { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -199,7 +208,18 @@
         button.sm { padding: 2px 8px; font-size: 10px; }
         button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
         
-        input, select, textarea, .form-input { width: 100%; padding: 6px 10px !important; border: 1px solid var(--border-color); border-radius: var(--radius); font-size: 12px; background: var(--bg-card); color: var(--text-primary); outline: none; font-family: inherit; box-sizing: border-box; transition: border-color 0.2s; }
+        /* ====== 需求 3 & 4：字体缩小且强制自动撑高 ====== */
+        input, select, .form-input { width: 100%; padding: 6px 10px !important; border: 1px solid var(--border-color); border-radius: var(--radius); font-size: 12px; background: var(--bg-card); color: var(--text-primary); outline: none; font-family: inherit; box-sizing: border-box; transition: border-color 0.2s; }
+        textarea {
+            width: 100%; padding: 6px 10px !important; border: 1px solid var(--border-color); border-radius: var(--radius); 
+            font-size: 11px; /* 缩小字体 */
+            background: var(--bg-card); color: var(--text-primary); outline: none; font-family: inherit; box-sizing: border-box; 
+            transition: border-color 0.2s;
+            overflow-y: hidden; /* 隐藏滚动条 */
+            resize: none; /* 禁止手动拖拽，通过 JS 自动撑开 */
+            line-height: 1.5;
+            min-height: 32px;
+        }
         input:focus, select:focus, textarea:focus { border-color: var(--primary-color); }
         
         .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.4); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 99; opacity: 0; visibility: hidden; transition: var(--transition); padding: 16px; }
@@ -225,7 +245,7 @@
         
         .site-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; align-items: stretch; }
         
-        /* ====== 需求 4：移除编辑按钮，点击卡片直接编辑 ====== */
+        /* ====== 站点卡片：点击直接编辑 ====== */
         .site-card-admin { 
             background: var(--bg-card); 
             border-radius: var(--radius); 
@@ -237,7 +257,7 @@
             min-height: 70px; 
             transition: var(--transition); 
             position: relative; 
-            cursor: pointer; /* 鼠标手势 */
+            cursor: pointer;
         }
         .site-card-admin:hover { border-color: var(--primary-color); box-shadow: 0 2px 6px rgba(67,97,238,0.1); transform: translateY(-1px); }
         .site-card-admin-header { display: flex; justify-content: flex-start; align-items: flex-start; }
@@ -245,7 +265,7 @@
         .site-card-admin-title-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 4px 0 0; }
         .site-card-admin-title { font-size: 12px; font-weight: 500; text-align: center; color: var(--text-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
 
-        /* ====== 移动端专项适配：强制左右分栏 ====== */
+        /* ====== 移动端适配 ====== */
         @media (max-width: 768px) {
             body { padding: 6px; }
             .main-card { padding: 8px; }
@@ -253,17 +273,16 @@
             .stat-card-mini .stat-number { font-size: 14px; }
             .stat-card-mini .stat-label { font-size: 9px; }
             
-            /* 保持左右分栏，左侧略窄 */
             .content-layout { flex-direction: row !important; gap: 6px; }
-            .sidebar { flex: 0 0 38%; padding: 6px; } /* 左侧 38% */
+            .sidebar { flex: 0 0 38%; padding: 6px; }
             .main-content { flex: 1; padding: 6px; }
             
             .site-list-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
             .site-card-admin { padding: 6px; min-height: 60px; }
             .site-card-admin-title { font-size: 11px; }
             
-            /* 手机端输入框防放大 */
-            input, textarea, select { font-size: 16px !important; }
+            input, textarea, select { font-size: 16px !important; } /* 移动端输入防放大，忽略之前的缩小 */
+            textarea { font-size: 13px !important; } /* 移动端 textarea 适当大一点 */
             .modal-body { padding: 12px; }
         }
     </style>
@@ -337,8 +356,8 @@
             <div id="announcementTab" class="tab-panel hidden">
                 <div class="announcement-form-container">
                     <div class="form-row"><label>公告标题</label><input type="text" id="annTitle" placeholder="请输入公告标题" maxlength="200"></div>
-                    <div class="form-row"><label>重要内容（醒目提示）</label><textarea id="annImportant" rows="2" placeholder="例如：系统升级通知、重要变更等..." maxlength="500"></textarea></div>
-                    <div class="form-row"><label>详细内容</label><textarea id="annContent" rows="4" placeholder="详细公告内容..." maxlength="10000"></textarea></div>
+                    <div class="form-row"><label>重要内容（醒目提示）</label><textarea id="annImportant" placeholder="例如：系统升级通知、重要变更等..." maxlength="500"></textarea></div>
+                    <div class="form-row"><label>详细内容</label><textarea id="annContent" placeholder="详细公告内容..." maxlength="10000"></textarea></div>
                     <div class="form-row"><label>公告日期</label><input type="date" id="annDate" class="date-input"></div>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px;">
                         <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;"><input type="checkbox" id="annActive" style="width:14px; height:14px; accent-color:var(--primary-color);"><label for="annActive" style="font-size:12px; font-weight:500;">启用公告</label></div>
@@ -354,7 +373,7 @@
                             <label style="font-size:12px;font-weight:600;color:var(--text-primary);">📢 合作公告</label>
                             <button class="primary sm" id="savePartnerIntroBtn" style="padding:4px 12px;font-size:11px;">保存</button>
                         </div>
-                        <textarea id="partnerIntroInput" rows="2" style="width:100%;padding:8px;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:12px;resize:vertical;font-family:inherit;box-sizing:border-box;" maxlength="500"></textarea>
+                        <textarea id="partnerIntroInput" rows="2" style="width:100%;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-family:inherit;box-sizing:border-box;" maxlength="500"></textarea>
                     </div>
 
                     <div style="background:var(--bg-secondary);border-radius:var(--radius);padding:12px;border:1px solid var(--border-color);flex-shrink:0;">
@@ -421,7 +440,14 @@
             function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
             function showToast(msg, type = 'success') { const toast = document.getElementById('toast'); if (!toast) return; toast.textContent = msg; toast.className = `toast ${type} show`; clearTimeout(toast._timeout); toast._timeout = setTimeout(() => toast.classList.remove('show'), 2000); }
             function checkUrl(url) { try { return ['http:', 'https:'].includes(new URL(url).protocol); } catch { return false; } }
-            function autoResizeTextarea(textarea) { if (!textarea) return; textarea.style.height = 'auto'; textarea.style.height = textarea.scrollHeight + 'px'; }
+            
+            // 核心：自动撑高文本域，移除滚动条
+            function autoResizeTextarea(textarea) { 
+                if (!textarea) return; 
+                textarea.style.height = 'auto'; 
+                textarea.style.height = textarea.scrollHeight + 'px'; 
+            }
+            
             function normalizeUrl(url) { if (!url) return ''; try { let normalized = url.toLowerCase().trim(); normalized = normalized.replace(/^https?:\/\//, ''); normalized = normalized.replace(/^www\./, ''); normalized = normalized.replace(/\/$/, ''); return normalized; } catch(e) { return url; } }
             function isUrlExists(url, excludeSiteId = null) { const normalizedNew = normalizeUrl(url); return sites.some(site => { if (excludeSiteId !== null && site.id === excludeSiteId) return false; const normalizedExisting = normalizeUrl(site.url); return normalizedExisting === normalizedNew; }); }
 
@@ -762,8 +788,6 @@
                         const date = currentAnnouncement.date ? currentAnnouncement.date : (currentAnnouncement.created_at ? new Date(currentAnnouncement.created_at).toISOString().slice(0,10) : '');
                         document.getElementById('annDate').value = date;
                         document.getElementById('annActive').checked = currentAnnouncement.is_active === 1;
-                        const contentTextarea = document.getElementById('annContent');
-                        if (contentTextarea) autoResizeTextarea(contentTextarea);
                     } else {
                         currentAnnouncement = null;
                         document.getElementById('annTitle').value = '';
@@ -772,6 +796,17 @@
                         document.getElementById('annDate').value = new Date().toISOString().slice(0,10);
                         document.getElementById('annActive').checked = true;
                     }
+                    
+                    // 自动撑高所有公告文本框
+                    setTimeout(() => {
+                        ['annTitle', 'annImportant', 'annContent'].forEach(id => {
+                            const el = document.getElementById(id);
+                            if (el) {
+                                autoResizeTextarea(el);
+                                el.oninput = function() { autoResizeTextarea(this); };
+                            }
+                        });
+                    }, 50);
                 } catch (e) {
                     showToast('加载公告失败: ' + (e.message || '请检查网络'), 'error');
                 }
@@ -806,8 +841,12 @@
                 document.getElementById('annContent').value = '';
                 document.getElementById('annDate').value = new Date().toISOString().slice(0,10);
                 document.getElementById('annActive').checked = true;
-                const contentTextarea = document.getElementById('annContent');
-                if (contentTextarea) autoResizeTextarea(contentTextarea);
+                setTimeout(() => {
+                    ['annTitle', 'annImportant', 'annContent'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) autoResizeTextarea(el);
+                    });
+                }, 10);
             }
 
             async function getNextSortValue(type, parentId = null) {
@@ -959,7 +998,7 @@
                     `<div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">标题</label><input id="mTitle" class="form-input" value="${escapeHtml(site.title)}"></div>
                      <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">网址</label><div style="display:flex; gap:6px;"><input id="mUrl" class="form-input" value="${escapeHtml(site.url)}" style="flex:1;"><button type="button" id="fetchInfoBtn" class="fetch-info-btn" style="padding:4px 8px;font-size:11px;">获取信息</button></div></div>
                      <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">图标</label><input id="mIcon" class="form-input" value="${escapeHtml(site.icon||'fas fa-link')}"></div>
-                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" rows="2" class="form-input">${escapeHtml(site.description||'')}</textarea></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" class="form-input">${escapeHtml(site.description||'')}</textarea></div>
                      <div class="form-row"><label style="font-size:11px;">排序值</label><input type="number" id="mSort" class="form-input" value="${site.display_order}" step="1"></div>`,
                     async () => {
                         const title = document.getElementById('mTitle').value.trim();
@@ -1046,7 +1085,7 @@
                     `<div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">标题</label><input id="mTitle" class="form-input"></div>
                      <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">网址</label><div style="display:flex; gap:6px;"><input id="mUrl" class="form-input" style="flex:1;"><button type="button" id="fetchInfoBtn" class="fetch-info-btn" style="padding:4px 8px;font-size:11px;">获取信息</button></div></div>
                      <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">图标</label><input id="mIcon" class="form-input" value="fas fa-link"></div>
-                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" rows="2" class="form-input"></textarea></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" class="form-input"></textarea></div>
                      <div class="form-row"><label style="font-size:11px;">排序值（数字越小越靠前）</label><input type="number" id="mSort" class="form-input" value="${nextOrder}" step="1"></div>`,
                     async () => {
                         const title = document.getElementById('mTitle').value.trim();
@@ -1143,7 +1182,7 @@
                 openModal('更换链接',
                     `<div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">标题</label><input id="mTitle" class="form-input" value="${escapeHtml(site.title)}"></div>
                      <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">网址</label><input id="mUrl" class="form-input" value="${escapeHtml(site.url)}"></div>
-                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" rows="2" class="form-input">${escapeHtml(site.description||'')}</textarea></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" class="form-input">${escapeHtml(site.description||'')}</textarea></div>
                      <div class="form-row"><label style="font-size:11px;">图标</label><input id="mIcon" class="form-input" value="${escapeHtml(site.icon||'fas fa-link')}"></div>`,
                     async () => {
                         const newTitle = document.getElementById('mTitle').value.trim();
@@ -1397,7 +1436,7 @@
                     <form id="submissionEditForm">
                         <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">标题</label><input type="text" id="editTitle" value="${escapeHtml(item.title)}" class="form-input"></div>
                         <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">网址</label><input type="text" id="editUrl" value="${escapeHtml(item.url)}" class="form-input"></div>
-                        <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">描述</label><textarea id="editDesc" rows="2" class="form-input">${escapeHtml(item.description || '')}</textarea></div>
+                        <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">描述</label><textarea id="editDesc" class="form-input">${escapeHtml(item.description || '')}</textarea></div>
                         <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">图标</label><input type="text" id="editIcon" value="${escapeHtml(item.icon || '')}" class="form-input"></div>
                         <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">联系方式</label><input type="text" id="editContact" value="${escapeHtml(item.contact || '')}" class="form-input"></div>
                         <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">目标子分类</label>
@@ -1450,6 +1489,14 @@
                 }
 
                 if (defaultSubId) updateOrderValue(defaultSubId);
+
+                setTimeout(() => {
+                    const descEl = document.getElementById('editDesc');
+                    if (descEl) {
+                        autoResizeTextarea(descEl);
+                        descEl.oninput = function() { autoResizeTextarea(this); };
+                    }
+                }, 50);
 
                 document.getElementById('editSaveBtn').onclick = async function() {
                     const title = document.getElementById('editTitle').value.trim();
@@ -1717,6 +1764,15 @@
                     const data = await apiFetch('/admin/partner-settings');
                     partnerIntroText = data.intro || '';
                     document.getElementById('partnerIntroInput').value = partnerIntroText;
+                    
+                    // 自动撑高合作伙伴公告文本域
+                    const introEl = document.getElementById('partnerIntroInput');
+                    if (introEl) {
+                        setTimeout(() => {
+                            autoResizeTextarea(introEl);
+                            introEl.oninput = function() { autoResizeTextarea(this); };
+                        }, 10);
+                    }
                 } catch (e) {}
             }
 
@@ -1825,67 +1881,53 @@
             }
 
             function setupEventDelegation() {
+                // 点击分类/子分类切换修改按钮显示
                 document.getElementById('catBar').addEventListener('click', e => {
-                    const btn = e.target.closest('[data-action]');
-                    if (btn && btn.dataset.action === 'modifyCat') {
+                    const btn = e.target.closest('[data-action="modifyCat"]');
+                    if (btn) {
                         e.stopPropagation();
                         handleModifyCategory(parseInt(btn.dataset.id), btn.dataset.name);
                         return;
                     }
-                    // 点击其他地方收回按钮
-                    document.querySelectorAll('.show-actions').forEach(el => el.classList.remove('show-actions'));
                     const item = e.target.closest('.cat-item');
-                    if (item) selectCat(parseInt(item.dataset.cid));
+                    if (item) {
+                        e.stopPropagation(); // 阻止冒泡，防止刚显示又被全局点击隐藏
+                        
+                        document.querySelectorAll('.show-edit').forEach(el => {
+                            if (el !== item) el.classList.remove('show-edit');
+                        });
+                        item.classList.add('show-edit');
+                        
+                        selectCat(parseInt(item.dataset.cid));
+                    }
                 });
 
                 document.getElementById('subList').addEventListener('click', e => {
-                    const btn = e.target.closest('[data-action]');
-                    if (btn && btn.dataset.action === 'modifySub') {
+                    const btn = e.target.closest('[data-action="modifySub"]');
+                    if (btn) {
                         e.stopPropagation();
                         handleModifySub(parseInt(btn.dataset.id), btn.dataset.name);
                         return;
                     }
-                    document.querySelectorAll('.show-actions').forEach(el => el.classList.remove('show-actions'));
                     const item = e.target.closest('.sub-item');
-                    if (item) selectSub(parseInt(item.dataset.sid));
-                });
-
-                // 监听全局点击，收回滑出的按钮
-                document.addEventListener('click', e => {
-                    if (!e.target.closest('.cat-item') && !e.target.closest('.sub-item')) {
-                        document.querySelectorAll('.show-actions').forEach(el => el.classList.remove('show-actions'));
+                    if (item) {
+                        e.stopPropagation();
+                        
+                        document.querySelectorAll('.show-edit').forEach(el => {
+                            if (el !== item) el.classList.remove('show-edit');
+                        });
+                        item.classList.add('show-edit');
+                        
+                        selectSub(parseInt(item.dataset.sid));
                     }
                 });
 
-                // 添加触摸滑动支持 (向左滑动显示操作)
-                function bindTouchSlide(container) {
-                    let startX = 0;
-                    let startY = 0;
-                    container.addEventListener('touchstart', e => {
-                        if (e.target.closest('.rename-text-btn')) return;
-                        startX = e.touches[0].clientX;
-                        startY = e.touches[0].clientY;
-                    }, { passive: true });
-                    container.addEventListener('touchmove', e => {
-                        const deltaX = e.touches[0].clientX - startX;
-                        const deltaY = e.touches[0].clientY - startY;
-                        // 判断是横向滑动且向左滑
-                        if (Math.abs(deltaX) > Math.abs(deltaY) && deltaX < -30) {
-                            const item = e.target.closest('.cat-item, .sub-item');
-                            if (item) {
-                                document.querySelectorAll('.show-actions').forEach(el => {
-                                    if (el !== item) el.classList.remove('show-actions');
-                                });
-                                item.classList.add('show-actions');
-                            }
-                        } else if (deltaX > 30) {
-                            const item = e.target.closest('.cat-item, .sub-item');
-                            if (item) item.classList.remove('show-actions');
-                        }
-                    }, { passive: true });
-                }
-                bindTouchSlide(document.getElementById('catBar'));
-                bindTouchSlide(document.getElementById('subList'));
+                // 点击其他区域时隐藏所有修改按钮
+                document.addEventListener('click', e => {
+                    if (!e.target.closest('.cat-item') && !e.target.closest('.sub-item')) {
+                        document.querySelectorAll('.show-edit').forEach(el => el.classList.remove('show-edit'));
+                    }
+                });
 
                 document.querySelectorAll('.tab-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
