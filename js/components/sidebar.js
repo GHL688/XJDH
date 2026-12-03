@@ -1,4 +1,4 @@
-/* sidebar.js - 侧边栏底部福利替换为投稿 + 修复投稿按钮依赖 + QQ号持久化 + 模态框复用 + 壁纸缓存 */
+/* sidebar.js */
 (function() {
     const CATEGORIES_DATA = [
         { name: '常用工具', icon: 'fas fa-tools', expanded: true, items: [
@@ -47,7 +47,7 @@
         constructor() {
             if (window.Starlink && window.Starlink.sidebar) return window.Starlink.sidebar;
             this.sidebarEl = document.getElementById('sidebar');
-            this.overlayEl = document.getElementById('sidebarOverlay'); // 获取遮罩
+            this.overlayEl = document.getElementById('sidebarOverlay');
             this.isOpen = false;
             this.categories = JSON.parse(JSON.stringify(CATEGORIES_DATA));
             this.userConfig = null;
@@ -189,7 +189,6 @@
                 }
             });
 
-            // 绑定遮罩点击事件
             if (this.overlayEl) {
                 this.overlayEl.addEventListener('click', () => {
                     this.hide();
@@ -275,12 +274,8 @@
                             submitModal.classList.add('active');
                             if (window.Starlink && window.Starlink.app) {
                                 window.Starlink.app.registerModal({
-                                    hide: function() {
-                                        submitModal.classList.remove('active');
-                                    },
-                                    isVisible: function() {
-                                        return submitModal.classList.contains('active');
-                                    }
+                                    hide: function() { submitModal.classList.remove('active'); },
+                                    isVisible: function() { return submitModal.classList.contains('active'); }
                                 });
                             }
                         }
@@ -358,10 +353,7 @@
                         wallpaperDiv.style.backgroundImage = `url(${data.url})`;
                         wallpaperDiv.style.backgroundSize = 'cover';
                         wallpaperDiv.style.backgroundPosition = 'center';
-                        localStorage.setItem(cacheKey, JSON.stringify({
-                            url: data.url,
-                            timestamp: Date.now()
-                        }));
+                        localStorage.setItem(cacheKey, JSON.stringify({ url: data.url, timestamp: Date.now() }));
                     }
                 }
             } catch (e) {
@@ -449,9 +441,7 @@
             this._profileModal = modal;
 
             modal.addEventListener('click', (e) => {
-                if (e.target === modal) {
-                    this._closeProfileModal();
-                }
+                if (e.target === modal) this._closeProfileModal();
             });
 
             const qqInput = document.getElementById('profileQQ');
@@ -515,9 +505,7 @@
             });
 
             this._profileEscHandler = (e) => {
-                if (e.key === 'Escape') {
-                    this._closeProfileModal();
-                }
+                if (e.key === 'Escape') this._closeProfileModal();
             };
             document.addEventListener('keydown', this._profileEscHandler);
         }
@@ -537,12 +525,8 @@
             const wallpaperSection = document.querySelector('.wallpaper-section');
             if (!wallpaperSection || !this.sidebarEl) return;
             const topPos = wallpaperSection.offsetTop;
-            let extraOffset = 0;
-            const screenWidth = window.innerWidth;
-            if (screenWidth >= 1200) extraOffset = 24;
-            else if (screenWidth >= 992) extraOffset = 20;
-            else if (screenWidth >= 768) extraOffset = 16;
-            else extraOffset = 16;
+            // 稍微把间距缩小到 12px，比原来的 16-24 高一点点，又不会太高
+            let extraOffset = 12; 
             this.sidebarEl.style.top = `${topPos + extraOffset}px`;
         }
 
@@ -602,7 +586,6 @@
             this.isOpen = true;
             this.sidebarEl.classList.add('active');
             
-            // 显示遮罩层
             if (this.overlayEl) {
                 this.overlayEl.classList.add('active');
             }
@@ -617,12 +600,10 @@
             this.isOpen = false;
             this.sidebarEl.classList.remove('active');
             
-            // 隐藏遮罩层
             if (this.overlayEl) {
                 this.overlayEl.classList.remove('active');
             }
 
-            // 解除模态框注册，恢复页面滚动
             if (window.Starlink?.app && typeof window.Starlink.app.unregisterModal === 'function') {
                 window.Starlink.app.unregisterModal(this);
             }
