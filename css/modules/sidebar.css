@@ -19,7 +19,7 @@
 .sidebar {
     position: fixed;
     left: var(--container-padding-xs);
-    bottom: 15px; /* 微调底部高度 */
+    bottom: 24px; /* 底部往上缩 */
     width: var(--sidebar-width);
     background: var(--bg-card);
     border-radius: 10px;
