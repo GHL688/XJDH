@@ -1,3 +1,4 @@
+/* 触屏设备优化 */
 @media (hover: none) and (pointer: coarse) {
     .nav-btn, .floating-btn, .footer-btn, .level1-btn, .level2-btn,
     .site-card, .minimal-tag, .category-item, .song-item, .search-download-btn {
@@ -8,22 +9,55 @@
     .minimal-tag:active { transform: scale(0.97); }
 }
 
+/* 减少动态效果（适配系统无障碍设置） */
 @media (prefers-reduced-motion: reduce) {
-    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-    .carousel-track, .progress, .progress-handle, .toast-item { transition: none !important; }
-    .album-cover.playing img { animation: none !important; }
-    .fish-effect { animation: none !important; }
+    * { 
+        animation-duration: 0.01ms !important; 
+        transition-duration: 0.01ms !important; 
+        scroll-behavior: auto !important; 
+    }
+    .carousel-track, .progress, .progress-handle, .toast-item { 
+        transition: none !important; 
+    }
+    .album-cover.playing img { 
+        animation: none !important; 
+    }
+    .fish-effect { 
+        animation: none !important; 
+    }
 }
 
+/* 打印样式 */
 @media print {
     .navbar, .sidebar, .floating-buttons, .music-player,
-    .feedback-modal, .search-modal, .engine-tooltip, .footer {
+    .feedback-modal, .search-modal, .engine-tooltip, .footer, 
+    .wallpaper-section, .greeting-section {
         display: none !important;
     }
-    body { background: white; color: black; font-size: 12pt; }
-    .main-content { margin: 0; padding: 0; }
-    .container { width: 100%; max-width: none; padding: 0; }
-    .site-card { break-inside: avoid; page-break-inside: avoid; }
-    a { text-decoration: none; color: black; }
-    a[href]:after { content: " (" attr(href) ")"; font-size: 10pt; }
+    body { 
+        background: white; 
+        color: black; 
+        font-size: 12pt; 
+    }
+    .main-content { 
+        margin: 0; 
+        padding: 0; 
+    }
+    .container { 
+        width: 100%; 
+        max-width: none; 
+        padding: 0; 
+    }
+    .site-card { 
+        break-inside: avoid; 
+        page-break-inside: avoid; 
+    }
+    a { 
+        text-decoration: none; 
+        color: black; 
+    }
+    a[href]:after { 
+        content: " (" attr(href) ")"; 
+        font-size: 10pt; 
+    }
 }
