@@ -1,4 +1,4 @@
-.wallpaper-section { width: 100%; padding-top: 0; margin-top: var(--section-gap); }
+.wallpaper-section { width: 100%; }
 
 .wallpaper-container {
     position: relative; width: 100%;
