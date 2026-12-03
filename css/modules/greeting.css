@@ -23,7 +23,7 @@
     gap: 8px;
 }
 .greeting-text h1 {
-    font-size: 1.5rem; /* 已移除 !important */
+    font-size: 1.5rem;
     font-weight: 700;
     color: var(--text-primary);
     margin: 0;
@@ -45,14 +45,16 @@
     min-width: 0;
     width: 100%;
 }
+
+/* ====== 修复：改为 inline-flex，让标签紧随文字 ====== */
 .primary-holiday {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     font-size: 1.5rem;
     min-width: 0;
+    max-width: 100%;
     flex-wrap: nowrap;
-    width: 100%;
 }
 .primary-holiday .holiday-icon {
     font-size: 1em;
@@ -65,7 +67,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-    flex: 1 1 auto;
+    flex: 0 1 auto; /* 根据文字宽度自适应 */
 }
 .primary-holiday .holiday-countdown {
     background: rgba(67, 97, 238, 0.15);
@@ -73,7 +75,7 @@
     border-radius: 20px;
     font-size: .7em;
     font-weight: 500;
-    color: #fff;
+    color: #fff !important;
     display: inline-block;
     white-space: nowrap;
     flex-shrink: 0;
@@ -90,6 +92,7 @@
 .secondary-holiday-item {
     display: inline-flex;
     align-items: center;
+    gap: 4px;
     background: rgba(67, 97, 238, 0.08);
     padding: 4px 10px;
     border-radius: 20px;
@@ -99,7 +102,7 @@
     flex-shrink: 0;
 }
 
-/* ========== datetime 布局容器（整体放大） ========== */
+/* ========== datetime 布局容器（保持放大效果） ========== */
 .datetime {
     background: var(--bg-card);
     padding: 16px 20px;
