@@ -42,9 +42,7 @@ class AboutModule {
             alipay: './assets/images/zfb.png'
         };
         
-        // ===== 修复：保存 bound 函数，防止内存泄漏 =====
         this._boundKeydown = this.handleKeydown.bind(this);
-        
         this.injectGithubButtonStyle();
         
         if (window.Starlink) window.Starlink.about = this;
@@ -172,7 +170,6 @@ class AboutModule {
         this.modalElement.addEventListener('click', (e) => {
             if (e.target === this.modalElement) this.hide();
         });
-        // ===== 修复：使用保存的引用，防止内存泄漏 =====
         document.addEventListener('keydown', this._boundKeydown);
         this.bindButtonEvents();
         this.preloadImages();
@@ -247,7 +244,7 @@ class AboutModule {
             z-index: 10002;
             opacity: 0;
             transition: opacity 0.3s ease;
-            padding: 16px;
+            padding: 12px; /* 修改点：与主页保持一致的 12px 边距 */
             box-sizing: border-box;
             pointer-events: auto;
         `;
@@ -448,65 +445,23 @@ class AboutModule {
                 }
             }
             @media (prefers-color-scheme: dark) {
-                .donate-card-wrapper {
-                    background: #2d2d2d;
-                    border-color: #404040;
-                }
-                .supporters-wrapper {
-                    background: #2d2d2d;
-                    border-color: #404040;
-                }
-                .supporter-name {
-                    background: #2d2d2d;
-                    border-color: #404040;
-                    color: #e0e0e0;
-                    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-                }
-                .supporters-title {
-                    color: #f0f0f0;
-                }
-                .supporters-thanks {
-                    color: #aaa;
-                }
-                .help-inner .help-title {
-                    color: #f0f0f0;
-                }
-                .help-inner .help-steps {
-                    color: #ccc;
-                }
-                .donate-method-btn-left {
-                    background: #2d2d2d;
-                }
+                .donate-card-wrapper { background: #2d2d2d; border-color: #404040; }
+                .supporters-wrapper { background: #2d2d2d; border-color: #404040; }
+                .supporter-name { background: #2d2d2d; border-color: #404040; color: #e0e0e0; box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+                .supporters-title { color: #f0f0f0; }
+                .supporters-thanks { color: #aaa; }
+                .help-inner .help-title { color: #f0f0f0; }
+                .help-inner .help-steps { color: #ccc; }
+                .donate-method-btn-left { background: #2d2d2d; }
             }
-            .dark-mode .donate-card-wrapper {
-                background: #2d2d2d;
-                border-color: #404040;
-            }
-            .dark-mode .supporters-wrapper {
-                background: #2d2d2d;
-                border-color: #404040;
-            }
-            .dark-mode .supporter-name {
-                background: #2d2d2d;
-                border-color: #404040;
-                color: #e0e0e0;
-                box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-            }
-            .dark-mode .supporters-title {
-                color: #f0f0f0;
-            }
-            .dark-mode .supporters-thanks {
-                color: #aaa;
-            }
-            .dark-mode .help-inner .help-title {
-                color: #f0f0f0;
-            }
-            .dark-mode .help-inner .help-steps {
-                color: #ccc;
-            }
-            .dark-mode .donate-method-btn-left {
-                background: #2d2d2d;
-            }
+            .dark-mode .donate-card-wrapper { background: #2d2d2d; border-color: #404040; }
+            .dark-mode .supporters-wrapper { background: #2d2d2d; border-color: #404040; }
+            .dark-mode .supporter-name { background: #2d2d2d; border-color: #404040; color: #e0e0e0; box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+            .dark-mode .supporters-title { color: #f0f0f0; }
+            .dark-mode .supporters-thanks { color: #aaa; }
+            .dark-mode .help-inner .help-title { color: #f0f0f0; }
+            .dark-mode .help-inner .help-steps { color: #ccc; }
+            .dark-mode .donate-method-btn-left { background: #2d2d2d; }
         `;
         donateModal.appendChild(style);
 
@@ -696,7 +651,6 @@ class AboutModule {
 
     destroy() {
         this.hide();
-        // ===== 修复：移除保存的 bound 引用 =====
         document.removeEventListener('keydown', this._boundKeydown);
         if (this.modalElement && this.modalElement.parentNode) this.modalElement.parentNode.removeChild(this.modalElement);
         this.modalElement = null;
