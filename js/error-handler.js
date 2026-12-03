@@ -2,7 +2,6 @@
 (function(window) {
     'use strict';
 
-    // ===== 错误码 =====
     const ErrorCodes = {
         NETWORK: 'NETWORK_ERROR',
         TIMEOUT: 'TIMEOUT',
@@ -15,7 +14,6 @@
         UNKNOWN: 'UNKNOWN_ERROR'
     };
 
-    // ===== 错误消息映射 =====
     const ErrorMessages = {
         [ErrorCodes.NETWORK]: '网络连接异常，请检查网络后重试',
         [ErrorCodes.TIMEOUT]: '请求超时，请稍后重试',
@@ -46,7 +44,6 @@
             this.BATCH_INTERVAL = 5000;
             this.batchTimer = null;
 
-            // ===== 会话 ID 与用户操作记录 =====
             this.sessionId = this._getSessionId();
             this.userActions = [];
             this.maxActions = 20;
@@ -71,7 +68,6 @@
             }
         }
 
-        // ===== 错误分类 =====
         classify(error) {
             if (!error) return ErrorCodes.UNKNOWN;
             const msg = String(error.message || error).toLowerCase();
@@ -97,50 +93,31 @@
         }
 
         shouldIgnore(errorInfo) {
-            if (errorInfo.type === 'resource' && !errorInfo.message && !errorInfo.stack && !errorInfo.src) {
-                return true;
-            }
-            if (errorInfo.type === 'resource' && errorInfo.tag === 'IMG') {
-                return true;
-            }
-            if (errorInfo.type === 'resource' && (errorInfo.tag === 'LINK' || errorInfo.tag === 'STYLE')) {
-                return true;
-            }
+            if (errorInfo.type === 'resource' && !errorInfo.message && !errorInfo.stack && !errorInfo.src) return true;
+            if (errorInfo.type === 'resource' && errorInfo.tag === 'IMG') return true;
+            if (errorInfo.type === 'resource' && (errorInfo.tag === 'LINK' || errorInfo.tag === 'STYLE')) return true;
             if (errorInfo.type === 'resource' && errorInfo.src) {
                 const ignoreDomains = [
                     'favicon.yandex.net', 'icon.horse', 'api.71xk.com', 'bing.biturl.top',
                     'pearapi.ai', 'yunzhiapi.cn', 'google.com/s2/favicons',
                     'cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com',
-                    // ===== Twikoo 后端自定义域名 =====
-                    'pl688.ccwu.cc',
-                    // ===== Twikoo 官方 CDN 与其他可能使用的域名 =====
-                    'netlify.app', 'twikoo.js.org', 'npm.elemecdn.com', 'cdn.staticfile.org'
+                    'pl688.ccwu.cc', 'netlify.app', 'twikoo.js.org', 'npm.elemecdn.com', 'cdn.staticfile.org'
                 ];
-                if (ignoreDomains.some(domain => errorInfo.src.includes(domain))) {
-                    return true;
-                }
+                if (ignoreDomains.some(domain => errorInfo.src.includes(domain))) return true;
             }
-            if (errorInfo.type === 'error' && (errorInfo.message === 'Script error.' || errorInfo.message === 'Script error')) {
-                return true;
-            }
-            if (!errorInfo.message && !errorInfo.stack) {
-                return true;
-            }
+            if (errorInfo.type === 'error' && (errorInfo.message === 'Script error.' || errorInfo.message === 'Script error')) return true;
+            if (!errorInfo.message && !errorInfo.stack) return true;
             if (errorInfo.message && (
                 errorInfo.message.includes('NetworkError') ||
                 errorInfo.message.includes('Failed to fetch') ||
                 errorInfo.message.includes('Network request failed')
-            )) {
-                return true;
-            }
+            )) return true;
 
             const hash = this._getErrorHash(errorInfo);
             const now = Date.now();
             if (this.reportedHashes.has(hash)) {
                 const lastReport = this.reportedHashes.get(hash);
-                if (now - lastReport < this.HASH_EXPIRE_TIME) {
-                    return true;
-                }
+                if (now - lastReport < this.HASH_EXPIRE_TIME) return true;
             }
             this.reportedHashes.set(hash, now);
             if (this.reportedHashes.size > 200) {
@@ -212,20 +189,14 @@
                 if (this.batchQueue.length > 0) this._flushBatchQueue();
                 this._startBatchTimer();
             });
-            window.addEventListener('offline', () => {
-                this._stopBatchTimer();
-            });
-            window.addEventListener('beforeunload', () => {
-                this._flushBatchQueue();
-            });
+            window.addEventListener('offline', () => this._stopBatchTimer());
+            window.addEventListener('beforeunload', () => this._flushBatchQueue());
         }
 
         _startBatchTimer() {
             if (this.batchTimer) return;
             this.batchTimer = setInterval(() => {
-                if (this.batchQueue.length > 0 && navigator.onLine) {
-                    this._flushBatchQueue();
-                }
+                if (this.batchQueue.length > 0 && navigator.onLine) this._flushBatchQueue();
             }, this.BATCH_INTERVAL);
         }
 
@@ -236,31 +207,22 @@
             }
         }
 
-        // ===== 统一上报入口 =====
         report(error, module = 'unknown') {
             let errorInfo;
             if (error instanceof Error) {
                 errorInfo = {
-                    type: 'manual',
-                    module,
-                    code: this.classify(error),
-                    message: this._mask(error.message),
-                    stack: this._mask(error.stack),
-                    timestamp: Date.now()
+                    type: 'manual', module, code: this.classify(error),
+                    message: this._mask(error.message), stack: this._mask(error.stack), timestamp: Date.now()
                 };
             } else {
                 errorInfo = {
-                    type: 'manual',
-                    module,
-                    code: this.classify(error),
-                    details: this._mask(JSON.stringify(error)),
-                    timestamp: Date.now()
+                    type: 'manual', module, code: this.classify(error),
+                    details: this._mask(JSON.stringify(error)), timestamp: Date.now()
                 };
             }
             this.handleError(errorInfo);
         }
 
-        // ===== 兼容原接口 =====
         reportError(error, module = 'unknown') {
             return this.report(error, module);
         }
@@ -274,15 +236,15 @@
             if (this.errors.length >= this.maxErrors) this.errors.shift();
             this.errors.push(errorInfo);
 
-            // 调试模式输出
-            if (localStorage.getItem('debug_mode') === 'true' ||
-                window.location.search.includes('debug=1')) {
+            if (localStorage.getItem('debug_mode') === 'true' || window.location.search.includes('debug=1')) {
                 console.warn('[ErrorHandler]', errorInfo);
             }
 
-            // 用户提示（节流：5秒内只弹一次）
+            // 核心修改：只有非 UNKNOWN 和非 NETWORK 的错误才弹窗提示
+            const shouldShowToast = code !== ErrorCodes.UNKNOWN && code !== ErrorCodes.NETWORK;
+            
             const now = Date.now();
-            if (!window._lastErrorToastTime || (now - window._lastErrorToastTime) > 5000) {
+            if (shouldShowToast && (!window._lastErrorToastTime || (now - window._lastErrorToastTime) > 5000)) {
                 window._lastErrorToastTime = now;
                 if (window.toast && typeof window.toast.show === 'function') {
                     window.toast.show(ErrorMessages[code] || message, 'error');
@@ -296,9 +258,7 @@
             if (!this.reportUrl) return;
             const safeInfo = this._preparePayload(errorInfo);
             this.batchQueue.push(safeInfo);
-            if (this.batchQueue.length >= this.BATCH_MAX_SIZE) {
-                this._flushBatchQueue();
-            }
+            if (this.batchQueue.length >= this.BATCH_MAX_SIZE) this._flushBatchQueue();
         }
 
         async _flushBatchQueue() {
@@ -307,11 +267,8 @@
             this.batchQueue = [];
             try {
                 const payload = {
-                    errors: batch,
-                    count: batch.length,
-                    timestamp: Date.now(),
-                    url: window.location.href,
-                    userAgent: navigator.userAgent
+                    errors: batch, count: batch.length, timestamp: Date.now(),
+                    url: window.location.href, userAgent: navigator.userAgent
                 };
                 if (navigator.sendBeacon) {
                     const sent = navigator.sendBeacon(this.reportUrl, JSON.stringify(payload));
@@ -325,15 +282,11 @@
                 });
                 if (!response.ok) {
                     this.batchQueue = [...batch, ...this.batchQueue];
-                    if (this.batchQueue.length > this.BATCH_MAX_SIZE * 3) {
-                        this.batchQueue = this.batchQueue.slice(-this.BATCH_MAX_SIZE * 2);
-                    }
+                    if (this.batchQueue.length > this.BATCH_MAX_SIZE * 3) this.batchQueue = this.batchQueue.slice(-this.BATCH_MAX_SIZE * 2);
                 }
             } catch (e) {
                 this.batchQueue = [...batch, ...this.batchQueue];
-                if (this.batchQueue.length > this.BATCH_MAX_SIZE * 3) {
-                    this.batchQueue = this.batchQueue.slice(-this.BATCH_MAX_SIZE * 2);
-                }
+                if (this.batchQueue.length > this.BATCH_MAX_SIZE * 3) this.batchQueue = this.batchQueue.slice(-this.BATCH_MAX_SIZE * 2);
             }
         }
 
@@ -341,73 +294,28 @@
             const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
             const network = {
                 online: navigator.onLine,
-                connection: conn ? {
-                    type: conn.effectiveType || 'unknown',
-                    downlink: conn.downlink || null,
-                    rtt: conn.rtt || null
-                } : null
+                connection: conn ? { type: conn.effectiveType || 'unknown', downlink: conn.downlink || null, rtt: conn.rtt || null } : null
             };
             const recentActions = this.userActions.slice(-5);
             return {
-                ...errorInfo,
-                sessionId: this.sessionId,
-                userActions: recentActions,
-                network: network,
-                message: this._mask(errorInfo.message || ''),
-                stack: this._mask(errorInfo.stack || ''),
-                filename: this._mask(errorInfo.filename || ''),
-                details: this._mask(errorInfo.details || ''),
-                src: this._mask(errorInfo.src || ''),
-                url: window.location.href,
-                userAgent: navigator.userAgent
+                ...errorInfo, sessionId: this.sessionId, userActions: recentActions, network: network,
+                message: this._mask(errorInfo.message || ''), stack: this._mask(errorInfo.stack || ''),
+                filename: this._mask(errorInfo.filename || ''), details: this._mask(errorInfo.details || ''),
+                src: this._mask(errorInfo.src || ''), url: window.location.href, userAgent: navigator.userAgent
             };
         }
 
-        getErrors() {
-            return [...this.errors];
-        }
-
-        clearErrors() {
-            this.errors = [];
-            this.reportedHashes.clear();
-            this.batchQueue = [];
-            this._stopBatchTimer();
-        }
-
-        getStats() {
-            return {
-                totalErrors: this.errors.length,
-                reportedHashes: this.reportedHashes.size,
-                batchQueueSize: this.batchQueue.length,
-                reportUrl: this.reportUrl
-            };
-        }
-
-        forceReport() {
-            this._flushBatchQueue();
-        }
-
-        setDebugMode(enabled) {
-            if (enabled) localStorage.setItem('debug_mode', 'true');
-            else localStorage.removeItem('debug_mode');
-        }
+        getErrors() { return [...this.errors]; }
+        clearErrors() { this.errors = []; this.reportedHashes.clear(); this.batchQueue = []; this._stopBatchTimer(); }
+        getStats() { return { totalErrors: this.errors.length, reportedHashes: this.reportedHashes.size, batchQueueSize: this.batchQueue.length, reportUrl: this.reportUrl }; }
+        forceReport() { this._flushBatchQueue(); }
+        setDebugMode(enabled) { if (enabled) localStorage.setItem('debug_mode', 'true'); else localStorage.removeItem('debug_mode'); }
     }
 
-    // 单例初始化
-    if (!window.errorHandler) {
-        window.errorHandler = new ErrorHandler();
-    }
+    if (!window.errorHandler) window.errorHandler = new ErrorHandler();
 
-    window.getErrorStats = function() {
-        return window.errorHandler ? window.errorHandler.getStats() : null;
-    };
-
-    window.forceReportErrors = function() {
-        if (window.errorHandler) window.errorHandler.forceReport();
-    };
-
-    window.clearErrorLogs = function() {
-        if (window.errorHandler) window.errorHandler.clearErrors();
-    };
+    window.getErrorStats = function() { return window.errorHandler ? window.errorHandler.getStats() : null; };
+    window.forceReportErrors = function() { if (window.errorHandler) window.errorHandler.forceReport(); };
+    window.clearErrorLogs = function() { if (window.errorHandler) window.errorHandler.clearErrors(); };
 
 })(window);
