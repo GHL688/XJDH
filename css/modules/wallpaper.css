@@ -1,8 +1,8 @@
-.wallpaper-section { width: 100%; padding-top: var(--container-padding-xs); }
+.wallpaper-section { width: 100%; padding-top: 0; margin-top: var(--section-gap); }
 
 .wallpaper-container {
     position: relative; width: 100%;
-    height: 33vh; /* 调高一半，从 22vh 调整到 33vh */
+    height: 33vh;
     min-height: 180px;
     border-radius: var(--radius); overflow: hidden; background: var(--bg-secondary);
 }
@@ -13,22 +13,16 @@
 .carousel-arrow-left { left: 8px; }
 .carousel-arrow-right { right: 8px; }
 
-/* 交换位置：圆点在上，标题在下，使用 column‑reverse */
 .wallpaper-info {
     position: absolute; bottom: 12px; left: 0; width: 100%;
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: center;
-    justify-content: flex-end;
-    z-index: 10;
-    pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    z-index: 10; pointer-events: none;
 }
 .wallpaper-title {
     font-size: 13px; font-weight: 600; color: #fff;
     text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-    margin-top: 10px; /* 圆点→标题的间距 */
+    margin-bottom: 10px;
     pointer-events: auto; text-align: center;
-    /* 单行溢出省略 */
     width: calc(100% - 24px);
     white-space: nowrap;
     overflow: hidden;
