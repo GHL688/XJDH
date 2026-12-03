@@ -1,6 +1,11 @@
 .wallpaper-section { width: 100%; padding-top: var(--container-padding-xs); }
 
-.wallpaper-container { position: relative; width: 100%; height: 22vh; min-height: 120px; border-radius: var(--radius); overflow: hidden; background: var(--bg-secondary); }
+.wallpaper-container {
+    position: relative; width: 100%;
+    height: 33vh; /* 调高一半，从 22vh 调整到 33vh */
+    min-height: 180px;
+    border-radius: var(--radius); overflow: hidden; background: var(--bg-secondary);
+}
 .carousel-track { display: flex; width: 100%; height: 100%; transition: transform 0.5s ease; }
 .carousel-slide { flex: 0 0 100%; height: 100%; background-size: cover; background-position: center; }
 
@@ -8,9 +13,22 @@
 .carousel-arrow-left { left: 8px; }
 .carousel-arrow-right { right: 8px; }
 
-.wallpaper-info { position: absolute; bottom: 8px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-end; z-index: 10; }
-.wallpaper-title { font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.7); }
-
-.carousel-dots { display: flex; gap: 6px; margin-bottom: 4px; }
-.carousel-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; }
+/* 改为底部居中，标题在上，圆点在下 */
+.wallpaper-info {
+    position: absolute; bottom: 12px; left: 0; width: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    z-index: 10; pointer-events: none;
+}
+.wallpaper-title {
+    font-size: 13px; font-weight: 600; color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    margin-bottom: 10px; /* 标题与圆点间距 */
+    pointer-events: auto; text-align: center;
+}
+.carousel-dots { display: flex; gap: 6px; pointer-events: auto; }
+.carousel-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; transition: transform 0.3s ease, background 0.3s ease; }
 .carousel-dot.active { background: #fff; transform: scale(1.3); }
+
+@media (max-width: 768px) {
+    .wallpaper-container { height: 30vh; min-height: 160px; }
+}
