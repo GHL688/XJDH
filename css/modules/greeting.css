@@ -99,7 +99,7 @@
     flex-shrink: 0;
 }
 
-/* ========== datetime 区域修改 ========== */
+/* ========== datetime 只修改布局容器，时间日期完全保留原始样式 ========== */
 .datetime {
     background: var(--bg-card);
     padding: 10px;
@@ -114,8 +114,8 @@
 }
 .datetime-row {
     display: flex;
+    justify-content: space-between;
     align-items: flex-start;
-    gap: 8px;
     flex-wrap: nowrap;
 }
 .expand-holiday-btn {
@@ -136,12 +136,13 @@
     border-color: var(--primary-color);
 }
 .time-wrap {
-    margin-left: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2px;
+    flex-shrink: 0;
 }
+/* 下面两行完全复制你原始代码，一字不改！字号、属性全部原样 */
 #currentTime {
     font-size: 1.05rem;
     font-weight: 600;
@@ -157,7 +158,7 @@
     gap: 4px;
     white-space: nowrap;
 }
-/* ====================================== */
+/* ============================================================== */
 
 .fish-section {
     display: grid;
