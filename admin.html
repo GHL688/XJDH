@@ -49,21 +49,21 @@
             --bg-secondary: #f8f9fa;
             --bg-card: #ffffff;
             --border-color: #e9ecef;
-            --radius: 6px;
+            --radius: 4px; /* 缩小圆角 */
             --transition: all 0.2s ease;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; font-size: 13px; }
+        html { scroll-behavior: smooth; }
         html, body { height: 100%; overflow: hidden; }
         
-        /* ====== 字体与大小完全对齐主站 ====== */
+        /* ====== 字体与大小全面缩小 ====== */
         body { 
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            font-size: 12px; line-height: 1.5; color: var(--text-primary); 
+            font-size: 12px; line-height: 1.4; color: var(--text-primary); 
             background-color: var(--bg-secondary); 
             display: flex; flex-direction: column; 
-            padding: 16px; 
+            padding: 10px; /* 全局边距缩小 */
         }
 
         /* ====== 隐藏滚动条 ====== */
@@ -72,58 +72,120 @@
 
         .container { flex: 1; display: flex; flex-direction: column; max-width: 1200px; margin: 0 auto; width: 100%; overflow: hidden; }
         
-        .stats-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 16px; }
-        .stat-card-mini { background: var(--bg-card); border-radius: var(--radius); padding: 12px 16px; border: 1px solid var(--border-color); text-align: center; transition: var(--transition); }
-        .stat-card-mini:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
-        .stat-card-mini .stat-number { font-size: 20px; font-weight: 700; color: var(--text-primary); }
-        .stat-card-mini .stat-label { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+        /* ====== 需求 1：统计卡片一行显示，文字在下数字在上 ====== */
+        .stats-cards { display: flex; flex-direction: row; gap: 6px; margin-bottom: 10px; flex-shrink: 0; }
+        .stat-card-mini { 
+            flex: 1; /* 均分宽度 */
+            background: var(--bg-card); 
+            border-radius: var(--radius); 
+            padding: 8px 4px; 
+            border: 1px solid var(--border-color); 
+            display: flex; 
+            flex-direction: column-reverse; /* 反转让文字在下 */
+            align-items: center; 
+            justify-content: center;
+            text-align: center;
+        }
+        .stat-card-mini .stat-number { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+        .stat-card-mini .stat-label { font-size: 10px; color: var(--text-secondary); }
         .stat-card-mini .stat-number.blue { color: var(--primary-color); }
         .stat-card-mini .stat-number.green { color: var(--success-color); }
         .stat-card-mini .stat-number.orange { color: var(--warning-color); }
         .stat-card-mini .stat-number.red { color: var(--error-color); }
 
-        .main-card { background: var(--bg-card); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.03); border: 1px solid var(--border-color); flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .main-card { background: var(--bg-card); border-radius: var(--radius); padding: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.02); border: 1px solid var(--border-color); flex: 1; display: flex; flex-direction: column; overflow: hidden; }
         
-        .tabs-row { margin-bottom: 12px; flex-shrink: 0; overflow-x: auto; white-space: nowrap; }
-        .tabs-row .flex-row { display: inline-flex; gap: 8px; padding-bottom: 4px; }
-        .tab-btn { padding: 8px 16px; border-radius: var(--radius); background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer; font-size: 13px; font-weight: 500; transition: var(--transition); border: none; outline: none; }
-        .tab-btn.active { background: var(--primary-color); color: #fff; box-shadow: 0 2px 8px rgba(67,97,238,0.3); }
-        .tab-btn:hover:not(.active) { background: var(--border-color); color: var(--text-primary); }
+        .tabs-row { margin-bottom: 8px; flex-shrink: 0; overflow-x: auto; white-space: nowrap; }
+        .tabs-row .flex-row { display: inline-flex; gap: 6px; padding-bottom: 2px; }
+        .tab-btn { padding: 6px 12px; border-radius: var(--radius); background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer; font-size: 12px; font-weight: 500; transition: var(--transition); border: none; outline: none; }
+        .tab-btn.active { background: var(--primary-color); color: #fff; }
         
         .tab-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
         #manageTab { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
         
-        .action-buttons-row { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
-        .action-buttons-row button { flex-shrink: 0; min-width: 80px; white-space: nowrap; padding: 8px 14px; font-size: 13px; border-radius: var(--radius); display: inline-flex; align-items: center; justify-content: center; font-weight: 500; }
+        .action-buttons-row { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+        .action-buttons-row button { flex-shrink: 0; min-width: 70px; white-space: nowrap; padding: 6px 10px; font-size: 12px; border-radius: var(--radius); display: inline-flex; align-items: center; justify-content: center; font-weight: 500; }
         
-        .cat-bar { width: 100%; padding: 8px 12px; background: var(--bg-secondary); border-radius: var(--radius); margin-bottom: 12px; display: flex; gap: 8px; align-items: center; overflow-x: auto; flex-wrap: nowrap; flex-shrink: 0; border: 1px solid var(--border-color); }
-        .cat-item { padding: 8px 14px; border-radius: var(--radius); background: var(--bg-card); cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid var(--border-color); transition: var(--transition); }
-        .cat-item.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); box-shadow: 0 2px 8px rgba(67,97,238,0.2); }
-        .cat-item .rename-text-btn { background: var(--bg-secondary); border: none; cursor: pointer; font-size: 11px; padding: 4px 10px; border-radius: var(--radius); color: var(--text-secondary); transition: var(--transition); }
-        .cat-item.active .rename-text-btn { background: rgba(255,255,255,0.2); color: #fff; }
+        .cat-bar { width: 100%; padding: 4px 6px; background: var(--bg-secondary); border-radius: var(--radius); margin-bottom: 8px; display: flex; gap: 6px; align-items: center; overflow-x: auto; flex-wrap: nowrap; flex-shrink: 0; border: 1px solid var(--border-color); }
         
-        /* ====== 核心布局：PC与移动端严格保持左右分栏 ====== */
-        .content-layout { display: flex; gap: 16px; flex: 1; min-height: 0; flex-direction: row; }
-        .sidebar, .main-content { background: var(--bg-secondary); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-color); }
-        .sidebar { flex: 0 0 240px; /* PC端固定宽度 */ }
-        .main-content { flex: 1; /* 右侧自适应 */ }
+        /* ====== 需求 2：一级分类滑动/悬停显示修改按钮 ====== */
+        .cat-item { 
+            position: relative; 
+            overflow: hidden; 
+            border-radius: var(--radius); 
+            background: var(--bg-card); 
+            cursor: pointer; 
+            white-space: nowrap; 
+            font-size: 12px; 
+            font-weight: 500; 
+            display: flex; 
+            align-items: center; 
+            border: 1px solid var(--border-color); 
+            transition: var(--transition); 
+        }
+        .cat-item.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        .cat-item span { padding: 6px 10px; display: inline-block; transition: transform 0.2s; }
+        .cat-item .rename-text-btn { 
+            position: absolute; 
+            right: 0; top: 0; bottom: 0; 
+            background: var(--primary-color); 
+            color: #fff; 
+            border: none; 
+            cursor: pointer; 
+            font-size: 11px; 
+            padding: 0 12px; 
+            display: flex; align-items: center; justify-content: center;
+            transform: translateX(100%); /* 默认隐藏在右侧 */
+            transition: transform 0.2s ease;
+        }
+        .cat-item:hover .rename-text-btn,
+        .cat-item.show-actions .rename-text-btn { transform: translateX(0); }
         
-        .sub-list, .site-list, .feedback-list, .submissions-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+        /* ====== 核心布局：左右分栏 ====== */
+        .content-layout { display: flex; gap: 8px; flex: 1; min-height: 0; flex-direction: row; }
+        .sidebar, .main-content { background: var(--bg-secondary); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-color); }
+        .sidebar { flex: 0 0 220px; /* PC端略窄 */ }
+        .main-content { flex: 1; }
         
-        .sub-item { background: var(--bg-card); border-radius: var(--radius); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--border-color); transition: var(--transition); }
-        .sub-item span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; }
-        .sub-item .rename-text-btn { flex-shrink: 0; background: var(--bg-secondary); border: none; cursor: pointer; font-size: 11px; padding: 4px 10px; border-radius: var(--radius); color: var(--text-secondary); }
+        .sub-list, .site-list, .feedback-list, .submissions-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+        
+        /* ====== 需求 3：子分类滑动/悬停显示修改按钮 ====== */
+        .sub-item { 
+            position: relative; 
+            overflow: hidden; 
+            background: var(--bg-card); 
+            border-radius: var(--radius); 
+            border: 1px solid var(--border-color); 
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .sub-item span { display: block; padding: 8px 10px; font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .sub-item.active { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+        .sub-item .rename-text-btn { 
+            position: absolute; 
+            right: 0; top: 0; bottom: 0; 
+            background: var(--primary-color); 
+            color: #fff; 
+            border: none; 
+            cursor: pointer; 
+            font-size: 11px; 
+            padding: 0 12px; 
+            display: flex; align-items: center; justify-content: center;
+            transform: translateX(100%); 
+            transition: transform 0.2s ease;
+        }
+        .sub-item:hover .rename-text-btn,
+        .sub-item.show-actions .rename-text-btn { transform: translateX(0); }
         
-        .link-item { background: var(--bg-card); border-radius: var(--radius); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--border-color); }
+        .link-item { background: var(--bg-card); border-radius: var(--radius); padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; border: 1px solid var(--border-color); }
         .link-info { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .link-info strong { font-size: 13px; font-weight: 500; color: var(--text-primary); }
-        .link-actions { flex-shrink: 0; display: flex; gap: 6px; }
+        .link-info strong { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+        .link-actions { flex-shrink: 0; display: flex; gap: 4px; }
         
-        #addSubBtn, #addSiteBtn { width: 100%; height: 38px; margin-bottom: 8px; font-size: 13px; border-radius: var(--radius); background: var(--primary-color); color: #fff; border: none; cursor: pointer; font-weight: 500; transition: var(--transition); flex-shrink: 0; }
+        #addSubBtn, #addSiteBtn { width: 100%; height: 32px; margin-bottom: 6px; font-size: 12px; border-radius: var(--radius); background: var(--primary-color); color: #fff; border: none; cursor: pointer; font-weight: 500; transition: var(--transition); flex-shrink: 0; }
         #addSubBtn:hover, #addSiteBtn:hover { background: var(--secondary-color); }
         
-        button { border: none; border-radius: var(--radius); padding: 6px 12px; font-size: 12px; cursor: pointer; transition: var(--transition); font-family: inherit; }
+        button { border: none; border-radius: var(--radius); padding: 4px 10px; font-size: 11px; cursor: pointer; transition: var(--transition); font-family: inherit; }
         button.primary { background: var(--primary-color); color: #fff; }
         button.primary:hover { background: var(--secondary-color); }
         button.danger { background: var(--error-color); color: #fff; }
@@ -134,18 +196,18 @@
         button.success:hover { background: #059669; }
         button.warning { background: var(--warning-color); color: #fff; }
         button.warning:hover { background: #d97706; }
-        button.sm { padding: 4px 10px; font-size: 11px; }
+        button.sm { padding: 2px 8px; font-size: 10px; }
         button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
         
-        input, select, textarea, .form-input { width: 100%; padding: 10px 12px !important; border: 1px solid var(--border-color); border-radius: var(--radius); font-size: 13px; background: var(--bg-card); color: var(--text-primary); outline: none; font-family: inherit; box-sizing: border-box; transition: border-color 0.2s, box-shadow 0.2s; }
-        input:focus, select:focus, textarea:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(67,97,238,0.15); }
+        input, select, textarea, .form-input { width: 100%; padding: 6px 10px !important; border: 1px solid var(--border-color); border-radius: var(--radius); font-size: 12px; background: var(--bg-card); color: var(--text-primary); outline: none; font-family: inherit; box-sizing: border-box; transition: border-color 0.2s; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary-color); }
         
         .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.4); backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 99; opacity: 0; visibility: hidden; transition: var(--transition); padding: 16px; }
         .modal.show { opacity: 1; visibility: visible; }
-        .modal-body { background: var(--bg-card); border-radius: var(--radius); width: 100%; max-width: 460px; padding: 24px; max-height: 85vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); transform: translateY(20px); transition: transform 0.25s; border: 1px solid var(--border-color); }
+        .modal-body { background: var(--bg-card); border-radius: 8px; width: 100%; max-width: 420px; padding: 16px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); transform: translateY(10px); transition: transform 0.2s; border: 1px solid var(--border-color); }
         .modal.show .modal-body { transform: translateY(0); }
         
-        .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 12px); padding: 10px 20px; border-radius: 30px; font-size: 13px; font-weight: 500; color: #fff; z-index: 999; opacity: 0; visibility: hidden; transition: var(--transition); white-space: nowrap; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 10px); padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 500; color: #fff; z-index: 999; opacity: 0; visibility: hidden; transition: var(--transition); white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
         .toast.success { background: var(--success-color); }
         .toast.error { background: var(--error-color); }
@@ -153,59 +215,56 @@
         .toast.info { background: var(--primary-color); }
         
         .hidden { display: none !important; }
-        .form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
-        .form-row label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+        .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+        .form-row label { font-size: 11px; font-weight: 500; color: var(--text-secondary); }
         
-        .batch-toolbar { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding: 8px 12px; margin-bottom: 12px; background: var(--bg-secondary); border-radius: var(--radius); border: 1px solid var(--border-color); align-items: center; flex-shrink: 0; }
-        .batch-toolbar .batch-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); flex-shrink: 0; }
-        .batch-toolbar .batch-count { font-size: 13px; color: var(--primary-color); font-weight: 600; flex-shrink: 0; }
-        .batch-toolbar button { flex-shrink: 0; padding: 6px 14px; font-size: 12px; border-radius: var(--radius); }
+        .batch-toolbar { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding: 6px 10px; margin-bottom: 8px; background: var(--bg-secondary); border-radius: var(--radius); border: 1px solid var(--border-color); align-items: center; flex-shrink: 0; }
+        .batch-toolbar .batch-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); flex-shrink: 0; }
+        .batch-toolbar .batch-count { font-size: 11px; color: var(--primary-color); font-weight: 600; flex-shrink: 0; }
+        .batch-toolbar button { flex-shrink: 0; padding: 4px 10px; font-size: 11px; border-radius: var(--radius); }
         
-        .site-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; align-items: stretch; }
-        .site-card-admin { background: var(--bg-card); border-radius: var(--radius); padding: 12px; border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; min-height: 90px; transition: var(--transition); position: relative; cursor: pointer; }
-        .site-card-admin:hover { border-color: var(--primary-color); box-shadow: 0 4px 12px rgba(67,97,238,0.1); transform: translateY(-2px); }
-        .site-card-admin-header { display: flex; justify-content: space-between; align-items: flex-start; }
-        .site-card-admin-checkbox { width: 18px; height: 18px; cursor: pointer; flex-shrink: 0; margin-top: 2px; accent-color: var(--primary-color); }
-        .site-card-admin-edit-btn { flex-shrink: 0; padding: 4px 12px; font-size: 11px; border-radius: var(--radius); background: rgba(67,97,238,0.1); color: var(--primary-color); border: none; cursor: pointer; font-weight: 500; }
-        .site-card-admin-edit-btn:hover { background: var(--primary-color); color: #fff; }
-        .site-card-admin-title-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 8px 0 4px; }
-        .site-card-admin-title { font-size: 13px; font-weight: 500; text-align: center; color: var(--text-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+        .site-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; align-items: stretch; }
+        
+        /* ====== 需求 4：移除编辑按钮，点击卡片直接编辑 ====== */
+        .site-card-admin { 
+            background: var(--bg-card); 
+            border-radius: var(--radius); 
+            padding: 8px; 
+            border: 1px solid var(--border-color); 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            min-height: 70px; 
+            transition: var(--transition); 
+            position: relative; 
+            cursor: pointer; /* 鼠标手势 */
+        }
+        .site-card-admin:hover { border-color: var(--primary-color); box-shadow: 0 2px 6px rgba(67,97,238,0.1); transform: translateY(-1px); }
+        .site-card-admin-header { display: flex; justify-content: flex-start; align-items: flex-start; }
+        .site-card-admin-checkbox { width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; margin-top: 2px; accent-color: var(--primary-color); }
+        .site-card-admin-title-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 4px 0 0; }
+        .site-card-admin-title { font-size: 12px; font-weight: 500; text-align: center; color: var(--text-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
 
         /* ====== 移动端专项适配：强制左右分栏 ====== */
         @media (max-width: 768px) {
-            body { padding: 8px; }
-            .container { padding: 0; }
-            .main-card { padding: 10px; }
+            body { padding: 6px; }
+            .main-card { padding: 8px; }
+            .stat-card-mini { padding: 6px 2px; }
+            .stat-card-mini .stat-number { font-size: 14px; }
+            .stat-card-mini .stat-label { font-size: 9px; }
             
-            /* 保持左右分栏，左侧占 35%，右侧占 65% */
-            .content-layout { 
-                flex-direction: row !important; 
-                gap: 8px; 
-            }
-            .sidebar { 
-                flex: 0 0 35%; /* 左侧固定 35% 宽度 */
-                padding: 8px;
-                max-height: none;
-            }
-            .main-content { 
-                flex: 1; /* 右侧自动填满 */
-                padding: 8px;
-            }
+            /* 保持左右分栏，左侧略窄 */
+            .content-layout { flex-direction: row !important; gap: 6px; }
+            .sidebar { flex: 0 0 38%; padding: 6px; } /* 左侧 38% */
+            .main-content { flex: 1; padding: 6px; }
             
-            /* 缩小移动端间距与字号，保证极窄屏幕不溢出 */
-            .sub-item, .cat-item { padding: 6px 8px; font-size: 11px; }
-            .sub-item .rename-text-btn, .cat-item .rename-text-btn { font-size: 10px; padding: 2px 6px; }
-            .site-card-admin { padding: 8px; min-height: 70px; }
-            .site-card-admin-title { font-size: 12px; }
-            .action-buttons-row button, .batch-toolbar button { padding: 4px 8px; font-size: 11px; }
-            #addSubBtn, #addSiteBtn { font-size: 12px; height: 32px; }
+            .site-list-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; }
+            .site-card-admin { padding: 6px; min-height: 60px; }
+            .site-card-admin-title { font-size: 11px; }
             
-            /* 手机端输入框防放大（极重要） */
+            /* 手机端输入框防放大 */
             input, textarea, select { font-size: 16px !important; }
-            
-            /* 统计卡片两列并排 */
-            .stats-cards { grid-template-columns: repeat(2, 1fr); }
-            .modal-body { padding: 16px; max-height: 90vh; }
+            .modal-body { padding: 12px; }
         }
     </style>
 </head>
@@ -213,9 +272,9 @@
     <div class="toast" id="toast"></div>
     <div class="modal" id="modal">
         <div class="modal-body">
-            <div class="modal-title" style="font-size:16px; font-weight:600; margin-bottom:20px; color:var(--text-primary);"></div>
+            <div class="modal-title" style="font-size:14px; font-weight:600; margin-bottom:16px; color:var(--text-primary);"></div>
             <div id="modalForm"></div>
-            <div class="modal-buttons" style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;"></div>
+            <div class="modal-buttons" style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;"></div>
         </div>
     </div>
 
@@ -267,7 +326,7 @@
             </div>
 
             <div id="feedbackTab" class="tab-panel hidden">
-                <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;"><button class="primary sm" id="refreshFeedbackBtn">刷新列表</button><button class="secondary sm" id="clearAllFeedbackBtn" style="background:var(--error-color);color:#fff;">清空全部</button></div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;"><button class="primary sm" id="refreshFeedbackBtn">刷新列表</button><button class="secondary sm" id="clearAllFeedbackBtn" style="background:var(--error-color);color:#fff;">清空全部</button></div>
                 <div class="feedback-list" id="feedbackList"></div>
             </div>
 
@@ -281,48 +340,48 @@
                     <div class="form-row"><label>重要内容（醒目提示）</label><textarea id="annImportant" rows="2" placeholder="例如：系统升级通知、重要变更等..." maxlength="500"></textarea></div>
                     <div class="form-row"><label>详细内容</label><textarea id="annContent" rows="4" placeholder="详细公告内容..." maxlength="10000"></textarea></div>
                     <div class="form-row"><label>公告日期</label><input type="date" id="annDate" class="date-input"></div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:12px;">
-                        <div style="display:flex; align-items:center; gap:8px; white-space:nowrap;"><input type="checkbox" id="annActive" style="width:16px; height:16px; accent-color:var(--primary-color);"><label for="annActive" style="font-size:13px; font-weight:500;">启用公告</label></div>
-                        <div style="display:flex; gap:8px;"><button class="secondary" id="annClearBtn">清除</button><button class="secondary" id="annCancelBtn">取消</button><button class="primary" id="annPublishBtn">发布</button></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px;">
+                        <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;"><input type="checkbox" id="annActive" style="width:14px; height:14px; accent-color:var(--primary-color);"><label for="annActive" style="font-size:12px; font-weight:500;">启用公告</label></div>
+                        <div style="display:flex; gap:6px;"><button class="secondary" id="annClearBtn">清除</button><button class="secondary" id="annCancelBtn">取消</button><button class="primary" id="annPublishBtn">发布</button></div>
                     </div>
                 </div>
             </div>
 
             <div id="partnersTab" class="tab-panel hidden">
-                <div style="display:flex;flex-direction:column;gap:16px;height:100%;overflow:hidden;padding:4px 0;">
-                    <div style="background:var(--bg-secondary);border-radius:var(--radius);padding:16px;border:1px solid var(--border-color);flex-shrink:0;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                            <label style="font-size:13px;font-weight:600;color:var(--text-primary);">📢 合作公告</label>
-                            <button class="primary sm" id="savePartnerIntroBtn" style="padding:6px 16px;font-size:12px;">保存</button>
+                <div style="display:flex;flex-direction:column;gap:12px;height:100%;overflow:hidden;padding:2px 0;">
+                    <div style="background:var(--bg-secondary);border-radius:var(--radius);padding:12px;border:1px solid var(--border-color);flex-shrink:0;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <label style="font-size:12px;font-weight:600;color:var(--text-primary);">📢 合作公告</label>
+                            <button class="primary sm" id="savePartnerIntroBtn" style="padding:4px 12px;font-size:11px;">保存</button>
                         </div>
-                        <textarea id="partnerIntroInput" rows="2" style="width:100%;padding:10px;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:13px;resize:vertical;font-family:inherit;box-sizing:border-box;" maxlength="500"></textarea>
+                        <textarea id="partnerIntroInput" rows="2" style="width:100%;padding:8px;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:12px;resize:vertical;font-family:inherit;box-sizing:border-box;" maxlength="500"></textarea>
                     </div>
 
-                    <div style="background:var(--bg-secondary);border-radius:var(--radius);padding:16px;border:1px solid var(--border-color);flex-shrink:0;">
-                        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:12px;">🤝 合作伙伴</div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
-                            <div style="display:flex;flex-direction:column;gap:6px;">
-                                <label style="font-size:11px;color:var(--text-secondary);">网站链接 *</label>
-                                <input type="text" id="partnerUrlInput" placeholder="https://example.com" style="padding:8px 12px;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:13px;width:100%;box-sizing:border-box;" maxlength="500">
+                    <div style="background:var(--bg-secondary);border-radius:var(--radius);padding:12px;border:1px solid var(--border-color);flex-shrink:0;">
+                        <div style="font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:8px;">🤝 合作伙伴</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                <label style="font-size:10px;color:var(--text-secondary);">网站链接 *</label>
+                                <input type="text" id="partnerUrlInput" placeholder="https://example.com" style="padding:6px 10px;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:12px;width:100%;box-sizing:border-box;" maxlength="500">
                             </div>
-                            <div style="display:flex;flex-direction:column;gap:6px;">
-                                <label style="font-size:11px;color:var(--text-secondary);">网站标题 *</label>
-                                <input type="text" id="partnerNameInput" placeholder="合作伙伴名称" style="padding:8px 12px;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:13px;width:100%;box-sizing:border-box;" maxlength="100">
+                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                <label style="font-size:10px;color:var(--text-secondary);">网站标题 *</label>
+                                <input type="text" id="partnerNameInput" placeholder="合作伙伴名称" style="padding:6px 10px;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:12px;width:100%;box-sizing:border-box;" maxlength="100">
                             </div>
                         </div>
-                        <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;">
-                            <div style="display:flex;flex-direction:column;gap:6px;">
-                                <label style="font-size:11px;color:var(--text-secondary);">完整图标</label>
-                                <input type="text" id="partnerIconInput" placeholder="https://example.com/icon.png" style="padding:8px 12px;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:13px;width:100%;box-sizing:border-box;" maxlength="500">
+                        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;">
+                            <div style="display:flex;flex-direction:column;gap:4px;">
+                                <label style="font-size:10px;color:var(--text-secondary);">完整图标</label>
+                                <input type="text" id="partnerIconInput" placeholder="https://example.com/icon.png" style="padding:6px 10px;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:12px;width:100%;box-sizing:border-box;" maxlength="500">
                             </div>
-                            <button class="primary sm" id="addPartnerBtn" style="padding:8px 20px;font-size:13px;white-space:nowrap;height:37px;flex-shrink:0;">添加</button>
+                            <button class="primary sm" id="addPartnerBtn" style="padding:6px 16px;font-size:12px;white-space:nowrap;height:30px;flex-shrink:0;">添加</button>
                         </div>
                     </div>
 
-                    <div style="flex:1;min-height:0;background:var(--bg-secondary);border-radius:var(--radius);padding:12px;border:1px solid var(--border-color);overflow:hidden;display:flex;flex-direction:column;">
-                        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:8px;flex-shrink:0;">📋 合作伙伴列表</div>
+                    <div style="flex:1;min-height:0;background:var(--bg-secondary);border-radius:var(--radius);padding:8px 12px;border:1px solid var(--border-color);overflow:hidden;display:flex;flex-direction:column;">
+                        <div style="font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:6px;flex-shrink:0;">📋 合作伙伴列表</div>
                         <div id="partnerAdminList" style="flex:1;overflow-y:auto;padding-right:4px;">
-                            <div style="text-align:center;padding:30px 20px;color:var(--text-secondary);font-size:14px;">🎉 期待你的加入...</div>
+                            <div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:12px;">🎉 期待你的加入...</div>
                         </div>
                     </div>
                 </div>
@@ -332,7 +391,7 @@
 
     <div class="modal" id="submissionDetailModal">
         <div class="modal-body">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><h3 style="font-size:16px;font-weight:600;color:var(--text-primary);">📝 投稿详情</h3><button id="closeDetailModalBtn" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-secondary);">&times;</button></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="font-size:14px;font-weight:600;color:var(--text-primary);">📝 投稿详情</h3><button id="closeDetailModalBtn" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-secondary);">&times;</button></div>
             <div id="submissionDetailContent"></div>
         </div>
     </div>
@@ -360,7 +419,7 @@
             let partnerIntroText = '';
 
             function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-            function showToast(msg, type = 'success') { const toast = document.getElementById('toast'); if (!toast) return; toast.textContent = msg; toast.className = `toast ${type} show`; clearTimeout(toast._timeout); toast._timeout = setTimeout(() => toast.classList.remove('show'), 2300); }
+            function showToast(msg, type = 'success') { const toast = document.getElementById('toast'); if (!toast) return; toast.textContent = msg; toast.className = `toast ${type} show`; clearTimeout(toast._timeout); toast._timeout = setTimeout(() => toast.classList.remove('show'), 2000); }
             function checkUrl(url) { try { return ['http:', 'https:'].includes(new URL(url).protocol); } catch { return false; } }
             function autoResizeTextarea(textarea) { if (!textarea) return; textarea.style.height = 'auto'; textarea.style.height = textarea.scrollHeight + 'px'; }
             function normalizeUrl(url) { if (!url) return ''; try { let normalized = url.toLowerCase().trim(); normalized = normalized.replace(/^https?:\/\//, ''); normalized = normalized.replace(/^www\./, ''); normalized = normalized.replace(/\/$/, ''); return normalized; } catch(e) { return url; } }
@@ -534,7 +593,6 @@
                         <div class="site-card-admin" data-id="${site.id}">
                             <div class="site-card-admin-header">
                                 <input type="checkbox" class="site-checkbox site-card-admin-checkbox" data-id="${site.id}" ${checked}>
-                                <button class="primary sm site-card-admin-edit-btn" data-action="editSite" data-id="${site.id}">编辑</button>
                             </div>
                             <div class="site-card-admin-title-wrap">
                                 <span class="site-card-admin-title">${escapeHtml(site.title)}</span>
@@ -552,18 +610,10 @@
                     });
                 });
 
-                listEl.querySelectorAll('[data-action="editSite"]').forEach(btn => {
-                    btn.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        handleEditSite(parseInt(this.dataset.id));
-                    });
-                });
-
                 listEl.querySelectorAll('.site-card-admin').forEach(card => {
                     card.addEventListener('click', function(e) {
-                        if (e.target.closest('.site-checkbox') || e.target.closest('[data-action="editSite"]')) return;
-                        const editBtn = this.querySelector('[data-action="editSite"]');
-                        if (editBtn) editBtn.click();
+                        if (e.target.closest('.site-checkbox')) return;
+                        handleEditSite(parseInt(this.dataset.id));
                     });
                 });
             }
@@ -638,10 +688,10 @@
 
                 openModal('批量移动站点',
                     `<div style="margin-bottom:12px;">
-                        <label style="display:block;font-size:12px;margin-bottom:6px;color:var(--text-secondary);">选择目标子分类：</label>
+                        <label style="display:block;font-size:11px;margin-bottom:4px;color:var(--text-secondary);">选择目标子分类：</label>
                         <div id="batchMoveTargetWrapper"></div>
                     </div>
-                    <div style="font-size:11px;color:var(--text-secondary);">将移动 ${selectedSiteIds.size} 个站点到选中的子分类</div>`,
+                    <div style="font-size:10px;color:var(--text-secondary);">将移动 ${selectedSiteIds.size} 个站点到选中的子分类</div>`,
                     async () => {
                         const wrapper = document.getElementById('batchMoveTargetWrapper');
                         const trigger = wrapper?.querySelector('.custom-select-trigger');
@@ -825,7 +875,7 @@
                 const cat = categories.find(c => c.id === id);
                 const currentOrder = cat?.display_order || 0;
                 openModal('修改分类',
-                    `<div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">名称</label><input id="mName" class="form-input" value="${escapeHtml(currentName)}"></div>
+                    `<div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">名称</label><input id="mName" class="form-input" value="${escapeHtml(currentName)}"></div>
                      <div class="form-row"><label style="font-size:11px;">排序值（数字越小越靠前）</label><input type="number" id="mOrder" class="form-input" value="${currentOrder}" step="1"></div>`,
                     async () => {
                         const name = document.getElementById('mName').value.trim();
@@ -849,7 +899,7 @@
                 const sub = subcategories.find(s => s.id === id);
                 const currentOrder = sub?.display_order || 0;
                 openModal('修改子分类',
-                    `<div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">名称</label><input id="mName" class="form-input" value="${escapeHtml(currentName)}"></div>
+                    `<div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">名称</label><input id="mName" class="form-input" value="${escapeHtml(currentName)}"></div>
                      <div class="form-row"><label style="font-size:11px;">排序值（数字越小越靠前）</label><input type="number" id="mOrder" class="form-input" value="${currentOrder}" step="1"></div>`,
                     async () => {
                         const name = document.getElementById('mName').value.trim();
@@ -906,10 +956,10 @@
                 const site = sites.find(s => s.id === id);
                 if (!site) return;
                 openModal('编辑链接',
-                    `<div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">标题</label><input id="mTitle" class="form-input" value="${escapeHtml(site.title)}"></div>
-                     <div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">网址</label><div style="display:flex; gap:8px;"><input id="mUrl" class="form-input" value="${escapeHtml(site.url)}" style="flex:1;"><button type="button" id="fetchInfoBtn" class="fetch-info-btn" style="padding:4px 10px;">获取信息</button></div></div>
-                     <div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">图标</label><input id="mIcon" class="form-input" value="${escapeHtml(site.icon||'fas fa-link')}"></div>
-                     <div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" rows="2" class="form-input">${escapeHtml(site.description||'')}</textarea></div>
+                    `<div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">标题</label><input id="mTitle" class="form-input" value="${escapeHtml(site.title)}"></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">网址</label><div style="display:flex; gap:6px;"><input id="mUrl" class="form-input" value="${escapeHtml(site.url)}" style="flex:1;"><button type="button" id="fetchInfoBtn" class="fetch-info-btn" style="padding:4px 8px;font-size:11px;">获取信息</button></div></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">图标</label><input id="mIcon" class="form-input" value="${escapeHtml(site.icon||'fas fa-link')}"></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" rows="2" class="form-input">${escapeHtml(site.description||'')}</textarea></div>
                      <div class="form-row"><label style="font-size:11px;">排序值</label><input type="number" id="mSort" class="form-input" value="${site.display_order}" step="1"></div>`,
                     async () => {
                         const title = document.getElementById('mTitle').value.trim();
@@ -959,7 +1009,7 @@
             async function handleAddCategory() {
                 const nextOrder = await getNextSortValue('category');
                 openModal('新增一级分类',
-                    `<div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">名称</label><input id="mName" class="form-input"></div>
+                    `<div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">名称</label><input id="mName" class="form-input"></div>
                      <div class="form-row"><label style="font-size:11px;">排序值（数字越小越靠前）</label><input type="number" id="mSort" class="form-input" value="${nextOrder}" step="1"></div>`,
                     async () => {
                         const name = document.getElementById('mName').value.trim();
@@ -976,7 +1026,7 @@
                 if (!currentCat) { showToast('请先选择一级分类', 'error'); return; }
                 const nextOrder = await getNextSortValue('subcategory', currentCat);
                 openModal('新增子分类',
-                    `<div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">名称</label><input id="mName" class="form-input"></div>
+                    `<div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">名称</label><input id="mName" class="form-input"></div>
                      <div class="form-row"><label style="font-size:11px;">排序值（数字越小越靠前）</label><input type="number" id="mSort" class="form-input" value="${nextOrder}" step="1"></div>`,
                     async () => {
                         const name = document.getElementById('mName').value.trim();
@@ -993,10 +1043,10 @@
                 if (!currentSub) { showToast('请先选择子分类', 'error'); return; }
                 const nextOrder = await getNextSortValue('site', currentSub);
                 openModal('新增链接',
-                    `<div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">标题</label><input id="mTitle" class="form-input"></div>
-                     <div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">网址</label><div style="display:flex; gap:8px;"><input id="mUrl" class="form-input" style="flex:1;"><button type="button" id="fetchInfoBtn" class="fetch-info-btn" style="padding:4px 10px;">获取信息</button></div></div>
-                     <div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">图标</label><input id="mIcon" class="form-input" value="fas fa-link"></div>
-                     <div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" rows="2" class="form-input"></textarea></div>
+                    `<div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">标题</label><input id="mTitle" class="form-input"></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">网址</label><div style="display:flex; gap:6px;"><input id="mUrl" class="form-input" style="flex:1;"><button type="button" id="fetchInfoBtn" class="fetch-info-btn" style="padding:4px 8px;font-size:11px;">获取信息</button></div></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">图标</label><input id="mIcon" class="form-input" value="fas fa-link"></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" rows="2" class="form-input"></textarea></div>
                      <div class="form-row"><label style="font-size:11px;">排序值（数字越小越靠前）</label><input type="number" id="mSort" class="form-input" value="${nextOrder}" step="1"></div>`,
                     async () => {
                         const title = document.getElementById('mTitle').value.trim();
@@ -1070,13 +1120,13 @@
                             </div>
                             <div class="link-actions">
                                 <button class="sm primary" data-action="replaceLink" data-reportid="${item.id}" data-siteid="${item.site_id||0}" data-url="${escapeHtml(item.url)}" data-title="${escapeHtml(item.title||'')}">更换链接</button>
-                                <button class="sm danger" data-action="ignoreLink" data-reportid="${item.id}" style="margin-left:5px;">忽略</button>
+                                <button class="sm danger" data-action="ignoreLink" data-reportid="${item.id}" style="margin-left:4px;">忽略</button>
                             </div>
                         </div>
                     `).join('');
-                    if (groups.today.length) html += `<div class="feedback-date-group"><h4 style="font-size:12px;">📅 今天</h4>${renderItems(groups.today)}</div>`;
-                    if (groups.yesterday.length) html += `<div class="feedback-date-group"><h4 style="font-size:12px;">📅 昨天</h4>${renderItems(groups.yesterday)}</div>`;
-                    if (groups.older.length) html += `<div class="feedback-date-group"><h4 style="font-size:12px;">📅 更早</h4>${renderItems(groups.older)}</div>`;
+                    if (groups.today.length) html += `<div class="feedback-date-group"><h4 style="font-size:11px;">📅 今天</h4>${renderItems(groups.today)}</div>`;
+                    if (groups.yesterday.length) html += `<div class="feedback-date-group"><h4 style="font-size:11px;">📅 昨天</h4>${renderItems(groups.yesterday)}</div>`;
+                    if (groups.older.length) html += `<div class="feedback-date-group"><h4 style="font-size:11px;">📅 更早</h4>${renderItems(groups.older)}</div>`;
                     list.innerHTML = html;
                     list.querySelectorAll('[data-action="replaceLink"]').forEach(btn => btn.onclick = replaceLinkHandler);
                     list.querySelectorAll('[data-action="ignoreLink"]').forEach(btn => btn.onclick = ignoreLinkHandler);
@@ -1091,9 +1141,9 @@
                 const site = sites.find(s => s.id === siteId);
                 if (!site) { showToast('未找到网站记录', 'error'); return; }
                 openModal('更换链接',
-                    `<div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">标题</label><input id="mTitle" class="form-input" value="${escapeHtml(site.title)}"></div>
-                     <div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">网址</label><input id="mUrl" class="form-input" value="${escapeHtml(site.url)}"></div>
-                     <div class="form-row" style="margin-bottom:12px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" rows="2" class="form-input">${escapeHtml(site.description||'')}</textarea></div>
+                    `<div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">标题</label><input id="mTitle" class="form-input" value="${escapeHtml(site.title)}"></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">网址</label><input id="mUrl" class="form-input" value="${escapeHtml(site.url)}"></div>
+                     <div class="form-row" style="margin-bottom:8px;"><label style="font-size:11px;">描述</label><textarea id="mDesc" rows="2" class="form-input">${escapeHtml(site.description||'')}</textarea></div>
                      <div class="form-row"><label style="font-size:11px;">图标</label><input id="mIcon" class="form-input" value="${escapeHtml(site.icon||'fas fa-link')}"></div>`,
                     async () => {
                         const newTitle = document.getElementById('mTitle').value.trim();
@@ -1304,11 +1354,11 @@
                     }
                     data.sort((a,b) => b.submit_time - a.submit_time);
                     list.innerHTML = data.map(item => `
-                        <div class="link-item" style="display:flex; gap:8px; align-items:center;">
+                        <div class="link-item" style="display:flex; gap:6px; align-items:center;">
                             <div class="link-info" style="flex:1; min-width:0;">
                                 <strong>${escapeHtml(item.title)}</strong>
-                                <span style="font-size:10px;color:#999;margin-left:8px;">${new Date(item.submit_time).toLocaleString()}</span>
-                                <span style="font-size:10px;color:#999;margin-left:8px;">${escapeHtml(item.url)}</span>
+                                <span style="font-size:10px;color:#999;margin-left:6px;">${new Date(item.submit_time).toLocaleString()}</span>
+                                <span style="font-size:10px;color:#999;margin-left:6px;">${escapeHtml(item.url)}</span>
                             </div>
                             <div class="link-actions" style="display:flex; gap:4px; flex-shrink:0;">
                                 <button class="sm primary" data-action="viewSubmission" data-id="${item.id}">详情/编辑</button>
@@ -1345,19 +1395,19 @@
 
                 content.innerHTML = `
                     <form id="submissionEditForm">
-                        <div style="margin-bottom:8px;"><label style="font-weight:500;display:block;">标题</label><input type="text" id="editTitle" value="${escapeHtml(item.title)}" class="form-input"></div>
-                        <div style="margin-bottom:8px;"><label style="font-weight:500;display:block;">网址</label><input type="text" id="editUrl" value="${escapeHtml(item.url)}" class="form-input"></div>
-                        <div style="margin-bottom:8px;"><label style="font-weight:500;display:block;">描述</label><textarea id="editDesc" rows="2" class="form-input">${escapeHtml(item.description || '')}</textarea></div>
-                        <div style="margin-bottom:8px;"><label style="font-weight:500;display:block;">图标</label><input type="text" id="editIcon" value="${escapeHtml(item.icon || '')}" class="form-input"></div>
-                        <div style="margin-bottom:8px;"><label style="font-weight:500;display:block;">联系方式</label><input type="text" id="editContact" value="${escapeHtml(item.contact || '')}" class="form-input"></div>
-                        <div style="margin-bottom:8px;"><label style="font-weight:500;display:block;">目标子分类</label>
+                        <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">标题</label><input type="text" id="editTitle" value="${escapeHtml(item.title)}" class="form-input"></div>
+                        <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">网址</label><input type="text" id="editUrl" value="${escapeHtml(item.url)}" class="form-input"></div>
+                        <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">描述</label><textarea id="editDesc" rows="2" class="form-input">${escapeHtml(item.description || '')}</textarea></div>
+                        <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">图标</label><input type="text" id="editIcon" value="${escapeHtml(item.icon || '')}" class="form-input"></div>
+                        <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">联系方式</label><input type="text" id="editContact" value="${escapeHtml(item.contact || '')}" class="form-input"></div>
+                        <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">目标子分类</label>
                             <div id="subcategoryDropdownContainer" class="custom-dropdown-container"></div>
                         </div>
-                        <div style="margin-bottom:8px;"><label style="font-weight:500;display:block;">排序值</label>
+                        <div style="margin-bottom:6px;"><label style="font-weight:500;display:block;font-size:11px;">排序值</label>
                             <input type="number" id="editOrder" value="0" class="form-input" step="1" min="0">
                             <span style="font-size:10px;color:#999;">自动计算，可手动修改</span>
                         </div>
-                        <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+                        <div style="margin-top:12px;display:flex;gap:6px;justify-content:flex-end;">
                             <button type="button" class="secondary" id="editCancelBtn">取消</button>
                             <button type="button" class="primary" id="editSaveBtn">保存修改</button>
                         </div>
@@ -1616,12 +1666,12 @@
                         .custom-dropdown-container { position: relative; width: 100%; }
                         .custom-dropdown-trigger {
                             display: flex; align-items: center; justify-content: space-between;
-                            padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border-color);
-                            border-radius: var(--radius); cursor: pointer; font-size: 13px; color: var(--text-primary);
-                            transition: var(--transition); user-select: none; min-height: 38px;
+                            padding: 6px 10px; background: var(--bg-card); border: 1px solid var(--border-color);
+                            border-radius: var(--radius); cursor: pointer; font-size: 12px; color: var(--text-primary);
+                            transition: var(--transition); user-select: none; min-height: 32px;
                         }
                         .custom-dropdown-trigger:hover { border-color: var(--primary-color); }
-                        .custom-dropdown-trigger.open { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(67,97,238,0.15); }
+                        .custom-dropdown-trigger.open { border-color: var(--primary-color); box-shadow: 0 0 0 2px rgba(67,97,238,0.15); }
                         .custom-dropdown-value { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
                         .custom-dropdown-arrow {
                             width: 12px; height: 12px; flex-shrink: 0;
@@ -1633,12 +1683,12 @@
                         .custom-dropdown-list {
                             position: absolute; top: 100%; left: 0; right: 0;
                             background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius);
-                            box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 1000;
+                            box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 1000;
                             max-height: 200px; overflow: hidden;
                             opacity: 0; visibility: hidden;
                             transform: scaleY(0.95); transform-origin: top center;
                             transition: var(--transition);
-                            margin-top: 4px; min-width: 100%;
+                            margin-top: 2px; min-width: 100%;
                         }
                         .custom-dropdown-list.open { opacity: 1; visibility: visible; transform: scaleY(1); }
                         .custom-dropdown-options-wrapper {
@@ -1647,14 +1697,14 @@
                         }
                         .custom-dropdown-options-wrapper::-webkit-scrollbar { display: none; }
                         .custom-dropdown-option {
-                            padding: 10px 12px; font-size: 13px; color: var(--text-primary);
+                            padding: 8px 10px; font-size: 12px; color: var(--text-primary);
                             cursor: pointer; transition: background 0.15s, color 0.15s;
                             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
                         }
                         .custom-dropdown-option:hover { background: var(--bg-secondary); }
                         .custom-dropdown-option.selected { background: rgba(67,97,238,0.1); color: var(--primary-color); font-weight: 500; }
-                        .empty { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 100px; color: var(--text-secondary); font-size: 13px; }
-                        .fetch-info-btn { background: rgba(67,97,238,0.1); color: var(--primary-color); border: 1px solid rgba(67,97,238,0.2); padding: 0 14px; border-radius: var(--radius); font-size: 12px; font-weight: 500; cursor: pointer; transition: var(--transition); white-space: nowrap; }
+                        .empty { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 80px; color: var(--text-secondary); font-size: 12px; }
+                        .fetch-info-btn { background: rgba(67,97,238,0.1); color: var(--primary-color); border: 1px solid rgba(67,97,238,0.2); padding: 0 12px; border-radius: var(--radius); font-size: 11px; font-weight: 500; cursor: pointer; transition: var(--transition); white-space: nowrap; }
                         .fetch-info-btn:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
                         .fetch-info-btn:disabled { opacity: 0.6; cursor: not-allowed; }
                     `;
@@ -1706,17 +1756,17 @@
             function renderPartnerListAdmin() {
                 const list = document.getElementById('partnerAdminList');
                 if (!partnersData || !partnersData.length) {
-                    list.innerHTML = '<div style="text-align:center;padding:30px 20px;color:var(--text-secondary);font-size:14px;">🎉 期待你的加入...</div>';
+                    list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:12px;">🎉 期待你的加入...</div>';
                     return;
                 }
                 list.style.cssText = 'flex:1;overflow-y:auto;padding-right:4px;';
                 const html = partnersData.map(p => `
-                    <div class="partner-admin-item" style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg-card);border-radius:var(--radius);margin-bottom:6px;border:1px solid var(--border-color);transition:var(--transition);">
-                        <div class="partner-admin-icon" style="width:32px;height:32px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--bg-card);border:1px solid var(--border-color);overflow:hidden;font-size:12px;color:var(--primary-color);">
+                    <div class="partner-admin-item" style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg-card);border-radius:var(--radius);margin-bottom:4px;border:1px solid var(--border-color);transition:var(--transition);">
+                        <div class="partner-admin-icon" style="width:28px;height:28px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--bg-card);border:1px solid var(--border-color);overflow:hidden;font-size:12px;color:var(--primary-color);">
                             ${p.icon ? `<img src="${escapeHtml(p.icon)}" alt="" style="width:100%;height:100%;object-fit:contain;" onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\\'fas fa-link\\'></i>';">` : '<i class="fas fa-link"></i>'}
                         </div>
-                        <span class="partner-admin-name" style="flex:1;font-size:13px;font-weight:500;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
-                        <button class="danger sm partner-delete-btn" data-id="${p.id}" data-name="${escapeHtml(p.name)}" style="padding:4px 12px;font-size:11px;flex-shrink:0;">删除</button>
+                        <span class="partner-admin-name" style="flex:1;font-size:12px;font-weight:500;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
+                        <button class="danger sm partner-delete-btn" data-id="${p.id}" data-name="${escapeHtml(p.name)}" style="padding:2px 8px;font-size:10px;flex-shrink:0;">删除</button>
                     </div>
                 `).join('');
                 list.innerHTML = html;
@@ -1778,9 +1828,12 @@
                 document.getElementById('catBar').addEventListener('click', e => {
                     const btn = e.target.closest('[data-action]');
                     if (btn && btn.dataset.action === 'modifyCat') {
+                        e.stopPropagation();
                         handleModifyCategory(parseInt(btn.dataset.id), btn.dataset.name);
                         return;
                     }
+                    // 点击其他地方收回按钮
+                    document.querySelectorAll('.show-actions').forEach(el => el.classList.remove('show-actions'));
                     const item = e.target.closest('.cat-item');
                     if (item) selectCat(parseInt(item.dataset.cid));
                 });
@@ -1788,18 +1841,51 @@
                 document.getElementById('subList').addEventListener('click', e => {
                     const btn = e.target.closest('[data-action]');
                     if (btn && btn.dataset.action === 'modifySub') {
+                        e.stopPropagation();
                         handleModifySub(parseInt(btn.dataset.id), btn.dataset.name);
                         return;
                     }
+                    document.querySelectorAll('.show-actions').forEach(el => el.classList.remove('show-actions'));
                     const item = e.target.closest('.sub-item');
                     if (item) selectSub(parseInt(item.dataset.sid));
                 });
 
-                document.getElementById('siteList').addEventListener('click', e => {
-                    const btn = e.target.closest('[data-action]');
-                    if (!btn) return;
-                    if (btn.dataset.action === 'editSite') handleEditSite(parseInt(btn.dataset.id));
+                // 监听全局点击，收回滑出的按钮
+                document.addEventListener('click', e => {
+                    if (!e.target.closest('.cat-item') && !e.target.closest('.sub-item')) {
+                        document.querySelectorAll('.show-actions').forEach(el => el.classList.remove('show-actions'));
+                    }
                 });
+
+                // 添加触摸滑动支持 (向左滑动显示操作)
+                function bindTouchSlide(container) {
+                    let startX = 0;
+                    let startY = 0;
+                    container.addEventListener('touchstart', e => {
+                        if (e.target.closest('.rename-text-btn')) return;
+                        startX = e.touches[0].clientX;
+                        startY = e.touches[0].clientY;
+                    }, { passive: true });
+                    container.addEventListener('touchmove', e => {
+                        const deltaX = e.touches[0].clientX - startX;
+                        const deltaY = e.touches[0].clientY - startY;
+                        // 判断是横向滑动且向左滑
+                        if (Math.abs(deltaX) > Math.abs(deltaY) && deltaX < -30) {
+                            const item = e.target.closest('.cat-item, .sub-item');
+                            if (item) {
+                                document.querySelectorAll('.show-actions').forEach(el => {
+                                    if (el !== item) el.classList.remove('show-actions');
+                                });
+                                item.classList.add('show-actions');
+                            }
+                        } else if (deltaX > 30) {
+                            const item = e.target.closest('.cat-item, .sub-item');
+                            if (item) item.classList.remove('show-actions');
+                        }
+                    }, { passive: true });
+                }
+                bindTouchSlide(document.getElementById('catBar'));
+                bindTouchSlide(document.getElementById('subList'));
 
                 document.querySelectorAll('.tab-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
