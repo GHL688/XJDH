@@ -60,7 +60,7 @@ class ThemeModule {
         this.currentTheme = isDark ? 'light' : 'dark';
         const nextIsDark = this.currentTheme === 'dark';
 
-        // 获取点击坐标 (如果是键盘触发等无事件，则回退到按钮中心)
+        // 获取点击坐标
         let x = window.innerWidth / 2;
         let y = window.innerHeight / 2;
         if (e && e.clientX !== undefined) {
@@ -78,7 +78,7 @@ class ThemeModule {
             Math.max(y, window.innerHeight - y)
         );
 
-        // 核心逻辑：如果浏览器支持 View Transitions API（Chrome/Edge/Opera 等均已支持）
+        // 核心逻辑：使用 View Transitions API
         if (document.startViewTransition) {
             // 如果是切回亮色，给 html 加个 reverse 标记，以便 CSS 控制层级实现“收缩”
             if (!nextIsDark) {
@@ -88,7 +88,6 @@ class ThemeModule {
             }
 
             const transition = document.startViewTransition(() => {
-                // 这个回调里只更新 DOM 状态，浏览器会自动截取前后画面做对比
                 this.applyThemeImmediate();
             });
 
@@ -126,12 +125,11 @@ class ThemeModule {
                 }
             });
 
-            // 动画结束后清理标记
             transition.finished.finally(() => {
                 document.documentElement.classList.remove('is-theme-reverse');
             });
         } else {
-            // 降级方案：浏览器不支持 API（如老版本 Safari），直接无动画瞬切
+            // 降级方案：不支持 API 的浏览器直接瞬切
             this.applyThemeImmediate();
         }
 
