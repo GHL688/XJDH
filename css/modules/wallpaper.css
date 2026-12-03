@@ -2,10 +2,26 @@
 
 .wallpaper-container {
     position: relative; width: 100%;
-    height: 33vh; /* 调高一半，从 22vh 调整到 33vh */
+    height: 33vh;
     min-height: 180px;
     border-radius: var(--radius); overflow: hidden; background: var(--bg-secondary);
 }
+
+/* ====== 新增：暗黑模式下的轮播图遮罩 ====== */
+.wallpaper-container::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0);
+    pointer-events: none;
+    transition: background 0.3s ease;
+    z-index: 5; /* 位于图片上方，箭头和文字下方 */
+}
+.dark-mode .wallpaper-container::after {
+    background: rgba(0, 0, 0, 0.4);
+}
+/* ====================================== */
+
 .carousel-track { display: flex; width: 100%; height: 100%; transition: transform 0.5s ease; }
 .carousel-slide { flex: 0 0 100%; height: 100%; background-size: cover; background-position: center; }
 
@@ -13,7 +29,6 @@
 .carousel-arrow-left { left: 8px; }
 .carousel-arrow-right { right: 8px; }
 
-/* 交换位置：圆点在上，标题在下，使用 column‑reverse */
 .wallpaper-info {
     position: absolute; bottom: 12px; left: 0; width: 100%;
     display: flex;
@@ -26,9 +41,8 @@
 .wallpaper-title {
     font-size: 13px; font-weight: 600; color: #fff;
     text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-    margin-top: 10px; /* 圆点→标题的间距 */
+    margin-top: 10px;
     pointer-events: auto; text-align: center;
-    /* 单行溢出省略 */
     width: calc(100% - 24px);
     white-space: nowrap;
     overflow: hidden;
