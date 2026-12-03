@@ -77,6 +77,7 @@
                 box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1), 
                 border-color 0.35s ease;
     padding: 0;
+    will-change: transform, box-shadow; /* 硬件加速优化，防止动画掉帧 */
 }
 
 /* ====== Hover Lift 上浮与多层阴影叠加 ====== */
@@ -148,7 +149,6 @@
     );
 }
 
-/* ====== 卡片内部元素 ====== */
 .site-logo-wrap { position: absolute; inset: 0; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 0; padding: 0; border-radius: 0; }
 .site-logo { width: 100%; height: 100%; object-fit: cover; display: block; }
 .site-logo-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--primary-color); background: rgba(67, 97, 238, 0.08); }
@@ -229,12 +229,12 @@
     position: absolute; 
     top: 50%; 
     left: 50%; 
-    width: calc(100% - 8px); /* 左右各收进 4px，给流光留出空间 */
-    transform: translate(-50%, -50%); /* 保持绝对居中 */
+    width: calc(100% - 8px); 
+    transform: translate(-50%, -50%); 
     background: rgba(20, 20, 30, 0.95); 
     color: #fff; 
-    padding: 6px 4px; /* 上下 6px，左右 4px */
-    border-radius: 4px; /* 加一点小圆角，配合内边距更精致 */
+    padding: 6px 4px; 
+    border-radius: 4px; 
     box-sizing: border-box; 
     opacity: 0; 
     visibility: hidden; 
@@ -254,7 +254,6 @@
     word-break: break-all;
 }
 
-/* 只在悬停或点击底部标题栏时显示简介 */
 .card-info:hover ~ .card-desc,
 .site-card.show-desc .card-desc { 
     opacity: 1; 
@@ -281,7 +280,6 @@
     }
 }
 
-/* 骨架屏与空状态 */
 .skeleton-card { background: var(--bg-secondary); border-radius: 6px; aspect-ratio: 1/1; animation: skeleton-loading 1s infinite alternate; }
 @keyframes skeleton-loading { 0% { opacity: 0.6; } 100% { opacity: 1; } }
 .empty-state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0; color: var(--text-secondary); }
@@ -289,7 +287,6 @@
 .empty-title { font-size: 13px; font-weight: 500; margin: 0; }
 .retry-btn { margin-top: 8px; padding: 4px 12px; font-size: 12px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-card); cursor: pointer; color: var(--primary-color); }
 
-/* 加载更多的分割线样式 */
 .load-more-trigger { grid-column: 1 / -1; text-align: center; padding: 10px; font-size: 12px; color: var(--text-secondary); }
 .load-more-trigger.is-end { 
     display: flex;
