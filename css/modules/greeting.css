@@ -1,39 +1,43 @@
 .greeting-main-card {
     background: var(--bg-card);
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    border-radius: 8px; border: 1px solid var(--border-color);
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
 }
 .greeting-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .greeting-left-card { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .greeting-text h1 { font-size: 1.2rem; font-weight: 700; margin: 0; }
-.primary-holiday { display: flex; align-items: center; gap: 6px; font-size: 1.2rem; }
-.primary-holiday .holiday-countdown { padding: 1px 6px; font-size: 0.7em; border-radius: 10px; background: rgba(67,97,238,0.15); color: #fff; }
 
-.datetime { background: var(--bg-card); padding: 8px; gap: 4px; border-radius: 6px; border: 1px solid var(--border-color); display: flex; flex-direction: column; min-width: 100px; }
-#currentTime { font-size: 1rem; font-weight: 600; color: var(--primary-color); }
-#currentDate { font-size: 0.7rem; color: var(--text-secondary); }
+/* 节假日字体调小 */
+.primary-holiday { display: flex; align-items: center; gap: 4px; font-size: 1rem; }
+.primary-holiday .holiday-countdown { padding: 1px 6px; font-size: 0.65em; border-radius: 10px; background: rgba(67,97,238,0.15); color: #fff; }
 
-.fish-section {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-top: 2px;
-}
-.fish-btn {
-    position: relative;
+.datetime { background: var(--bg-card); padding: 8px; gap: 4px; border-radius: 6px; border: 1px solid var(--border-color); display: flex; flex-direction: column; min-width: 120px; }
+
+/* 时间固定右侧，展开按钮固定左侧 */
+.datetime-row {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    padding: 6px 8px;
-    min-height: 34px;
-    border-radius: 6px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    cursor: pointer;
+    align-items: center;
+    width: 100%;
+}
+.expand-holiday-btn {
+    background: transparent; border: 1px solid var(--border-color);
+    padding: 1px 6px; border-radius: 10px; font-size: 9px;
+    cursor: pointer; color: var(--primary-color); white-space: nowrap;
+}
+#currentTime {
+    font-size: 1rem; font-weight: 600; color: var(--primary-color);
+    white-space: nowrap;
+    margin-left: 0; /* 取消原本的自动右靠，交由 space-between 处理 */
+}
+#currentDate { font-size: 0.7rem; color: var(--text-secondary); text-align: right; }
+
+/* 木鱼按钮 */
+.fish-section { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 2px; }
+.fish-btn {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 8px; min-height: 34px; border-radius: 6px;
+    background: var(--bg-card); border: 1px solid var(--border-color); cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .fish-btn:active { transform: scale(0.95); }
@@ -47,16 +51,11 @@
 
 .bookmark-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; font-size: 12px; margin-top: 8px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border-color); color: #9575CD; text-decoration: none; }
 
-/* 点击效果动画 */
 @keyframes floatUp {
     from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     to { opacity: 0; transform: translate(-50%, -100px) scale(1.3); }
 }
-.fish-effect {
-    animation: floatUp 1.2s ease-out forwards;
-    z-index: 1000;
-    pointer-events: none;
-}
+.fish-effect { animation: floatUp 1.2s ease-out forwards; z-index: 1000; pointer-events: none; }
 
 /* 暗色模式特定颜色 */
 .dark-mode .fish-btn[data-type="merit"] { background: var(--bg-secondary); border-color: rgba(112, 193, 255, 0.3); }
