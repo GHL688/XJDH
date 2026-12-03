@@ -27,27 +27,39 @@
 .weather-body { overflow-y: auto; flex: 1; padding: 0; scrollbar-width: none; }
 .weather-body::-webkit-scrollbar { display: none; }
 
-/* 各项指标压缩成单行，支持横向滑动 */
+/* ====== 核心修改：单行、不滚动、上下排列 ====== */
 .weather-extra-row {
     display: flex;
     flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 12px;
-    padding: 10px 12px;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 8px 4px;
     border-top: 1px solid var(--border-color);
     border-bottom: 1px solid var(--border-color);
     background: var(--bg-secondary);
-    scrollbar-width: none;
+    overflow: hidden; /* 彻底禁止滚动和溢出 */
 }
-.weather-extra-row::-webkit-scrollbar { display: none; }
 .extra-item { 
-    flex: 0 0 auto; 
+    flex: 1; /* 均分剩余宽度 */
     display: flex; 
+    flex-direction: column; /* 上面文字，下面数字 */
     align-items: center; 
-    gap: 4px; 
+    justify-content: center;
+    min-width: 0;
 }
-.extra-label { font-size: 10px; color: var(--text-secondary); white-space: nowrap; }
-.extra-value { font-size: 11px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+.extra-label { 
+    font-size: 9px; 
+    color: var(--text-secondary); 
+    white-space: nowrap; 
+    margin-bottom: 2px;
+}
+.extra-value { 
+    font-size: 10px; 
+    font-weight: 600; 
+    color: var(--text-primary); 
+    white-space: nowrap; 
+}
+/* ========================================== */
 
 /* 天气提示居中 */
 .weather-tips-middle {
