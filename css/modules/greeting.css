@@ -99,31 +99,32 @@
     flex-shrink: 0;
 }
 
-/* ========== datetime 布局容器（已替换为第二部分规则） ========== */
+/* ========== datetime 布局容器（整体放大） ========== */
 .datetime {
     background: var(--bg-card);
-    padding: 10px;              /* 8px → 10px */
-    border-radius: 8px;         /* 12px → 8px */
+    padding: 16px 20px;         /* 大幅增加内边距：上/下 16px，左/右 20px */
+    border-radius: 8px;
     corner-shape: squircle;
     border: 1px solid var(--border-color);
     box-shadow: 0 2px 4px rgba(0, 0, 0, .05);
     display: flex;
     flex-direction: column;
-    gap: 6px;                   /* 8px → 6px */
-    min-width: 120px;
+    gap: 8px;                   /* 增加时间和日期之间的间距 */
+    min-width: 160px;           /* 加宽卡片最小宽度 */
     flex-shrink: 0;
 }
 .datetime-row {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    justify-content: space-between;
+    align-items: flex-start;
     flex-wrap: nowrap;
+    gap: 8px;
 }
 .expand-holiday-btn {
     background: transparent;
     border: 1px solid var(--border-color);
     padding: 2px 8px;
-    border-radius: 20px;        /* 10px → 20px */
+    border-radius: 10px;
     corner-shape: squircle;
     font-size: 10px;
     cursor: pointer;
@@ -134,12 +135,19 @@
     line-height: 1.5;
 }
 .expand-holiday-btn:hover {
-    background: rgba(67, 97, 238, .1);
+    background: rgba(67, 97, 238, 0.1);
     border-color: var(--primary-color);
 }
+.time-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
 #currentTime {
-    font-size: 1.05rem;         /* 1.05em → 1.05rem */
-    font-weight: 600;
+    font-size: 1.4rem;          /* 时间字号加大到 1.4rem */
+    font-weight: 700;           /* 加粗 */
     color: var(--primary-color);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -147,12 +155,13 @@
     text-align: right;
 }
 #currentDate {
-    font-size: 0.75rem;         /* .75em → 0.75rem */
+    font-size: 0.9rem;          /* 日期字号加大到 0.9rem */
     color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 4px;
     text-align: right;
+    font-weight: 500;
 }
 /* ============================================================== */
 
@@ -241,7 +250,7 @@
     pointer-events: none;
 }
 
-/* ========== 响应式 ========== */
+/* ========== 响应式（同比例放大移动端字号） ========== */
 @media (max-width: 768px) {
     .greeting-main-card {
         padding: 10px;
@@ -257,22 +266,19 @@
         font-size: 1.2rem;
     }
     .datetime {
-        padding: 8px;           /* 5px → 8px */
-        gap: 5px;
-        min-width: 100px;
-    }
-    .datetime-row {
-        gap: 5px;
+        padding: 10px 14px;     /* 移动端内边距也相应增加 */
+        gap: 6px;
+        min-width: 135px;
     }
     #currentTime {
-        font-size: 0.95rem;     /* 0.85em → 0.95rem */
+        font-size: 1.15rem;     /* 移动端时间放大 */
     }
     #currentDate {
-        font-size: 0.65em;
+        font-size: 0.8rem;      /* 移动端日期放大 */
     }
     .expand-holiday-btn {
-        font-size: 8px;
-        padding: 2px 5px;
+        font-size: 9px;
+        padding: 2px 6px;
     }
     .fish-section {
         gap: 8px;
@@ -300,21 +306,18 @@
         font-size: 1.1rem;
     }
     .datetime {
-        padding: 6px;           /* 4px → 6px */
-        gap: 4px;
-        min-width: 90px;
-    }
-    .datetime-row {
-        gap: 4px;
+        padding: 8px 10px;      /* 极小屏幕的内边距 */
+        gap: 5px;
+        min-width: 120px;
     }
     #currentTime {
-        font-size: 0.85rem;     /* 0.8em → 0.85rem */
+        font-size: 1.05rem;     /* 小屏时间字号 */
     }
     #currentDate {
-        font-size: 0.65rem;     /* 0.6em → 0.65rem */
+        font-size: 0.75rem;     /* 小屏日期字号 */
     }
     .expand-holiday-btn {
-        font-size: 7px;
+        font-size: 8px;
         padding: 2px 4px;
     }
     .fish-section {
@@ -368,10 +371,6 @@
 .dark-mode .expand-holiday-btn {
     border-color: var(--border-color);
     color: #7b9cff;
-}
-.dark-mode .expand-holiday-btn:hover {
-    background: rgba(123, 156, 255, .15);
-    border-color: #7b9cff;
 }
 .dark-mode .secondary-holiday-item {
     background: rgba(123, 156, 255, 0.15);
