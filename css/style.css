@@ -46,7 +46,7 @@ body {
     overflow-x: hidden; -webkit-font-smoothing: antialiased; 
     display: flex; flex-direction: column; 
     min-height: 100vh;
-    min-height: 100dvh; /* 从根本上解决移动端浏览器底部多余空白 */
+    min-height: 100dvh;
 }
 
 .container {
@@ -57,10 +57,10 @@ body {
 @media (min-width: 992px) { .container { padding: 0 var(--container-padding-lg); } }
 @media (min-width: 1200px) { .container { padding: 0 var(--container-padding-xl); } }
 
-/* 各模块统一下边距 */
+/* 统一上方内容模块的间距 */
 .wallpaper-section, .greeting-section, .minimal-tags-section, .navigation-section, .desktop-stats-section { margin-bottom: var(--section-gap); }
 
-/* 在父容器上加顶部间距，保证与轮播图下边距完全一致 */
+/* 主体内容撑开，确保页脚在底部 */
 .main-content { 
     margin-top: 50px; 
     padding-top: var(--section-gap);
@@ -69,12 +69,13 @@ body {
     flex-direction: column; 
 }
 
-/* footer 底部不需要任何 margin，通过 padding 控制留白，防止外边距塌陷 */
+/* 核心修改：缩小页脚底部的空白，并兼容手机安全区 */
 footer.footer { 
     margin-top: 0; 
     margin-bottom: 0; 
-    padding-top: 0; /* 上方已有 desktop-stats 的 margin-bottom */
-    padding-bottom: var(--section-gap); /* 底部留白严格 12px */
+    padding-top: 0; 
+    /* 底部只留 8px，加上手机系统底部的安全区（如果没有则算作 0） */
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); 
 }
 
 .navbar { position: fixed; top: 0; left: 0; width: 100%; height: 50px; background: var(--bg-primary); border-bottom: 1px solid var(--border-color); z-index: var(--z-navbar); transition: var(--transition); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05); }
