@@ -1,17 +1,17 @@
 .twikoo-fallback {
-    padding: 20px;
+    padding: 16px;
     text-align: center;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: 12px;
 }
 
 #commentModal .feedback-modal-content {
     max-height: 85vh;
-    max-width: 700px;
+    max-width: 600px;
 }
 
 #commentModal .feedback-modal-body {
-    padding: 0 16px 16px;
+    padding: 0 12px 12px;
 }
 
 #commentModal #twikoo-comment {
@@ -30,15 +30,16 @@
 #twikoo-comment.twikoo .tk-submit {
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 12px;
+    border-radius: 6px;
+    padding: 10px;
 }
 
 #twikoo-comment.twikoo .tk-input {
     background: var(--bg-card);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: 4px;
+    font-size: 12px;
 }
 
 #twikoo-comment.twikoo .tk-input:focus {
@@ -48,19 +49,22 @@
 #twikoo-comment.twikoo .tk-submit .el-button--primary {
     background: var(--primary-color);
     border-color: var(--primary-color);
-    border-radius: 6px;
+    border-radius: 4px;
+    font-size: 12px;
 }
 
 #twikoo-comment.twikoo .tk-comment {
     border-bottom: 1px solid var(--border-color);
-    padding: 16px 0;
+    padding: 12px 0;
 }
 
 #twikoo-comment.twikoo .tk-nick,
 #twikoo-comment.twikoo .tk-content {
     color: var(--text-primary);
+    font-size: 12px;
 }
 
 #twikoo-comment.twikoo .tk-time {
     color: var(--text-secondary);
+    font-size: 11px;
 }
