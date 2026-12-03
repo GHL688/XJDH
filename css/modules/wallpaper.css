@@ -13,18 +13,22 @@
 .carousel-arrow-left { left: 8px; }
 .carousel-arrow-right { right: 8px; }
 
-/* 改为底部居中，标题在上，圆点在下 */
+/* 交换位置：圆点在上，标题在下，使用 column‑reverse */
 .wallpaper-info {
     position: absolute; bottom: 12px; left: 0; width: 100%;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-    z-index: 10; pointer-events: none;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    z-index: 10;
+    pointer-events: none;
 }
 .wallpaper-title {
     font-size: 13px; font-weight: 600; color: #fff;
     text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-    margin-bottom: 10px; /* 标题与圆点间距 */
+    margin-top: 10px; /* 圆点→标题的间距 */
     pointer-events: auto; text-align: center;
-    /* ========== 新增：单行溢出省略 ========== */
+    /* 单行溢出省略 */
     width: calc(100% - 24px);
     white-space: nowrap;
     overflow: hidden;
