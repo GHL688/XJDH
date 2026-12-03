@@ -1,4 +1,4 @@
-/* main.js - 增加全局错误边界和统一错误处理，监听导航刷新信号，轮询间隔10秒，集成合作伙伴模块 */
+/* main.js */
 class App {
     constructor() {
         this.components = {};
@@ -23,6 +23,23 @@ class App {
 
     setupGlobalErrorHandling() {
         if (this._cleanupErrorHandler) return;
+        
+        // 新增：拦截全局的 Promise 未捕获异常，如果是网络请求/资源加载报错，不弹窗
+        window.addEventListener('unhandledrejection', (event) => {
+            const msg = event.reason?.message || String(event.reason);
+            if (
+                msg.includes('fetch') || 
+                msg.includes('NetworkError') || 
+                msg.includes('Load failed') || 
+                msg.includes('请求超时') || 
+                msg.includes('timeout') ||
+                msg.includes('未知错误')
+            ) {
+                event.preventDefault(); // 阻止控制台报红及全局弹窗
+                console.warn('[静默拦截] 外部接口请求异常:', msg);
+            }
+        });
+
         this._cleanupErrorHandler = Utils.setupGlobalErrorHandler();
     }
 
@@ -186,9 +203,7 @@ class App {
                         window.optimizedNavigation.refreshCurrentSubcategory();
                     } else {
                         setTimeout(() => {
-                            if (!document.hidden) {
-                                window.location.reload();
-                            }
+                            if (!document.hidden) window.location.reload();
                         }, 3000);
                     }
                 }
@@ -267,9 +282,7 @@ class App {
                         console.warn('[App] 延迟刷新导航失败:', err);
                     });
                 } else {
-                    if (!document.hidden) {
-                        window.location.reload();
-                    }
+                    if (!document.hidden) window.location.reload();
                 }
             }, 1500);
         }
@@ -515,8 +528,6 @@ class App {
                 }
             }
             this.activeModals.push(modal);
-            
-            // ===== 修复：增加弹窗时的背景滚动锁定 =====
             document.body.classList.add('modal-open');
 
             if (this.components.sidebar && this.components.sidebar !== modal && this.components.sidebar.isVisible && this.components.sidebar.isVisible()) {
@@ -529,8 +540,6 @@ class App {
         const index = this.activeModals.indexOf(modal);
         if (index > -1) {
             this.activeModals.splice(index, 1);
-            
-            // ===== 修复：没有任何激活弹窗时恢复背景滚动 =====
             if (this.activeModals.length === 0) {
                 document.body.classList.remove('modal-open');
             }
@@ -545,8 +554,6 @@ class App {
             }
         });
         this.activeModals = [];
-        
-        // ===== 修复：强制恢复背景滚动 =====
         document.body.classList.remove('modal-open');
 
         if (this.components.sidebar?.isVisible?.()) this.components.sidebar.hide();
