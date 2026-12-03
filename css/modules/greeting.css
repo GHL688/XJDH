@@ -23,7 +23,7 @@
     gap: 8px;
 }
 .greeting-text h1 {
-    font-size: 1.5rem;
+    font-size: 1.5rem; /* 已移除 !important */
     font-weight: 700;
     color: var(--text-primary);
     margin: 0;
@@ -45,16 +45,14 @@
     min-width: 0;
     width: 100%;
 }
-
-/* ====== 主节日：改为 inline-flex，紧贴文字 ====== */
 .primary-holiday {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 6px; /* 图标、名称、标签之间的间距 */
+    gap: 8px;
     font-size: 1.5rem;
     min-width: 0;
-    max-width: 100%;
     flex-wrap: nowrap;
+    width: 100%;
 }
 .primary-holiday .holiday-icon {
     font-size: 1em;
@@ -67,7 +65,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-    flex: 0 1 auto; /* 核心：宽度根据文字内容自适应 */
+    flex: 1 1 auto;
 }
 .primary-holiday .holiday-countdown {
     background: rgba(67, 97, 238, 0.15);
@@ -75,7 +73,7 @@
     border-radius: 20px;
     font-size: .7em;
     font-weight: 500;
-    color: #fff !important;
+    color: #fff;
     display: inline-block;
     white-space: nowrap;
     flex-shrink: 0;
@@ -83,8 +81,6 @@
 .primary-holiday .holiday-countdown.active-countdown {
     background: var(--success-color);
 }
-
-/* ====== 次要节日：同样保持贴合属性 ====== */
 .secondary-holidays-list {
     display: flex;
     flex-wrap: wrap;
@@ -94,7 +90,6 @@
 .secondary-holiday-item {
     display: inline-flex;
     align-items: center;
-    gap: 4px; /* 如果有天数，也和名称贴紧 */
     background: rgba(67, 97, 238, 0.08);
     padding: 4px 10px;
     border-radius: 20px;
