@@ -12,6 +12,7 @@ class App {
         this._navPollingTimer = null;
         this._isDestroyed = false;
         this._errorOverlayShown = false;
+        this.audioCtx = null; // 新增：用于播放合成音效
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => { this.init(); });
@@ -306,7 +307,7 @@ class App {
             this.initServiceWorkerMessageListener();
             this.setupNavRefreshListener();
             this.initPartnerModule();
-            this.initLogoEasterEgg(); // <===== 调用 Logo 彩蛋初始化
+            this.initLogoEasterEgg(); // 调用 Logo 彩蛋
 
             this.isInitialized = true;
             this.hideErrorFallback();
@@ -337,6 +338,10 @@ class App {
             isFiring = true;
             setTimeout(() => { isFiring = false; }, 1000); 
 
+            // 1. 播放合成的魔法音效
+            this.playEasterEggSound();
+
+            // 2. 动态加载彩屑库
             if (!isConfettiLoaded) {
                 try {
                     await new Promise((resolve, reject) => {
@@ -353,10 +358,56 @@ class App {
                 }
             }
 
+            // 3. 触发彩屑
             if (typeof window.confetti === 'function') {
                 this.fireConfetti();
             }
         });
+    }
+
+    // 新增：使用 Web Audio API 实时合成音效（无需加载任何音频文件）
+    playEasterEggSound() {
+        try {
+            if (!this.audioCtx) {
+                this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (this.audioCtx.state === 'suspended') {
+                this.audioCtx.resume();
+            }
+
+            const ctx = this.audioCtx;
+            const now = ctx.currentTime;
+
+            // 制作一个双音调的“叮-叮”音效
+            const playTone = (freq, startTime, duration) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'sine'; // 正弦波比较空灵
+                // 频率从高快速滑落，像魔法生效
+                osc.frequency.setValueAtTime(freq, startTime);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.5, startTime + duration);
+
+                // 音量包络：瞬间起音，快速衰减
+                gain.gain.setValueAtTime(0, startTime);
+                gain.gain.linearRampToValueAtTime(0.3, startTime + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(startTime);
+                osc.stop(startTime + duration);
+            };
+
+            // 第一声（高音）
+            playTone(1046.50, now, 0.3);       // C6
+            // 第二声（稍低，延迟 0.1 秒）
+            playTone(1318.51, now + 0.1, 0.4); // E6
+
+        } catch (e) {
+            console.warn('浏览器不支持 Web Audio API', e);
+        }
     }
 
     fireConfetti() {
@@ -810,6 +861,10 @@ class App {
         this.isInitialized = false;
         this._storageListenerBound = false;
         this._errorOverlayShown = false;
+        if (this.audioCtx) {
+            this.audioCtx.close().catch(() => {});
+            this.audioCtx = null;
+        }
     }
 }
 
