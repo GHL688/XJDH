@@ -27,7 +27,59 @@
 .about-footer { padding: 12px; background: var(--bg-card); border-top: 1px solid var(--border-color); }
 .about-action-buttons { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .about-social-buttons { display: flex; gap: 8px; }
-.about-social-btn { width: 30px; height: 30px; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; }
+
+/* ===== 核心修复：社交按钮及提示框样式 ===== */
+.about-social-btn { 
+    width: 30px; 
+    height: 30px; 
+    border: none; 
+    border-radius: 50%; 
+    cursor: pointer; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 14px; 
+    color: #fff; 
+    padding: 0;
+    flex-shrink: 0;
+    position: relative; /* 为 tooltip 提供定位基准 */
+}
+
+/* 图标统一样式 */
+.about-social-btn i {
+    font-size: 14px;
+    line-height: 1;
+}
+
+/* 悬浮提示文字（气泡样式） */
+.about-social-btn .tooltip-text {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(5px);
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease;
+    pointer-events: none;
+    margin-bottom: 6px;
+    z-index: 10;
+    font-weight: normal;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* 鼠标悬停时显示提示文字 */
+.about-social-btn:hover .tooltip-text {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
 .qq-btn { background: #6BC5FF; }
 .github-btn { background: #24292e; }
 .donate-btn { background: var(--error-color); }
