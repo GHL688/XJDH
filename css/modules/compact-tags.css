@@ -1,6 +1,7 @@
 .tags-wrap {
   box-sizing: border-box;
 }
+
 .tags-header {
   display: flex;
   justify-content: space-between;
@@ -9,6 +10,7 @@
   padding-left: 6px;
   position: relative;
 }
+
 .tags-header::before {
   content: '';
   position: absolute;
@@ -16,7 +18,9 @@
   width: 2px;
   height: 14px;
   background: var(--primary-color);
+  border-radius: 0 2px 2px 0;
 }
+
 .tags-title {
   font-size: 13px;
   font-weight: 700;
@@ -25,6 +29,7 @@
   display: flex;
   align-items: center;
 }
+
 .tags-title i {
   font-size: 12px;
   color: var(--primary-color);
@@ -43,10 +48,8 @@
   align-items: center;
   justify-content: flex-start;
   gap: 6px;
-  /* ========== 你新调整的高度内边距 ========== */
   padding: 10px 12px;
   min-height: 40px;
-  /* ======================================= */
   border-radius: 6px;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -56,11 +59,9 @@
   overflow: hidden;
   transition: all 0.2s ease;
   white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 悬浮、高亮特效 */
 .minimal-tag::before {
   content: '';
   position: absolute;
@@ -74,66 +75,82 @@
   transition: all 0.2s ease;
   z-index: 1;
 }
+
+.minimal-tag:hover {
+  transform: translateY(-2px);
+  border-color: var(--tag-color, var(--primary-color));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
 .minimal-tag:hover::before {
   width: 3px;
   height: 16px;
 }
-.minimal-tag.active::before {
-  width: 3px;
-  height: 18px;
-}
-.minimal-tag:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  border-color: var(--tag-color, var(--primary-color));
-}
+
 .minimal-tag.active {
   border: 2px solid var(--tag-color, var(--primary-color));
   padding: 9px 11px;
 }
-/* 聚焦样式 无障碍 */
+
+.minimal-tag.active::before {
+  width: 3px;
+  height: 18px;
+}
+
 .minimal-tag:focus-visible {
   outline: 2px solid var(--tag-color, var(--primary-color));
   outline-offset: 2px;
 }
 
-/* 图标文字缩放 */
 .tag-icon {
   flex: 0 0 16px;
-  font-size: 12px;
   width: 16px;
   height: 16px;
+  font-size: 12px;
   color: var(--tag-color, var(--primary-color));
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease;
 }
+
 .minimal-tag:hover .tag-icon {
   transform: scale(1.1);
 }
+
 .tag-label {
   font-size: 11px;
   font-weight: 500;
 }
 
-/* 7 种标签专属颜色，微调黄色提升可读性 */
-.tag-color-1 { --tag-color: #FF3D3D; }
-.tag-color-2 { --tag-color: #FFA334; }
-.tag-color-3 { --tag-color: #DBC800; }
-.tag-color-4 { --tag-color: #59FF36; }
-.tag-color-5 { --tag-color: #32ECFF; }
-.tag-color-6 { --tag-color: #3A84FC; }
-.tag-color-7 { --tag-color: #9F34FF; }
+/* 低饱和彩虹色系 */
+.tag-color-1 { --tag-color: #E57373; } /* 红 */
+.tag-color-2 { --tag-color: #F2A969; } /* 橙 */
+.tag-color-3 { --tag-color: #E2D56E; } /* 黄 */
+.tag-color-4 { --tag-color: #81C784; } /* 绿 */
+.tag-color-5 { --tag-color: #64B5F6; } /* 蓝 */
+.tag-color-6 { --tag-color: #7986CB; } /* 靛 */
+.tag-color-7 { --tag-color: #BA68C8; } /* 紫 */
 
 @media (min-width: 576px) and (max-width: 767px) {
-  .tags-grid { grid-template-columns: repeat(4, 1fr); }
+  .tags-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
+
 @media (min-width: 768px) and (max-width: 991px) {
-  .tags-grid { grid-template-columns: repeat(6, 1fr); }
+  .tags-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
 }
+
 @media (min-width: 992px) and (max-width: 1199px) {
-  .tags-grid { grid-template-columns: repeat(7, 1fr); }
+  .tags-grid {
+    grid-template-columns: repeat(7, 1fr);
+  }
 }
+
 @media (min-width: 1200px) {
-  .tags-grid { grid-template-columns: repeat(8, 1fr); }
+  .tags-grid {
+    grid-template-columns: repeat(8, 1fr);
+  }
 }
 
 @media (max-width: 575px) {
@@ -141,24 +158,32 @@
     gap: 6px;
     grid-template-columns: repeat(3, 1fr);
   }
-  /* ========== 手机端你指定的高度 ========== */
-  .minimal-tag { padding: 8px; min-height: 36px; }
-  .minimal-tag.active { padding: 7px; }
-  /* ======================================= */
+
+  .minimal-tag {
+    padding: 8px;
+    min-height: 36px;
+  }
+
+  .minimal-tag.active {
+    padding: 7px;
+  }
+
   .tag-label {
     font-size: 10px;
   }
+
   .tag-icon {
     flex: 0 0 14px;
-    font-size: 11px;
     width: 14px;
     height: 14px;
+    font-size: 11px;
   }
 }
 
 .dark-mode .minimal-tag:hover {
   background: var(--bg-card);
 }
+
 .dark-mode .tag-label {
   color: var(--text-primary);
 }
