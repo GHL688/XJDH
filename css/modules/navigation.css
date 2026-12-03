@@ -22,7 +22,6 @@
 .level1-btn, .level2-btn { flex: 0 0 auto; padding: 0 14px; font-size: 12px; min-height: 36px; line-height: 36px; border: none; background: transparent; border-right: 1px solid var(--border-color); }
 .level1-btn.active, .level2-btn.active { color: var(--primary-color); font-weight: 700; }
 
-/* 核心网格 */
 .level3-content {
     display: grid;
     grid-auto-rows: auto;
@@ -34,7 +33,6 @@
 @media (min-width: 1024px) { .level3-content { gap: 16px; padding: 16px; grid-template-columns: repeat(8, 1fr); } }
 @media (min-width: 1440px) { .level3-content { gap: 20px; padding: 16px; grid-template-columns: repeat(9, 1fr); } }
 
-/* 卡片核心布局 */
 .site-card {
     position: relative;
     display: flex;
