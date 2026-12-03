@@ -1,4 +1,4 @@
-/* music-player.js - 精简版（仅保留网易云、QQ、本地音乐，已修复内存泄漏与用户手势超时） */
+/* music-player.js - 优化版（解决播放卡顿问题） */
 let currentOpenCustomSelect = null;
 let customSelectInstances = new Map();
 
@@ -312,7 +312,6 @@ class MusicPlayer {
             this.currentPlaylist = state.playlist;
             this.currentIndex = state.index || 0;
             
-            // 仅允许支持的 API 恢复
             const validApis = ['netease', 'qq', 'local'];
             this.currentApi = validApis.includes(state.api) ? state.api : 'netease';
             if (this.currentIndex >= this.currentPlaylist.length) this.currentIndex = 0;
@@ -462,10 +461,7 @@ class MusicPlayer {
     }
 
     switchApiTab(api) {
-        if (!this.apiElements[api]) {
-            console.warn(`[MusicPlayer] 未知的 API: ${api}，已忽略切换`);
-            return;
-        }
+        if (!this.apiElements[api]) return;
         if (this.currentApi === api) return;
         this.currentApi = api;
 
@@ -494,28 +490,26 @@ class MusicPlayer {
             this.lyricsLineEl.style.transform = '';
         }
         if (!song.lrc) {
-            this.lyricsLineEl.textContent = '暂无歌词';
+            if (this.lyricsLineEl) this.lyricsLineEl.textContent = '暂无歌词';
             return;
         }
         try {
             const apiBase = Utils.getApiBase();
             const proxyUrl = `${apiBase}/music-proxy?url=${encodeURIComponent(song.lrc)}`;
             const response = await fetch(proxyUrl);
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const lyricsText = await response.text();
             this.lyricParser.parseLrc(lyricsText);
             this.lyricsData = this.lyricParser.lyrics;
-            this.lyricsLineEl.textContent = this.lyricsData.length ? this.lyricsData[0].text : '暂无歌词';
+            if (this.lyricsLineEl) this.lyricsLineEl.textContent = this.lyricsData.length ? this.lyricsData[0].text : '暂无歌词';
         } catch (error) {
             console.error('加载歌词失败:', error);
-            this.lyricsLineEl.textContent = '歌词加载失败';
+            if (this.lyricsLineEl) this.lyricsLineEl.textContent = '歌词加载失败';
         }
     }
 
     updateLyricDisplayByTime(currentTime) {
-        if (!this.lyricsData.length) return;
+        if (!this.lyricsData.length || !this.lyricsLineEl) return;
         let activeIndex = -1;
         for (let i = 0; i < this.lyricsData.length; i++) {
             if (currentTime >= this.lyricsData[i].time) activeIndex = i;
@@ -584,9 +578,12 @@ class MusicPlayer {
 
     async play() {
         if (!this.userGestureResolved) await this.waitForUserGesture();
+        
+        // 如果没有 src 且有播放列表，同步去加载它
         if ((!this.audio.src || this.audio.src === '') && this.currentPlaylist.length) {
-            await this.loadSong(this.currentIndex, this.currentPlaylist);
+            this.loadSong(this.currentIndex, this.currentPlaylist); // 不阻塞
         }
+        
         try {
             await this.audio.play();
             this.isPlaying = true;
@@ -640,6 +637,7 @@ class MusicPlayer {
     updatePlayButton() {
         const playIcon = this.elements['play-btn'].querySelector('.play-icon');
         const pauseIcon = this.elements['play-btn'].querySelector('.pause-icon');
+        if (!playIcon || !pauseIcon) return;
         if (this.isPlaying) {
             playIcon.style.display = 'none';
             pauseIcon.style.display = 'block';
@@ -697,6 +695,7 @@ class MusicPlayer {
         const isSearch = this.isSearchMode.get(this.currentApi);
         const searchIcon = this.elements['search-toggle-btn'].querySelector('.search-icon');
         const backIcon = this.elements['search-toggle-btn'].querySelector('.back-icon');
+        if (!searchIcon || !backIcon) return;
         if (isSearch) {
             searchIcon.style.display = 'none';
             backIcon.style.display = 'block';
@@ -760,19 +759,8 @@ class MusicPlayer {
         }
     }
 
-    clearLocalMusicCache() {
-        try {
-            localStorage.removeItem('local_music_cache');
-            window.toast?.show('本地音乐缓存已清除', 'success');
-            return true;
-        } catch(e) { return false; }
-    }
-
     async searchApi(apiId) {
-        if (apiId === 'local') {
-            window.toast?.show('该功能不支持搜索', 'info');
-            return;
-        }
+        if (apiId === 'local') return;
         const el = this.apiElements[apiId];
         if (!el || !el.searchInput) return;
         const keyword = el.searchInput.value.trim();
@@ -794,9 +782,6 @@ class MusicPlayer {
                 return song;
             });
             this.renderSearchResults(apiId, processedResults);
-            if (!processedResults.length) {
-                window.toast?.show(`未找到与"${Utils.escapeHtml(keyword)}"相关的歌曲`, 'info');
-            }
         } catch (error) {
             Utils.handleApiError(error, '搜索失败', true);
             el.searchResults.innerHTML = `<div class="error-message"><p>搜索失败: ${Utils.escapeHtml(error.message)}</p></div>`;
@@ -911,49 +896,38 @@ class MusicPlayer {
         }
     }
 
+    // 【核心优化】移除了 setTimeout 等待 canplay 的 3 秒阻塞，改为纯异步处理
     async loadSong(index, playlist = null) {
         const pl = playlist || this.currentPlaylist;
         if (index < 0 || index >= pl.length) return;
         this.currentIndex = index;
         this.currentPlaylist = pl;
         const song = pl[index];
-        this.isLoading = true;
-        this.elements['play-btn'].disabled = true;
+        
         if (this.updateAnimationFrame) {
             cancelAnimationFrame(this.updateAnimationFrame);
             this.updateAnimationFrame = null;
         }
-        try {
-            this.audio.src = song.src;
-            this.audio.load();
-            this.elements['progress'].style.width = '0%';
-            this.elements['progress-handle'].style.left = '0%';
-            this.elements['current-time'].textContent = '00:00';
-            this.audio.currentTime = 0;
-            if (this.lyricsData.length) {
-                this.currentLyricIndex = -1;
-                this.updateLyricDisplayByTime(0);
-            } else {
-                this.lyricsLineEl.textContent = '加载歌词中...';
-            }
-            await this.updateSongInfo(song);
-            await this.loadLyrics(song);
-            await new Promise(resolve => {
-                const onCanPlay = () => { this.audio.removeEventListener('canplay', onCanPlay); resolve(); };
-                this.audio.addEventListener('canplay', onCanPlay);
-                setTimeout(() => { this.audio.removeEventListener('canplay', onCanPlay); resolve(); }, 3000);
-            });
-            this.consecutiveErrors = 0;
-            this.maxErrorShown = false;
-            if (this.isPlaying && !this.updateAnimationFrame) this.updateProgress();
-            this.savePlaylistState();
-        } catch (error) {
-            console.error('加载歌曲失败:', error);
-            this.handlePlaybackError(error);
-        } finally {
-            this.isLoading = false;
-            this.elements['play-btn'].disabled = false;
-        }
+
+        // 立刻更新 UI
+        this.elements['progress'].style.width = '0%';
+        this.elements['progress-handle'].style.left = '0%';
+        this.elements['current-time'].textContent = '00:00';
+        
+        // 更新歌曲信息
+        this.updateSongInfo(song);
+        
+        // 异步加载歌词，不阻塞播放
+        this.loadLyrics(song);
+
+        // 设置音频源
+        this.audio.src = song.src;
+        this.audio.load();
+        this.audio.currentTime = 0;
+        
+        this.consecutiveErrors = 0;
+        this.maxErrorShown = false;
+        this.savePlaylistState();
     }
 
     handlePlaybackError(error) {
@@ -1233,7 +1207,6 @@ class MusicPlayer {
             this.elements['play-btn'].disabled = false;
             this.isLoading = false;
             this.updateDuration();
-            if (this.isPlaying) this.play();
         });
         this.audio.addEventListener('waiting', () => { this.isLoading = true; });
         this.audio.addEventListener('error', (e) => {
@@ -1274,19 +1247,6 @@ class MusicPlayer {
         this._cacheCleanupInterval = setInterval(() => this.cacheManager.cleanup(), 30 * 60 * 1000);
         this.hasInitialized = true;
         this.restorePlaybackProgress();
-
-        if (this.isPlaying) {
-            this.isPlaying = false;
-            this.savePlayState(false);
-            this.userGestureResolved = false;
-            this.updatePlayButton();
-            window.toast?.show('点击播放按钮开始音乐', 'info');
-        }
-    }
-
-    resetUIState() {
-        this.isSearchMode.forEach((val, api) => { if (val) this.toggleSearchMode(api); });
-        if (this.isVolumeSliderVisible) this.hideVolumeSlider();
     }
 
     cleanup() {
