@@ -1,79 +1,354 @@
 .greeting-main-card {
     background: var(--bg-card);
-    border-radius: 8px; border: 1px solid var(--border-color);
-    padding: 10px; display: flex; flex-direction: column; gap: 8px;
-}
-.greeting-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.greeting-left-card { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.greeting-text h1 { font-size: 1.2rem; font-weight: 700; margin: 0; }
-
-/* 节假日字体调小 */
-.primary-holiday { display: flex; align-items: center; gap: 4px; font-size: 1rem; }
-.primary-holiday .holiday-countdown { padding: 1px 6px; font-size: 0.65em; border-radius: 10px; background: rgba(67,97,238,0.15); color: #fff; }
-
-.datetime {
-    background: var(--bg-card);
-    padding: 8px;
-    border-radius: 6px;
+    border-radius: 12px;
     border: 1px solid var(--border-color);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: hidden;
+}
+.greeting-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: nowrap;
+}
+.greeting-left-card {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.greeting-text h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    letter-spacing: .02em;
+    display: inline-block;
+}
+.greeting-text h1 .greeting-emoji {
+    display: inline-block;
+    margin-right: 6px;
+    color: var(--primary-color);
+}
+.greeting-text h1 .greeting-text-content {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+.primary-holiday-container {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-width: 120px;
+    min-width: 0;
+    width: 100%;
 }
-
-.expand-holiday-btn {
-    background: transparent; border: 1px solid var(--border-color);
-    padding: 1px 6px; border-radius: 10px; font-size: 9px;
-    cursor: pointer; color: var(--primary-color); white-space: nowrap;
+.primary-holiday {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.5rem;
+    min-width: 0;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+.primary-holiday .holiday-icon {
+    font-size: 1em;
+    flex-shrink: 0;
+}
+.primary-holiday .holiday-name {
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.primary-holiday .holiday-countdown {
+    background: rgba(67, 97, 238, 0.15);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: .7em;
+    font-weight: 500;
+    color: #fff !important;
+    display: inline-block;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.primary-holiday .holiday-countdown.active-countdown {
+    background: var(--success-color);
+}
+.secondary-holidays-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+}
+.secondary-holiday-item {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(67, 97, 238, 0.08);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--text-primary);
+    max-width: 100%;
     flex-shrink: 0;
 }
 
+/* ========== datetime 区域修改 ========== */
+.datetime {
+    background: var(--bg-card);
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 120px;
+    flex-shrink: 0;
+}
+.datetime-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+.expand-holiday-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    cursor: pointer;
+    color: var(--primary-color);
+    transition: all .2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.5;
+}
+.expand-holiday-btn:hover {
+    background: rgba(67, 97, 238, 0.1);
+    border-color: var(--primary-color);
+}
 .time-wrap {
+    margin-left: auto;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    margin-left: auto;
 }
 #currentTime {
-    font-size: 1rem; font-weight: 600; color: var(--primary-color);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 #currentDate {
-    font-size: 0.7rem; color: var(--text-secondary);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
     white-space: nowrap;
 }
+/* ====================================== */
 
-/* 木鱼按钮 */
-.fish-section { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 2px; }
-.fish-btn {
-    position: relative; display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 8px; min-height: 34px; border-radius: 6px;
-    background: var(--bg-card); border: 1px solid var(--border-color); cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+.fish-section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 4px;
 }
-.fish-btn:active { transform: scale(0.95); }
-.fish-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+.fish-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+    min-height: 44px;
+    overflow: visible;
+    user-select: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+.fish-btn:active {
+    transform: scale(.95);
+}
+.fish-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
 .fish-btn[data-type="merit"] { color: #70c1ff; border-color: rgba(112, 193, 255, 0.3); }
 .fish-btn[data-type="luck"] { color: #ff9e9e; border-color: rgba(255, 158, 158, 0.3); }
 .fish-btn[data-type="wealth"] { color: #FFB600; border-color: rgba(255, 214, 112, 0.3); }
 .fish-btn[data-type="health"] { color: #8ddf8d; border-color: rgba(141, 223, 141, 0.3); }
-.fish-btn i { font-size: 14px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1)); }
-.fish-count { font-size: 0.8rem; padding: 1px 4px; min-width: 20px; background: rgba(0,0,0,0.05); border-radius: 4px; text-align: center; }
-
-.bookmark-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; font-size: 12px; margin-top: 8px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border-color); color: #9575CD; text-decoration: none; }
-
+.fish-btn i {
+    font-size: 16px;
+    transition: transform .2s ease;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+}
+.fish-btn:hover i {
+    transform: scale(1.05) translateY(-1px);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+.fish-count {
+    font-size: 0.9rem;
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.05);
+    padding: 2px 6px;
+    border-radius: 6px;
+    min-width: 26px;
+    text-align: center;
+    transition: all .2s ease;
+}
+.bookmark-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-decoration: none;
+    color: #9575CD;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 12px;
+    transition: all 0.2s ease;
+}
+.bookmark-btn:hover {
+    background: var(--bg-secondary);
+}
+.bookmark-btn i {
+    font-size: 16px;
+}
 @keyframes floatUp {
     from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     to { opacity: 0; transform: translate(-50%, -100px) scale(1.3); }
 }
-.fish-effect { animation: floatUp 1.2s ease-out forwards; z-index: 1000; pointer-events: none; }
-
-/* 暗色模式特定颜色 */
-.dark-mode .fish-btn[data-type="merit"] { background: var(--bg-secondary); border-color: rgba(112, 193, 255, 0.3); }
-.dark-mode .fish-btn[data-type="luck"] { background: var(--bg-secondary); border-color: rgba(255, 158, 158, 0.3); }
-.dark-mode .fish-btn[data-type="wealth"] { background: var(--bg-secondary); border-color: rgba(255, 214, 112, 0.3); }
-.dark-mode .fish-btn[data-type="health"] { background: var(--bg-secondary); border-color: rgba(141, 223, 141, 0.3); }
-.dark-mode .fish-count { background: rgba(255,255,255,0.1); }
+.fish-effect {
+    animation: floatUp 1.2s ease-out forwards;
+    z-index: 1000;
+    pointer-events: none;
+}
+@media (max-width: 768px) {
+    .greeting-main-card {
+        padding: 10px;
+        gap: 10px;
+    }
+    .greeting-top-row {
+        gap: 8px;
+    }
+    .greeting-text h1 {
+        font-size: 1.2rem;
+    }
+    .primary-holiday {
+        font-size: 1.2rem;
+    }
+    .datetime {
+        padding: 8px;
+        min-width: 100px;
+    }
+    #currentTime {
+        font-size: 0.95rem;
+    }
+    .fish-section {
+        gap: 8px;
+    }
+    .fish-btn {
+        padding: 6px 8px;
+        min-height: 40px;
+    }
+    .fish-btn i {
+        font-size: 14px;
+    }
+    .fish-count {
+        font-size: 0.8rem;
+    }
+}
+@media (max-width: 480px) {
+    .greeting-main-card {
+        padding: 8px;
+        gap: 8px;
+    }
+    .greeting-text h1 {
+        font-size: 1.1rem;
+    }
+    .primary-holiday {
+        font-size: 1.1rem;
+    }
+    .datetime {
+        padding: 6px;
+        min-width: 90px;
+    }
+    #currentTime {
+        font-size: 0.85rem;
+    }
+    #currentDate {
+        font-size: 0.65rem;
+    }
+    .fish-section {
+        gap: 6px;
+    }
+    .fish-btn {
+        padding: 4px 6px;
+        min-height: 36px;
+    }
+    .fish-btn i {
+        font-size: 13px;
+    }
+    .fish-count {
+        font-size: 0.75rem;
+        min-width: 22px;
+    }
+    .bookmark-btn {
+        padding: 10px;
+        font-size: 12px;
+    }
+}
+.dark-mode .greeting-main-card {
+    background: var(--bg-card);
+    border-color: var(--border-color);
+}
+.dark-mode .datetime {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+.dark-mode .bookmark-btn {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: #a78bfa;
+}
+.dark-mode .fish-btn {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+.dark-mode .fish-btn[data-type="merit"] { border-color: rgba(112, 193, 255, 0.3); }
+.dark-mode .fish-btn[data-type="luck"] { border-color: rgba(255, 158, 158, 0.3); }
+.dark-mode .fish-btn[data-type="wealth"] { border-color: rgba(255, 214, 112, 0.3); }
+.dark-mode .fish-btn[data-type="health"] { border-color: rgba(141, 223, 141, 0.3); }
+.dark-mode .fish-count {
+    background: rgba(255, 255, 255, 0.1);
+}
+.dark-mode .primary-holiday .holiday-countdown {
+    background: rgba(123, 156, 255, 0.2);
+}
+.dark-mode .expand-holiday-btn {
+    border-color: var(--border-color);
+    color: #7b9cff;
+}
+.dark-mode .secondary-holiday-item {
+    background: rgba(123, 156, 255, 0.15);
+}
