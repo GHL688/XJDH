@@ -29,13 +29,11 @@ class ThemeModule {
         if (savedTheme === 'dark' || savedTheme === 'light') {
             this.currentTheme = savedTheme;
         } else {
-            // 默认根据系统
             this.currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         this.applyThemeImmediate();
     }
 
-    // 初始应用（无动画）
     applyThemeImmediate() {
         if (this.currentTheme === 'dark') {
             document.documentElement.classList.add(this.DARK_CLASS);
@@ -60,7 +58,6 @@ class ThemeModule {
         this.currentTheme = isDark ? 'light' : 'dark';
         const nextIsDark = this.currentTheme === 'dark';
 
-        // 获取点击坐标
         let x = window.innerWidth / 2;
         let y = window.innerHeight / 2;
         if (e && e.clientX !== undefined) {
@@ -72,15 +69,15 @@ class ThemeModule {
             y = rect.top + rect.height / 2;
         }
 
-        // 计算点击位置到屏幕最远角的半径
         const endRadius = Math.hypot(
             Math.max(x, window.innerWidth - x),
             Math.max(y, window.innerHeight - y)
         );
 
-        // 核心逻辑：使用 View Transitions API
         if (document.startViewTransition) {
-            // 如果是切回亮色，给 html 加个 reverse 标记，以便 CSS 控制层级实现“收缩”
+            // 1. 冻结全局过渡动画，防止截图模糊
+            document.documentElement.classList.add('is-theme-transitioning');
+            
             if (!nextIsDark) {
                 document.documentElement.classList.add('is-theme-reverse');
             } else {
@@ -93,7 +90,6 @@ class ThemeModule {
 
             transition.ready.then(() => {
                 if (nextIsDark) {
-                    // 切换到深色：新画面从圆心扩散
                     document.documentElement.animate(
                         {
                             clipPath: [
@@ -102,13 +98,12 @@ class ThemeModule {
                             ]
                         },
                         {
-                            duration: 500,
+                            duration: 600,
                             easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
                             pseudoElement: '::view-transition-new(root)'
                         }
                     );
                 } else {
-                    // 切换到亮色：旧画面（深色）向圆心收缩消失
                     document.documentElement.animate(
                         {
                             clipPath: [
@@ -117,7 +112,7 @@ class ThemeModule {
                             ]
                         },
                         {
-                            duration: 500,
+                            duration: 600,
                             easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
                             pseudoElement: '::view-transition-old(root)'
                         }
@@ -126,10 +121,11 @@ class ThemeModule {
             });
 
             transition.finished.finally(() => {
+                // 2. 动画结束，解除冻结，移除反向标记
                 document.documentElement.classList.remove('is-theme-reverse');
+                document.documentElement.classList.remove('is-theme-transitioning');
             });
         } else {
-            // 降级方案：不支持 API 的浏览器直接瞬切
             this.applyThemeImmediate();
         }
 
