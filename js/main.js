@@ -306,6 +306,8 @@ class App {
             this.initServiceWorkerMessageListener();
             this.setupNavRefreshListener();
             this.initPartnerModule();
+            this.initLogoEasterEgg(); // <===== 调用 Logo 彩蛋初始化
+
             this.isInitialized = true;
             this.hideErrorFallback();
 
@@ -317,6 +319,91 @@ class App {
             this.isInitialized = true;
         }
     }
+
+    // ====== 新增：Logo 点击彩蛋 ======
+    initLogoEasterEgg() {
+        const brandLogo = document.querySelector('.nav-brand');
+        if (!brandLogo) return;
+
+        let isConfettiLoaded = false;
+        let isFiring = false;
+
+        brandLogo.style.cursor = 'pointer';
+
+        brandLogo.addEventListener('click', async (e) => {
+            e.preventDefault(); 
+            
+            if (isFiring) return;
+            isFiring = true;
+            setTimeout(() => { isFiring = false; }, 1000); 
+
+            if (!isConfettiLoaded) {
+                try {
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js';
+                        script.onload = resolve;
+                        script.onerror = reject;
+                        document.head.appendChild(script);
+                    });
+                    isConfettiLoaded = true;
+                } catch (err) {
+                    console.error('彩蛋加载失败:', err);
+                    return;
+                }
+            }
+
+            if (typeof window.confetti === 'function') {
+                this.fireConfetti();
+            }
+        });
+    }
+
+    fireConfetti() {
+        const logoRect = document.querySelector('.nav-brand').getBoundingClientRect();
+        const x = (logoRect.left + logoRect.width / 2) / window.innerWidth;
+        const y = (logoRect.top + logoRect.height / 2) / window.innerHeight;
+
+        const colors = ['#4361ee', '#ff7a00', '#10b981', '#f59e0b', '#ef4444', '#3a0ca3'];
+
+        // 第一波：主爆发
+        window.confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { x, y },
+            colors: colors,
+            disableForReducedMotion: true,
+            zIndex: 100000
+        });
+
+        // 第二波：左右侧边辅助爆发
+        setTimeout(() => {
+            window.confetti({
+                particleCount: 50,
+                angle: 60,
+                spread: 55,
+                origin: { x: 0, y: 0.8 },
+                colors: colors,
+                disableForReducedMotion: true,
+                zIndex: 100000
+            });
+            window.confetti({
+                particleCount: 50,
+                angle: 120,
+                spread: 55,
+                origin: { x: 1, y: 0.8 },
+                colors: colors,
+                disableForReducedMotion: true,
+                zIndex: 100000
+            });
+        }, 150);
+        
+        // 显示提示语
+        if (window.toast) {
+            window.toast.show('🎉 发现隐藏彩蛋！', 'success', 2000);
+        }
+    }
+    // ====================================
 
     initFloatingButtonsEffect() {
         let scrollTimer;
