@@ -1,32 +1,35 @@
-.about-modal { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 16px; box-sizing: border-box; }
+.about-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 12px; box-sizing: border-box; }
 .about-modal.active { display: flex; }
-.about-modal-content { display: flex; flex-direction: column; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); max-width: 440px; width: 100%; max-height: 85vh; }
+.about-modal-content { display: flex; flex-direction: column; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); max-width: 420px; width: 100%; max-height: 90vh; }
+
 .about-header { position: relative; padding: 12px; min-height: 100px; display: flex; align-items: stretch; overflow: hidden; }
 .about-header-bg { position: absolute; inset: 0; background-image: url('../assets/images/wallpaper-about.jpg'); background-size: cover; background-position: center; z-index: 1; }
 .about-header-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(67,97,238,.4), rgba(58,12,163,.3)); z-index: 2; }
-.about-header-content { display: flex; justify-content: space-between; align-items: stretch; width: 100%; position: relative; z-index: 3; gap: 12px; }
+.about-header-content { display: flex; justify-content: space-between; align-items: stretch; width: 100%; position: relative; z-index: 3; gap: 10px; }
 .about-header-left { flex: 1.6; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-width: 0; }
-.info-card { flex: 1; display: flex; align-items: center; justify-content: flex-start; background: rgba(0,0,0,0.4); border-radius: 8px; font-size: 11px; font-weight: 600; color: #fff; white-space: nowrap; padding: 0 10px; width: 100%; box-sizing: border-box; }
-.about-header-right.logo-card { flex: 1; aspect-ratio: 1/1; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 10px 0; min-width: 0; }
-.about-brand-logo { width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; padding: 4px; box-sizing: border-box; }
+.info-card { flex: 1; display: flex; align-items: center; justify-content: flex-start; background: rgba(0,0,0,0.4); border-radius: 6px; font-size: 10px; font-weight: 600; color: #fff; white-space: nowrap; padding: 0 8px; width: 100%; box-sizing: border-box; }
+.about-header-right.logo-card { flex: 1; aspect-ratio: 1/1; display: flex; flex-direction: column; justify-content: center; align-items: center; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 8px 0; min-width: 0; }
+.about-brand-logo { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; padding: 4px; box-sizing: border-box; }
 .about-logo-img { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; display: block; }
-.about-brand-title { font-size: 14px; font-weight: 800; color: #fff; margin: 6px 0 2px; text-align: center; white-space: nowrap; }
+.about-brand-title { font-size: 13px; font-weight: 800; color: #fff; margin: 6px 0 2px; text-align: center; white-space: nowrap; }
 .about-brand-subtitle { font-size: 10px; color: rgba(255,255,255,.85); text-align: center; white-space: nowrap; }
-.about-main-content { flex: 1; padding: 14px; overflow-y: auto; }
-.about-cards { display: flex; flex-direction: column; gap: 10px; }
-.about-card.white-bg { display: flex; align-items: flex-start; gap: 10px; padding: 12px; background: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color); }
-.card-icon { width: 24px; height: 24px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; color: #fff; }
+
+.about-main-content { flex: 1; padding: 12px; overflow-y: auto; }
+.about-cards { display: flex; flex-direction: column; gap: 8px; }
+.about-card.white-bg { display: flex; align-items: flex-start; gap: 10px; padding: 10px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color); }
+.card-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; color: #fff; }
 .intro-icon { background: var(--primary-color); }
 .disclaimer-icon { background: var(--error-color); }
 .card-content { flex: 1; min-width: 0; }
-.card-content h3 { font-size: 13px; margin-bottom: 4px; color: var(--text-primary); font-weight: 700; }
+.card-content h3 { font-size: 12px; margin-bottom: 4px; color: var(--text-primary); font-weight: 700; }
 .card-content p { font-size: 11px; line-height: 1.5; color: var(--text-secondary); margin: 0; }
+
 .about-footer { padding: 12px; background: var(--bg-card); border-top: 1px solid var(--border-color); }
 .about-action-buttons { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .about-social-buttons { display: flex; gap: 8px; }
-.about-social-btn { width: 32px; height: 32px; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; }
+.about-social-btn { width: 30px; height: 30px; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; }
 .qq-btn { background: #6BC5FF; }
 .github-btn { background: #24292e; }
 .donate-btn { background: var(--error-color); }
 .space-btn { background: var(--warning-color); }
-.about-close-btn { padding: 6px 16px; border: none; background: var(--success-color); color: #fff; border-radius: 20px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.about-close-btn { padding: 6px 16px; border: none; background: var(--success-color); color: #fff; border-radius: 16px; cursor: pointer; font-size: 12px; font-weight: 600; }
