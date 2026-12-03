@@ -150,7 +150,6 @@
     <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/fontawesome.min.css">
     <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/solid.min.css">
     <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/brands.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/katex@0.16.45/dist/katex.min.css">
 
     <style>
         /* ===== 页面基础布局与滚动 ===== */
@@ -211,7 +210,7 @@
     <script defer src="./js/xfyy/plugin-manager.js"></script>
     <script defer src="./js/xfyy/music-player.js"></script>
     <script defer src="./js/xfyy/music-main.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/twikoo@2.0.15/dist/twikoo.min.js"></script>
+    <!-- Twikoo 脚本已移至 comment.js 中按需加载 -->
     <script defer src="./js/modules/comment.js"></script>
     <script defer src="./js/modules/submit.js"></script>
     <script defer src="./js/modules/theme.js"></script>
@@ -508,8 +507,25 @@
         </div>
     </main>
 
-    <script src="https://unpkg.com/jquery@3.6.1/dist/jquery.min.js"></script>
-    <script type="text/javascript" id="myhk" src="https://myhkw.cn/api/player/178139989192" key="178139989192" m="1"></script>
+    <!-- 第三方依赖异步加载 -->
+    <script>
+        window.addEventListener('load', function() {
+            // 延迟 2 秒加载第三方背景音乐，防止拖慢首屏渲染
+            setTimeout(function() {
+                var script = document.createElement('script');
+                script.src = "https://unpkg.com/jquery@3.6.1/dist/jquery.min.js";
+                script.onload = function() {
+                    var myhk = document.createElement('script');
+                    myhk.id = 'myhk';
+                    myhk.src = "https://myhkw.cn/api/player/178139989192";
+                    myhk.setAttribute('key', '178139989192');
+                    myhk.setAttribute('m', '1');
+                    document.body.appendChild(myhk);
+                };
+                document.body.appendChild(script);
+            }, 2000);
+        });
+    </script>
 
     <script>
         (function() {
@@ -526,9 +542,6 @@
             updateScrollProgress();
         })();
     </script>
-
-    <script defer src="https://unpkg.com/katex@0.16.45/dist/katex.min.js"></script>
-    <script defer src="https://unpkg.com/katex@0.16.45/dist/contrib/auto-render.min.js"></script>
 
     <script>
         (function() {
