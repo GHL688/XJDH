@@ -130,10 +130,7 @@ class WeatherModule {
                 this.currentCity = '北京';
             }
         } catch (e) {
-            if (window.errorHandler) {
-                window.errorHandler.report(e, 'weather.loadSavedCity');
-            }
-            console.error('加载城市设置失败:', e);
+            if (window.errorHandler) window.errorHandler.report(e, 'weather.loadSavedCity');
         }
     }
 
@@ -157,10 +154,7 @@ class WeatherModule {
             }
             this.currentCity = city;
         } catch (error) {
-            if (window.errorHandler) {
-                window.errorHandler.report(error, 'weather.saveCity');
-            }
-            console.error('保存城市失败:', error);
+            if (window.errorHandler) window.errorHandler.report(error, 'weather.saveCity');
         }
     }
 
@@ -172,21 +166,12 @@ class WeatherModule {
             const { latitude, longitude } = position.coords;
             await this.loadWeatherDataByLonLat(longitude, latitude);
         } catch (error) {
-            if (window.errorHandler) {
-                window.errorHandler.report(error, 'weather.tryGpsLocation');
-            }
-            console.error('GPS 定位失败:', error.message);
+            if (window.errorHandler) window.errorHandler.report(error, 'weather.tryGpsLocation');
             this.gpsAttempted = false;
             this.useAutoLocation = false;
             const toast = window.Starlink?.toast || window.toast;
-            if (toast && toast.show) {
-                toast.show('无法自动定位，请手动选择城市', 'warning');
-            } else if (window.app && window.app.showToast) {
-                window.app.showToast('无法自动定位，请手动选择城市', 'warning');
-            }
-            if (!this.manualCity) {
-                setTimeout(() => this.showCityPrompt(), 500);
-            }
+            if (toast && toast.show) toast.show('无法自动定位，请手动选择城市', 'warning');
+            if (!this.manualCity) setTimeout(() => this.showCityPrompt(), 500);
         }
     }
 
@@ -196,11 +181,7 @@ class WeatherModule {
                 reject(new Error('浏览器不支持地理定位'));
                 return;
             }
-            navigator.geolocation.getCurrentPosition(resolve, reject, {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 0
-            });
+            navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
         });
     }
 
@@ -210,9 +191,7 @@ class WeatherModule {
             const url = `${apiBase}/weather/proxy?lon=${lon}&lat=${lat}`;
             const response = await Utils.safeFetch(url, { timeout: 10000 });
             const data = await response.json();
-            if (data.code !== 200) {
-                throw new Error(data.msg || '获取天气数据失败');
-            }
+            if (data.code !== 200) throw new Error(data.msg || '获取天气数据失败');
             this.weatherData = this.parseWeatherData(data);
             let cityName = this.weatherData.city;
             if (cityName) {
@@ -221,10 +200,7 @@ class WeatherModule {
             }
             return true;
         } catch (error) {
-            if (window.errorHandler) {
-                window.errorHandler.report(error, 'weather.loadWeatherDataByLonLat');
-            }
-            console.error('经纬度天气查询失败:', error);
+            if (window.errorHandler) window.errorHandler.report(error, 'weather.loadWeatherDataByLonLat');
             this.weatherData = null;
             throw error;
         }
@@ -236,42 +212,29 @@ class WeatherModule {
             const url = `${apiBase}/weather/proxy?city=${encodeURIComponent(city)}`;
             const response = await Utils.safeFetch(url, { timeout: 10000 });
             const data = await response.json();
-            if (data.code !== 200) {
-                throw new Error(data.msg || '获取天气数据失败');
-            }
+            if (data.code !== 200) throw new Error(data.msg || '获取天气数据失败');
             this.weatherData = this.parseWeatherData(data);
             this.weatherData.city = city;
             this.currentCity = city;
             this.saveCity(city, true, null);
             return true;
         } catch (error) {
-            if (window.errorHandler) {
-                window.errorHandler.report(error, 'weather.loadWeatherDataByCity');
-            }
-            console.error('城市天气查询失败:', error);
+            if (window.errorHandler) window.errorHandler.report(error, 'weather.loadWeatherDataByCity');
             this.weatherData = null;
             throw error;
         }
     }
 
     async loadWeatherData() {
-        if (this.useAutoLocation) {
-            await this.tryGpsLocation();
-        } else if (this.manualCity) {
-            await this.loadWeatherDataByCity(this.manualCity);
-        } else {
-            await this.tryGpsLocation();
-        }
+        if (this.useAutoLocation) await this.tryGpsLocation();
+        else if (this.manualCity) await this.loadWeatherDataByCity(this.manualCity);
+        else await this.tryGpsLocation();
         return true;
     }
 
     parseWeatherData(data) {
-        if (!data || data.code !== 200) {
-            throw new Error(data?.msg || '天气数据格式错误');
-        }
-
+        if (!data || data.code !== 200) throw new Error(data?.msg || '天气数据格式错误');
         const isDay = this._isDay();
-
         let cityName = '未知';
         if (data.name) cityName = data.name;
         else if (data.shi) cityName = data.shi;
@@ -283,7 +246,6 @@ class WeatherModule {
         const todayTempNight = data.wd2 || '';
         const todayWindDir = data.winddirection1 || '';
         const todayWindScale = data.windleve1 || '';
-
         const nowInfo = data.nowinfo || {};
         const currentTemp = nowInfo.temperature;
         const currentHumidity = nowInfo.humidity;
@@ -293,21 +255,7 @@ class WeatherModule {
         const windSpeed = nowInfo.windSpeed;
         const windDir = nowInfo.windDirection;
         const windScale = nowInfo.windScale;
-
         const alarms = data.alarm && Array.isArray(data.alarm) ? data.alarm : [];
-
-        let sunTimes = null;
-        if (data.suntimes && Array.isArray(data.suntimes) && data.suntimes.length > 0) {
-            const today = new Date();
-            const todayStr = today.toISOString().slice(0, 10);
-            for (const item of data.suntimes) {
-                if (item.date === todayStr) {
-                    sunTimes = item;
-                    break;
-                }
-            }
-            if (!sunTimes) sunTimes = data.suntimes[0];
-        }
 
         const dayKeys = ['weatherday2', 'weatherday3', 'weatherday4', 'weatherday5', 'weatherday6', 'weatherday7'];
         const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
@@ -325,13 +273,11 @@ class WeatherModule {
                 weather: weather,
                 iconUrl: this._getMeteoconIconUrl(weather, true),
                 dayTemp: dayData.wd1 ? dayData.wd1 + '°C' : '--',
-                nightTemp: dayData.wd2 ? dayData.wd2 + '°C' : '--',
-                wind: (dayData.winddirection1 || '') + (dayData.windleve1 ? ' ' + dayData.windleve1 : '')
+                nightTemp: dayData.wd2 ? dayData.wd2 + '°C' : '--'
             });
         }
 
         const tips = this.generateWeatherTips(todayWeather, todayTempDay);
-
         return {
             city: cityName,
             province: data.sheng || '',
@@ -343,7 +289,6 @@ class WeatherModule {
             currentTemp: currentTemp !== undefined ? currentTemp + '°C' : todayTempDay ? todayTempDay + '°C' : '--',
             humidity: currentHumidity !== undefined ? currentHumidity + '%' : '--',
             wind: (todayWindDir ? todayWindDir + ' ' : '') + todayWindScale,
-            visibility: nowInfo.visibility || '--',
             updateTime: data.uptime ? data.uptime : (nowInfo.uptime || '刚刚'),
             tips: tips,
             forecasts: forecasts,
@@ -353,8 +298,7 @@ class WeatherModule {
             windSpeed: windSpeed !== undefined ? windSpeed + ' km/h' : '--',
             windDir: windDir || '--',
             windScale: windScale || '--',
-            alarms: alarms,
-            sunTimes: sunTimes
+            alarms: alarms
         };
     }
 
@@ -383,10 +327,7 @@ class WeatherModule {
         requestAnimationFrame(() => {
             this.modalElement.style.opacity = '1';
             const content = this.modalElement.querySelector('.weather-modal-content');
-            if (content) {
-                content.style.transform = 'translateY(0) scale(1)';
-                content.style.opacity = '1';
-            }
+            if (content) { content.style.transform = 'translateY(0) scale(1)'; content.style.opacity = '1'; }
         });
         if (window.Starlink?.app) window.Starlink.app.registerModal(this);
         else if (window.app) window.app.registerModal(this);
@@ -395,54 +336,32 @@ class WeatherModule {
         this.loadWeatherData().then(() => {
             this.updateModalContent();
         }).catch(error => {
-            if (window.errorHandler) {
-                window.errorHandler.report(error, 'weather.showModal');
-            }
-            console.error('加载天气数据失败:', error);
             this.updateModalContent();
             const toast = window.Starlink?.toast || window.toast;
-            if (toast && toast.show) {
-                toast.show('天气数据加载失败，请稍后重试', 'error');
-            } else if (window.app && window.app.showToast) {
-                window.app.showToast('天气数据加载失败，请稍后重试', 'error');
-            }
+            if (toast && toast.show) toast.show('天气数据加载失败，请稍后重试', 'error');
         }).finally(() => {
             this.isLoading = false;
         });
     }
 
     createModal() {
-        if (this.modalElement && this.modalElement.parentNode) {
-            this.modalElement.parentNode.removeChild(this.modalElement);
-        }
+        if (this.modalElement && this.modalElement.parentNode) this.modalElement.parentNode.removeChild(this.modalElement);
         this.modalElement = document.createElement('div');
         this.modalElement.className = 'weather-modal-card';
         this.modalElement.innerHTML = `
             <div class="weather-modal-content">
                 <div class="weather-header">
                     <div class="weather-title-container">
-                        <div class="weather-title">
-                            <i class="fas fa-cloud-sun" style="color: #3764f4; margin-right: 8px;"></i>
-                            <span>天气小贴士</span>
-                        </div>
+                        <div class="weather-title"><i class="fas fa-cloud-sun" style="color: #3764f4; margin-right: 6px;"></i><span>天气小贴士</span></div>
                     </div>
                     <div class="weather-header-actions">
-                        <button class="weather-icon-btn change-city-btn" id="changeCityBtn" title="手动选择城市">
-                            <i class="fas fa-map-marker-alt"></i>
-                        </button>
-                        <button class="weather-icon-btn location-btn" id="weatherLocationBtn" title="重新定位(GPS)">
-                            <i class="fas fa-location-crosshairs"></i>
-                        </button>
-                        <button class="weather-icon-btn weather-close-btn" id="weatherCloseBtn">
-                            <i class="fas fa-times"></i>
-                        </button>
+                        <button class="weather-icon-btn change-city-btn" id="changeCityBtn" title="手动选择城市"><i class="fas fa-map-marker-alt"></i></button>
+                        <button class="weather-icon-btn location-btn" id="weatherLocationBtn" title="重新定位(GPS)"><i class="fas fa-location-crosshairs"></i></button>
+                        <button class="weather-icon-btn weather-close-btn" id="weatherCloseBtn"><i class="fas fa-times"></i></button>
                     </div>
                 </div>
                 <div class="weather-body" id="weatherBody">
-                    <div class="loading-state">
-                        <div class="loading-spinner"></div>
-                        <p>正在加载天气数据...</p>
-                    </div>
+                    <div class="loading-state"><div class="loading-spinner"></div><p>正在加载天气数据...</p></div>
                 </div>
             </div>
         `;
@@ -458,12 +377,8 @@ class WeatherModule {
                     <p>天气数据加载失败</p>
                     <p class="error-sub-text">请检查网络连接或稍后重试</p>
                     <div class="error-actions">
-                        <button class="weather-action-btn retry-btn" id="weatherRetryBtn">
-                            <i class="fas fa-redo"></i> 重新加载
-                        </button>
-                        <button class="weather-action-btn location-btn" id="weatherManualLocationBtn">
-                            <i class="fas fa-location-crosshairs"></i> 重新定位
-                        </button>
+                        <button class="weather-action-btn retry-btn" id="weatherRetryBtn"><i class="fas fa-redo"></i> 重新加载</button>
+                        <button class="weather-action-btn location-btn" id="weatherManualLocationBtn"><i class="fas fa-location-crosshairs"></i> 重新定位</button>
                     </div>
                 </div>
             `;
@@ -471,215 +386,85 @@ class WeatherModule {
 
         const { weatherData } = this;
         const esc = this._escapeHtml.bind(this);
-
-        const manualModeHint = !this.useAutoLocation ? `
-            <div class="manual-mode-hint" style="background:rgba(245,158,11,0.1); border-radius:8px; padding:6px 10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:12px; color:#d97706;"><i class="fas fa-map-marker-alt"></i> 当前为手动选择城市</span>
-                <button id="switchToAutoBtn" class="weather-action-btn" style="background:#4361ee; color:white; border:none; border-radius:6px; padding:4px 12px; font-size:11px;">📍 GPS定位</button>
-            </div>
-        ` : '';
+        const manualModeHint = !this.useAutoLocation ? `<div class="manual-mode-hint" style="background:rgba(245,158,11,0.1); border-radius:6px; padding:4px 8px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11px; color:#d97706;"><i class="fas fa-map-marker-alt"></i> 手动城市</span><button id="switchToAutoBtn" class="weather-action-btn" style="background:#4361ee; color:white; border:none; border-radius:4px; padding:2px 8px; font-size:10px;">📍 GPS</button></div>` : '';
 
         let alarmsHtml = '';
         if (weatherData.alarms && weatherData.alarms.length > 0) {
-            const firstAlarmTime = weatherData.alarms[0].effective || '';
-            alarmsHtml = `<div class="weather-alarms">
-                <div class="alarms-title-wrapper">
-                    <div class="alarms-title"><i class="fas fa-exclamation-triangle"></i> 天气预警</div>
-                    ${firstAlarmTime ? `<span class="alarms-time-header">${esc(firstAlarmTime)}</span>` : ''}
-                </div>
-                ${weatherData.alarms.map(alarm => `
-                    <div class="alarm-item">
-                        <span class="alarm-level">${esc(alarm.signallevel || '预警')}</span>
-                        <span class="alarm-title">${esc(alarm.title || '')}</span>
-                    </div>
-                `).join('')}
-            </div>`;
+            alarmsHtml = `<div class="weather-alarms"><div class="alarms-title-wrapper"><div class="alarms-title"><i class="fas fa-exclamation-triangle"></i> 天气预警</div></div>${weatherData.alarms.map(alarm => `<div class="alarm-item"><span class="alarm-level">${esc(alarm.signallevel || '预警')}</span><span class="alarm-title">${esc(alarm.title || '')}</span></div>`).join('')}</div>`;
         }
 
         let precipitationDisplay = '--';
         const precip = weatherData.precipitation || '0';
-        if (precip === '0' || precip === '0 mm' || precip === '0mm') {
-            precipitationDisplay = '无降水';
-        } else {
-            precipitationDisplay = precip;
-        }
-
-        const sun = weatherData.sunTimes || {};
-        const sunrise = sun.sunrise || '--';
-        const sunset = sun.sunset || '--';
-        const dayLength = sun.day_length || '--';
-        const dayPercent = sun.day_percentage !== undefined ? sun.day_percentage : '';
-        const dayLengthDisplay = dayPercent ? `${dayLength} (${dayPercent}%)` : dayLength;
-        const civilDawn = sun.civil_twilight_begin || '--';
-        const civilDusk = sun.civil_twilight_end || '--';
-
-        const locationInfo = `
-            <div class="weather-location">
-                <i class="fas fa-location-dot"></i>
-                ${esc(weatherData.city)}${weatherData.province ? `, ${esc(weatherData.province)}` : ''}
-                <span class="weather-update-time">${esc(weatherData.updateTime)}更新</span>
-            </div>
-        `;
-
-        const weatherCard = `
-            <div class="weather-card-container">
-                <div class="weather-card-left">
-                    <img src="${weatherData.weatherIconUrl}" alt="${esc(weatherData.weather)}" class="weather-icon-big" loading="lazy">
-                </div>
-                <div class="weather-card-right">
-                    <div class="weather-condition">${esc(weatherData.weather)}</div>
-                    <div class="weather-temps">
-                        <div class="temp-item">
-                            <span class="temp-label">当前</span>
-                            <span class="temp-value current">${weatherData.currentTemp}</span>
-                        </div>
-                        <span class="temp-divider">/</span>
-                        <div class="temp-item">
-                            <span class="temp-label icon-label">☀️</span>
-                            <span class="temp-value day">${weatherData.dayTemperature}</span>
-                        </div>
-                        <span class="temp-divider">/</span>
-                        <div class="temp-item">
-                            <span class="temp-label icon-label">🌙</span>
-                            <span class="temp-value night">${weatherData.nightTemperature}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
+        if (precip === '0' || precip === '0 mm' || precip === '0mm') precipitationDisplay = '无降水'; else precipitationDisplay = precip;
 
         return `
             ${manualModeHint}
             ${alarmsHtml}
             <div class="weather-current">
-                ${locationInfo}
-                ${weatherCard}
-                ${weatherData.tips ? `
-                <div class="weather-tips">
-                    <i class="fas fa-lightbulb"></i>
-                    ${esc(weatherData.tips)}
+                <div class="weather-location">
+                    <i class="fas fa-location-dot"></i> ${esc(weatherData.city)}${weatherData.province ? `, ${esc(weatherData.province)}` : ''}
+                    <span class="weather-update-time">${esc(weatherData.updateTime)}更新</span>
                 </div>
-                ` : ''}
+                <div class="weather-card-container">
+                    <div class="weather-card-left"><img src="${weatherData.weatherIconUrl}" alt="${esc(weatherData.weather)}" class="weather-icon-big" loading="lazy"></div>
+                    <div class="weather-card-right">
+                        <div class="weather-condition">${esc(weatherData.weather)}</div>
+                        <div class="weather-temps">
+                            <div class="temp-item"><span class="temp-label">当前</span><span class="temp-value current">${weatherData.currentTemp}</span></div>
+                            <span class="temp-divider">/</span>
+                            <div class="temp-item"><span class="temp-label icon-label">☀️</span><span class="temp-value day">${weatherData.dayTemperature}</span></div>
+                            <span class="temp-divider">/</span>
+                            <div class="temp-item"><span class="temp-label icon-label">🌙</span><span class="temp-value night">${weatherData.nightTemperature}</span></div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="weather-extra-row">
-                <div class="extra-item">
-                    <span class="extra-label">体感温度</span>
-                    <span class="extra-value">${weatherData.feelsLike}</span>
-                </div>
-                <div class="extra-item">
-                    <span class="extra-label">气压</span>
-                    <span class="extra-value">${weatherData.pressure}</span>
-                </div>
-                <div class="extra-item">
-                    <span class="extra-label">降水量</span>
-                    <span class="extra-value">${precipitationDisplay}</span>
-                </div>
-                <div class="extra-item">
-                    <span class="extra-label">风速</span>
-                    <span class="extra-value">${weatherData.windSpeed}</span>
-                </div>
-                <div class="extra-item">
-                    <span class="extra-label">风向</span>
-                    <span class="extra-value">${weatherData.windDir}</span>
-                </div>
-                <div class="extra-item">
-                    <span class="extra-label">风力</span>
-                    <span class="extra-value">${weatherData.windScale}</span>
-                </div>
-                <div class="extra-item">
-                    <span class="extra-label">湿度</span>
-                    <span class="extra-value">${weatherData.humidity}</span>
-                </div>
-            </div>
-
-            <div class="weather-sun-row">
-                <div class="sun-item">
-                    <span class="sun-label">🌅 日出</span>
-                    <span class="sun-value">${esc(sunrise)}</span>
-                </div>
-                <div class="sun-item">
-                    <span class="sun-label">🌇 日落</span>
-                    <span class="sun-value">${esc(sunset)}</span>
-                </div>
-                <div class="sun-item">
-                    <span class="sun-label">☀️ 昼长</span>
-                    <span class="sun-value">${esc(dayLengthDisplay)}</span>
-                </div>
-                <div class="sun-item">
-                    <span class="sun-label">🌤 天亮</span>
-                    <span class="sun-value">${esc(civilDawn)}</span>
-                </div>
-                <div class="sun-item">
-                    <span class="sun-label">🌙 天黑</span>
-                    <span class="sun-value">${esc(civilDusk)}</span>
-                </div>
+                <div class="extra-item"><span class="extra-label">体感温度</span><span class="extra-value">${weatherData.feelsLike}</span></div>
+                <div class="extra-item"><span class="extra-label">气压</span><span class="extra-value">${weatherData.pressure}</span></div>
+                <div class="extra-item"><span class="extra-label">降水量</span><span class="extra-value">${precipitationDisplay}</span></div>
+                <div class="extra-item"><span class="extra-label">风速</span><span class="extra-value">${weatherData.windSpeed}</span></div>
+                <div class="extra-item"><span class="extra-label">风向</span><span class="extra-value">${weatherData.windDir}</span></div>
+                <div class="extra-item"><span class="extra-label">风力</span><span class="extra-value">${weatherData.windScale}</span></div>
+                <div class="extra-item"><span class="extra-label">湿度</span><span class="extra-value">${weatherData.humidity}</span></div>
             </div>
 
             <div class="weather-forecast">
-                <div class="forecast-title">
-                    <i class="fas fa-calendar-alt"></i> 未来几天预报
-                </div>
+                <div class="forecast-title"><i class="fas fa-calendar-alt"></i> 未来几天预报</div>
                 <div class="forecast-days">
                     ${weatherData.forecasts.map(day => `
                         <div class="forecast-day">
                             <div class="forecast-day-name">${day.day}</div>
-                            <div class="forecast-day-icon">
-                                <img src="${day.iconUrl}" alt="${esc(day.weather)}" class="forecast-icon-svg" loading="lazy">
-                            </div>
+                            <div class="forecast-day-icon"><img src="${day.iconUrl}" alt="${esc(day.weather)}" class="forecast-icon-svg" loading="lazy"></div>
                             <div class="forecast-day-weather">${day.weather}</div>
-                            <div class="forecast-day-temp">
-                                <span class="day">${day.dayTemp}</span>
-                                <span class="sep">/</span>
-                                <span class="night">${day.nightTemp}</span>
-                            </div>
+                            <div class="forecast-day-temp"><span class="day">${day.dayTemp}</span><span class="sep">/</span><span class="night">${day.nightTemp}</span></div>
                         </div>
                     `).join('')}
                 </div>
             </div>
+            
+            <div class="weather-tips-middle"><i class="fas fa-lightbulb"></i> ${esc(weatherData.tips)}</div>
         `;
     }
 
     bindEvents() {
         if (!this.modalElement) return;
-
         const closeBtn = this.modalElement.querySelector('#weatherCloseBtn');
         if (closeBtn) closeBtn.addEventListener('click', (e) => { e.stopPropagation(); this.hide(); });
-
         const changeCityBtn = this.modalElement.querySelector('#changeCityBtn');
-        if (changeCityBtn) {
-            changeCityBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.showCityPrompt();
-            });
-        }
-
+        if (changeCityBtn) changeCityBtn.addEventListener('click', (e) => { e.stopPropagation(); this.showCityPrompt(); });
         const locationBtn = this.modalElement.querySelector('#weatherLocationBtn');
-        if (locationBtn) {
-            locationBtn.addEventListener('click', async (e) => {
-                e.stopPropagation();
-                await this.handleGpsRefresh();
-            });
-        }
-
-        this.modalElement.addEventListener('click', (e) => {
-            if (e.target === this.modalElement) this.hide();
-        });
-
-        if (this.escHandler) {
-            document.removeEventListener('keydown', this.escHandler);
-        }
-        this.escHandler = (e) => {
-            if (e.key === 'Escape' && this.isShowing) this.hide();
-        };
+        if (locationBtn) locationBtn.addEventListener('click', async (e) => { e.stopPropagation(); await this.handleGpsRefresh(); });
+        this.modalElement.addEventListener('click', (e) => { if (e.target === this.modalElement) this.hide(); });
+        if (this.escHandler) document.removeEventListener('keydown', this.escHandler);
+        this.escHandler = (e) => { if (e.key === 'Escape' && this.isShowing) this.hide(); };
         document.addEventListener('keydown', this.escHandler);
     }
 
     showCityPrompt() {
         try {
-            // ===== 修复：防止重复弹出城市选择框 =====
             if (document.querySelector('.city-prompt-modal')) return;
-
             const esc = this._escapeHtml.bind(this);
             const modal = document.createElement('div');
             modal.className = 'city-prompt-modal';
@@ -688,122 +473,52 @@ class WeatherModule {
 
             modal.innerHTML = `
                 <div class="city-prompt-content">
-                    <div class="prompt-header">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <h3>选择城市</h3>
-                    </div>
-                    <div class="prompt-input-group">
-                        <label>请输入城市名称</label>
-                        <input type="text" id="cityInput" value="${esc(this.currentCity)}" placeholder="例如：北京、上海、广州...">
-                        <p class="prompt-hint">提示：请输入完整的城市名，如"北京市"、"上海市"</p>
-                    </div>
-                    <div class="hot-cities">
-                        <p>热门城市：</p>
-                        <div class="hot-city-buttons">
-                            ${['北京市', '上海市', '广州市', '深圳市', '杭州市', '南京市', '成都市', '武汉市'].map(city => `
-                                <button type="button" class="hot-city-btn" data-city="${esc(city)}">${esc(city)}</button>
-                            `).join('')}
-                        </div>
-                    </div>
+                    <div class="prompt-header"><i class="fas fa-map-marker-alt"></i><h3>选择城市</h3></div>
+                    <div class="prompt-input-group"><label>请输入城市名称</label><input type="text" id="cityInput" value="${esc(this.currentCity)}" placeholder="例如：北京、上海..."><p class="prompt-hint">请输入完整的城市名</p></div>
+                    <div class="hot-cities"><p>热门城市：</p><div class="hot-city-buttons">${['北京市', '上海市', '广州市', '深圳市', '杭州市', '南京市', '成都市', '武汉市'].map(city => `<button type="button" class="hot-city-btn" data-city="${esc(city)}">${esc(city)}</button>`).join('')}</div></div>
                     <div class="prompt-actions" style="justify-content: space-between;">
-                        <button type="button" id="autoLocateBtn" class="weather-action-btn" style="background:#10b981; color:white;">
-                            <i class="fas fa-location-crosshairs"></i> GPS定位
-                        </button>
-                        <div style="display:flex; gap:8px;">
-                            <button type="button" id="cancelCityBtn" class="weather-action-btn cancel-btn">取消</button>
-                            <button type="button" id="confirmCityBtn" class="weather-action-btn confirm-btn">确认切换</button>
-                        </div>
+                        <button type="button" id="autoLocateBtn" class="weather-action-btn" style="background:#10b981; color:white;"><i class="fas fa-location-crosshairs"></i> GPS定位</button>
+                        <div style="display:flex; gap:8px;"><button type="button" id="cancelCityBtn" class="weather-action-btn cancel-btn">取消</button><button type="button" id="confirmCityBtn" class="weather-action-btn confirm-btn">确认</button></div>
                     </div>
                 </div>
             `;
-
             document.body.appendChild(modal);
-
             requestAnimationFrame(() => {
                 modal.classList.add('active');
                 modal.style.opacity = '1';
                 const content = modal.querySelector('.city-prompt-content');
-                if (content) {
-                    content.style.transform = 'scale(1)';
-                    content.style.opacity = '1';
-                }
+                if (content) { content.style.transform = 'scale(1)'; content.style.opacity = '1'; }
             });
 
             const cancelBtn = modal.querySelector('#cancelCityBtn');
             const confirmBtn = modal.querySelector('#confirmCityBtn');
             const autoLocateBtn = modal.querySelector('#autoLocateBtn');
             const cityInput = modal.querySelector('#cityInput');
-            const quickCityBtns = modal.querySelectorAll('.hot-city-btn');
+            modal.querySelectorAll('.hot-city-btn').forEach(btn => btn.addEventListener('click', () => { cityInput.value = btn.dataset.city; }));
 
-            quickCityBtns.forEach(btn => {
-                btn.addEventListener('click', () => { cityInput.value = btn.dataset.city; });
-            });
-
-            autoLocateBtn.addEventListener('click', async () => {
-                await this.handleGpsRefresh();
-                this.hideCityPrompt(modal);
-                this.updateModalContent();
-            });
-
+            autoLocateBtn.addEventListener('click', async () => { await this.handleGpsRefresh(); this.hideCityPrompt(modal); this.updateModalContent(); });
             confirmBtn.addEventListener('click', async () => {
                 let newCity = cityInput.value.trim();
-                if (!newCity) {
-                    alert('请输入城市名称');
-                    return;
-                }
+                if (!newCity) { alert('请输入城市名称'); return; }
                 newCity = newCity.replace(/[市县区]$/, '');
-                confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 切换中...';
-                confirmBtn.disabled = true;
+                confirmBtn.innerHTML = '切换中...'; confirmBtn.disabled = true;
                 try {
-                    this.useAutoLocation = false;
-                    this.manualCity = newCity;
-                    this.currentCity = newCity;
-                    await this.loadWeatherDataByCity(newCity);
-                    this.updateModalContent();
-                    this.hideCityPrompt(modal);
-                    const toast = window.Starlink?.toast || window.toast;
-                    if (toast && toast.show) {
-                        toast.show(`已切换到: ${newCity}`, 'success');
-                    } else if (window.app && window.app.showToast) {
-                        window.app.showToast(`已切换到: ${newCity}`, 'success');
-                    }
+                    this.useAutoLocation = false; this.manualCity = newCity; this.currentCity = newCity;
+                    await this.loadWeatherDataByCity(newCity); this.updateModalContent(); this.hideCityPrompt(modal);
+                    const toast = window.Starlink?.toast || window.toast; if (toast && toast.show) toast.show(`已切换到: ${newCity}`, 'success');
                 } catch (error) {
-                    if (window.errorHandler) {
-                        window.errorHandler.report(error, 'weather.showCityPrompt.confirm');
-                    }
-                    console.error('切换城市失败:', error);
-                    confirmBtn.innerHTML = '确认切换';
-                    confirmBtn.disabled = false;
-                    const toast = window.Starlink?.toast || window.toast;
-                    if (toast && toast.show) {
-                        toast.show(`切换城市失败: ${error.message || '请检查城市名称是否正确'}`, 'error');
-                    } else if (window.app && window.app.showToast) {
-                        window.app.showToast(`切换城市失败: ${error.message || '请检查城市名称是否正确'}`, 'error');
-                    }
+                    confirmBtn.innerHTML = '确认'; confirmBtn.disabled = false;
+                    const toast = window.Starlink?.toast || window.toast; if (toast && toast.show) toast.show(`切换城市失败: ${error.message}`, 'error');
                 }
             });
 
-            const hidePrompt = () => {
-                modal.classList.remove('active');
-                modal.style.opacity = '0';
-                const content = modal.querySelector('.city-prompt-content');
-                if (content) content.style.opacity = '0';
-                setTimeout(() => modal.remove(), 300);
-            };
+            const hidePrompt = () => { modal.classList.remove('active'); modal.style.opacity = '0'; setTimeout(() => modal.remove(), 300); };
             cancelBtn.addEventListener('click', hidePrompt);
             modal.addEventListener('click', (e) => { if (e.target === modal) hidePrompt(); });
-            const escHandler = (e) => {
-                if (e.key === 'Escape') { hidePrompt(); document.removeEventListener('keydown', escHandler); }
-            };
+            const escHandler = (e) => { if (e.key === 'Escape') { hidePrompt(); document.removeEventListener('keydown', escHandler); } };
             document.addEventListener('keydown', escHandler);
-            cityInput.focus();
-            cityInput.select();
-        } catch (err) {
-            if (window.errorHandler) {
-                window.errorHandler.report(err, 'weather.showCityPrompt');
-            }
-            console.error('showCityPrompt 出错:', err);
-        }
+            cityInput.focus(); cityInput.select();
+        } catch (err) {}
     }
 
     hideCityPrompt(modal) {
@@ -820,21 +535,13 @@ class WeatherModule {
         try {
             const toast = window.Starlink?.toast || window.toast;
             if (toast && toast.show) toast.show('正在获取您的位置...', 'info');
-            else if (window.app && window.app.showToast) window.app.showToast('正在获取您的位置...', 'info');
             const locationBtn = this.modalElement?.querySelector('#weatherLocationBtn');
             if (locationBtn) { locationBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; locationBtn.disabled = true; }
-            await this.tryGpsLocation();
-            this.updateModalContent();
+            await this.tryGpsLocation(); this.updateModalContent();
             if (toast && toast.show) toast.show('位置已更新', 'success');
-            else if (window.app && window.app.showToast) window.app.showToast('位置已更新', 'success');
         } catch (error) {
-            if (window.errorHandler) {
-                window.errorHandler.report(error, 'weather.handleGpsRefresh');
-            }
-            console.error('GPS 刷新失败:', error);
             const toast = window.Starlink?.toast || window.toast;
             if (toast && toast.show) toast.show('定位失败，请手动选择城市', 'error');
-            else if (window.app && window.app.showToast) window.app.showToast('定位失败，请手动选择城市', 'error');
         } finally {
             this.gpsAttempted = false;
             const locationBtn = this.modalElement?.querySelector('#weatherLocationBtn');
@@ -848,12 +555,7 @@ class WeatherModule {
             try {
                 await this.loadWeatherData();
                 if (this.isShowing && this.modalElement) this.updateModalContent();
-            } catch (error) {
-                if (window.errorHandler) {
-                    window.errorHandler.report(error, 'weather.startAutoRefresh');
-                }
-                console.warn('自动刷新天气数据失败:', error);
-            }
+            } catch (error) {}
         }, this.autoRefreshTime);
     }
 
@@ -865,58 +567,26 @@ class WeatherModule {
             const retryBtn = body.querySelector('#weatherRetryBtn');
             if (retryBtn) {
                 retryBtn.addEventListener('click', async (e) => {
-                    e.stopPropagation();
-                    retryBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 加载中...';
-                    retryBtn.disabled = true;
-                    try {
-                        await this.loadWeatherData();
-                        this.updateModalContent();
-                    } catch (error) {
-                        if (window.errorHandler) {
-                            window.errorHandler.report(error, 'weather.updateModalContent.retry');
-                        }
-                        console.error('重试加载天气数据失败:', error);
-                        retryBtn.innerHTML = '<i class="fas fa-redo"></i> 重新加载';
-                        retryBtn.disabled = false;
-                    }
+                    e.stopPropagation(); retryBtn.innerHTML = '加载中...'; retryBtn.disabled = true;
+                    try { await this.loadWeatherData(); this.updateModalContent(); } catch (error) { retryBtn.innerHTML = '重试'; retryBtn.disabled = false; }
                 });
             }
             const manualLocationBtn = body.querySelector('#weatherManualLocationBtn');
             if (manualLocationBtn) {
                 manualLocationBtn.addEventListener('click', async (e) => {
-                    e.stopPropagation();
-                    manualLocationBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 定位中...';
-                    manualLocationBtn.disabled = true;
-                    try {
-                        await this.handleGpsRefresh();
-                    } catch (error) {
-                        if (window.errorHandler) {
-                            window.errorHandler.report(error, 'weather.updateModalContent.manualLocation');
-                        }
-                        manualLocationBtn.innerHTML = '<i class="fas fa-location-crosshairs"></i> 重新定位';
-                        manualLocationBtn.disabled = false;
-                    }
+                    e.stopPropagation(); manualLocationBtn.innerHTML = '定位中...'; manualLocationBtn.disabled = true;
+                    try { await this.handleGpsRefresh(); } catch (error) { manualLocationBtn.innerHTML = '定位'; manualLocationBtn.disabled = false; }
                 });
             }
             const switchToAutoBtn = body.querySelector('#switchToAutoBtn');
-            if (switchToAutoBtn) {
-                switchToAutoBtn.addEventListener('click', async (e) => {
-                    e.stopPropagation();
-                    await this.handleGpsRefresh();
-                });
-            }
+            if (switchToAutoBtn) switchToAutoBtn.addEventListener('click', async (e) => { e.stopPropagation(); await this.handleGpsRefresh(); });
         }
     }
 
     closeOtherModals() {
-        if (window.Starlink?.sidebar && window.Starlink.sidebar.isVisible) window.Starlink.sidebar.hide();
-        else if (window.sidebar && window.sidebar.isVisible) window.sidebar.hide();
-
-        if (window.Starlink?.search && window.Starlink.search.isOpen) window.Starlink.search.hide();
-        else if (window.searchModule && window.searchModule.isOpen) window.searchModule.hide();
-
+        if (window.Starlink?.sidebar?.isVisible) window.Starlink.sidebar.hide();
+        if (window.Starlink?.search?.isOpen) window.Starlink.search.hide();
         if (window.Starlink?.navbar?.hideMusicPlayer) window.Starlink.navbar.hideMusicPlayer();
-        else if (window.app?.components?.navbar?.hideMusicPlayer) window.app.components.navbar.hideMusicPlayer();
     }
 
     hide() {
@@ -924,54 +594,14 @@ class WeatherModule {
         this.modalElement.classList.remove('active');
         this.modalElement.style.opacity = '0';
         const content = this.modalElement.querySelector('.weather-modal-content');
-        if (content) {
-            content.style.transform = 'translateY(20px) scale(0.95)';
-            content.style.opacity = '0';
-        }
+        if (content) { content.style.transform = 'translateY(20px) scale(0.95)'; content.style.opacity = '0'; }
         setTimeout(() => {
             this.modalElement.style.display = 'none';
             this.isShowing = false;
-            if (this.escHandler) {
-                document.removeEventListener('keydown', this.escHandler);
-                this.escHandler = null;
-            }
+            if (this.escHandler) { document.removeEventListener('keydown', this.escHandler); this.escHandler = null; }
             if (window.Starlink?.app) window.Starlink.app.unregisterModal(this);
-            else if (window.app) window.app.unregisterModal(this);
         }, 200);
     }
-
-    async refreshWeather() {
-        try {
-            await this.loadWeatherData();
-            return true;
-        } catch (error) {
-            if (window.errorHandler) {
-                window.errorHandler.report(error, 'weather.refreshWeather');
-            }
-            console.error('手动刷新天气数据失败:', error);
-            return false;
-        }
-    }
-
-    setCity(city, isManual = false, province = null) {
-        if (isManual) {
-            this.useAutoLocation = false;
-            this.manualCity = city;
-            this.manualProvince = province;
-            this.currentCity = city;
-            this.saveCity(city, true, province);
-        } else {
-            this.useAutoLocation = true;
-            this.saveCity(city, false);
-        }
-        this.weatherData = null;
-        if (this.isShowing) {
-            this.loadWeatherData().then(() => this.updateModalContent());
-        }
-    }
-
-    getWeatherData() { return this.weatherData; }
-    getCurrentCity() { return this.currentCity; }
 
     destroy() {
         this.hide();
