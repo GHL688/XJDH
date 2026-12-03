@@ -17,7 +17,8 @@
     border-radius: 6px;
     border: 1px solid var(--border-color);
     display: flex;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: space-between;
     gap: 12px;
     min-width: 120px;
 }
@@ -32,8 +33,9 @@
 .time-wrap {
     display: flex;
     flex-direction: column;
-    align-items: center; /* 重点：内部全部居中 */
+    align-items: center;
     gap: 2px;
+    margin-left: auto;
 }
 #currentTime {
     font-size: 1rem; font-weight: 600; color: var(--primary-color);
@@ -42,7 +44,6 @@
 #currentDate {
     font-size: 0.7rem; color: var(--text-secondary);
     white-space: nowrap;
-    text-align: center;
 }
 
 /* 木鱼按钮 */
