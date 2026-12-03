@@ -34,14 +34,17 @@
 .progress-handle { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 10px; height: 10px; background: #fff; border: 2px solid var(--primary-color); border-radius: 50%; opacity: 0; z-index: 3; }
 .progress-bar:hover .progress-handle { opacity: 1; }
 
-.custom-select-wrapper { position: relative; flex: 1; min-width: 110px; }
-.custom-select-trigger { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 4px; font-size: 11px; color: var(--text-primary); cursor: pointer; min-height: 24px; }
+/* 修复播放速度按钮显示不全的问题 */
+.speed-control { display: flex; align-items: center; }
+.speed-selector { width: 60px; }
+.custom-select-wrapper { position: relative; flex: 1; min-width: 110px; width: 100%; }
+.custom-select-trigger { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 4px; font-size: 11px; color: var(--text-primary); cursor: pointer; min-height: 24px; width: 100%; box-sizing: border-box; }
 .custom-select-value { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.custom-select-arrow { width: 12px; height: 12px; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='%2364748b' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-size: contain; background-repeat: no-repeat; transition: transform 0.25s; }
+.custom-select-arrow { width: 12px; height: 12px; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' fill='%2364748b' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-size: contain; background-repeat: no-repeat; transition: transform 0.25s; flex-shrink: 0; margin-left: 4px; }
 .custom-select-trigger.open .custom-select-arrow { transform: rotate(180deg); }
-.custom-select-dropdown { position: fixed; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); z-index: 100000; max-height: 200px; overflow-y: auto; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: all 0.2s; }
+.custom-select-dropdown { position: fixed; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); z-index: 100000; max-height: 200px; overflow-y: auto; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: all 0.2s; min-width: 60px; }
 .custom-select-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
-.custom-select-option { padding: 6px 10px; font-size: 11px; color: var(--text-primary); cursor: pointer; }
+.custom-select-option { padding: 6px 10px; font-size: 11px; color: var(--text-primary); cursor: pointer; white-space: nowrap; }
 .custom-select-option:hover { background: var(--bg-secondary); }
 .custom-select-option.selected { color: var(--primary-color); background: rgba(67,97,238,0.08); font-weight: 500; }
 
@@ -62,6 +65,7 @@
 .tab-content { display: none; padding: 0; max-height: 450px; overflow-y: auto; }
 .tab-content.active { display: block; }
 .playlist-header { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--border-color); }
+.playlist-selector { flex: 1; width: 100%; } /* 确保热歌榜等选择下拉有足够宽度 */
 
 .song-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; cursor: pointer; transition: background .2s; border-bottom: 1px solid var(--border-color); min-height: 34px; }
 .song-item:hover { background: var(--bg-secondary); }
@@ -70,15 +74,17 @@
 .song-item-title { font-weight: 500; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song-item-artist { color: var(--text-secondary); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* 移动端左右间距改为 12px 与主页一致 */
 @media (max-width: 768px) {
-    .music-player { left: 10px; right: 10px; width: auto; bottom: 10px; max-height: 80vh; }
+    .music-player { left: var(--container-padding-xs, 12px); right: var(--container-padding-xs, 12px); width: auto; bottom: 10px; max-height: 80vh; }
     .player-top { padding: 10px; }
     .tab-content { max-height: 240px; }
 }
 @media (max-width: 480px) {
-    .music-player { left: 6px; right: 6px; bottom: 6px; }
+    .music-player { left: var(--container-padding-xs, 12px); right: var(--container-padding-xs, 12px); bottom: 6px; }
     .tab-btn { min-width: 60px; font-size: 10px; }
     .song-item { padding: 6px 10px; }
     .lyrics-section { height: 40px; }
     .lyrics-single-line { font-size: 12px; }
+    .playlist-selector { width: 100%; }
 }
