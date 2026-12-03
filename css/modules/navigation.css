@@ -224,16 +224,17 @@
     margin: 0;
 }
 
-/* ====== 简介样式：居中显示，移除多余内边距 ====== */
+/* ====== 简介样式：稍微收窄，避开流光边框 ====== */
 .card-desc { 
     position: absolute; 
     top: 50%; 
-    left: 0; 
-    width: 100%; 
-    transform: translateY(-50%); 
+    left: 50%; 
+    width: calc(100% - 8px); /* 左右各收进 4px，给流光留出空间 */
+    transform: translate(-50%, -50%); /* 保持绝对居中 */
     background: rgba(20, 20, 30, 0.95); 
     color: #fff; 
-    padding: 6px 0; 
+    padding: 6px 4px; /* 上下 6px，左右 4px */
+    border-radius: 4px; /* 加一点小圆角，配合内边距更精致 */
     box-sizing: border-box; 
     opacity: 0; 
     visibility: hidden; 
@@ -245,7 +246,6 @@
 .card-desc-inner { 
     font-size: 10px; 
     line-height: 1.4; 
-    padding: 0 2px; 
     display: -webkit-box; 
     -webkit-line-clamp: 3; 
     -webkit-box-orient: vertical; 
@@ -254,13 +254,14 @@
     word-break: break-all;
 }
 
+/* 只在悬停或点击底部标题栏时显示简介 */
 .card-info:hover ~ .card-desc,
 .site-card.show-desc .card-desc { 
     opacity: 1; 
     visibility: visible; 
 }
 
-/* 无障碍动态效果减弱（移除 !important，精准覆盖关联状态） */
+/* 无障碍动态效果减弱 */
 @media (prefers-reduced-motion: reduce) {
     .site-card,
     .site-card:hover,
