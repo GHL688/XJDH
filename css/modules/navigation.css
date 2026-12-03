@@ -17,7 +17,6 @@
 .navigation-stats .stat-item:first-child .stat-number { color: #52c41a; }
 .navigation-stats .stat-item:nth-of-type(2) .stat-number { color: #ff4d4f; }
 
-/* 仓库按钮缩小，与导航标题字体一致 */
 .repo-btn { 
     display: inline-flex; 
     align-items: center; 
@@ -73,11 +72,10 @@
 }
 .site-card:hover { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 2px 6px -1px rgba(0,0,0,0.12), 0 10px 24px -4px rgba(0,0,0,0.08); }
 
-.site-logo-wrap { position: absolute; inset: 0; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 0; border-radius: 0; }
+.site-logo-wrap { position: absolute; inset: 0; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 0; padding: 0; border-radius: 0; }
 .site-logo { width: 100%; height: 100%; object-fit: cover; display: block; }
 .site-logo-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--primary-color); background: rgba(67, 97, 238, 0.08); }
 
-/* 顶部栏容器：包含点击量和反馈按钮 */
 .card-top-bar {
     position: absolute;
     top: 4px;
@@ -90,7 +88,6 @@
     pointer-events: none;
 }
 
-/* 点击数字样式 */
 .view-count { 
     pointer-events: auto;
     font-size: 10px; 
@@ -102,7 +99,6 @@
 }
 .view-count.high-views { color: #fff; background: rgba(255, 77, 79, 0.85); }
 
-/* 反馈按钮新样式 */
 .card-report-btn { 
     pointer-events: auto;
     width: 20px; 
@@ -125,7 +121,6 @@
     border-color: var(--error-color);
 }
 
-/* 底部标题栏 */
 .card-info { 
     position: absolute; 
     bottom: 0; 
@@ -155,7 +150,7 @@
 .site-card:hover .card-desc { opacity: 1; visibility: visible; }
 .card-desc-inner { font-size: 10px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* 反馈确认弹窗（解决被页脚遮挡的问题） */
+/* 反馈弹窗样式修正：居中与按钮靠边 */
 .report-confirm-modal {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
@@ -177,7 +172,7 @@
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    padding: 16px;
+    padding: 20px 16px 16px;
     width: 90%;
     max-width: 300px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.15);
@@ -188,23 +183,25 @@
     transform: scale(1);
 }
 .report-confirm-content h3 {
-    margin: 0 0 10px 0;
-    font-size: 14px;
+    margin: 0 0 12px 0;
+    font-size: 15px;
     color: var(--text-primary);
+    text-align: center; /* 标题居中 */
 }
 .report-confirm-content p {
-    margin: 0 0 16px 0;
-    font-size: 12px;
+    margin: 0 0 20px 0;
+    font-size: 13px;
     color: var(--text-secondary);
     line-height: 1.5;
+    text-align: center; /* 内容居中 */
 }
 .report-confirm-actions {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between; /* 按钮分别靠最左和最右 */
     gap: 8px;
 }
 .report-confirm-actions button {
-    padding: 6px 12px;
+    padding: 6px 16px;
     font-size: 12px;
     border-radius: 4px;
     cursor: pointer;
@@ -213,17 +210,18 @@
 }
 .report-confirm-actions .btn-cancel {
     background: var(--bg-secondary);
-    color: var(--text-primary);
+    color: var(--text-secondary);
 }
 .report-confirm-actions .btn-cancel:hover {
     background: var(--border-color);
+    color: var(--text-primary);
 }
 .report-confirm-actions .btn-confirm {
     background: var(--error-color);
     color: #fff;
 }
 .report-confirm-actions .btn-confirm:hover {
-    opacity: 0.8;
+    opacity: 0.85;
 }
 
 /* 骨架屏与空状态 */
@@ -233,5 +231,22 @@
 .empty-icon { font-size: 24px; margin-bottom: 8px; }
 .empty-title { font-size: 13px; font-weight: 500; margin: 0; }
 .retry-btn { margin-top: 8px; padding: 4px 12px; font-size: 12px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-card); cursor: pointer; color: var(--primary-color); }
+
+/* 加载更多的分割线样式 */
 .load-more-trigger { grid-column: 1 / -1; text-align: center; padding: 10px; font-size: 12px; color: var(--text-secondary); }
-.load-more-trigger.is-end { color: var(--text-secondary); opacity: 0.5; }
+.load-more-trigger.is-end { 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px; /* 上下留白缩小 */
+    font-size: 12px;
+    color: var(--text-secondary);
+    gap: 12px;
+}
+.load-more-trigger.is-end::before,
+.load-more-trigger.is-end::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-color);
+}
