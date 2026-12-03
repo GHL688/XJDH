@@ -11,9 +11,7 @@ class App {
         this._storageListenerBound = false;
         this._navPollingTimer = null;
         this._isDestroyed = false;
-
         this._errorOverlayShown = false;
-        this.interceptToast();
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => { this.init(); });
@@ -22,60 +20,13 @@ class App {
         }
     }
 
-    interceptToast() {
-        // 等 window.toast 加载后重写
-        let toastCheckCount = 0;
-        const checkToast = setInterval(() => {
-            if (window.toast && window.toast.show && !window.toast._intercepted) {
-                const originalShow = window.toast.show;
-                window.toast.show = function(message, type, duration) {
-                    const msg = String(message);
-                    // 拦截包含这些字眼的高频异常，不提示用户
-                    if (
-                        msg.includes('未知错误') || 
-                        msg.includes('请稍后重试') || 
-                        msg.includes('网络错误') || 
-                        msg.includes('请求超时') ||
-                        msg.includes('Load failed') ||
-                        msg.includes('Failed to fetch')
-                    ) {
-                        console.warn('[静默拦截] 已阻止弹出异常提示:', msg);
-                        return; // 直接结束，不弹窗
-                    }
-                    return originalShow.call(this, message, type, duration);
-                };
-                window.toast._intercepted = true;
-                clearInterval(checkToast);
-            }
-            toastCheckCount++;
-            if (toastCheckCount > 30) clearInterval(checkToast); // 防止死循环
-        }, 100);
-    }
-
     setupGlobalErrorHandling() {
         if (this._cleanupErrorHandler) return;
-        
-        window.addEventListener('unhandledrejection', (event) => {
-            const msg = event.reason?.message || String(event.reason);
-            if (
-                msg.includes('fetch') || 
-                msg.includes('NetworkError') || 
-                msg.includes('Load failed') || 
-                msg.includes('请求超时') || 
-                msg.includes('timeout') ||
-                msg.includes('未知错误')
-            ) {
-                event.preventDefault();
-                console.warn('[静默拦截] 外部接口请求异常:', msg);
-            }
-        });
-
         this._cleanupErrorHandler = Utils.setupGlobalErrorHandler();
     }
 
     showErrorFallback(message = '页面加载失败，请刷新重试') {
-        if (this._errorOverlayShown) return;
-        if (document.getElementById('error-fallback-overlay')) return;
+        if (this._errorOverlayShown || document.getElementById('error-fallback-overlay')) return;
 
         const container = document.querySelector('.main-content');
         if (!container) return;
@@ -597,7 +548,9 @@ class App {
     }
 
     showToast(message, type = 'info') {
-        window.toast.show(message, type);
+        if (window.toast && window.toast.show) {
+            window.toast.show(message, type);
+        }
     }
 
     getVisitStats() {
