@@ -77,38 +77,39 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     padding: 0;
 }
-.site-card:hover { border-color: transparent; transform: translateY(-2px); box-shadow: 0 2px 6px -1px rgba(0,0,0,0.12), 0 10px 24px -4px rgba(0,0,0,0.08); }
+.site-card:hover { 
+    border-color: transparent; 
+    transform: translateY(-2px); 
+    box-shadow: 0 0 12px rgba(67, 97, 238, 0.15), 0 10px 24px -4px rgba(0,0,0,0.08); 
+}
 
-/* ====== Border Beam 边缘流光效果 ====== */
+/* ====== Border Beam 边缘流光效果（增强白底对比度） ====== */
 .site-card::before {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    padding: 1.5px; /* 流光的宽度 */
-    /* 创建 360 度的流光渐变 */
+    padding: 2px; /* 加粗为 2px，更明显 */
+    /* 用青色高光代替白色高光，亮色模式下也非常醒目 */
     background: conic-gradient(
         from var(--beam-angle),
         transparent 0%,
-        transparent 70%,
+        transparent 60%,
+        rgba(67, 97, 238, 0.3) 70%,
         var(--primary-color) 85%,
-        #fff 100%
+        #00d2ff 100%
     );
-    /* 使用遮罩将中间挖空，只保留边缘边框 */
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    
     animation: beam-spin 3s linear infinite;
     pointer-events: none;
     z-index: 10;
-    
-    /* 默认隐藏，悬停显示。如果要常驻发光，删掉这行 opacity: 0 即可 */
     opacity: 0; 
     transition: opacity 0.3s ease;
 }
-
-.site-card:hover::before {
+.site-card:hover::before,
+.site-card.show-desc::before {
     opacity: 1;
 }
 
@@ -179,7 +180,8 @@
     align-items: center; 
     justify-content: center; 
     padding: 0 8px; 
-    z-index: 2; 
+    z-index: 3; /* 提高层级 */
+    cursor: default;
 }
 .site-title { 
     font-size: 11px; 
@@ -193,9 +195,41 @@
     margin: 0;
 }
 
-.card-desc { position: absolute; bottom: 26px; left: 4px; right: 4px; background: rgba(20, 20, 30, 0.9); color: #fff; padding: 6px 8px; border-radius: 4px; box-sizing: border-box; opacity: 0; visibility: hidden; pointer-events: none; z-index: 10; transition: all 0.2s; }
-.site-card:hover .card-desc { opacity: 1; visibility: visible; }
-.card-desc-inner { font-size: 10px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* ====== 简介样式：居中显示，最小内边距 ====== */
+.card-desc { 
+    position: absolute; 
+    top: 50%; 
+    left: 50%; 
+    transform: translate(-50%, -50%); 
+    width: calc(100% - 12px); /* 宽度微微留点边距，不贴边 */
+    background: rgba(20, 20, 30, 0.95); 
+    color: #fff; 
+    padding: 2px 4px; /* 内边距极简 */
+    border-radius: 4px; 
+    box-sizing: border-box; 
+    opacity: 0; 
+    visibility: hidden; 
+    pointer-events: none; 
+    z-index: 20; 
+    transition: all 0.2s; 
+}
+
+.card-desc-inner { 
+    font-size: 10px; 
+    line-height: 1.4; 
+    display: -webkit-box; 
+    -webkit-line-clamp: 4; 
+    -webkit-box-orient: vertical; 
+    overflow: hidden; 
+    word-break: break-all;
+}
+
+/* 只在悬停或点击底部标题栏时显示简介 */
+.card-info:hover ~ .card-desc,
+.site-card.show-desc .card-desc { 
+    opacity: 1; 
+    visibility: visible; 
+}
 
 /* 无障碍动态效果减弱 */
 @media (prefers-reduced-motion: reduce) {
@@ -204,7 +238,8 @@
         background: var(--primary-color) !important;
         opacity: 0;
     }
-    .site-card:hover::before {
+    .site-card:hover::before,
+    .site-card.show-desc::before {
         opacity: 1;
     }
 }
