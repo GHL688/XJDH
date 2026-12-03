@@ -24,6 +24,11 @@
     text-shadow: 0 1px 3px rgba(0,0,0,0.8);
     margin-bottom: 10px; /* 标题与圆点间距 */
     pointer-events: auto; text-align: center;
+    /* ========== 新增：单行溢出省略 ========== */
+    width: calc(100% - 24px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .carousel-dots { display: flex; gap: 6px; pointer-events: auto; }
 .carousel-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.5); cursor: pointer; transition: transform 0.3s ease, background 0.3s ease; }
