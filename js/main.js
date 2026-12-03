@@ -516,7 +516,9 @@ class App {
             }
             this.activeModals.push(modal);
             
-            // ===== 修复：增加 modal !== 侧边栏判断，防止侧边栏首次打开时被自己关掉 =====
+            // ===== 修复：增加弹窗时的背景滚动锁定 =====
+            document.body.classList.add('modal-open');
+
             if (this.components.sidebar && this.components.sidebar !== modal && this.components.sidebar.isVisible && this.components.sidebar.isVisible()) {
                 this.components.sidebar.hide();
             }
@@ -525,7 +527,14 @@ class App {
 
     unregisterModal(modal) {
         const index = this.activeModals.indexOf(modal);
-        if (index > -1) this.activeModals.splice(index, 1);
+        if (index > -1) {
+            this.activeModals.splice(index, 1);
+            
+            // ===== 修复：没有任何激活弹窗时恢复背景滚动 =====
+            if (this.activeModals.length === 0) {
+                document.body.classList.remove('modal-open');
+            }
+        }
     }
 
     closeAllModals() {
@@ -536,6 +545,9 @@ class App {
             }
         });
         this.activeModals = [];
+        
+        // ===== 修复：强制恢复背景滚动 =====
+        document.body.classList.remove('modal-open');
 
         if (this.components.sidebar?.isVisible?.()) this.components.sidebar.hide();
         if (this.components.navbar?.hideMusicPlayer) this.components.navbar.hideMusicPlayer();
