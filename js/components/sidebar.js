@@ -47,6 +47,7 @@
         constructor() {
             if (window.Starlink && window.Starlink.sidebar) return window.Starlink.sidebar;
             this.sidebarEl = document.getElementById('sidebar');
+            this.overlayEl = document.getElementById('sidebarOverlay'); // 获取遮罩
             this.isOpen = false;
             this.categories = JSON.parse(JSON.stringify(CATEGORIES_DATA));
             this.userConfig = null;
@@ -187,6 +188,13 @@
                     this.hide();
                 }
             });
+
+            // 绑定遮罩点击事件
+            if (this.overlayEl) {
+                this.overlayEl.addEventListener('click', () => {
+                    this.hide();
+                });
+            }
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && this.isOpen) this.hide();
@@ -593,7 +601,12 @@
             this.closeOtherModals();
             this.isOpen = true;
             this.sidebarEl.classList.add('active');
-            // ===== 修复：移除全局标记，直接注册，main.js 内已修复误杀逻辑 =====
+            
+            // 显示遮罩层
+            if (this.overlayEl) {
+                this.overlayEl.classList.add('active');
+            }
+
             if (window.Starlink?.app) {
                 window.Starlink.app.registerModal(this);
             }
@@ -603,6 +616,17 @@
             if (!this.isOpen) return;
             this.isOpen = false;
             this.sidebarEl.classList.remove('active');
+            
+            // 隐藏遮罩层
+            if (this.overlayEl) {
+                this.overlayEl.classList.remove('active');
+            }
+
+            // 解除模态框注册，恢复页面滚动
+            if (window.Starlink?.app && typeof window.Starlink.app.unregisterModal === 'function') {
+                window.Starlink.app.unregisterModal(this);
+            }
+
             document.body.classList.remove('sidebar-open');
             if (typeof this._savedScrollY === 'number' && this._savedScrollY !== undefined) {
                 window.scrollTo(0, this._savedScrollY);
