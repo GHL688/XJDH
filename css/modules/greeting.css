@@ -99,7 +99,7 @@
     flex-shrink: 0;
 }
 
-/* ========== datetime 区域（已替换为精简样式） ========== */
+/* ========== datetime 区域（布局已替换为精简版本：时间靠右、按钮靠左） ========== */
 .datetime {
     background: var(--bg-card);
     padding: 8px;
@@ -227,7 +227,7 @@
     pointer-events: none;
 }
 
-/* ========== 响应式（已删除 datetime / #currentTime / #currentDate / expand 的旧细化规则） ========== */
+/* ========== 响应式（已删除 datetime / #currentTime / #currentDate / expand 的细化规则） ========== */
 @media (max-width: 768px) {
     .greeting-main-card {
         padding: 10px;
@@ -287,7 +287,7 @@
     }
 }
 
-/* ========== 深色模式（已移除 .expand-holiday-btn hover 补充规则） ========== */
+/* ========== 深色模式（已删除 .expand-holiday-btn:hover 补充规则） ========== */
 .dark-mode .greeting-main-card {
     background: var(--bg-card);
     border-color: var(--border-color);
