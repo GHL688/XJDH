@@ -27,19 +27,27 @@
 .weather-body { overflow-y: auto; flex: 1; padding: 0; scrollbar-width: none; }
 .weather-body::-webkit-scrollbar { display: none; }
 
-/* 各项指标 2行4列，不滚动 */
+/* 各项指标压缩成单行，支持横向滑动 */
 .weather-extra-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    padding: 12px;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 10px 12px;
     border-top: 1px solid var(--border-color);
     border-bottom: 1px solid var(--border-color);
     background: var(--bg-secondary);
+    scrollbar-width: none;
 }
-.extra-item { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.extra-label { font-size: 10px; color: var(--text-secondary); margin-bottom: 2px; }
-.extra-value { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.weather-extra-row::-webkit-scrollbar { display: none; }
+.extra-item { 
+    flex: 0 0 auto; 
+    display: flex; 
+    align-items: center; 
+    gap: 4px; 
+}
+.extra-label { font-size: 10px; color: var(--text-secondary); white-space: nowrap; }
+.extra-value { font-size: 11px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
 
 /* 天气提示居中 */
 .weather-tips-middle {
