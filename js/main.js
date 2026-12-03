@@ -338,8 +338,8 @@ class App {
             isFiring = true;
             setTimeout(() => { isFiring = false; }, 1000); 
 
-            // 1. 播放逼真的烟花音效
-            this.playFireworkSound();
+            // 1. 播放逼真的礼炮音效
+            this.playCannonSound();
 
             // 2. 动态加载彩屑库
             if (!isConfettiLoaded) {
@@ -365,8 +365,8 @@ class App {
         });
     }
 
-    // 新增：使用 Web Audio API 实时合成逼真的“烟花音效”（咻——砰！）
-    playFireworkSound() {
+    // 新增：使用 Web Audio API 实时合成逼真的“礼炮音效”（砰——嘶！）
+    playCannonSound() {
         try {
             if (!this.audioCtx) {
                 this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -378,49 +378,28 @@ class App {
             const ctx = this.audioCtx;
             const now = ctx.currentTime;
 
-            // ---------- 1. 升空声 ("咻——") ----------
-            const whistleOsc = ctx.createOscillator();
-            const whistleGain = ctx.createGain();
+            // ---------- 1. 极低频的冲击声 (Punch) ----------
+            const punchOsc = ctx.createOscillator();
+            const punchGain = ctx.createGain();
             
-            whistleOsc.type = 'sine';
-            // 频率从低到高快速上升
-            whistleOsc.frequency.setValueAtTime(200, now);
-            whistleOsc.frequency.exponentialRampToValueAtTime(1200, now + 0.4);
+            punchOsc.type = 'sine';
+            // 频率极速下降，模拟礼炮出膛的空气冲击
+            punchOsc.frequency.setValueAtTime(180, now);
+            punchOsc.frequency.exponentialRampToValueAtTime(30, now + 0.15);
             
-            // 音量包络：快速淡入，然后在升空结束时衰减
-            whistleGain.gain.setValueAtTime(0, now);
-            whistleGain.gain.linearRampToValueAtTime(0.1, now + 0.1);
-            whistleGain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+            // 瞬间爆发，极速衰减
+            punchGain.gain.setValueAtTime(0, now);
+            punchGain.gain.linearRampToValueAtTime(0.8, now + 0.01);
+            punchGain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
             
-            whistleOsc.connect(whistleGain);
-            whistleGain.connect(ctx.destination);
-            whistleOsc.start(now);
-            whistleOsc.stop(now + 0.4);
+            punchOsc.connect(punchGain);
+            punchGain.connect(ctx.destination);
+            punchOsc.start(now);
+            punchOsc.stop(now + 0.2);
 
-            // ---------- 2. 爆炸声 ("砰！") ----------
-            const boomTime = now + 0.4; // 爆炸发生在升空 0.4 秒后
-
-            // 2.1 低频轰鸣 (轰隆声)
-            const boomOsc = ctx.createOscillator();
-            const boomGain = ctx.createGain();
-            
-            boomOsc.type = 'sine';
-            // 频率骤降，模拟低音炮冲击
-            boomOsc.frequency.setValueAtTime(150, boomTime);
-            boomOsc.frequency.exponentialRampToValueAtTime(30, boomTime + 0.5);
-            
-            // 瞬间爆发然后慢慢消散
-            boomGain.gain.setValueAtTime(0, boomTime);
-            boomGain.gain.linearRampToValueAtTime(0.6, boomTime + 0.02);
-            boomGain.gain.exponentialRampToValueAtTime(0.01, boomTime + 0.8);
-            
-            boomOsc.connect(boomGain);
-            boomGain.connect(ctx.destination);
-            boomOsc.start(boomTime);
-            boomOsc.stop(boomTime + 0.8);
-
-            // 2.2 高频爆裂火花声 (呲呲声)
-            const bufferSize = ctx.sampleRate * 0.5; // 0.5秒白噪声
+            // ---------- 2. 气流爆破声 (Crack / Pop) ----------
+            // 白噪声 Buffer
+            const bufferSize = ctx.sampleRate * 0.4; 
             const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
             const data = buffer.getChannelData(0);
             for (let i = 0; i < bufferSize; i++) {
@@ -430,22 +409,43 @@ class App {
             const noise = ctx.createBufferSource();
             noise.buffer = buffer;
             
-            const noiseFilter = ctx.createBiquadFilter();
-            noiseFilter.type = 'lowpass';
-            // 过滤频率从高滑落，模拟爆炸后的火花开裂余音
-            noiseFilter.frequency.setValueAtTime(8000, boomTime);
-            noiseFilter.frequency.exponentialRampToValueAtTime(200, boomTime + 0.4);
+            // 高通滤波器，去除低频，保留高频的“嘶嘶”声
+            const hissFilter = ctx.createBiquadFilter();
+            hissFilter.type = 'highpass';
+            hissFilter.frequency.setValueAtTime(2000, now);
+            hissFilter.frequency.exponentialRampToValueAtTime(6000, now + 0.2);
             
-            const noiseGain = ctx.createGain();
-            noiseGain.gain.setValueAtTime(0, boomTime);
-            noiseGain.gain.linearRampToValueAtTime(0.4, boomTime + 0.02);
-            noiseGain.gain.exponentialRampToValueAtTime(0.01, boomTime + 0.5);
+            const hissGain = ctx.createGain();
+            hissGain.gain.setValueAtTime(0, now);
+            hissGain.gain.linearRampToValueAtTime(0.35, now + 0.02);
+            hissGain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
             
-            noise.connect(noiseFilter);
-            noiseFilter.connect(noiseGain);
-            noiseGain.connect(ctx.destination);
-            noise.start(boomTime);
-            noise.stop(boomTime + 0.5);
+            noise.connect(hissFilter);
+            hissFilter.connect(hissGain);
+            hissGain.connect(ctx.destination);
+            noise.start(now);
+            noise.stop(now + 0.4);
+
+            // ---------- 3. 纸屑散落的细微摩擦声 (Sizzle) ----------
+            // 延续前面的白噪声，做一个稍微延迟和低通处理
+            const sizzleFilter = ctx.createBiquadFilter();
+            sizzleFilter.type = 'bandpass';
+            sizzleFilter.frequency.value = 3000; // 中高频
+            
+            const sizzleGain = ctx.createGain();
+            sizzleGain.gain.setValueAtTime(0, now);
+            sizzleGain.gain.linearRampToValueAtTime(0.2, now + 0.05);
+            sizzleGain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+            
+            // 复用 buffer 创建新的源
+            const sizzleNoise = ctx.createBufferSource();
+            sizzleNoise.buffer = buffer;
+            
+            sizzleNoise.connect(sizzleFilter);
+            sizzleFilter.connect(sizzleGain);
+            sizzleGain.connect(ctx.destination);
+            sizzleNoise.start(now);
+            sizzleNoise.stop(now + 0.6);
 
         } catch (e) {
             console.warn('浏览器不支持 Web Audio API', e);
@@ -461,35 +461,36 @@ class App {
 
         // 第一波：主爆发
         window.confetti({
-            particleCount: 100,
-            spread: 70,
+            particleCount: 120,
+            spread: 80,
             origin: { x, y },
             colors: colors,
             disableForReducedMotion: true,
-            zIndex: 100000
+            zIndex: 100000,
+            startVelocity: 45 // 礼炮初速度更大
         });
 
         // 第二波：左右侧边辅助爆发
         setTimeout(() => {
             window.confetti({
-                particleCount: 50,
+                particleCount: 60,
                 angle: 60,
-                spread: 55,
-                origin: { x: 0, y: 0.8 },
+                spread: 60,
+                origin: { x: 0, y: 0.9 },
                 colors: colors,
                 disableForReducedMotion: true,
                 zIndex: 100000
             });
             window.confetti({
-                particleCount: 50,
+                particleCount: 60,
                 angle: 120,
-                spread: 55,
-                origin: { x: 1, y: 0.8 },
+                spread: 60,
+                origin: { x: 1, y: 0.9 },
                 colors: colors,
                 disableForReducedMotion: true,
                 zIndex: 100000
             });
-        }, 150);
+        }, 100);
         
         // 显示提示语
         if (window.toast) {
