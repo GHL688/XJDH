@@ -13,12 +13,19 @@
 
 .datetime { background: var(--bg-card); padding: 8px; gap: 4px; border-radius: 6px; border: 1px solid var(--border-color); display: flex; flex-direction: column; min-width: 120px; }
 
-/* 时间固定右侧，展开按钮固定左侧 */
+/* ========== 改动：布局控制 ========== */
 .datetime-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
+}
+/* 右侧时间日期容器：垂直排列、靠右对齐 */
+.time-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
 }
 .expand-holiday-btn {
     background: transparent; border: 1px solid var(--border-color);
@@ -28,9 +35,13 @@
 #currentTime {
     font-size: 1rem; font-weight: 600; color: var(--primary-color);
     white-space: nowrap;
-    margin-left: 0; /* 取消原本的自动右靠，交由 space-between 处理 */
 }
-#currentDate { font-size: 0.7rem; color: var(--text-secondary); text-align: right; }
+#currentDate {
+    font-size: 0.7rem; color: var(--text-secondary);
+    text-align: right;
+    white-space: nowrap;
+}
+/* =================================== */
 
 /* 木鱼按钮 */
 .fish-section { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 2px; }
