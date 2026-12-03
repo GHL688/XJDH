@@ -1,4 +1,4 @@
-/* theme.js - 深色模式切换平滑过渡 + 自动跟随系统 */
+/* theme.js - 带圆形扩散过渡的主题切换逻辑 */
 class ThemeModule {
     constructor() {
         if (window.Starlink && window.Starlink.theme) return window.Starlink.theme;
@@ -12,7 +12,6 @@ class ThemeModule {
         this.systemThemeQuery = null;
         this.systemThemeHandler = null;
         
-        // ===== 修复：保存点击事件的引用，防止移除失败 =====
         this._boundToggleTheme = this.toggleTheme.bind(this);
         this._boundSystemThemeHandler = null;
 
@@ -39,18 +38,22 @@ class ThemeModule {
         this.applyTheme();
     }
 
+    // 核心：判断某个主题状态实际是否为暗色
+    getIsDark(themeState) {
+        if (themeState === 'dark') return true;
+        if (themeState === 'light') return false;
+        if (themeState === 'auto') {
+            return window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+        return false;
+    }
+
     applyTheme() {
         const htmlElement = document.documentElement;
+        // 系统自动切换或无需动画时，保留柔和过渡
         htmlElement.style.transition = 'background-color 0.3s ease, color 0.3s ease';
 
-        let shouldBeDark = false;
-        if (this.currentTheme === 'dark') {
-            shouldBeDark = true;
-        } else if (this.currentTheme === 'light') {
-            shouldBeDark = false;
-        } else if (this.currentTheme === 'auto') {
-            shouldBeDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        }
+        const shouldBeDark = this.getIsDark(this.currentTheme);
 
         if (shouldBeDark) {
             htmlElement.classList.add(this.DARK_CLASS);
@@ -79,15 +82,100 @@ class ThemeModule {
         this.themeToggleBtn.setAttribute('aria-label', isDark ? '切换到亮色模式' : '切换到深色模式');
     }
 
-    toggleTheme() {
+    toggleTheme(e) {
+        // 计算下一个状态
+        let nextTheme = 'light';
         if (this.currentTheme === 'light') {
-            this.currentTheme = 'dark';
+            nextTheme = 'dark';
         } else if (this.currentTheme === 'dark') {
-            this.currentTheme = 'auto';
+            nextTheme = 'auto';
         } else if (this.currentTheme === 'auto') {
-            this.currentTheme = 'light';
+            nextTheme = 'light';
         }
-        this.applyTheme();
+
+        const currentIsDark = this.getIsDark(this.currentTheme);
+        const nextIsDark = this.getIsDark(nextTheme);
+
+        this.currentTheme = nextTheme;
+
+        // 如果实际颜色没有变化（比如深色切到系统且系统为深色），直接静默应用
+        if (currentIsDark === nextIsDark) {
+            this.applyTheme();
+            this.showThemeToast();
+            return;
+        }
+
+        // 颜色反转，触发遮罩扩散动画
+        this.performTransition(nextIsDark, e);
+        this.showThemeToast();
+    }
+
+    performTransition(isDark, e) {
+        let x, y;
+        // 获取点击坐标
+        if (e && e.clientX !== undefined) {
+            x = e.clientX;
+            y = e.clientY;
+        } else {
+            // 如果通过代码触发（没有 event），则默认从按钮中心扩散
+            const rect = this.themeToggleBtn.getBoundingClientRect();
+            x = rect.left + rect.width / 2;
+            y = rect.top + rect.height / 2;
+        }
+
+        // 计算最大扩散半径（勾股定理确保覆盖全屏）
+        const maxRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+        );
+
+        // 遮罩背景色：目标主题的底色
+        const targetBg = isDark ? '#121212' : '#ffffff';
+
+        // 创建遮罩层
+        const overlay = document.createElement('div');
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: 999999;
+            background-color: ${targetBg};
+            pointer-events: none;
+            clip-path: circle(0px at ${x}px ${y}px);
+            transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        `;
+        document.body.appendChild(overlay);
+
+        // 强制浏览器重绘，确保过渡动画触发
+        overlay.offsetHeight;
+
+        // 扩散动画开始
+        overlay.style.clipPath = `circle(${maxRadius}px at ${x}px ${y}px)`;
+
+        // 动画进行到一半时（0.3s），底层的页面瞬间换色，此时被遮罩完全挡住
+        setTimeout(() => {
+            // 关掉全局过渡，避免和 clip-path 动画冲突导致闪烁
+            document.documentElement.style.transition = 'none';
+            
+            if (isDark) {
+                document.documentElement.classList.add(this.DARK_CLASS);
+            } else {
+                document.documentElement.classList.remove(this.DARK_CLASS);
+            }
+            this.updateButtonIcon(isDark);
+            localStorage.setItem(this.THEME_KEY, this.currentTheme);
+            
+            // 触发自定义事件，方便其他模块响应
+            document.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: this.currentTheme } }));
+        }, 300);
+
+        // 动画结束后清理
+        setTimeout(() => {
+            overlay.remove();
+            document.documentElement.style.transition = '';
+        }, 600);
+    }
+
+    showThemeToast() {
         const toast = window.Starlink?.toast || window.toast;
         if (toast && toast.show) {
             const themeName = this.currentTheme === 'auto' ? '跟随系统' : (this.currentTheme === 'dark' ? '深色模式' : '亮色模式');
@@ -96,11 +184,14 @@ class ThemeModule {
     }
 
     bindEvents() {
+        // 点击事件直接传参，获取鼠标/触控坐标
         this.themeToggleBtn.addEventListener('click', this._boundToggleTheme);
+        
         if (window.matchMedia) {
             this.systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
             
             this._boundSystemThemeHandler = (e) => {
+                // 只有在“跟随系统”模式下，且系统切换了颜色，才触发直接过渡
                 if (this.currentTheme === 'auto') {
                     this.applyTheme();
                 }
