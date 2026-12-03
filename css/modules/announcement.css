@@ -16,12 +16,7 @@
     padding: 12px;
     box-sizing: border-box;
 }
-
-.announcement-modal-simple.active {
-    opacity: 1;
-    visibility: visible;
-}
-
+.announcement-modal-simple.active { opacity: 1; visibility: visible; }
 .announcement-modal-container {
     width: 100%;
     max-width: 400px;
@@ -37,11 +32,7 @@
     flex-direction: column;
     max-height: calc(100vh - 24px);
 }
-
-.announcement-modal-simple.active .announcement-modal-container {
-    transform: scale(1);
-    opacity: 1;
-}
+.announcement-modal-simple.active .announcement-modal-container { transform: scale(1); opacity: 1; }
 
 .announcement-header {
     display: flex;
@@ -51,18 +42,8 @@
     border-bottom: 1px solid var(--border-color);
     color: var(--text-primary);
 }
-
-.announcement-title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-weight: 600;
-    font-size: 14px;
-    margin: 0;
-}
-
+.announcement-title { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; margin: 0; }
 .announcement-title i { font-size: 1rem; }
-
 .announcement-close {
     width: 26px;
     height: 26px;
@@ -77,46 +58,13 @@
     transition: background 0.2s;
     font-size: 14px;
 }
+.announcement-close:hover { background: var(--border-color); color: var(--text-primary); }
 
-.announcement-close:hover {
-    background: var(--border-color);
-    color: var(--text-primary);
-}
-
-.announcement-body {
-    padding: 12px 16px;
-    overflow-y: auto;
-    flex: 1;
-}
-
-.focus-section {
-    background: rgba(239, 68, 68, 0.08);
-    padding: 10px;
-    margin-bottom: 12px;
-    border-radius: 6px;
-    border-left: 3px solid var(--error-color);
-}
-
-.focus-content {
-    color: var(--error-color);
-    font-size: 12px;
-    line-height: 1.5;
-    margin: 0;
-}
-
-.updates-section {
-    margin-bottom: 12px;
-}
-
-.updates-title {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
+.announcement-body { padding: 12px 16px; overflow-y: auto; flex: 1; }
+.focus-section { background: rgba(239, 68, 68, 0.08); padding: 10px; margin-bottom: 12px; border-radius: 6px; border-left: 3px solid var(--error-color); }
+.focus-content { color: var(--error-color); font-size: 12px; line-height: 1.5; margin: 0; }
+.updates-section { margin-bottom: 12px; }
+.updates-title { font-size: 12px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
 
 .announcement-footer {
     display: flex;
@@ -126,15 +74,7 @@
     background: var(--bg-secondary);
     border-top: 1px solid var(--border-color);
 }
-
-.announcement-date {
-    color: var(--text-secondary);
-    font-size: 11px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
+.announcement-date { color: var(--text-secondary); font-size: 11px; display: flex; align-items: center; gap: 4px; }
 .announcement-ack-btn {
     background: var(--primary-color);
     border: none;
@@ -146,9 +86,5 @@
     cursor: pointer;
     transition: background 0.2s;
 }
-
-.announcement-ack-btn:hover {
-    background: var(--secondary-color);
-}
-
+.announcement-ack-btn:hover { background: var(--secondary-color); }
 .dark-mode .focus-section { background: rgba(239,68,68,0.15); }
