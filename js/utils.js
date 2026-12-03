@@ -104,7 +104,6 @@
         return null;
     };
 
-    // ===== 新增：脱敏 =====
     Utils.maskSensitive = function(str) {
         if (!str) return '';
         str = String(str);
@@ -173,12 +172,8 @@
 
     Utils.toWebPUrl = function(originalUrl, quality = 80, width = null, height = null) {
         if (!originalUrl) return originalUrl;
-        if (originalUrl.match(/\.webp$/i) || originalUrl.match(/\.svg$/i)) {
-            return originalUrl;
-        }
-        if (originalUrl.startsWith('data:')) {
-            return originalUrl;
-        }
+        if (originalUrl.match(/\.webp$/i) || originalUrl.match(/\.svg$/i)) return originalUrl;
+        if (originalUrl.startsWith('data:')) return originalUrl;
         const apiBase = Utils.getApiBase();
         let params = `url=${encodeURIComponent(originalUrl)}&quality=${quality}`;
         if (width) params += `&width=${width}`;
@@ -208,7 +203,11 @@
                 message = error.message;
             }
         }
-        if (showToast && window.toast && typeof window.toast.show === 'function') {
+        
+        // 核心修改：如果是未知的、网络类的错误，不要弹窗打扰用户
+        const isNetworkOrUnknown = message.includes('网络连接异常') || message.includes('未知错误') || message.includes('请求超时');
+        
+        if (showToast && !isNetworkOrUnknown && window.toast && typeof window.toast.show === 'function') {
             window.toast.show(message, 'error');
         }
         const apiBase = Utils.getApiBase();
@@ -235,7 +234,6 @@
         const timeout = options.timeout || C.API.BASE_TIMEOUT || 15000;
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), timeout);
-        // 保留外部传入的 signal
         const externalSignal = options.signal;
         if (externalSignal) {
             externalSignal.addEventListener('abort', () => controller.abort());
@@ -290,7 +288,6 @@
             if (shouldIgnore(errorMessage)) return;
             console.error('[Global Error]', errorMessage);
 
-            // 调用统一错误处理器
             if (window.errorHandler && typeof window.errorHandler.reportError === 'function') {
                 window.errorHandler.reportError(error || new Error(errorMessage), 'global');
             } else if (!window._lastErrorTime || Date.now() - window._lastErrorTime > 5000) {
