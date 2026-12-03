@@ -1,22 +1,7 @@
-.twikoo-fallback {
-    padding: 16px;
-    text-align: center;
-    color: var(--text-secondary);
-    font-size: 12px;
-}
-
-#commentModal .feedback-modal-content {
-    max-height: 85vh;
-    max-width: 600px;
-}
-
-#commentModal .feedback-modal-body {
-    padding: 0 12px 12px;
-}
-
-#commentModal #twikoo-comment {
-    margin: 0;
-}
+.twikoo-fallback { padding: 16px; text-align: center; color: var(--text-secondary); font-size: 12px; }
+#commentModal .feedback-modal-content { max-height: 85vh; max-width: 600px; }
+#commentModal .feedback-modal-body { padding: 0 12px 12px; }
+#commentModal #twikoo-comment { margin: 0; }
 
 #twikoo-comment.twikoo {
     --twikoo-theme: var(--primary-color);
@@ -26,45 +11,10 @@
     --twikoo-text: var(--text-primary);
     --twikoo-text-secondary: var(--text-secondary);
 }
-
-#twikoo-comment.twikoo .tk-submit {
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    padding: 10px;
-}
-
-#twikoo-comment.twikoo .tk-input {
-    background: var(--bg-card);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-    font-size: 12px;
-}
-
-#twikoo-comment.twikoo .tk-input:focus {
-    border-color: var(--primary-color);
-}
-
-#twikoo-comment.twikoo .tk-submit .el-button--primary {
-    background: var(--primary-color);
-    border-color: var(--primary-color);
-    border-radius: 4px;
-    font-size: 12px;
-}
-
-#twikoo-comment.twikoo .tk-comment {
-    border-bottom: 1px solid var(--border-color);
-    padding: 12px 0;
-}
-
-#twikoo-comment.twikoo .tk-nick,
-#twikoo-comment.twikoo .tk-content {
-    color: var(--text-primary);
-    font-size: 12px;
-}
-
-#twikoo-comment.twikoo .tk-time {
-    color: var(--text-secondary);
-    font-size: 11px;
-}
+#twikoo-comment.twikoo .tk-submit { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; }
+#twikoo-comment.twikoo .tk-input { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 4px; font-size: 12px; }
+#twikoo-comment.twikoo .tk-input:focus { border-color: var(--primary-color); }
+#twikoo-comment.twikoo .tk-submit .el-button--primary { background: var(--primary-color); border-color: var(--primary-color); border-radius: 4px; font-size: 12px; }
+#twikoo-comment.twikoo .tk-comment { border-bottom: 1px solid var(--border-color); padding: 12px 0; }
+#twikoo-comment.twikoo .tk-nick, #twikoo-comment.twikoo .tk-content { color: var(--text-primary); font-size: 12px; }
+#twikoo-comment.twikoo .tk-time { color: var(--text-secondary); font-size: 11px; }
