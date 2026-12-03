@@ -420,7 +420,7 @@ class OptimizedNavigation {
         if (!this.hasMoreData || this.currentLevel2 === null) {
             const footer = document.createElement('div');
             footer.className = 'load-more-trigger is-end';
-            footer.textContent = '已加载全部';
+            footer.textContent = '就这些啦，发现好站欢迎投稿🎉'; // 修改了文案
             container.appendChild(footer);
             return;
         }
