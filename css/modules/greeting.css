@@ -99,59 +99,43 @@
     flex-shrink: 0;
 }
 
-/* ========== datetime 布局容器（已替换为第二部分规则） ========== */
+/* ========== datetime（已改回第三部分样式） ========== */
 .datetime {
     background: var(--bg-card);
     padding: 8px;
-    border-radius: 12px;
-    corner-shape: squircle;
+    gap: 4px;
+    border-radius: 6px;
     border: 1px solid var(--border-color);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, .05);
     display: flex;
     flex-direction: column;
-    gap: 8px;
     min-width: 120px;
-    flex-shrink: 0;
 }
 .datetime-row {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    flex-wrap: nowrap;
+    width: 100%;
 }
 .expand-holiday-btn {
     background: transparent;
     border: 1px solid var(--border-color);
-    padding: 2px 8px;
+    padding: 1px 6px;
     border-radius: 10px;
-    corner-shape: squircle;
-    font-size: 10px;
+    font-size: 9px;
     cursor: pointer;
     color: var(--primary-color);
-    transition: all .2s;
     white-space: nowrap;
-    flex-shrink: 0;
-    line-height: 1.5;
-}
-.expand-holiday-btn:hover {
-    background: rgba(67, 97, 238, .1);
-    border-color: var(--primary-color);
 }
 #currentTime {
-    font-size: 1.05em;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--primary-color);
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    margin-left: auto;
-    text-align: right;
+    margin-left: 0; /* 取消原本的自动右靠，交由 space-between 处理 */
 }
 #currentDate {
-    font-size: .75em;
+    font-size: 0.7rem;
     color: var(--text-secondary);
-    display: flex;
-    align-items: center;
-    gap: 4px;
     text-align: right;
 }
 /* ============================================================== */
@@ -241,7 +225,7 @@
     pointer-events: none;
 }
 
-/* ========== 响应式（时间/日期/展开按钮部分已替换为第二部分对应值） ========== */
+/* ========== 响应式（已移除 datetime / 时间 / 日期 / 展开按钮的覆盖） ========== */
 @media (max-width: 768px) {
     .greeting-main-card {
         padding: 10px;
@@ -255,24 +239,6 @@
     }
     .primary-holiday {
         font-size: 1.2rem;
-    }
-    .datetime {
-        padding: 5px;
-        gap: 5px;
-        min-width: 100px;
-    }
-    .datetime-row {
-        gap: 5px;
-    }
-    #currentTime {
-        font-size: 0.85em;
-    }
-    #currentDate {
-        font-size: 0.65em;
-    }
-    .expand-holiday-btn {
-        font-size: 8px;
-        padding: 2px 5px;
     }
     .fish-section {
         gap: 8px;
@@ -299,24 +265,6 @@
     .primary-holiday {
         font-size: 1.1rem;
     }
-    .datetime {
-        padding: 4px;
-        gap: 4px;
-        min-width: 90px;
-    }
-    .datetime-row {
-        gap: 4px;
-    }
-    #currentTime {
-        font-size: 0.8em;
-    }
-    #currentDate {
-        font-size: 0.6em;
-    }
-    .expand-holiday-btn {
-        font-size: 7px;
-        padding: 2px 4px;
-    }
     .fish-section {
         gap: 6px;
     }
@@ -337,7 +285,7 @@
     }
 }
 
-/* ========== 深色模式（展开按钮 hover 已同步第二部分） ========== */
+/* ========== 深色模式（展开按钮改回基础色，移除 hover 覆盖） ========== */
 .dark-mode .greeting-main-card {
     background: var(--bg-card);
     border-color: var(--border-color);
@@ -368,10 +316,6 @@
 .dark-mode .expand-holiday-btn {
     border-color: var(--border-color);
     color: #7b9cff;
-}
-.dark-mode .expand-holiday-btn:hover {
-    background: rgba(123, 156, 255, .15);
-    border-color: #7b9cff;
 }
 .dark-mode .secondary-holiday-item {
     background: rgba(123, 156, 255, 0.15);
