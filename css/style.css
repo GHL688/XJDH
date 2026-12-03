@@ -43,7 +43,10 @@ html { scroll-behavior: smooth; font-size: 13px; }
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     font-size: 12px; line-height: 1.5; color: var(--text-primary); background-color: var(--bg-primary);
-    overflow-x: hidden; -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; min-height: 100vh;
+    overflow-x: hidden; -webkit-font-smoothing: antialiased; 
+    display: flex; flex-direction: column; 
+    min-height: 100vh;
+    min-height: 100dvh; /* 从根本上解决移动端浏览器底部多余空白 */
 }
 
 .container {
@@ -54,10 +57,10 @@ body {
 @media (min-width: 992px) { .container { padding: 0 var(--container-padding-lg); } }
 @media (min-width: 1200px) { .container { padding: 0 var(--container-padding-xl); } }
 
-/* 移除 footer 在全局 margin 中的定义，单独抽离 */
+/* 各模块统一下边距 */
 .wallpaper-section, .greeting-section, .minimal-tags-section, .navigation-section, .desktop-stats-section { margin-bottom: var(--section-gap); }
 
-/* 在内容区顶部加 section-gap 的 padding，使轮播图上边距 = 下边距 */
+/* 在父容器上加顶部间距，保证与轮播图下边距完全一致 */
 .main-content { 
     margin-top: 50px; 
     padding-top: var(--section-gap);
@@ -66,10 +69,12 @@ body {
     flex-direction: column; 
 }
 
-/* 取消 footer 的 margin-bottom，改用 padding-bottom 撑开，防止与 body 底部折叠 */
+/* footer 底部不需要任何 margin，通过 padding 控制留白，防止外边距塌陷 */
 footer.footer { 
+    margin-top: 0; 
     margin-bottom: 0; 
-    padding-bottom: var(--section-gap); 
+    padding-top: 0; /* 上方已有 desktop-stats 的 margin-bottom */
+    padding-bottom: var(--section-gap); /* 底部留白严格 12px */
 }
 
 .navbar { position: fixed; top: 0; left: 0; width: 100%; height: 50px; background: var(--bg-primary); border-bottom: 1px solid var(--border-color); z-index: var(--z-navbar); transition: var(--transition); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05); }
