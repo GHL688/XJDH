@@ -99,7 +99,7 @@
     flex-shrink: 0;
 }
 
-/* ========== datetime（已改回第三部分样式） ========== */
+/* ========== datetime 区域（已替换为精简样式） ========== */
 .datetime {
     background: var(--bg-card);
     padding: 8px;
@@ -110,6 +110,8 @@
     flex-direction: column;
     min-width: 120px;
 }
+
+/* 时间固定右侧，展开按钮固定左侧 */
 .datetime-row {
     display: flex;
     justify-content: space-between;
@@ -225,7 +227,7 @@
     pointer-events: none;
 }
 
-/* ========== 响应式（已移除 datetime / 时间 / 日期 / 展开按钮的覆盖） ========== */
+/* ========== 响应式（已删除 datetime / #currentTime / #currentDate / expand 的旧细化规则） ========== */
 @media (max-width: 768px) {
     .greeting-main-card {
         padding: 10px;
@@ -285,7 +287,7 @@
     }
 }
 
-/* ========== 深色模式（展开按钮改回基础色，移除 hover 覆盖） ========== */
+/* ========== 深色模式（已移除 .expand-holiday-btn hover 补充规则） ========== */
 .dark-mode .greeting-main-card {
     background: var(--bg-card);
     border-color: var(--border-color);
