@@ -12,7 +12,7 @@ class App {
         this._navPollingTimer = null;
         this._isDestroyed = false;
         this._errorOverlayShown = false;
-        this.audioCtx = null; // 新增：用于播放合成音效
+        this.audioCtx = null; // 用于 Web Audio 音效生成
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => { this.init(); });
@@ -338,8 +338,8 @@ class App {
             isFiring = true;
             setTimeout(() => { isFiring = false; }, 1000); 
 
-            // 1. 播放合成的魔法音效
-            this.playEasterEggSound();
+            // 1. 播放逼真的烟花音效
+            this.playFireworkSound();
 
             // 2. 动态加载彩屑库
             if (!isConfettiLoaded) {
@@ -365,8 +365,8 @@ class App {
         });
     }
 
-    // 新增：使用 Web Audio API 实时合成音效（无需加载任何音频文件）
-    playEasterEggSound() {
+    // 新增：使用 Web Audio API 实时合成逼真的“烟花音效”（咻——砰！）
+    playFireworkSound() {
         try {
             if (!this.audioCtx) {
                 this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -378,32 +378,74 @@ class App {
             const ctx = this.audioCtx;
             const now = ctx.currentTime;
 
-            // 制作一个双音调的“叮-叮”音效
-            const playTone = (freq, startTime, duration) => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                
-                osc.type = 'sine'; // 正弦波比较空灵
-                // 频率从高快速滑落，像魔法生效
-                osc.frequency.setValueAtTime(freq, startTime);
-                osc.frequency.exponentialRampToValueAtTime(freq * 0.5, startTime + duration);
+            // ---------- 1. 升空声 ("咻——") ----------
+            const whistleOsc = ctx.createOscillator();
+            const whistleGain = ctx.createGain();
+            
+            whistleOsc.type = 'sine';
+            // 频率从低到高快速上升
+            whistleOsc.frequency.setValueAtTime(200, now);
+            whistleOsc.frequency.exponentialRampToValueAtTime(1200, now + 0.4);
+            
+            // 音量包络：快速淡入，然后在升空结束时衰减
+            whistleGain.gain.setValueAtTime(0, now);
+            whistleGain.gain.linearRampToValueAtTime(0.1, now + 0.1);
+            whistleGain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+            
+            whistleOsc.connect(whistleGain);
+            whistleGain.connect(ctx.destination);
+            whistleOsc.start(now);
+            whistleOsc.stop(now + 0.4);
 
-                // 音量包络：瞬间起音，快速衰减
-                gain.gain.setValueAtTime(0, startTime);
-                gain.gain.linearRampToValueAtTime(0.3, startTime + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+            // ---------- 2. 爆炸声 ("砰！") ----------
+            const boomTime = now + 0.4; // 爆炸发生在升空 0.4 秒后
 
-                osc.connect(gain);
-                gain.connect(ctx.destination);
+            // 2.1 低频轰鸣 (轰隆声)
+            const boomOsc = ctx.createOscillator();
+            const boomGain = ctx.createGain();
+            
+            boomOsc.type = 'sine';
+            // 频率骤降，模拟低音炮冲击
+            boomOsc.frequency.setValueAtTime(150, boomTime);
+            boomOsc.frequency.exponentialRampToValueAtTime(30, boomTime + 0.5);
+            
+            // 瞬间爆发然后慢慢消散
+            boomGain.gain.setValueAtTime(0, boomTime);
+            boomGain.gain.linearRampToValueAtTime(0.6, boomTime + 0.02);
+            boomGain.gain.exponentialRampToValueAtTime(0.01, boomTime + 0.8);
+            
+            boomOsc.connect(boomGain);
+            boomGain.connect(ctx.destination);
+            boomOsc.start(boomTime);
+            boomOsc.stop(boomTime + 0.8);
 
-                osc.start(startTime);
-                osc.stop(startTime + duration);
-            };
-
-            // 第一声（高音）
-            playTone(1046.50, now, 0.3);       // C6
-            // 第二声（稍低，延迟 0.1 秒）
-            playTone(1318.51, now + 0.1, 0.4); // E6
+            // 2.2 高频爆裂火花声 (呲呲声)
+            const bufferSize = ctx.sampleRate * 0.5; // 0.5秒白噪声
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            
+            const noise = ctx.createBufferSource();
+            noise.buffer = buffer;
+            
+            const noiseFilter = ctx.createBiquadFilter();
+            noiseFilter.type = 'lowpass';
+            // 过滤频率从高滑落，模拟爆炸后的火花开裂余音
+            noiseFilter.frequency.setValueAtTime(8000, boomTime);
+            noiseFilter.frequency.exponentialRampToValueAtTime(200, boomTime + 0.4);
+            
+            const noiseGain = ctx.createGain();
+            noiseGain.gain.setValueAtTime(0, boomTime);
+            noiseGain.gain.linearRampToValueAtTime(0.4, boomTime + 0.02);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, boomTime + 0.5);
+            
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(ctx.destination);
+            noise.start(boomTime);
+            noise.stop(boomTime + 0.5);
 
         } catch (e) {
             console.warn('浏览器不支持 Web Audio API', e);
