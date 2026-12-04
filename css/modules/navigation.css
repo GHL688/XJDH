@@ -45,10 +45,52 @@
 }
 
 .navigation-body { display: flex; flex-direction: column; width: 100%; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; }
-.navigation-left, .navigation-middle { width: 100%; border-bottom: 1px solid var(--border-color); overflow: hidden; }
-.level1-nav, .level2-nav { display: flex; flex-direction: row; overflow-x: auto; white-space: nowrap; padding: 2px 4px; }
-.level1-btn, .level2-btn { flex: 0 0 auto; padding: 0 12px; font-size: 12px; min-height: 30px; line-height: 30px; border: none; background: transparent; border-right: 1px solid var(--border-color); cursor: pointer; }
-.level1-btn.active, .level2-btn.active { color: var(--primary-color); font-weight: 700; }
+.navigation-left, .navigation-middle { width: 100%; border-bottom: 1px solid var(--border-color); overflow: hidden; position: relative; }
+
+/* ====== 核心修改：弹性滑动与边缘渐隐 ====== */
+.level1-nav, .level2-nav { 
+    display: flex; 
+    flex-direction: row; 
+    overflow-x: auto; 
+    white-space: nowrap; 
+    padding: 2px 6px; 
+    
+    /* 丝滑滑动与隐藏滚动条 */
+    -webkit-overflow-scrolling: touch; 
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.level1-nav::-webkit-scrollbar, 
+.level2-nav::-webkit-scrollbar { 
+    display: none; 
+}
+
+/* 当 JS 检测到内容溢出时，触发边缘渐隐遮罩 */
+.level1-nav.can-scroll,
+.level2-nav.can-scroll {
+    mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
+}
+/* ======================================== */
+
+.level1-btn, .level2-btn { 
+    flex: 0 0 auto; 
+    padding: 0 12px; 
+    font-size: 12px; 
+    min-height: 30px; 
+    line-height: 30px; 
+    border: none; 
+    background: transparent; 
+    border-right: 1px solid var(--border-color); 
+    cursor: pointer; 
+    transition: all 0.2s; 
+    -webkit-tap-highlight-color: transparent;
+}
+.level1-btn.active, .level2-btn.active { 
+    color: var(--primary-color); 
+    font-weight: 700; 
+}
 
 .level3-content {
     display: grid;
@@ -77,10 +119,10 @@
                 box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1), 
                 border-color 0.35s ease;
     padding: 0;
-    will-change: transform, box-shadow; /* 硬件加速优化，防止动画掉帧 */
+    will-change: transform, box-shadow;
 }
 
-/* ====== Hover Lift 上浮与多层阴影叠加 ====== */
+/* ====== Hover Lift ====== */
 .site-card:hover { 
     border-color: transparent; 
     transform: translateY(-6px) scale(1.02);
@@ -89,7 +131,6 @@
         0 12px 20px -5px rgba(0, 0, 0, 0.1), 
         0 0 15px rgba(255, 122, 0, 0.15); 
 }
-
 .site-card:active {
     transform: translateY(-2px) scale(0.99);
     transition: transform 0.1s ease;
@@ -119,19 +160,17 @@
     opacity: 0; 
     transition: opacity 0.3s ease;
 }
-
 .site-card:hover::before,
 .site-card.show-desc::before {
     opacity: 1;
 }
-
 @keyframes beam-spin {
     100% {
         --beam-angle: 360deg;
     }
 }
 
-/* ====== 暗黑模式下优化阴影与流光 ====== */
+/* ====== 暗黑模式下优化 ====== */
 .dark-mode .site-card:hover {
     box-shadow: 
         0 4px 10px -2px rgba(0, 0, 0, 0.5), 
@@ -224,7 +263,7 @@
     margin: 0;
 }
 
-/* ====== 简介样式：稍微收窄，避开流光边框 ====== */
+/* ====== 简介：居中显示，避开流光 ====== */
 .card-desc { 
     position: absolute; 
     top: 50%; 
@@ -242,7 +281,6 @@
     z-index: 20; 
     transition: all 0.2s; 
 }
-
 .card-desc-inner { 
     font-size: 10px; 
     line-height: 1.4; 
@@ -253,7 +291,6 @@
     text-align: center; 
     word-break: break-all;
 }
-
 .card-info:hover ~ .card-desc,
 .site-card.show-desc .card-desc { 
     opacity: 1; 
@@ -280,6 +317,7 @@
     }
 }
 
+/* 骨架屏与空状态 */
 .skeleton-card { background: var(--bg-secondary); border-radius: 6px; aspect-ratio: 1/1; animation: skeleton-loading 1s infinite alternate; }
 @keyframes skeleton-loading { 0% { opacity: 0.6; } 100% { opacity: 1; } }
 .empty-state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0; color: var(--text-secondary); }
@@ -287,6 +325,7 @@
 .empty-title { font-size: 13px; font-weight: 500; margin: 0; }
 .retry-btn { margin-top: 8px; padding: 4px 12px; font-size: 12px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-card); cursor: pointer; color: var(--primary-color); }
 
+/* 加载更多的分割线样式 */
 .load-more-trigger { grid-column: 1 / -1; text-align: center; padding: 10px; font-size: 12px; color: var(--text-secondary); }
 .load-more-trigger.is-end { 
     display: flex;
