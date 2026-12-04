@@ -142,8 +142,7 @@ html body .floating-btn.rank-btn { color: #FFD700; }
 html body .floating-btn.comment-btn { color: #07C160; }
 html body .floating-btn.weather-btn { color: #3764f4; }
 
-/* ====== 核心：彻底从根源解决重绘闪烁的 View Transitions 设置 ====== */
-
+/* ====== 核心：View Transitions 配合代码 ====== */
 /* 1. 动画期间冻结所有元素渐变，防止子元素自身重绘干扰 */
 html.is-theme-transitioning,
 html.is-theme-transitioning * {
@@ -151,14 +150,13 @@ html.is-theme-transitioning * {
     animation: none !important;
 }
 
-/* 2. 清除浏览器默认的交叉淡入淡出，完全交由我们的 clip-path 控制 */
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
-    background: transparent;
+/* 2. 绝对锁死截图层底色，杜绝透明图层透出 */
+::view-transition-old(root) {
+    z-index: var(--vt-old-z, 1);
+    background-color: var(--bg-primary) !important; 
+    /* 强制使用当前视图的背景色，防止漏底 */
 }
-
-/* 3. 使用 CSS 变量动态控制层级，彻底摒弃类名切换带来的重绘 */
-::view-transition-old(root) { z-index: var(--vt-old-z, 1); }
-::view-transition-new(root) { z-index: var(--vt-new-z, 2); }
+::view-transition-new(root) {
+    z-index: var(--vt-new-z, 2);
+    background-color: var(--bg-primary) !important;
+}
