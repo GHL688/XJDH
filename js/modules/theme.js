@@ -58,7 +58,6 @@ class ThemeModule {
         this.currentTheme = isDark ? 'light' : 'dark';
         const nextIsDark = this.currentTheme === 'dark';
 
-        // 获取点击坐标
         let x = window.innerWidth / 2;
         let y = window.innerHeight / 2;
         if (e && e.clientX !== undefined) {
@@ -70,20 +69,22 @@ class ThemeModule {
             y = rect.top + rect.height / 2;
         }
 
-        // 计算点击位置到屏幕最远角的半径
         const endRadius = Math.hypot(
             Math.max(x, window.innerWidth - x),
             Math.max(y, window.innerHeight - y)
         );
 
         if (document.startViewTransition) {
-            // 冻结全局过渡动画
+            // 1. 冻结全局过渡
             document.documentElement.classList.add('is-theme-transitioning');
             
-            if (!nextIsDark) {
-                document.documentElement.classList.add('is-theme-reverse');
+            // 2. 通过 CSS 变量直接控制层级，避免使用 class 引发全局重绘
+            if (nextIsDark) {
+                document.documentElement.style.setProperty('--vt-old-z', '1');
+                document.documentElement.style.setProperty('--vt-new-z', '2');
             } else {
-                document.documentElement.classList.remove('is-theme-reverse');
+                document.documentElement.style.setProperty('--vt-old-z', '2');
+                document.documentElement.style.setProperty('--vt-new-z', '1');
             }
 
             const transition = document.startViewTransition(() => {
@@ -92,7 +93,7 @@ class ThemeModule {
 
             transition.ready.then(() => {
                 if (nextIsDark) {
-                    // 切换到深色：新画面从圆心扩散
+                    // 变深色：新视图（深色）从圆心扩散
                     document.documentElement.animate(
                         {
                             clipPath: [
@@ -107,7 +108,7 @@ class ThemeModule {
                         }
                     );
                 } else {
-                    // 切换到亮色：旧画面（深色）向圆心收缩
+                    // 变亮色：旧视图（深色）向圆心收缩
                     document.documentElement.animate(
                         {
                             clipPath: [
@@ -125,11 +126,16 @@ class ThemeModule {
             });
 
             transition.finished.finally(() => {
-                document.documentElement.classList.remove('is-theme-reverse');
-                document.documentElement.classList.remove('is-theme-transitioning');
+                // 3. 核心防闪烁：使用双 requestAnimationFrame，等浏览器彻底渲染完底下的新 DOM 后，再解除冻结
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        document.documentElement.classList.remove('is-theme-transitioning');
+                        document.documentElement.style.removeProperty('--vt-old-z');
+                        document.documentElement.style.removeProperty('--vt-new-z');
+                    });
+                });
             });
         } else {
-            // 兼容不支持 View Transitions API 的浏览器
             this.applyThemeImmediate();
         }
 
