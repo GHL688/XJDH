@@ -117,7 +117,7 @@ class AnnouncementModule {
                         </div>
                     </div>
                     <div class="announcement-footer">
-                        <button class="announcement-ack-btn" id="announcementAckBtn">知道了</button>
+                        <button class="announcement-ack-btn" id="announcementAckBtn">已查阅</button>
                     </div>
                 </div>
             `;
@@ -157,7 +157,7 @@ class AnnouncementModule {
                 </div>
                 <div class="announcement-footer">
                     <span class="announcement-date"><i class="far fa-calendar-alt"></i> ${date}</span>
-                    <button class="announcement-ack-btn" id="announcementAckBtn">知道了</button>
+                    <button class="announcement-ack-btn" id="announcementAckBtn">已查阅</button>
                 </div>
             </div>
         `;
