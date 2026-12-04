@@ -1,4 +1,4 @@
-/* theme.js - 使用 View Transitions API 实现原生圆形扩散与收缩【根治闪烁版】 */
+/* theme.js */
 class ThemeModule {
     constructor() {
         if (window.Starlink && window.Starlink.theme) return window.Starlink.theme;
@@ -7,6 +7,7 @@ class ThemeModule {
         this.currentTheme = null;
         this.themeToggleBtn = null;
         this.isInitialized = false;
+        this.isSwitching = false;
 
         this._boundToggleTheme = this.toggleTheme.bind(this);
         if (window.Starlink) window.Starlink.theme = this;
@@ -52,6 +53,9 @@ class ThemeModule {
     }
 
     toggleTheme(e) {
+        if (this.isSwitching) return;
+        this.isSwitching = true;
+
         const isDark = this.currentTheme === 'dark';
         this.currentTheme = isDark ? 'light' : 'dark';
         const nextIsDark = this.currentTheme === 'dark';
@@ -80,7 +84,6 @@ class ThemeModule {
             });
 
             transition.ready.then(() => {
-                // 【核心修复】无论亮切暗 / 暗切亮，只对 ::view-transition-new(root) 做圆形扩散动画
                 document.documentElement.animate(
                     {
                         clipPath: [
@@ -89,8 +92,8 @@ class ThemeModule {
                         ]
                     },
                     {
-                        duration: 600,
-                        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                        duration: 700,
+                        easing: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
                         pseudoElement: '::view-transition-new(root)'
                     }
                 );
@@ -98,9 +101,15 @@ class ThemeModule {
 
             transition.finished.finally(() => {
                 document.documentElement.classList.remove('is-theme-transitioning');
+                this.isSwitching = false;
             });
         } else {
+            document.documentElement.style.transition = 'background-color 0.3s ease, color 0.3s ease';
             this.applyThemeImmediate();
+            setTimeout(() => {
+                document.documentElement.style.transition = '';
+                this.isSwitching = false;
+            }, 350);
         }
 
         const toast = window.Starlink?.toast || window.toast;
