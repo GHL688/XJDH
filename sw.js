@@ -1,9 +1,9 @@
 /* sw.js - 工业级缓存与离线支持 */
-const CACHE_VERSION = 'v1.0.1'; // 以后每次更新代码，修改这里即可触发更新
+const CACHE_VERSION = 'v1.0.2'; // 版本号更新，强制覆盖旧缓存
 const STATIC_CACHE = `starlink-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `starlink-dynamic-${CACHE_VERSION}`;
 
-// 核心静态资源预缓存列表（请根据你的实际文件路径核对）
+// 核心静态资源预缓存列表（已移除 cursor2.js）
 const ASSETS_TO_CACHE = [
     '/',
     '/index.html',
@@ -37,7 +37,6 @@ const ASSETS_TO_CACHE = [
     '/js/modules/theme.js',
     '/js/components/sidebar.js',
     '/js/components/navbar.js',
-    '/js/cursor2.js',
     '/assets/logo.png',
     '/assets/logo.webp'
 ];
@@ -73,14 +72,14 @@ self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
 
-    // 1. 忽略 API 请求、后台请求、第三方请求（如壁纸 API、天气 API），直接走网络
+    // 1. 忽略 API 请求、后台请求、第三方请求，直接走网络
     if (
         request.method !== 'GET' ||
         url.pathname.includes('admin.html') || 
         url.pathname.includes('/admin') || 
         url.pathname.includes('/csp-report') ||
         url.hostname.includes('api.') ||
-        url.origin !== self.location.origin // 跨域请求不缓存
+        url.origin !== self.location.origin 
     ) {
         return;
     }
@@ -101,7 +100,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // 3. 针对图片等资源：缓存优先（不经常变动），后台静默更新
+    // 3. 针对图片等资源：缓存优先，后台静默更新
     if (request.destination === 'image') {
         event.respondWith(
             caches.match(request).then((cachedResponse) => {
@@ -117,7 +116,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // 4. 针对 JS / CSS 等：Cache-First（秒开），同时后台拉取最新文件，下一次刷新生效
+    // 4. 针对 JS / CSS 等：Cache-First，后台拉取最新文件
     event.respondWith(
         caches.match(request).then((cachedResponse) => {
             const fetchPromise = fetch(request).then((networkResponse) => {
@@ -131,7 +130,7 @@ self.addEventListener('fetch', (event) => {
     );
 });
 
-// 监听来自主线程的消息（用于强制跳过等待）
+// 监听来自主线程的消息
 self.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'SKIP_WAITING') {
         self.skipWaiting();
