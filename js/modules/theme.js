@@ -1,20 +1,14 @@
-/* theme.js - 深色模式切换平滑过渡 + 自动跟随系统 */
+/* theme.js - 使用 View Transitions API 实现原生圆形扩散与收缩【根治闪烁版】 */
 class ThemeModule {
     constructor() {
         if (window.Starlink && window.Starlink.theme) return window.Starlink.theme;
-
         this.THEME_KEY = 'starlink_theme';
         this.DARK_CLASS = 'dark-mode';
-        this.availableThemes = ['light', 'dark', 'auto'];
         this.currentTheme = null;
         this.themeToggleBtn = null;
         this.isInitialized = false;
-        this.systemThemeQuery = null;
-        this.systemThemeHandler = null;
-        
-        this._boundToggleTheme = this.toggleTheme.bind(this);
-        this._boundSystemThemeHandler = null;
 
+        this._boundToggleTheme = this.toggleTheme.bind(this);
         if (window.Starlink) window.Starlink.theme = this;
         window.themeModule = this;
     }
@@ -30,90 +24,96 @@ class ThemeModule {
 
     loadThemePreference() {
         const savedTheme = localStorage.getItem(this.THEME_KEY);
-        if (savedTheme && this.availableThemes.includes(savedTheme)) {
+        if (savedTheme === 'dark' || savedTheme === 'light') {
             this.currentTheme = savedTheme;
         } else {
-            this.currentTheme = 'auto';
+            this.currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
-        this.applyTheme();
+        this.applyThemeImmediate();
     }
 
-    applyTheme() {
-        const htmlElement = document.documentElement;
-        htmlElement.style.transition = 'background-color 0.3s ease, color 0.3s ease';
-
-        let shouldBeDark = false;
+    applyThemeImmediate() {
         if (this.currentTheme === 'dark') {
-            shouldBeDark = true;
-        } else if (this.currentTheme === 'light') {
-            shouldBeDark = false;
-        } else if (this.currentTheme === 'auto') {
-            shouldBeDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        }
-
-        if (shouldBeDark) {
-            htmlElement.classList.add(this.DARK_CLASS);
+            document.documentElement.classList.add(this.DARK_CLASS);
         } else {
-            htmlElement.classList.remove(this.DARK_CLASS);
+            document.documentElement.classList.remove(this.DARK_CLASS);
         }
-
-        this.updateButtonIcon(shouldBeDark);
+        this.updateButtonIcon(this.currentTheme === 'dark');
         localStorage.setItem(this.THEME_KEY, this.currentTheme);
-
-        setTimeout(() => {
-            htmlElement.style.transition = '';
-        }, 300);
     }
 
     updateButtonIcon(isDark) {
         if (!this.themeToggleBtn) return;
         const icon = this.themeToggleBtn.querySelector('i');
         if (icon) {
-            if (isDark) {
-                icon.className = 'fas fa-sun';
-            } else {
-                icon.className = 'fas fa-moon';
-            }
+            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
         }
         this.themeToggleBtn.setAttribute('aria-label', isDark ? '切换到亮色模式' : '切换到深色模式');
     }
 
-    toggleTheme() {
-        if (this.currentTheme === 'light') {
-            this.currentTheme = 'dark';
-        } else if (this.currentTheme === 'dark') {
-            this.currentTheme = 'auto';
-        } else if (this.currentTheme === 'auto') {
-            this.currentTheme = 'light';
+    toggleTheme(e) {
+        const isDark = this.currentTheme === 'dark';
+        this.currentTheme = isDark ? 'light' : 'dark';
+        const nextIsDark = this.currentTheme === 'dark';
+
+        let x = window.innerWidth / 2;
+        let y = window.innerHeight / 2;
+        if (e && e.clientX !== undefined) {
+            x = e.clientX;
+            y = e.clientY;
+        } else if (this.themeToggleBtn) {
+            const rect = this.themeToggleBtn.getBoundingClientRect();
+            x = rect.left + rect.width / 2;
+            y = rect.top + rect.height / 2;
         }
-        this.applyTheme();
+
+        const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+        );
+
+        if (document.startViewTransition) {
+            document.documentElement.classList.add('is-theme-transitioning');
+
+            const transition = document.startViewTransition(() => {
+                this.applyThemeImmediate();
+            });
+
+            transition.ready.then(() => {
+                // 【核心修复】无论亮切暗 / 暗切亮，只对 ::view-transition-new(root) 做圆形扩散动画
+                document.documentElement.animate(
+                    {
+                        clipPath: [
+                            `circle(0px at ${x}px ${y}px)`,
+                            `circle(${endRadius}px at ${x}px ${y}px)`
+                        ]
+                    },
+                    {
+                        duration: 600,
+                        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                        pseudoElement: '::view-transition-new(root)'
+                    }
+                );
+            });
+
+            transition.finished.finally(() => {
+                document.documentElement.classList.remove('is-theme-transitioning');
+            });
+        } else {
+            this.applyThemeImmediate();
+        }
+
         const toast = window.Starlink?.toast || window.toast;
         if (toast && toast.show) {
-            const themeName = this.currentTheme === 'auto' ? '跟随系统' : (this.currentTheme === 'dark' ? '深色模式' : '亮色模式');
-            toast.show(`已切换至 ${themeName}`, 'info');
+            toast.show(`已切换至 ${nextIsDark ? '深色模式' : '亮色模式'}`, 'info');
         }
     }
 
     bindEvents() {
         this.themeToggleBtn.addEventListener('click', this._boundToggleTheme);
-        if (window.matchMedia) {
-            this.systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-            
-            this._boundSystemThemeHandler = (e) => {
-                if (this.currentTheme === 'auto') {
-                    this.applyTheme();
-                }
-            };
-            this.systemThemeQuery.addEventListener('change', this._boundSystemThemeHandler);
-        }
     }
 
     destroy() {
-        if (this.systemThemeQuery && this._boundSystemThemeHandler) {
-            this.systemThemeQuery.removeEventListener('change', this._boundSystemThemeHandler);
-            this.systemThemeQuery = null;
-            this._boundSystemThemeHandler = null;
-        }
         if (this.themeToggleBtn) {
             this.themeToggleBtn.removeEventListener('click', this._boundToggleTheme);
         }
