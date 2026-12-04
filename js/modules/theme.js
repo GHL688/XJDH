@@ -1,14 +1,16 @@
-/* theme.js - 使用 View Transitions API 实现原生圆形扩散与收缩【根治闪烁版】 */
+/* theme.js - 亮色扩散 / 暗色收缩 */
 class ThemeModule {
     constructor() {
         if (window.Starlink && window.Starlink.theme) return window.Starlink.theme;
+
         this.THEME_KEY = 'starlink_theme';
         this.DARK_CLASS = 'dark-mode';
         this.currentTheme = null;
         this.themeToggleBtn = null;
         this.isInitialized = false;
-
+        
         this._boundToggleTheme = this.toggleTheme.bind(this);
+
         if (window.Starlink) window.Starlink.theme = this;
         window.themeModule = this;
     }
@@ -74,29 +76,55 @@ class ThemeModule {
 
         if (document.startViewTransition) {
             document.documentElement.classList.add('is-theme-transitioning');
+            
+            // 核心调整：如果是切到暗色，让 old(当前亮色) 在上层做收缩
+            // 如果是切到亮色，让 new(目标亮色) 在上层做扩散
+            if (nextIsDark) {
+                document.documentElement.classList.add('is-theme-reverse');
+            } else {
+                document.documentElement.classList.remove('is-theme-reverse');
+            }
 
             const transition = document.startViewTransition(() => {
                 this.applyThemeImmediate();
             });
 
             transition.ready.then(() => {
-                // 【核心修复】无论亮切暗 / 暗切亮，只对 ::view-transition-new(root) 做圆形扩散动画
-                document.documentElement.animate(
-                    {
-                        clipPath: [
-                            `circle(0px at ${x}px ${y}px)`,
-                            `circle(${endRadius}px at ${x}px ${y}px)`
-                        ]
-                    },
-                    {
-                        duration: 600,
-                        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-                        pseudoElement: '::view-transition-new(root)'
-                    }
-                );
+                if (nextIsDark) {
+                    // 切暗：亮色收缩回圆心
+                    document.documentElement.animate(
+                        {
+                            clipPath: [
+                                `circle(${endRadius}px at ${x}px ${y}px)`,
+                                `circle(0px at ${x}px ${y}px)`
+                            ]
+                        },
+                        {
+                            duration: 500,
+                            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                            pseudoElement: '::view-transition-old(root)'
+                        }
+                    );
+                } else {
+                    // 切亮：亮色从圆心向外扩散
+                    document.documentElement.animate(
+                        {
+                            clipPath: [
+                                `circle(0px at ${x}px ${y}px)`,
+                                `circle(${endRadius}px at ${x}px ${y}px)`
+                            ]
+                        },
+                        {
+                            duration: 500,
+                            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                            pseudoElement: '::view-transition-new(root)'
+                        }
+                    );
+                }
             });
 
             transition.finished.finally(() => {
+                document.documentElement.classList.remove('is-theme-reverse');
                 document.documentElement.classList.remove('is-theme-transitioning');
             });
         } else {
