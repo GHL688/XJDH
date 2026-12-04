@@ -45,51 +45,54 @@
 }
 
 .navigation-body { display: flex; flex-direction: column; width: 100%; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; }
-.navigation-left, .navigation-middle { width: 100%; border-bottom: 1px solid var(--border-color); overflow: hidden; position: relative; }
+.navigation-left, .navigation-middle { width: 100%; border-bottom: 1px solid var(--border-color); position: relative; }
 
-/* ====== 核心修改：弹性滑动与边缘渐隐 ====== */
+/* ====== 核心：显示精致滚动条，移除竖线 ====== */
 .level1-nav, .level2-nav { 
     display: flex; 
     flex-direction: row; 
     overflow-x: auto; 
     white-space: nowrap; 
-    padding: 2px 6px; 
-    
-    /* 丝滑滑动与隐藏滚动条 */
-    -webkit-overflow-scrolling: touch; 
+    padding: 4px 6px; 
+    -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-.level1-nav::-webkit-scrollbar, 
-.level2-nav::-webkit-scrollbar { 
-    display: none; 
 }
 
-/* 当 JS 检测到内容溢出时，触发边缘渐隐遮罩 */
-.level1-nav.can-scroll,
-.level2-nav.can-scroll {
-    mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
+/* 显示细线滚动条 */
+.level1-nav::-webkit-scrollbar, 
+.level2-nav::-webkit-scrollbar { 
+    height: 4px;
 }
-/* ======================================== */
+.level1-nav::-webkit-scrollbar-thumb, 
+.level2-nav::-webkit-scrollbar-thumb { 
+    background: var(--border-color);
+    border-radius: 4px;
+}
+.level1-nav::-webkit-scrollbar-thumb:hover, 
+.level2-nav::-webkit-scrollbar-thumb:hover { 
+    background: var(--text-secondary);
+}
 
 .level1-btn, .level2-btn { 
     flex: 0 0 auto; 
-    padding: 0 12px; 
+    padding: 0 14px; 
     font-size: 12px; 
     min-height: 30px; 
     line-height: 30px; 
-    border: none; 
+    border: none; /* 移除了 border-right */
     background: transparent; 
-    border-right: 1px solid var(--border-color); 
     cursor: pointer; 
     transition: all 0.2s; 
     -webkit-tap-highlight-color: transparent;
+    border-radius: 4px;
+}
+.level1-btn:hover, .level2-btn:hover {
+    background: var(--bg-secondary);
 }
 .level1-btn.active, .level2-btn.active { 
     color: var(--primary-color); 
     font-weight: 700; 
+    background: rgba(67, 97, 238, 0.08);
 }
 
 .level3-content {
@@ -98,6 +101,8 @@
     gap: 8px;
     padding: 10px;
     grid-template-columns: repeat(4, 1fr);
+    touch-action: pan-y; /* 允许横向滑动触发 JS，纵向滑动交给系统 */
+    transition: opacity 0.2s ease;
 }
 @media (min-width: 640px) { .level3-content { gap: 10px; padding: 12px; grid-template-columns: repeat(7, 1fr); } }
 @media (min-width: 1024px) { .level3-content { gap: 12px; padding: 14px; grid-template-columns: repeat(9, 1fr); } }
