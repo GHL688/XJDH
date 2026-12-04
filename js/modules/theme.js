@@ -1,4 +1,4 @@
-/* theme.js - 专业优化版 */
+/* theme.js - 专业丝滑版 */
 class ThemeModule {
     constructor() {
         if (window.Starlink && window.Starlink.theme) return window.Starlink.theme;
@@ -19,7 +19,6 @@ class ThemeModule {
         if (this.isInitialized) return;
         this.themeToggleBtn = document.getElementById('themeToggleBtn');
         if (!this.themeToggleBtn) return;
-        
         this.loadThemePreference();
         this.bindEvents();
         this.listenSystemThemeChange();
@@ -39,10 +38,9 @@ class ThemeModule {
     listenSystemThemeChange() {
         this.systemMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
         this.systemMediaQuery.addEventListener('change', (e) => {
-            // 只有当用户没有手动锁定主题时，才跟随系统变化
             if (!localStorage.getItem(this.THEME_KEY)) {
                 this.currentTheme = e.matches ? 'dark' : 'light';
-                this.applyThemeImmediate(false); // 系统切换时不使用炫酷动画，平滑过渡即可
+                this.applyThemeImmediate(false);
             }
         });
     }
@@ -58,7 +56,6 @@ class ThemeModule {
         this.updateButtonIcon(isDark);
         this.updateMetaThemeColor(isDark);
         
-        // 如果是用户手动切换，记录到 localStorage；如果是跟随系统，则不记录
         if (isUserTriggered) {
             localStorage.setItem(this.THEME_KEY, this.currentTheme);
         }
@@ -67,7 +64,6 @@ class ThemeModule {
     updateMetaThemeColor(isDark) {
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            // 深色模式：#121212，浅色模式：#ffffff
             meta.setAttribute('content', isDark ? '#121212' : '#ffffff');
         }
     }
@@ -89,7 +85,6 @@ class ThemeModule {
         this.currentTheme = isDark ? 'light' : 'dark';
         const nextIsDark = this.currentTheme === 'dark';
 
-        // 强制记录用户的选择
         localStorage.setItem(this.THEME_KEY, this.currentTheme);
 
         let x = window.innerWidth / 2;
@@ -108,10 +103,8 @@ class ThemeModule {
             Math.max(y, window.innerHeight - y)
         );
 
-        // 检查用户是否偏好减少动效 (无障碍适配)
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // 如果支持 View Transitions 且用户不排斥动画
         if (document.startViewTransition && !prefersReducedMotion) {
             document.documentElement.classList.add('is-theme-transitioning');
 
@@ -120,17 +113,33 @@ class ThemeModule {
             });
 
             transition.ready.then(() => {
+                // 优化点 1：修改了缓动曲线，使用类似 iOS 原生极其平滑的 cubic-bezier
+                // 优化点 2：时长从 500 延长到 700，过程更舒缓
+                // 优化点 3：添加了 filter 的模糊效果，像是在“聚焦”
                 document.documentElement.animate(
                     {
                         clipPath: [
                             `circle(0px at ${x}px ${y}px)`,
                             `circle(${endRadius}px at ${x}px ${y}px)`
-                        ]
+                        ],
+                        filter: ['blur(2px)', 'blur(0px)'] 
                     },
                     {
-                        duration: 500, // 稍微缩短到 500ms，感觉更干脆
-                        easing: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        duration: 700,
+                        easing: 'cubic-bezier(0.16, 1, 0.3, 1)', // 丝滑减速曲线，没有生硬的回弹
                         pseudoElement: '::view-transition-new(root)'
+                    }
+                );
+
+                // 让旧页面稍微有一点变暗的退场感
+                document.documentElement.animate(
+                    {
+                        opacity: [1, 0.8]
+                    },
+                    {
+                        duration: 700,
+                        easing: 'ease-out',
+                        pseudoElement: '::view-transition-old(root)'
                     }
                 );
             });
@@ -140,7 +149,6 @@ class ThemeModule {
                 this.isSwitching = false;
             });
         } else {
-            // 降级方案：不支持 View Transitions 或用户偏好减少动效
             document.documentElement.style.transition = 'background-color 0.3s ease, color 0.3s ease';
             this.applyThemeImmediate(false);
             setTimeout(() => {
@@ -164,7 +172,6 @@ class ThemeModule {
             this.themeToggleBtn.removeEventListener('click', this._boundToggleTheme);
         }
         if (this.systemMediaQuery) {
-            // 移除监听器，这里为了安全直接重新赋值 null 即可（因为没保存引用）
             this.systemMediaQuery = null;
         }
         this.isInitialized = false;
