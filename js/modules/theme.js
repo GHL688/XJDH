@@ -69,16 +69,17 @@ class ThemeModule {
             y = rect.top + rect.height / 2;
         }
 
+        // 稍微多算一点，确保哪怕最边缘的角也能完全盖住
         const endRadius = Math.hypot(
             Math.max(x, window.innerWidth - x),
             Math.max(y, window.innerHeight - y)
-        );
+        ) + 10;
 
         if (document.startViewTransition) {
-            // 1. 冻结全局过渡
+            // 冻结全局过渡动画，彻底杜绝子元素重绘干扰
             document.documentElement.classList.add('is-theme-transitioning');
             
-            // 2. 通过 CSS 变量直接控制层级，避免使用 class 引发全局重绘
+            // 通过 CSS 变量锁定层级
             if (nextIsDark) {
                 document.documentElement.style.setProperty('--vt-old-z', '1');
                 document.documentElement.style.setProperty('--vt-new-z', '2');
@@ -93,7 +94,7 @@ class ThemeModule {
 
             transition.ready.then(() => {
                 if (nextIsDark) {
-                    // 变深色：新视图（深色）从圆心扩散
+                    // 变深色：新画面扩散
                     document.documentElement.animate(
                         {
                             clipPath: [
@@ -102,22 +103,22 @@ class ThemeModule {
                             ]
                         },
                         {
-                            duration: 550,
+                            duration: 500,
                             easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
                             pseudoElement: '::view-transition-new(root)'
                         }
                     );
                 } else {
-                    // 变亮色：旧视图（深色）向圆心收缩
+                    // 变亮色：旧画面收缩（注意这里收缩到 0.5px 而不是 0px，防止边缘抗锯齿闪烁）
                     document.documentElement.animate(
                         {
                             clipPath: [
                                 `circle(${endRadius}px at ${x}px ${y}px)`,
-                                `circle(0px at ${x}px ${y}px)`
+                                `circle(0.5px at ${x}px ${y}px)`
                             ]
                         },
                         {
-                            duration: 550,
+                            duration: 500,
                             easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
                             pseudoElement: '::view-transition-old(root)'
                         }
@@ -126,14 +127,12 @@ class ThemeModule {
             });
 
             transition.finished.finally(() => {
-                // 3. 核心防闪烁：使用双 requestAnimationFrame，等浏览器彻底渲染完底下的新 DOM 后，再解除冻结
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(() => {
-                        document.documentElement.classList.remove('is-theme-transitioning');
-                        document.documentElement.style.removeProperty('--vt-old-z');
-                        document.documentElement.style.removeProperty('--vt-new-z');
-                    });
-                });
+                // 核心防闪烁：延迟释放状态，等浏览器把底层的亮色图层完全绘制完毕后再解锁
+                setTimeout(() => {
+                    document.documentElement.classList.remove('is-theme-transitioning');
+                    document.documentElement.style.removeProperty('--vt-old-z');
+                    document.documentElement.style.removeProperty('--vt-new-z');
+                }, 150); 
             });
         } else {
             this.applyThemeImmediate();
