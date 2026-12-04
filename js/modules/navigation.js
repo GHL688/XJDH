@@ -86,6 +86,43 @@ class OptimizedNavigation {
         try { return new URL(url).hostname; } catch { return ''; }
     }
 
+    // ====== 新增：计算并更新底部弹性指示条 ======
+    updateIndicator(navEl) {
+        if (!navEl) return;
+        
+        // 查找或创建指示条 DOM
+        let indicator = navEl.querySelector('.nav-indicator');
+        if (!indicator) {
+            indicator = document.createElement('div');
+            indicator.className = 'nav-indicator';
+            navEl.appendChild(indicator);
+        }
+
+        const activeBtn = navEl.querySelector('.active');
+        if (activeBtn) {
+            // 计算当前激活按钮相对于容器的偏移和宽度
+            const offsetLeft = activeBtn.offsetLeft;
+            const width = activeBtn.offsetWidth;
+            
+            // 首帧无过渡效果，直接定位
+            if (indicator.style.opacity === '0' || !indicator.style.opacity) {
+                indicator.style.transition = 'none';
+                indicator.style.transform = `translateX(${offsetLeft}px)`;
+                indicator.style.width = `${width}px`;
+                indicator.style.opacity = '1';
+                // 强制重绘后恢复过渡动画
+                indicator.offsetHeight; 
+                indicator.style.transition = '';
+            } else {
+                indicator.style.transform = `translateX(${offsetLeft}px)`;
+                indicator.style.width = `${width}px`;
+            }
+        } else {
+            indicator.style.opacity = '0';
+        }
+    }
+    // ==========================================
+
     _renderSites(sites) {
         const container = this.level3Content;
         if (!container) return;
@@ -480,6 +517,7 @@ class OptimizedNavigation {
         document.querySelectorAll('.level1-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.level1 === categoryName);
         });
+        this.updateIndicator(this.level1Nav); // 更新一级指示条
 
         const data = await this.loadCategoryData(categoryName);
         this.categoryCache[categoryName] = data.subcategories || [];
@@ -536,6 +574,7 @@ class OptimizedNavigation {
         const subs = this.categoryCache[categoryName] || [];
         if (!subs.length) {
             this.level2Nav.innerHTML = '<div style="padding:16px;color:var(--text-secondary);font-size:11px;text-align:center;">暂无子分类</div>';
+            this.updateIndicator(this.level2Nav);
             return;
         }
         const subIds = subs.map(s => s.id);
@@ -552,6 +591,7 @@ class OptimizedNavigation {
             this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
                 btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
             });
+            this.updateIndicator(this.level2Nav); // 更新二级指示条
         }).catch(() => {
             this.level2Nav.innerHTML = subs.map((sub) => {
                 const isActive = (this.currentLevel2 === sub.id);
@@ -560,6 +600,7 @@ class OptimizedNavigation {
             this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
                 btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
             });
+            this.updateIndicator(this.level2Nav); // 更新二级指示条
         });
     }
 
@@ -581,6 +622,7 @@ class OptimizedNavigation {
         document.querySelectorAll('.level2-btn').forEach(b => {
             b.classList.toggle('active', parseInt(b.dataset.level2) === subId);
         });
+        this.updateIndicator(this.level2Nav); // 更新二级指示条
 
         if (forceRefresh) {
             const keysToDelete = [];
@@ -607,7 +649,6 @@ class OptimizedNavigation {
         }
     }
 
-    // ====== 新增：滑动手势检测 ======
     initSwipeGesture() {
         if (!this.level3Content) return;
 
@@ -616,9 +657,7 @@ class OptimizedNavigation {
         let isSwiping = false;
 
         this.level3Content.addEventListener('touchstart', (e) => {
-            // 如果此时不在搜索模式，且当前有子分类
             if (this.isSearching || !this.currentLevel2) return;
-
             const touch = e.touches[0];
             startX = touch.clientX;
             startY = touch.clientY;
@@ -627,12 +666,10 @@ class OptimizedNavigation {
 
         this.level3Content.addEventListener('touchmove', (e) => {
             if (this.isSearching || !this.currentLevel2) return;
-
             const touch = e.touches[0];
             const deltaX = touch.clientX - startX;
             const deltaY = touch.clientY - startY;
 
-            // 判断是否是水平滑动（横向位移大于纵向位移）
             if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 30) {
                 isSwiping = true;
             }
@@ -644,31 +681,26 @@ class OptimizedNavigation {
             const touch = e.changedTouches[0];
             const deltaX = touch.clientX - startX;
 
-            // 判断滑动距离是否达到阈值 (60px)
             if (Math.abs(deltaX) < 60) return;
 
             const subs = this.categoryCache[this.currentLevel1] || [];
-            if (subs.length <= 1) return; // 只有一个子分类时不需要滑动
+            if (subs.length <= 1) return; 
 
             const currentIndex = subs.findIndex(s => s.id === this.currentLevel2);
             if (currentIndex === -1) return;
 
             let nextIndex = -1;
             if (deltaX < 0) {
-                // 向左滑 -> 切换到下一个
                 nextIndex = currentIndex + 1;
-                if (nextIndex >= subs.length) nextIndex = 0; // 循环
+                if (nextIndex >= subs.length) nextIndex = 0;
             } else {
-                // 向右滑 -> 切换到上一个
                 nextIndex = currentIndex - 1;
-                if (nextIndex < 0) nextIndex = subs.length - 1; // 循环
+                if (nextIndex < 0) nextIndex = subs.length - 1;
             }
 
-            // 触发切换，并加上一点淡入动画反馈
             this.level3Content.style.opacity = '0.5';
             setTimeout(() => {
                 this.selectLevel2(subs[nextIndex].id, true);
-                // 让二级导航的选中项滚动到可见区域
                 const targetBtn = document.querySelector(`.level2-btn[data-level2="${subs[nextIndex].id}"]`);
                 if (targetBtn) {
                     targetBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
@@ -677,7 +709,6 @@ class OptimizedNavigation {
             }, 100);
         }, { passive: true });
     }
-    // ====================================
 
     createSearchBox() {
         const navHeader = document.querySelector('.navigation-header');
@@ -817,8 +848,13 @@ class OptimizedNavigation {
                 this.createSearchBox();
                 await this.updateStats();
 
-                // 初始化滑动监听
                 this.initSwipeGesture();
+
+                // 窗口大小变化时重新计算指示条位置
+                window.addEventListener('resize', () => {
+                    this.updateIndicator(this.level1Nav);
+                    this.updateIndicator(this.level2Nav);
+                });
 
                 if ('requestIdleCallback' in window) {
                     requestIdleCallback(() => this.preloadAllCategories());
