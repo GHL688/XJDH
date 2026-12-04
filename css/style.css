@@ -41,12 +41,13 @@ html { scroll-behavior: smooth; font-size: 13px; }
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     font-size: 12px; line-height: 1.5; color: var(--text-primary); background-color: var(--bg-primary);
-    overflow-x: hidden; -webkit-font-smoothing: antialiased;
-    display: flex; flex-direction: column;
+    overflow-x: hidden; -webkit-font-smoothing: antialiased; 
+    display: flex; flex-direction: column; 
     min-height: 100vh;
     min-height: 100dvh;
     -webkit-text-size-adjust: 100%;
 }
+/* ====== 1. 隐藏全局滚动条 ====== */
 ::-webkit-scrollbar {
     display: none;
     width: 0;
@@ -59,13 +60,15 @@ html {
 body {
     -ms-overflow-style: none;
 }
+/* ====== 2. 弹窗时的背景滚动锁定 ====== */
 html body.modal-open {
     overflow: hidden;
     height: 100vh;
 }
+/* ====== 3. 解决 iOS 输入框放大 ====== */
 @media screen and (max-width: 768px) {
-    html body input,
-    html body textarea,
+    html body input, 
+    html body textarea, 
     html body select {
         font-size: 16px;
         -webkit-text-size-adjust: 100%;
@@ -79,18 +82,18 @@ html body.modal-open {
 @media (min-width: 992px) { .container { padding: 0 var(--container-padding-lg); } }
 @media (min-width: 1200px) { .container { padding: 0 var(--container-padding-xl); } }
 .wallpaper-section, .greeting-section, .minimal-tags-section, .navigation-section, .desktop-stats-section { margin-bottom: var(--section-gap); }
-.main-content {
-    margin-top: 50px;
+.main-content { 
+    margin-top: 50px; 
     padding-top: var(--section-gap);
-    flex: 1;
-    display: flex;
-    flex-direction: column;
+    flex: 1; 
+    display: flex; 
+    flex-direction: column; 
 }
-footer.footer {
-    margin-top: 0;
-    margin-bottom: 0;
-    padding-top: 0;
-    padding-bottom: 0;
+footer.footer { 
+    margin-top: 0; 
+    margin-bottom: 0; 
+    padding-top: 0; 
+    padding-bottom: 0; 
 }
 .navbar { position: fixed; top: 0; left: 0; width: 100%; height: 50px; background: var(--bg-primary); border-bottom: 1px solid var(--border-color); z-index: var(--z-navbar); transition: var(--transition); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05); }
 .dark-mode .navbar { box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); }
@@ -167,43 +170,23 @@ html body .floating-btn.rank-btn { color: #FFD700; }
 html body .floating-btn.comment-btn { color: #07C160; }
 html body .floating-btn.weather-btn { color: #3764f4; }
 
+/* ====== 核心：View Transitions 配合代码【修复版，移除is-theme-reverse】 ====== */
+/* 动画期间冻结所有元素的 transition，防止边缘出现重影和模糊 */
 html.is-theme-transitioning,
 html.is-theme-transitioning * {
     transition: none !important;
     animation: none !important;
 }
+/* 关闭默认的淡入淡出动画 */
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
 }
+/* 默认层级：新视图永远在上层，新主题向外扩散覆盖旧快照 */
 ::view-transition-old(root) {
     z-index: 1;
 }
 ::view-transition-new(root) {
     z-index: 2;
-    clip-path: circle(0% at var(--mx, 50%) var(--my, 50%));
-}
-html.is-theme-transitioning ::view-transition-new(root) {
-    animation: theme-expand 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-html.is-theme-transitioning ::view-transition-old(root) {
-    animation: theme-shrink 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    animation-delay: 0.15s;
-}
-@keyframes theme-expand {
-    from {
-        clip-path: circle(0% at var(--mx, 50%) var(--my, 50%));
-    }
-    to {
-        clip-path: circle(150% at var(--mx, 50%) var(--my, 50%));
-    }
-}
-@keyframes theme-shrink {
-    from {
-        clip-path: circle(150% at var(--mx, 50%) var(--my, 50%));
-    }
-    to {
-        clip-path: circle(0% at var(--mx, 50%) var(--my, 50%));
-    }
 }
