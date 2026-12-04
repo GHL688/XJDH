@@ -4,10 +4,20 @@
     <script>
         (function() {
             try {
-                const theme = localStorage.getItem('starlink_theme');
-                if (theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                const savedTheme = localStorage.getItem('starlink_theme');
+                let isDark = false;
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    isDark = savedTheme === 'dark';
+                } else {
+                    isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                }
+                if (isDark) {
                     document.documentElement.classList.add('dark-mode');
                 }
+                document.addEventListener('DOMContentLoaded', () => {
+                    const meta = document.querySelector('meta[name="theme-color"]');
+                    if (meta) meta.setAttribute('content', isDark ? '#121212' : '#ffffff');
+                });
             } catch (e) {}
         })();
     </script>
@@ -26,24 +36,22 @@
     <meta name="twitter:title" content="星聚导航 - 您的个人导航中心">
     <meta name="twitter:description" content="现代化的个人导航网站">
 
-    <!-- ===== PWA 配置 ===== -->
+    <meta name="theme-color" content="#ffffff">
+    <meta name="msapplication-TileColor" content="#4361ee">
+
     <link rel="manifest" href="./manifest.json">
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').then(registration => {
-                    // 监听是否有新版本
                     registration.onupdatefound = () => {
                         const installingWorker = registration.installing;
                         if (installingWorker == null) return;
                         installingWorker.onstatechange = () => {
                             if (installingWorker.state === 'installed') {
                                 if (navigator.serviceWorker.controller) {
-                                    // 新内容已就绪，提示用户
                                     if (window.toast && typeof window.toast.show === 'function') {
                                         window.toast.show('🌟 发现新版本，刷新页面即可体验', 'info', 5000);
-                                    } else {
-                                        console.log('新内容已就绪，请刷新页面。');
                                     }
                                 }
                             }
@@ -54,7 +62,6 @@
         }
     </script>
 
-    <!-- ===== JSON-LD 结构化数据 ===== -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -95,8 +102,6 @@
         report-uri /csp-report;
     ">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta name="theme-color" content="#4361ee">
-    <meta name="msapplication-TileColor" content="#4361ee">
     <link rel="icon" type="image/png" href="./assets/logo.png">
     <link rel="apple-touch-icon" href="./assets/logo.png">
 
@@ -147,7 +152,6 @@
     <link rel="preload" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin="anonymous">
     <link rel="preload" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/webfonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin="anonymous">
 
-    <!-- ===== 核心样式 ===== -->
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/modules/navbar.css">
     <link rel="stylesheet" href="./css/modules/sidebar.css">
@@ -164,14 +168,12 @@
     <link rel="stylesheet" href="./css/xfyy1/music-player.css">
     <link rel="stylesheet" href="./css/modules/comment.css">
 
-    <!-- ===== CDN 样式 ===== -->
     <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/fontawesome.min.css">
     <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/solid.min.css">
     <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/brands.min.css">
     <link rel="stylesheet" href="https://unpkg.com/katex@0.16.45/dist/katex.min.css">
 
     <style>
-        /* ===== 页面基础布局与滚动 ===== */
         .scroll-progress {
             position: fixed; top: 0; left: 0; width: 0%; height: 2px;
             background: linear-gradient(90deg, #4361ee, #ef4444);
@@ -191,7 +193,6 @@
             flex-direction: column;
         }
 
-        /* 电脑端和移动端的统计区显示控制 */
         #desktopStatsSection { display: none; padding-bottom: 20px; }
         .mobile-stats-wrapper { display: block; padding-bottom: 20px; }
         @media (min-width: 769px) {
@@ -204,7 +205,6 @@
         }
     </style>
 
-    <!-- ===== 本地脚本 ===== -->
     <script defer src="./js/constants.js"></script>
     <script defer src="./js/utils.js"></script>
     <script defer src="./js/toast.js"></script>
@@ -233,11 +233,11 @@
     <script defer src="./js/modules/comment.js"></script>
     <script defer src="./js/modules/submit.js"></script>
     <script defer src="./js/modules/theme.js"></script>
-    <!-- 已移除 cursor2.js -->
     <script defer src="./js/modules/keyboard-adapter.js"></script>
 </head>
 <body>
     <div class="scroll-progress" id="scrollProgress"></div>
+    
     <nav class="navbar" id="navbar">
         <div class="nav-container">
             <div class="nav-brand">
@@ -368,7 +368,6 @@
             </div>
         </section>
 
-        <!-- ===== 电脑端统计卡片和免责声明 ===== -->
         <section class="desktop-stats-section" id="desktopStatsSection">
             <div class="container">
                 <div class="footer-stats-cards">
@@ -384,7 +383,6 @@
             </div>
         </section>
 
-        <!-- ===== 页脚（移动端显示统计卡片和免责声明） ===== -->
         <footer class="footer">
             <div class="container mobile-stats-wrapper">
                 <div class="footer-stats-cards">
