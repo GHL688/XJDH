@@ -532,26 +532,10 @@ class OptimizedNavigation {
         throw lastError || new Error('加载失败');
     }
 
-    // 检测导航栏是否需要滚动，需要则添加边缘渐隐遮罩
-    checkOverflow() {
-        const l1 = this.level1Nav;
-        const l2 = this.level2Nav;
-        
-        if (l1) {
-            if (l1.scrollWidth > l1.clientWidth) l1.classList.add('can-scroll');
-            else l1.classList.remove('can-scroll');
-        }
-        if (l2) {
-            if (l2.scrollWidth > l2.clientWidth) l2.classList.add('can-scroll');
-            else l2.classList.remove('can-scroll');
-        }
-    }
-
     renderLevel2(categoryName) {
         const subs = this.categoryCache[categoryName] || [];
         if (!subs.length) {
             this.level2Nav.innerHTML = '<div style="padding:16px;color:var(--text-secondary);font-size:11px;text-align:center;">暂无子分类</div>';
-            this.checkOverflow();
             return;
         }
         const subIds = subs.map(s => s.id);
@@ -568,7 +552,6 @@ class OptimizedNavigation {
             this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
                 btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
             });
-            this.checkOverflow();
         }).catch(() => {
             this.level2Nav.innerHTML = subs.map((sub) => {
                 const isActive = (this.currentLevel2 === sub.id);
@@ -577,7 +560,6 @@ class OptimizedNavigation {
             this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
                 btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
             });
-            this.checkOverflow();
         });
     }
 
@@ -624,6 +606,78 @@ class OptimizedNavigation {
             this._showError('加载失败，请点击重试');
         }
     }
+
+    // ====== 新增：滑动手势检测 ======
+    initSwipeGesture() {
+        if (!this.level3Content) return;
+
+        let startX = 0;
+        let startY = 0;
+        let isSwiping = false;
+
+        this.level3Content.addEventListener('touchstart', (e) => {
+            // 如果此时不在搜索模式，且当前有子分类
+            if (this.isSearching || !this.currentLevel2) return;
+
+            const touch = e.touches[0];
+            startX = touch.clientX;
+            startY = touch.clientY;
+            isSwiping = false;
+        }, { passive: true });
+
+        this.level3Content.addEventListener('touchmove', (e) => {
+            if (this.isSearching || !this.currentLevel2) return;
+
+            const touch = e.touches[0];
+            const deltaX = touch.clientX - startX;
+            const deltaY = touch.clientY - startY;
+
+            // 判断是否是水平滑动（横向位移大于纵向位移）
+            if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 30) {
+                isSwiping = true;
+            }
+        }, { passive: true });
+
+        this.level3Content.addEventListener('touchend', (e) => {
+            if (this.isSearching || !this.currentLevel2 || !isSwiping) return;
+
+            const touch = e.changedTouches[0];
+            const deltaX = touch.clientX - startX;
+
+            // 判断滑动距离是否达到阈值 (60px)
+            if (Math.abs(deltaX) < 60) return;
+
+            const subs = this.categoryCache[this.currentLevel1] || [];
+            if (subs.length <= 1) return; // 只有一个子分类时不需要滑动
+
+            const currentIndex = subs.findIndex(s => s.id === this.currentLevel2);
+            if (currentIndex === -1) return;
+
+            let nextIndex = -1;
+            if (deltaX < 0) {
+                // 向左滑 -> 切换到下一个
+                nextIndex = currentIndex + 1;
+                if (nextIndex >= subs.length) nextIndex = 0; // 循环
+            } else {
+                // 向右滑 -> 切换到上一个
+                nextIndex = currentIndex - 1;
+                if (nextIndex < 0) nextIndex = subs.length - 1; // 循环
+            }
+
+            // 触发切换，并加上一点淡入动画反馈
+            this.level3Content.style.opacity = '0.5';
+            setTimeout(() => {
+                this.selectLevel2(subs[nextIndex].id, true);
+                // 让二级导航的选中项滚动到可见区域
+                const targetBtn = document.querySelector(`.level2-btn[data-level2="${subs[nextIndex].id}"]`);
+                if (targetBtn) {
+                    targetBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                }
+                setTimeout(() => { this.level3Content.style.opacity = '1'; }, 100);
+            }, 100);
+        }, { passive: true });
+    }
+    // ====================================
 
     createSearchBox() {
         const navHeader = document.querySelector('.navigation-header');
@@ -762,9 +816,9 @@ class OptimizedNavigation {
                 await this.selectLevel1(categories[0], false);
                 this.createSearchBox();
                 await this.updateStats();
-                
-                this.checkOverflow();
-                window.addEventListener('resize', () => this.checkOverflow());
+
+                // 初始化滑动监听
+                this.initSwipeGesture();
 
                 if ('requestIdleCallback' in window) {
                     requestIdleCallback(() => this.preloadAllCategories());
