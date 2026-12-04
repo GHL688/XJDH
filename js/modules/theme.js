@@ -1,4 +1,3 @@
-/* theme.js - 使用 View Transitions API 实现原生圆形扩散与收缩【根治闪烁版】 */
 class ThemeModule {
     constructor() {
         if (window.Starlink && window.Starlink.theme) return window.Starlink.theme;
@@ -67,37 +66,19 @@ class ThemeModule {
             y = rect.top + rect.height / 2;
         }
 
-        const endRadius = Math.hypot(
-            Math.max(x, window.innerWidth - x),
-            Math.max(y, window.innerHeight - y)
-        );
-
         if (document.startViewTransition) {
             document.documentElement.classList.add('is-theme-transitioning');
+            document.documentElement.style.setProperty('--mx', x + 'px');
+            document.documentElement.style.setProperty('--my', y + 'px');
 
             const transition = document.startViewTransition(() => {
                 this.applyThemeImmediate();
             });
 
-            transition.ready.then(() => {
-                // 【核心修复】无论亮切暗 / 暗切亮，只对 ::view-transition-new(root) 做圆形扩散动画
-                document.documentElement.animate(
-                    {
-                        clipPath: [
-                            `circle(0px at ${x}px ${y}px)`,
-                            `circle(${endRadius}px at ${x}px ${y}px)`
-                        ]
-                    },
-                    {
-                        duration: 600,
-                        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-                        pseudoElement: '::view-transition-new(root)'
-                    }
-                );
-            });
-
             transition.finished.finally(() => {
                 document.documentElement.classList.remove('is-theme-transitioning');
+                document.documentElement.style.removeProperty('--mx');
+                document.documentElement.style.removeProperty('--my');
             });
         } else {
             this.applyThemeImmediate();
