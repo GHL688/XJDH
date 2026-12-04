@@ -161,19 +161,16 @@ class OptimizedNavigation {
             card.addEventListener('click', async (e) => {
                 if (e.target.closest('.card-report-btn')) return;
 
-                // ===== 新增：点击标题栏显示简介，并且不跳转 =====
                 if (e.target.closest('.card-info')) {
                     if (!card.classList.contains('show-desc')) {
                         e.preventDefault();
                         e.stopPropagation();
-                        // 关闭其他已打开的卡片
                         container.querySelectorAll('.site-card.show-desc').forEach(c => c.classList.remove('show-desc'));
                         card.classList.add('show-desc');
                         return;
                     }
                 }
 
-                // 如果点击了其他地方，恢复原样并执行跳转
                 card.classList.remove('show-desc');
 
                 const viewEl = card.querySelector('.view-count');
@@ -535,10 +532,26 @@ class OptimizedNavigation {
         throw lastError || new Error('加载失败');
     }
 
+    // 检测导航栏是否需要滚动，需要则添加边缘渐隐遮罩
+    checkOverflow() {
+        const l1 = this.level1Nav;
+        const l2 = this.level2Nav;
+        
+        if (l1) {
+            if (l1.scrollWidth > l1.clientWidth) l1.classList.add('can-scroll');
+            else l1.classList.remove('can-scroll');
+        }
+        if (l2) {
+            if (l2.scrollWidth > l2.clientWidth) l2.classList.add('can-scroll');
+            else l2.classList.remove('can-scroll');
+        }
+    }
+
     renderLevel2(categoryName) {
         const subs = this.categoryCache[categoryName] || [];
         if (!subs.length) {
             this.level2Nav.innerHTML = '<div style="padding:16px;color:var(--text-secondary);font-size:11px;text-align:center;">暂无子分类</div>';
+            this.checkOverflow();
             return;
         }
         const subIds = subs.map(s => s.id);
@@ -555,6 +568,7 @@ class OptimizedNavigation {
             this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
                 btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
             });
+            this.checkOverflow();
         }).catch(() => {
             this.level2Nav.innerHTML = subs.map((sub) => {
                 const isActive = (this.currentLevel2 === sub.id);
@@ -563,6 +577,7 @@ class OptimizedNavigation {
             this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
                 btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
             });
+            this.checkOverflow();
         });
     }
 
@@ -747,6 +762,9 @@ class OptimizedNavigation {
                 await this.selectLevel1(categories[0], false);
                 this.createSearchBox();
                 await this.updateStats();
+                
+                this.checkOverflow();
+                window.addEventListener('resize', () => this.checkOverflow());
 
                 if ('requestIdleCallback' in window) {
                     requestIdleCallback(() => this.preloadAllCategories());
