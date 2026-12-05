@@ -36,7 +36,6 @@
     </script>
 
     <style>
-        /* ====== 主题变量 ====== */
         :root {
             --primary-color: #4361ee;
             --secondary-color: #3a0ca3;
@@ -204,10 +203,12 @@
         }
         .modal-close-btn:hover { color: var(--text-primary); }
         
+        /* 修复：让内容区自适应高度，内容少的时候不强行撑满 */
         .modal-content { 
             padding: 20px; 
             overflow-y: auto; 
-            flex: 1; 
+            max-height: 60vh; /* 限制最大高度 */
+            flex: 0 1 auto;  /* 去除 flex: 1 导致的强制撑满 */
         }
         
         .modal-footer { 
@@ -847,7 +848,6 @@
                 } catch { return 0; }
             }
 
-            // 核心修改：弹窗采用新的 DOM 结构
             function openModal(title, formHtml, submitCb, showDelete = false, deleteCb = null, onShow = null, onClose = null) {
                 const modal = document.getElementById('modal');
                 document.querySelector('#modal .modal-title').textContent = title;
@@ -1727,8 +1727,15 @@
                             transform: scaleY(0.95); transform-origin: top center;
                             transition: var(--transition);
                             margin-top: 2px; min-width: 100%;
+                            /* 修复：增加高度占位限制，防止撑开父级 */
+                            height: 0; 
+                            pointer-events: none;
                         }
-                        .custom-dropdown-list.open { opacity: 1; visibility: visible; transform: scaleY(1); }
+                        .custom-dropdown-list.open { 
+                            height: auto;
+                            opacity: 1; visibility: visible; transform: scaleY(1);
+                            pointer-events: auto;
+                        }
                         .custom-dropdown-options-wrapper {
                             max-height: 200px; overflow-y: auto;
                             scrollbar-width: none; -ms-overflow-style: none;
