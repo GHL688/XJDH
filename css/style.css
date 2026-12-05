@@ -74,26 +74,19 @@ html body.modal-open { overflow: hidden; height: 100vh; }
 footer.footer { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
 
 .navbar { 
-    position: fixed; 
-    top: 0; 
-    left: 0; 
-    width: 100%; 
-    height: 50px; 
+    position: fixed; top: 0; left: 0; width: 100%; height: 50px; 
     background: rgba(255, 255, 255, 0.75); 
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(0, 0, 0, 0.05); 
     z-index: var(--z-navbar); 
     transition: background 0.3s ease, border-color 0.3s ease; 
     box-shadow: 0 1px 6px rgba(0, 0, 0, 0.03); 
 }
-
 .dark-mode .navbar { 
     background: rgba(18, 18, 18, 0.75); 
     border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
     box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); 
 }
-
 @supports not (backdrop-filter: blur(10px)) {
     .navbar { background: var(--bg-primary); }
     .dark-mode .navbar { background: var(--bg-primary); }
@@ -101,6 +94,7 @@ footer.footer { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom:
 
 .nav-container { display: flex; justify-content: space-between; align-items: center; height: 100%; max-width: 1000px; margin: 0 auto; padding: 0 var(--container-padding-xs); }
 
+/* ===== 统一模态框架构 ===== */
 .feedback-modal {
     position: fixed; inset: 0; background: transparent; z-index: var(--z-modal);
     opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
@@ -109,6 +103,7 @@ footer.footer { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom:
     pointer-events: none; box-sizing: border-box;
 }
 .feedback-modal.active { opacity: 1; visibility: visible; pointer-events: auto; }
+
 .feedback-modal-content {
     background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.12); width: 100%; max-width: 540px;
@@ -116,12 +111,42 @@ footer.footer { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom:
     transition: transform 0.3s ease, opacity 0.3s ease; overflow: hidden; max-height: 100%;
 }
 .feedback-modal.active .feedback-modal-content { transform: scale(1); opacity: 1; }
-.feedback-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+
+.feedback-modal-header { 
+    display: flex; align-items: center; justify-content: space-between; 
+    padding: 10px 14px; border-bottom: 1px solid var(--border-color); 
+    color: var(--text-primary);
+    flex-shrink: 0;
+}
 .feedback-modal-header h3 { font-size: 13px; font-weight: 600; display: flex; align-items: center; margin: 0; }
 .feedback-modal-header h3 i { margin-right: 6px; font-size: 14px; }
 .feedback-modal-close { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-secondary); border: none; color: var(--text-secondary); font-size: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.feedback-modal-body { padding: 12px; overflow-y: auto; flex: 1; }
 
+/* 
+ * 核心改造：将外层 body 设为 flex 布局并固定 padding，禁止自身滚动
+ * 让直接子元素接管滚动，从而实现四周边距固定，内容中间滑动
+ */
+.feedback-modal-body {
+    padding: 16px; 
+    overflow: hidden; 
+    flex: 1; 
+    display: flex;
+    flex-direction: column;
+}
+
+.feedback-modal-body > * {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* 统一设置子元素滚动条样式 */
+.feedback-modal-body > *::-webkit-scrollbar { width: 4px; }
+.feedback-modal-body > *::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+/* ======================== */
+
+
+/* ===== 星聚笔记 ===== */
 #notebookModal .feedback-modal-content { max-height: 75vh; max-width: 520px; }
 #notebookModal .feedback-modal-header h3 i { color: #4361ee; }
 .notebook-list { padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -133,6 +158,7 @@ footer.footer { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom:
 .notebook-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary); }
 .notebook-content { font-size: 12px; line-height: 1.5; padding: 8px; background: var(--bg-card); border-radius: 4px; color: var(--text-secondary); }
 
+/* ===== 网站投稿 ===== */
 #submitModal .feedback-modal-content { max-height: 90vh; max-width: 460px; }
 #submitModal .feedback-modal-header h3 i { color: #4361ee; }
 #submitModal .form-row { margin-bottom: 10px; }
@@ -146,29 +172,8 @@ footer.footer { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom:
 .submit-save-btn { padding: 6px 12px; font-size: 12px; border-radius: 6px; background: var(--primary-color); color: #fff; border: none; cursor: pointer; }
 .fetch-info-btn { padding: 6px 12px; font-size: 12px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; }
 
-/* ===== 排行榜固定留白区 ===== */
-#rankModal .feedback-modal-content { 
-    max-width: 440px; 
-    max-height: 80vh; 
-    overflow: hidden; 
-}
-/* 外层：负责固定留白，不允许滚动 */
-#rankModal .feedback-modal-body { 
-    padding: 16px; 
-    overflow: hidden; 
-    display: flex; 
-    flex-direction: column;
-}
-/* 内层：负责内容滚动，没有边距 */
-#rankListContent {
-    flex: 1;
-    overflow-y: auto;
-    padding: 0;
-    box-sizing: border-box;
-}
-#rankListContent::-webkit-scrollbar { width: 4px; }
-#rankListContent::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
-
+/* ===== 排行榜 ===== */
+#rankModal .feedback-modal-content { max-width: 440px; max-height: 80vh; }
 .rank-list { display: flex; flex-direction: column; gap: 6px; padding: 0; margin: 0; }
 .rank-item { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--bg-secondary); border-radius: 6px; }
 .rank-number { font-size: 14px; min-width: 28px; text-align: center; color: var(--text-secondary); font-weight: 700; }
@@ -181,19 +186,22 @@ footer.footer { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom:
 .dark-mode .rank-item { background: var(--bg-secondary); }
 .dark-mode .rank-count { background: rgba(123, 156, 255, 0.15); color: #7b9cff; }
 
+/* ===== 合作伙伴 ===== */
 .partner-trigger-btn { font-size: 10px; padding: 3px 8px; border-radius: 12px; background: rgba(67, 97, 238, 0.08); border: none; cursor: pointer; color: var(--text-secondary); }
 .partner-intro { padding: 10px; margin-bottom: 10px; border-radius: 6px; background: rgba(67, 97, 238, 0.06); border-left: 3px solid var(--primary-color); }
 .partner-intro p { font-size: 12px; margin: 0; color: var(--text-secondary); }
-.partner-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+.partner-list { display: flex; flex-direction: column; gap: 6px; padding: 0; margin: 0; }
 .partner-item { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 6px; background: var(--bg-secondary); }
 .partner-icon { width: 32px; height: 32px; border-radius: 6px; background: #fff; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; }
 .partner-icon img { width: 100%; height: 100%; object-fit: contain; }
 .partner-name { flex: 1; font-size: 12px; font-weight: 500; }
 
+/* Toast */
 .toast-manager-container { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .toast-item { background: rgba(20, 20, 30, 0.85); border-radius: 16px; padding: 6px 12px; color: #fff; font-size: 12px; opacity: 0; transform: translateY(10px); transition: all 0.2s; }
 .toast-item.show { opacity: 1; transform: translateY(0); }
 
+/* 悬浮按钮 */
 .floating-buttons { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; z-index: var(--z-floating); }
 .floating-btn { width: 40px; height: 40px; border: none; border-radius: 50%; background: var(--bg-card); color: var(--text-secondary); cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all 0.2s; }
 .floating-btn:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.2); transform: translateY(-2px); }
