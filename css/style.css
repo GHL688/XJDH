@@ -146,26 +146,29 @@ footer.footer { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom:
 .submit-save-btn { padding: 6px 12px; font-size: 12px; border-radius: 6px; background: var(--primary-color); color: #fff; border: none; cursor: pointer; }
 .fetch-info-btn { padding: 6px 12px; font-size: 12px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary); cursor: pointer; }
 
-/* ===== 排行榜内部样式（已修改：固定留白，内部滚动） ===== */
+/* ===== 排行榜固定留白区 ===== */
 #rankModal .feedback-modal-content { 
     max-width: 440px; 
     max-height: 80vh; 
     overflow: hidden; 
 }
+/* 外层：负责固定留白，不允许滚动 */
 #rankModal .feedback-modal-body { 
-    padding: 0; 
+    padding: 16px; 
     overflow: hidden; 
     display: flex; 
     flex-direction: column;
 }
+/* 内层：负责内容滚动，没有边距 */
 #rankListContent {
     flex: 1;
     overflow-y: auto;
-    padding: 16px;
+    padding: 0;
     box-sizing: border-box;
 }
 #rankListContent::-webkit-scrollbar { width: 4px; }
 #rankListContent::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
 .rank-list { display: flex; flex-direction: column; gap: 6px; padding: 0; margin: 0; }
 .rank-item { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: var(--bg-secondary); border-radius: 6px; }
 .rank-number { font-size: 14px; min-width: 28px; text-align: center; color: var(--text-secondary); font-weight: 700; }
@@ -174,7 +177,7 @@ footer.footer { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom:
 .rank-number:nth-child(3) { color: #cd7f32; }
 .rank-title { flex: 1; font-size: 12px; text-decoration: none; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rank-count { font-size: 11px; color: var(--primary-color); background: rgba(67,97,238,0.1); padding: 2px 8px; border-radius: 12px; }
-#rankListContent .loading, #rankListContent .empty, #rankListContent .error { text-align: center; padding: 20px; color: var(--text-secondary); font-size: 13px; }
+#rankListContent .loading, #rankListContent .empty, #rankListContent .error { text-align: center; padding: 20px 0; color: var(--text-secondary); font-size: 13px; }
 .dark-mode .rank-item { background: var(--bg-secondary); }
 .dark-mode .rank-count { background: rgba(123, 156, 255, 0.15); color: #7b9cff; }
 
