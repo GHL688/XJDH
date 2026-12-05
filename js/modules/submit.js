@@ -1,4 +1,4 @@
-/* submit.js - 移除安全检测功能，简化为直接获取信息并提交 */
+/* submit.js - 保留草稿与手动获取 */
 class SubmitModule {
     constructor() {
         if (window.Starlink && window.Starlink.submit) return window.Starlink.submit;
@@ -24,8 +24,9 @@ class SubmitModule {
 
         this.isVisible = false;
         this.hasFetchedInfo = false;
-        this._isFetchingInfo = false; // ===== 新增：防重复请求标志 =====
+        this._isFetchingInfo = false;
 
+        // 保留草稿的 Key
         this.DRAFT_KEY = 'submit_draft';
         this.CONTACT_KEY = 'submit_contact';
         this.draftSaveTimer = null;
@@ -53,18 +54,33 @@ class SubmitModule {
         return deviceId;
     }
 
+    /* ===== 草稿保存与恢复逻辑 ===== */
     saveDraft() {
+        // 恢复草稿时不保存，避免覆盖
+        if (this.isRestoringDraft) return;
         const draft = {
             url: this.urlInput?.value || '',
             title: this.titleInput?.value || '',
             icon: this.iconInput?.value || '',
             description: this.descInput?.value || '',
-            contact: this.contactInput?.value || '',
             timestamp: Date.now()
         };
+        // 如果全为空，就没必要保存了
+        if (!draft.url && !draft.title && !draft.icon && !draft.description) {
+            localStorage.removeItem(this.DRAFT_KEY);
+            return;
+        }
         try {
             localStorage.setItem(this.DRAFT_KEY, JSON.stringify(draft));
         } catch (e) {}
+    }
+
+    scheduleDraftSave() {
+        if (this.isRestoringDraft) return;
+        clearTimeout(this.draftSaveTimer);
+        this.draftSaveTimer = setTimeout(() => {
+            this.saveDraft();
+        }, 500);
     }
 
     loadDraft() {
@@ -72,6 +88,7 @@ class SubmitModule {
             const raw = localStorage.getItem(this.DRAFT_KEY);
             if (!raw) return false;
             const draft = JSON.parse(raw);
+            // 草稿有效期 24 小时
             if (Date.now() - draft.timestamp > 24 * 60 * 60 * 1000) {
                 localStorage.removeItem(this.DRAFT_KEY);
                 return false;
@@ -87,17 +104,10 @@ class SubmitModule {
                 this.descInput.value = draft.description;
                 this.autoResizeDesc();
             }
-            if (draft.contact && this.contactInput) this.contactInput.value = draft.contact;
-            if (draft.contact) localStorage.setItem(this.CONTACT_KEY, draft.contact);
             this.isRestoringDraft = false;
 
+            // 如果恢复了链接，不触发获取，但要更新按钮状态
             this.hasFetchedInfo = false;
-            // ===== 修复：防抖处理，防止 MutationObserver 和 show() 同时触发请求 =====
-            if (draft.url && this.isVisible && !this.hasFetchedInfo && !this._isFetchingInfo) {
-                setTimeout(() => {
-                    if (!this._isFetchingInfo) this.fetchSiteInfo();
-                }, 500);
-            }
             this.updateSubmitButton();
             return true;
         } catch (e) {
@@ -108,17 +118,9 @@ class SubmitModule {
     clearDraft() {
         try {
             localStorage.removeItem(this.DRAFT_KEY);
-            localStorage.removeItem(this.CONTACT_KEY);
         } catch (e) {}
     }
-
-    scheduleDraftSave() {
-        if (this.isRestoringDraft) return;
-        clearTimeout(this.draftSaveTimer);
-        this.draftSaveTimer = setTimeout(() => {
-            this.saveDraft();
-        }, 500);
-    }
+    /* ============================== */
 
     init() {
         if (!this.modal) {
@@ -128,26 +130,30 @@ class SubmitModule {
         this.bindEvents();
         if (this.descInput) this.descInput.maxLength = 200;
 
+        // 初始读取联系方式
         const savedContact = localStorage.getItem(this.CONTACT_KEY);
         if (savedContact && this.contactInput) {
             this.contactInput.value = savedContact;
         }
-
+        
+        // 初始读取草稿
         this.loadDraft();
 
         const observer = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
                 if (mutation.attributeName === 'class' && this.modal.classList.contains('active')) {
-                    if (this.isVisible) return; // 如果已经处理过可见状态，跳过
+                    if (this.isVisible) return;
                     this.isVisible = true;
                     this.ensureStatsBadge();
                     this.loadGlobalTotalCount();
-                    if (!this.loadDraft()) {
-                        const savedContact = localStorage.getItem(this.CONTACT_KEY);
-                        if (savedContact && this.contactInput) {
-                            this.contactInput.value = savedContact;
-                        }
+                    
+                    // 每次打开时恢复草稿和联系方式
+                    this.loadDraft();
+                    if (this.contactInput && !this.contactInput.value) {
+                        const saved = localStorage.getItem(this.CONTACT_KEY);
+                        if (saved) this.contactInput.value = saved;
                     }
+                    
                     this.updateSubmitButton();
                 } else if (mutation.attributeName === 'class' && !this.modal.classList.contains('active')) {
                     this.isVisible = false;
@@ -189,9 +195,7 @@ class SubmitModule {
             this.cachedTotalCountTime = now;
             this.statsBadge.textContent = `总投稿 ${total} 次`;
         } catch (error) {
-            if (window.errorHandler) {
-                window.errorHandler.report(error, 'submit.loadGlobalTotalCount');
-            }
+            if (window.errorHandler) window.errorHandler.report(error, 'submit.loadGlobalTotalCount');
             Utils.handleApiError(error, '获取投稿总数失败', false);
             this.statsBadge.textContent = '总投稿 ? 次';
         }
@@ -211,11 +215,12 @@ class SubmitModule {
         const closeBtn = this.modal.querySelector('.feedback-modal-close');
         const cancelBtn = this.modal.querySelector('.submit-cancel-btn');
         const closeModal = () => {
-            this.saveDraft();
+            this.saveDraft(); // 关闭时保存一次
             this.hide();
         };
         closeBtn?.addEventListener('click', closeModal);
         cancelBtn?.addEventListener('click', closeModal);
+        
         this.modal.addEventListener('click', (e) => {
             if (e.target === this.modal) {
                 this.saveDraft();
@@ -225,6 +230,7 @@ class SubmitModule {
 
         this.fetchInfoBtn.addEventListener('click', () => this.fetchSiteInfo());
 
+        // 仅在输入时保存草稿，不自动触发获取信息
         this.urlInput.addEventListener('input', () => {
             this.hasFetchedInfo = false;
             this.updateSubmitButton();
@@ -245,22 +251,11 @@ class SubmitModule {
         });
         this.contactInput?.addEventListener('input', () => {
             this.updateSubmitButton();
-            this.scheduleDraftSave();
+            // 联系方式单独存储，永不丢失
             localStorage.setItem(this.CONTACT_KEY, this.contactInput.value);
         });
 
-        window.addEventListener('beforeunload', () => {
-            if (this.isVisible || this.hasFormData()) {
-                this.saveDraft();
-            }
-        });
-
         this.form.addEventListener('submit', (e) => this.handleSubmit(e));
-    }
-
-    hasFormData() {
-        const fields = [this.urlInput, this.titleInput, this.iconInput, this.descInput, this.contactInput];
-        return fields.some(el => el && el.value && el.value.trim() !== '');
     }
 
     autoResizeDesc() {
@@ -276,7 +271,6 @@ class SubmitModule {
             return;
         }
 
-        // ===== 修复：如果正在请求中，直接返回 =====
         if (this._isFetchingInfo) return;
 
         this._isFetchingInfo = true;
@@ -320,7 +314,7 @@ class SubmitModule {
                 this.hasFetchedInfo = true;
             }
             this.updateSubmitButton();
-            this.scheduleDraftSave();
+            this.saveDraft();
         } catch (error) {
             if (window.errorHandler) {
                 window.errorHandler.report(error, 'submit.fetchSiteInfo');
@@ -356,6 +350,7 @@ class SubmitModule {
         let title = this.titleInput.value.trim();
         let url = this.urlInput.value.trim();
         let contact = this.contactInput ? this.contactInput.value.trim() : '';
+        
         if (!title || !url) {
             window.toast.show('请填写网站名称和链接', 'warning');
             return;
@@ -368,6 +363,7 @@ class SubmitModule {
             window.toast.show('请填写有效的邮箱地址，用于接收审核结果通知', 'warning');
             return;
         }
+        
         const safeUrl = url.startsWith('http') ? url : `https://${url}`;
         const deviceId = this.getDeviceId();
         const payload = {
@@ -393,7 +389,7 @@ class SubmitModule {
             if (response.ok) {
                 window.toast.show('投稿成功！等待管理员审核', 'success');
                 this.updateGlobalTotalCountIncrement();
-                this.clearDraft();
+                this.clearDraft(); // 核心：提交成功，彻底清除本地草稿
                 this.hide();
                 this.resetForm();
             } else {
@@ -423,17 +419,25 @@ class SubmitModule {
     }
 
     resetForm() {
-        this.form.reset();
+        // 清空四个网站信息字段
+        this.urlInput.value = '';
+        this.titleInput.value = '';
+        this.iconInput.value = '';
+        this.descInput.value = '';
+        
         this.iconPreview.style.display = 'none';
         this.submitSaveBtn.disabled = true;
         if (this.descInput) this.descInput.style.height = 'auto';
         this.submitting = false;
         this.hasFetchedInfo = false;
+        
         if (this.urlCheckResult) {
             this.urlCheckResult.style.display = 'none';
             this.urlCheckResult.className = 'url-check-result';
             this.urlCheckResult.textContent = '';
         }
+        
+        // 联系方式保留，不重置，不清理
     }
 
     show() {
@@ -443,7 +447,6 @@ class SubmitModule {
         } else if (window.sidebar && window.sidebar.isVisible?.()) {
             window.sidebar.hide();
         }
-        // 由于 MutationObserver 也会触发，这里直接加 active 即可
         this.modal.classList.add('active');
         if (window.Starlink?.app) window.Starlink.app.registerModal(this);
         else if (window.app) window.app.registerModal(this);
@@ -451,7 +454,7 @@ class SubmitModule {
 
     hide() {
         if (!this.modal || !this.isVisible) return;
-        this.saveDraft();
+        this.saveDraft(); // 隐藏时兜底保存一次
         this.modal.classList.remove('active');
         const onTransitionEnd = () => {
             this.isVisible = false;
