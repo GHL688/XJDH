@@ -1,286 +1,191 @@
+/* announcement.js - 公告模块（支持 HTML 渲染） */
 class AnnouncementModule {
     constructor() {
         if (window.Starlink && window.Starlink.announcement) return window.Starlink.announcement;
+        
         this.modalElement = null;
-        this.isVisible = false;
-        this.currentAnnouncement = null;
-        this.escapeHandler = null;
-        this._btnBound = false;
+        this.isShowing = false;
+        this.isInitialized = false;
+        this.currentData = null;
+        this.cacheKey = 'starlink_announcement_cache';
+        this.cacheTime = 30 * 60 * 1000; // 30分钟缓存
+
         this.apiBase = Utils.getApiBase();
         
-        // ===== 修复：保存 bound 函数 =====
-        this._boundToggle = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            this.toggleModal();
-        };
-
-        this.loadAnnouncement();
-        this.setupGlobalEvents();
         if (window.Starlink) window.Starlink.announcement = this;
         window.announcementModule = this;
     }
 
-    escapeHtml(text) {
-        if (!text) return '';
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
-    async fetchActiveAnnouncement() {
-        try {
-            const response = await fetch(`${this.apiBase}/announcement/active`);
-            const data = await response.json();
-            if (data && data.id && data.title && data.content) {
-                const lastSeenId = localStorage.getItem('announcement_last_seen_id');
-                if (!lastSeenId || data.id !== parseInt(lastSeenId)) {
-                    this.setUnreadFlag(true);
-                } else {
-                    this.setUnreadFlag(false);
-                }
-                return {
-                    id: data.id,
-                    title: data.title,
-                    important: data.important || '',
-                    content: data.content,
-                    date: data.date || new Date(data.created_at).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })
-                };
-            } else {
-                this.setUnreadFlag(false);
-                return null;
-            }
-        } catch (error) {
-            console.error('获取公告失败:', error);
-            return null;
-        }
-    }
-
-    setUnreadFlag(hasUnread) {
-        const btn = document.getElementById('announcementBtn');
-        if (!btn) return;
-        if (hasUnread) {
-            btn.classList.add('has-unread');
-            let badge = btn.querySelector('.nav-badge');
-            if (!badge) {
-                badge = document.createElement('span');
-                badge.className = 'nav-badge';
-                btn.appendChild(badge);
-            }
-            badge.textContent = '新';
-            badge.style.display = 'inline-flex';
-        } else {
-            btn.classList.remove('has-unread');
-            const badge = btn.querySelector('.nav-badge');
-            if (badge) badge.style.display = 'none';
-        }
-    }
-
-    markAsRead() {
-        if (this.currentAnnouncement && this.currentAnnouncement.id) {
-            localStorage.setItem('announcement_last_seen_id', this.currentAnnouncement.id);
-            localStorage.setItem('announcement_last_seen_time', Date.now());
-            this.setUnreadFlag(false);
-        }
-    }
-
-    async loadAnnouncement() {
-        const ann = await this.fetchActiveAnnouncement();
-        this.currentAnnouncement = ann;
+    init() {
+        if (this.isInitialized) return;
         this.createModal();
+        this.bindEvents();
+        this.loadAnnouncements();
+        this.isInitialized = true;
     }
 
     createModal() {
-        if (this.modalElement) {
-            this.modalElement.remove();
-            this.modalElement = null;
-        }
+        if (this.modalElement) return;
         this.modalElement = document.createElement('div');
-        this.modalElement.className = 'announcement-modal-simple';
         this.modalElement.id = 'announcementModal';
-
-        if (!this.currentAnnouncement || !this.currentAnnouncement.title) {
-            this.modalElement.innerHTML = `
-                <div class="announcement-modal-container">
-                    <div class="announcement-header">
-                        <div class="announcement-title">
-                            <i class="fas fa-bell" style="color: #4361ee; font-size: 1.2rem;"></i>
-                            <span>暂无公告</span>
-                        </div>
-                        <button class="announcement-close" id="announcementClose" aria-label="关闭">
-                            <i class="fas fa-times"></i>
-                        </button>
-                    </div>
-                    <div class="announcement-body">
-                        <div class="focus-section">
-                            <div class="focus-content">当前没有系统公告，敬请期待。</div>
-                        </div>
-                    </div>
-                    <div class="announcement-footer">
-                        <button class="announcement-ack-btn" id="announcementAckBtn">已查阅</button>
-                    </div>
-                </div>
-            `;
-            document.body.appendChild(this.modalElement);
-            this.bindModalEvents();
-            return;
-        }
-
-        const title = this.escapeHtml(this.currentAnnouncement.title);
-        const important = this.escapeHtml(this.currentAnnouncement.important || '');
-        const content = this.escapeHtml(this.currentAnnouncement.content).replace(/\n/g, '<br>');
-        const date = this.escapeHtml(this.currentAnnouncement.date);
-
+        this.modalElement.className = 'announcement-modal-simple';
+        
         this.modalElement.innerHTML = `
             <div class="announcement-modal-container">
                 <div class="announcement-header">
-                    <div class="announcement-title">
-                        <i class="fas fa-bell" style="color: #4361ee; font-size: 1.2rem;"></i>
-                        <span>${title}</span>
-                    </div>
-                    <button class="announcement-close" id="announcementClose" aria-label="关闭">
+                    <h3 class="announcement-title">
+                        <i class="fas fa-bullhorn" style="color: var(--primary-color);"></i>
+                        <span id="annTitleText">公告</span>
+                    </h3>
+                    <button class="announcement-close" id="annCloseBtn" aria-label="关闭公告">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
                 <div class="announcement-body">
-                    <div class="focus-section">
-                        <div class="focus-content">${important ? `${important}` : '暂无重要提示'}</div>
+                    <div class="focus-section" id="annFocusSection" style="display: none;">
+                        <p class="focus-content" id="annFocusContent"></p>
                     </div>
                     <div class="updates-section">
                         <div class="updates-title">
-                            <i class="fas fa-sync-alt" style="color: #10b981;"></i> 更新内容：
+                            <i class="fas fa-sync-alt" style="color: var(--success-color);"></i>
+                            <span>更新内容</span>
                         </div>
-                        <ul class="updates-list">
-                            <li>${content}</li>
-                        </ul>
+                        <div id="annUpdatesContent"></div>
                     </div>
                 </div>
                 <div class="announcement-footer">
-                    <span class="announcement-date"><i class="far fa-calendar-alt"></i> ${date}</span>
-                    <button class="announcement-ack-btn" id="announcementAckBtn">已查阅</button>
+                    <div class="announcement-date">
+                        <i class="far fa-calendar-alt"></i>
+                        <span id="annDateText"></span>
+                    </div>
+                    <button class="announcement-ack-btn" id="annAckBtn">我知道了</button>
                 </div>
             </div>
         `;
         document.body.appendChild(this.modalElement);
-        this.bindModalEvents();
     }
 
-    bindModalEvents() {
-        if (!this.modalElement) return;
-        const closeBtn = this.modalElement.querySelector('#announcementClose');
-        const ackBtn = this.modalElement.querySelector('#announcementAckBtn');
-        const closeHandler = () => {
-            this.hide();
-        };
+    bindEvents() {
+        const closeBtn = document.getElementById('annCloseBtn');
+        const ackBtn = document.getElementById('annAckBtn');
+        
+        const closeHandler = () => this.hide();
         if (closeBtn) closeBtn.addEventListener('click', closeHandler);
         if (ackBtn) ackBtn.addEventListener('click', closeHandler);
+
         this.modalElement.addEventListener('click', (e) => {
-            if (e.target === this.modalElement) {
-                this.hide();
-            }
+            if (e.target === this.modalElement) this.hide();
+        });
+
+        const annBtn = document.getElementById('announcementBtn');
+        if (annBtn) {
+            annBtn.addEventListener('click', () => this.show());
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.isShowing) this.hide();
         });
     }
 
-    setupGlobalEvents() {
-        // ESC handler：仅首次绑定
-        if (!this.escapeHandler) {
-            this.escapeHandler = (e) => {
-                if (e.key === 'Escape' && this.isVisible) {
-                    this.hide();
+    async loadAnnouncements() {
+        try {
+            const response = await Utils.safeFetch(`${this.apiBase}/admin/announcements`, { timeout: 5000 });
+            const data = await response.json();
+            
+            if (data && data.length > 0) {
+                const activeAnn = data.find(a => a.is_active === 1) || data[0];
+                this.currentData = activeAnn;
+                
+                if (activeAnn && activeAnn.is_active === 1) {
+                    this.show();
                 }
-            };
-            document.addEventListener('keydown', this.escapeHandler);
-        }
-
-        // ===== 修复：移除 cloneNode，直接绑定原按钮，避免破坏其它模块的事件 =====
-        if (this._btnBound) return;
-        const announcementBtn = document.getElementById('announcementBtn');
-        if (announcementBtn) {
-            announcementBtn.addEventListener('click', this._boundToggle);
-            this._btnBound = true;
+            }
+        } catch (error) {
+            console.error('加载公告失败:', error);
         }
     }
 
-    showModal() {
-        if (!this.modalElement) this.createModal();
-        if (this.isVisible) return;
-        this.closeOtherModals();
+    renderContent() {
+        if (!this.currentData) return;
+
+        const titleText = document.getElementById('annTitleText');
+        const focusSection = document.getElementById('annFocusSection');
+        const focusContent = document.getElementById('annFocusContent');
+        const updatesContent = document.getElementById('annUpdatesContent');
+        const dateText = document.getElementById('annDateText');
+
+        if (titleText) titleText.textContent = this.currentData.title || '系统公告';
+
+        if (focusSection && focusContent) {
+            if (this.currentData.important && this.currentData.important.trim()) {
+                focusSection.style.display = 'block';
+                // 关键点：使用 innerHTML 渲染富文本
+                focusContent.innerHTML = this.currentData.important;
+            } else {
+                focusSection.style.display = 'none';
+            }
+        }
+
+        if (updatesContent) {
+            // 关键点：使用 innerHTML 渲染富文本
+            updatesContent.innerHTML = this.currentData.content || '';
+        }
+
+        if (dateText) {
+            const dateStr = this.currentData.date || this.currentData.created_at;
+            if (dateStr) {
+                const d = new Date(dateStr);
+                if (!isNaN(d.getTime())) {
+                    dateText.textContent = d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+                } else {
+                    dateText.textContent = dateStr;
+                }
+            }
+        }
+    }
+
+    show() {
+        if (!this.currentData) return;
+        
+        this.createModal();
+        this.renderContent();
+        
+        this.isShowing = true;
         this.modalElement.classList.add('active');
-        this.isVisible = true;
-        this.markAsRead();
-        if (window.Starlink?.app) window.Starlink.app.registerModal(this);
-        else if (window.app) window.app.registerModal(this);
-        this.updateButtonState(true);
+        
+        const annBtn = document.getElementById('announcementBtn');
+        if (annBtn) {
+            annBtn.classList.remove('has-unread');
+            const badge = annBtn.querySelector('.nav-badge');
+            if (badge) badge.classList.remove('show');
+        }
+
+        if (window.Starlink && window.Starlink.app) {
+            window.Starlink.app.registerModal(this);
+        }
     }
 
     hide() {
-        if (!this.isVisible || !this.modalElement) return;
+        if (!this.modalElement || !this.isShowing) return;
+        this.isShowing = false;
         this.modalElement.classList.remove('active');
-        this.updateButtonState(false);
-        const onTransitionEnd = () => {
-            this.isVisible = false;
-            if (window.Starlink?.app) window.Starlink.app.unregisterModal(this);
-            else if (window.app) window.app.unregisterModal(this);
-            this.modalElement.removeEventListener('transitionend', onTransitionEnd);
-        };
-        this.modalElement.addEventListener('transitionend', onTransitionEnd, { once: true });
-        setTimeout(() => {
-            if (this.isVisible) {
-                this.isVisible = false;
-                if (window.Starlink?.app) window.Starlink.app.unregisterModal(this);
-                else if (window.app) window.app.unregisterModal(this);
-            }
-        }, 400);
-    }
-
-    toggleModal() {
-        this.isVisible ? this.hide() : this.showModal();
-    }
-
-    closeOtherModals() {
-        if (window.Starlink?.sidebar?.isVisible?.()) window.Starlink.sidebar.hide();
-        if (window.Starlink?.search?.isOpen) window.Starlink.search.hide();
-        const musicPlayer = document.getElementById('musicPlayer');
-        if (musicPlayer?.classList.contains('show')) {
-            if (window.Starlink?.navbar?.hideMusicPlayer) window.Starlink.navbar.hideMusicPlayer();
+        
+        if (window.Starlink && window.Starlink.app) {
+            window.Starlink.app.unregisterModal(this);
         }
-        if (window.Starlink?.weather?.isShowing) window.Starlink.weather.hide();
-        if (window.Starlink?.about?.isShowing) window.Starlink.about.hide();
-        if (window.Starlink?.app?.hideNotebookModal) window.Starlink.app.hideNotebookModal();
-        const submitModal = document.getElementById('submitModal');
-        if (submitModal?.classList.contains('active')) submitModal.classList.remove('active');
     }
 
-    updateButtonState(active) {
-        const btn = document.getElementById('announcementBtn');
-        if (btn) btn.classList.toggle('active', active);
-    }
-
-    async refresh() {
-        await this.loadAnnouncement();
-        if (this.isVisible) this.showModal();
+    isVisible() {
+        return this.isShowing;
     }
 
     destroy() {
-        this.hide();
-
-        if (this.escapeHandler) {
-            document.removeEventListener('keydown', this.escapeHandler);
-            this.escapeHandler = null;
-        }
-
-        // ===== 修复：解绑按钮事件 =====
-        const announcementBtn = document.getElementById('announcementBtn');
-        if (announcementBtn && this._boundToggle) {
-            announcementBtn.removeEventListener('click', this._boundToggle);
-        }
-
-        if (this.modalElement?.parentNode) {
+        if (this.modalElement && this.modalElement.parentNode) {
             this.modalElement.parentNode.removeChild(this.modalElement);
         }
         this.modalElement = null;
-        this._btnBound = false;
-        this.isVisible = false;
+        this.isShowing = false;
+        this.isInitialized = false;
     }
 }
 
@@ -289,13 +194,13 @@ if (document.readyState === 'loading') {
         if (!window.Starlink) window.Starlink = {};
         if (!window.Starlink.announcement) {
             window.Starlink.announcement = new AnnouncementModule();
+            window.Starlink.announcement.init();
         }
-        window.announcementModule = window.Starlink.announcement;
     });
 } else {
     if (!window.Starlink) window.Starlink = {};
     if (!window.Starlink.announcement) {
         window.Starlink.announcement = new AnnouncementModule();
+        window.Starlink.announcement.init();
     }
-    window.announcementModule = window.Starlink.announcement;
 }
