@@ -148,7 +148,6 @@
         }
         input:focus, select:focus, textarea:focus { border-color: var(--primary-color); }
 
-        /* ====== Modal 结构样式 ====== */
         .modal { 
             position: fixed; inset: 0; 
             background: rgba(15,23,42,0.4); 
@@ -271,7 +270,6 @@
 <body>
     <div class="toast" id="toast"></div>
 
-    <!-- 通用操作弹窗 -->
     <div class="modal" id="modal">
         <div class="modal-body">
             <div class="modal-header">
@@ -343,7 +341,14 @@
                 <div class="announcement-form-container">
                     <div class="form-row"><label>公告标题</label><input type="text" id="annTitle" placeholder="请输入公告标题" maxlength="200"></div>
                     <div class="form-row"><label>重要内容（醒目提示）</label><textarea id="annImportant" placeholder="例如：系统升级通知、重要变更等..." maxlength="500"></textarea></div>
-                    <div class="form-row"><label>详细内容</label><textarea id="annContent" placeholder="详细公告内容..." maxlength="10000"></textarea></div>
+                    <!-- 增加套用模板按钮 -->
+                    <div class="form-row">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <label style="margin:0;">详细内容</label>
+                            <button type="button" class="primary sm" id="annTemplateBtn" style="padding:2px 8px; font-size:10px; background:var(--warning-color); border:none;">✨ 套用高级排版</button>
+                        </div>
+                        <textarea id="annContent" placeholder="详细公告内容..." maxlength="10000"></textarea>
+                    </div>
                     <div class="form-row"><label>公告日期</label><input type="date" id="annDate" class="date-input"></div>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px;">
                         <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;"><input type="checkbox" id="annActive" style="width:14px; height:14px; accent-color:var(--primary-color);"><label for="annActive" style="font-size:12px; font-weight:500;">启用公告</label></div>
@@ -394,7 +399,6 @@
         </div>
     </div>
 
-    <!-- 投稿详情弹窗 -->
     <div class="modal" id="submissionDetailModal">
         <div class="modal-body" style="max-width: 500px;">
             <div class="modal-header">
@@ -1300,7 +1304,6 @@
                     this.dropdownEl.style.position = 'fixed';
                     this.dropdownEl.style.top = `${rect.bottom + 4}px`;
                     this.dropdownEl.style.left = `${rect.left}px`;
-                    // 核心修复：限制最大宽度，避免太宽
                     this.dropdownEl.style.width = `${Math.min(rect.width, 240)}px`; 
                     this.dropdownEl.style.maxHeight = '200px';
                     this.dropdownEl.style.overflowY = 'auto';
@@ -1666,7 +1669,6 @@
                     if (top + dropdownHeight > viewportHeight - 10) top = rect.top - dropdownHeight - 4;
                     this.dropdown.style.top = `${top}px`;
                     this.dropdown.style.left = `${rect.left}px`;
-                    // 核心修复：限制最大宽度
                     this.dropdown.style.width = `${Math.min(rect.width, 200)}px`; 
                     this.dropdown.style.maxHeight = '200px';
                     this.dropdown.style.overflowY = 'auto';
@@ -1729,7 +1731,6 @@
                         }
                         .custom-dropdown-trigger.open .custom-dropdown-arrow { transform: rotate(180deg); }
                         
-                        /* 核心修复：移除导致过宽的 min-width: 100% */
                         .custom-dropdown-list {
                             position: fixed;
                             background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius);
@@ -2010,6 +2011,41 @@
                         e.preventDefault();
                         document.getElementById('addPartnerBtn')?.click();
                     }
+                });
+
+                // 核心修复：绑定“套用高级排版”按钮
+                document.getElementById('annTemplateBtn')?.addEventListener('click', function() {
+                    const templateHTML = `
+<div style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155;">
+    <div style="color: #f59e0b; font-size: 14px; font-weight: bold; margin-bottom: 8px; display: flex; align-items: center; gap: 4px;">
+        <span style="font-size:16px;">🔄</span> 更新内容
+    </div>
+    
+    <div style="background: #fef3c7; color: #d97706; padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 12px; border-left: 3px solid #f59e0b; font-weight: 500;">
+        🚧 部分调整测试中... 🏗️ 数据陆续添加中...
+    </div>
+
+    <ul style="padding-left: 18px; margin: 0 0 16px 0; font-size: 12px; color: #475569;">
+        <li style="margin-bottom: 6px;"><b style="color:#1e293b;">全新界面设计</b>：更加现代化和美观的视觉体验。</li>
+        <li style="margin-bottom: 6px;"><b style="color:#1e293b;">分类导航</b>：数据加载首次运行会有些稍缓。</li>
+        <li style="margin-bottom: 6px;"><b style="color:#1e293b;">音乐播放器</b>：支持多平台音乐搜索和播放。</li>
+        <li style="margin-bottom: 6px;"><b style="color:#1e293b;">星聚影视</b>：影视、音乐、漫画、小说。</li>
+        <li style="margin-bottom: 6px;"><b style="color:#1e293b;">更多实用工具</b>：新增多个日常使用的小工具。</li>
+        <li style="color: #ef4444; font-weight: 600; margin-top: 8px;">🔮 部分内容需要魔法才可以访问!!!</li>
+    </ul>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <span style="background: #e0e7ff; color: #4338ca; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold;">🎬 邀请码：星聚影视688</span>
+        <span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold;">🎧 访问码：688</span>
+    </div>
+</div>
+                    `.trim();
+                    
+                    const textarea = document.getElementById('annContent');
+                    textarea.value = templateHTML;
+                    textarea.style.height = 'auto'; 
+                    textarea.style.height = textarea.scrollHeight + 'px';
+                    showToast('已套用高级排版模板', 'success');
                 });
             }
 
