@@ -239,6 +239,7 @@
         
         .site-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-items: stretch; }
         
+        /* 修改：复选框和标题同行显示 */
         .site-card-admin { 
             background: var(--bg-card); 
             border-radius: var(--radius); 
@@ -285,7 +286,7 @@
         @media (max-width: 768px) {
             body { padding: 8px; }
             .main-card { padding: 10px; }
-            .stat-card-mini { padding: 4px 2px; } /* 移动端进一步缩小 */
+            .stat-card-mini { padding: 4px 2px; }
             .stat-card-mini .stat-number { font-size: 15px; }
             .stat-card-mini .stat-label { font-size: 10px; }
             
@@ -377,6 +378,7 @@
                 <div class="submissions-list" id="submissionsList"></div>
             </div>
 
+            <!-- 修改：公告编辑固定底部，仅上方输入区滚动 -->
             <div id="announcementTab" class="tab-panel hidden" style="display:flex; flex-direction:column; height:100%;">
                 <div class="announcement-form-container" style="flex:1; overflow-y:auto; padding-right:4px; padding-bottom:10px;">
                     <div class="form-row"><label>公告标题</label><input type="text" id="annTitle" placeholder="请输入公告标题" maxlength="200"></div>
@@ -402,6 +404,7 @@
                     <div class="form-row"><label>公告日期</label><input type="date" id="annDate" class="date-input"></div>
                 </div>
                 
+                <!-- 固定的底部操作栏 -->
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color); flex-shrink:0; background:var(--bg-card);">
                     <div style="display:flex; align-items:center; gap:8px; white-space:nowrap;"><input type="checkbox" id="annActive" style="width:16px; height:16px; accent-color:var(--primary-color);"><label for="annActive" style="font-size:13px; font-weight:500; cursor:pointer;">启用公告</label></div>
                     <div style="display:flex; gap:10px;"><button class="secondary" id="annClearBtn">清除</button><button class="secondary" id="annCancelBtn">取消</button><button class="primary" id="annPublishBtn">发布</button></div>
