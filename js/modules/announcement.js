@@ -1,4 +1,4 @@
-/* announcement.js - 公告模块（支持 HTML 渲染） */
+/* announcement.js - 公告模块（支持 HTML 渲染 & 纯文本智能兼容） */
 class AnnouncementModule {
     constructor() {
         if (window.Starlink && window.Starlink.announcement) return window.Starlink.announcement;
@@ -7,8 +7,6 @@ class AnnouncementModule {
         this.isShowing = false;
         this.isInitialized = false;
         this.currentData = null;
-        this.cacheKey = 'starlink_announcement_cache';
-        this.cacheTime = 30 * 60 * 1000; // 30分钟缓存
 
         this.apiBase = Utils.getApiBase();
         
@@ -96,8 +94,14 @@ class AnnouncementModule {
                 const activeAnn = data.find(a => a.is_active === 1) || data[0];
                 this.currentData = activeAnn;
                 
+                // 核心修改：不默认自动弹窗，而是给按钮加红点提示
                 if (activeAnn && activeAnn.is_active === 1) {
-                    this.show();
+                    const annBtn = document.getElementById('announcementBtn');
+                    if (annBtn) {
+                        annBtn.classList.add('has-unread');
+                        const badge = annBtn.querySelector('.nav-badge');
+                        if (badge) badge.classList.add('show');
+                    }
                 }
             }
         } catch (error) {
@@ -119,7 +123,6 @@ class AnnouncementModule {
         if (focusSection && focusContent) {
             if (this.currentData.important && this.currentData.important.trim()) {
                 focusSection.style.display = 'block';
-                // 关键点：使用 innerHTML 渲染富文本
                 focusContent.innerHTML = this.currentData.important;
             } else {
                 focusSection.style.display = 'none';
@@ -127,8 +130,18 @@ class AnnouncementModule {
         }
 
         if (updatesContent) {
-            // 关键点：使用 innerHTML 渲染富文本
-            updatesContent.innerHTML = this.currentData.content || '';
+            let contentHtml = this.currentData.content || '';
+            
+            // 核心修改：智能兼容纯文本（如果你直接粘贴了很多行，没有写 ul，自动帮你转成带圆点的列表）
+            if (!contentHtml.includes('<ul') && !contentHtml.includes('<li')) {
+                const lines = contentHtml.split('\n').map(l => l.trim()).filter(l => l);
+                if (lines.length > 0) {
+                    contentHtml = `<ul style="padding-left: 20px; margin: 0; list-style-type: disc;">` + 
+                        lines.map(line => `<li style="margin-bottom: 6px;">${line}</li>`).join('') + 
+                        `</ul>`;
+                }
+            }
+            updatesContent.innerHTML = contentHtml;
         }
 
         if (dateText) {
