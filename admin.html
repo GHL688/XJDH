@@ -236,18 +236,50 @@
         .batch-toolbar .batch-count { font-size: 12px; color: var(--primary-color); font-weight: 600; flex-shrink: 0; }
         .batch-toolbar button { flex-shrink: 0; padding: 6px 12px; font-size: 12px; border-radius: var(--radius); }
         
-        .site-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; align-items: stretch; }
-        .site-card-admin { background: var(--bg-card); border-radius: var(--radius); padding: 10px; border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; min-height: 80px; transition: var(--transition); position: relative; cursor: pointer; }
+        .site-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-items: stretch; }
+        
+        /* 修改：同行显示 */
+        .site-card-admin { 
+            background: var(--bg-card); 
+            border-radius: var(--radius); 
+            padding: 10px 12px; 
+            border: 1px solid var(--border-color); 
+            display: flex; 
+            flex-direction: row; 
+            align-items: center; 
+            gap: 8px; 
+            transition: var(--transition); 
+            position: relative; 
+            cursor: pointer; 
+        }
         .site-card-admin:hover { border-color: var(--primary-color); box-shadow: 0 2px 6px rgba(67,97,238,0.1); transform: translateY(-1px); }
-        .site-card-admin-header { display: flex; justify-content: flex-start; align-items: flex-start; }
-        .site-card-admin-checkbox { width: 18px; height: 18px; cursor: pointer; flex-shrink: 0; margin-top: 2px; accent-color: var(--primary-color); }
-        .site-card-admin-title-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 6px 0 0; }
-        .site-card-admin-title { font-size: 13px; font-weight: 500; text-align: center; color: var(--text-primary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+        
+        .site-card-admin-checkbox { 
+            width: 18px; 
+            height: 18px; 
+            cursor: pointer; 
+            flex-shrink: 0; 
+            margin: 0; 
+            accent-color: var(--primary-color); 
+        }
+        
+        .site-card-admin-title { 
+            font-size: 13px; 
+            font-weight: 500; 
+            text-align: left; 
+            color: var(--text-primary); 
+            display: -webkit-box; 
+            -webkit-line-clamp: 2; 
+            -webkit-box-orient: vertical; 
+            overflow: hidden; 
+            line-height: 1.4; 
+            flex: 1; 
+        }
 
         /* 多端适配 */
         @media (max-width: 992px) {
             /* 适配平板/小笔记本 */
-            .site-list-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+            .site-list-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
             .sidebar { flex: 0 0 200px; }
         }
 
@@ -263,8 +295,8 @@
             .sidebar { flex: 0 0 40%; padding: 8px; }
             .main-content { flex: 1; padding: 8px; }
             
-            .site-list-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
-            .site-card-admin { padding: 8px; min-height: 70px; }
+            .site-list-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+            .site-card-admin { padding: 8px; }
             .site-card-admin-title { font-size: 12px; }
             
             /* 移动端输入框防放大 */
@@ -348,8 +380,9 @@
                 <div class="submissions-list" id="submissionsList"></div>
             </div>
 
-            <div id="announcementTab" class="tab-panel hidden">
-                <div class="announcement-form-container" style="flex:1; overflow-y:auto; padding-right:4px;">
+            <!-- 修改：公告编辑固定底部 -->
+            <div id="announcementTab" class="tab-panel hidden" style="display:flex; flex-direction:column; height:100%;">
+                <div class="announcement-form-container" style="flex:1; overflow-y:auto; padding-right:4px; padding-bottom:10px;">
                     <div class="form-row"><label>公告标题</label><input type="text" id="annTitle" placeholder="请输入公告标题" maxlength="200"></div>
                     
                     <div class="form-row"><label>重要提示（红色醒目提示，不填则不显示）</label><textarea id="annImportant" placeholder="例如：系统升级通知、重要变更等..." rows="2" style="min-height:40px;"></textarea></div>
@@ -371,10 +404,12 @@
                     </div>
 
                     <div class="form-row"><label>公告日期</label><input type="date" id="annDate" class="date-input"></div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:10px;">
-                        <div style="display:flex; align-items:center; gap:8px; white-space:nowrap;"><input type="checkbox" id="annActive" style="width:16px; height:16px; accent-color:var(--primary-color);"><label for="annActive" style="font-size:13px; font-weight:500;">启用公告</label></div>
-                        <div style="display:flex; gap:10px;"><button class="secondary" id="annClearBtn">清除</button><button class="secondary" id="annCancelBtn">取消</button><button class="primary" id="annPublishBtn">发布</button></div>
-                    </div>
+                </div>
+                
+                <!-- 固定的底部操作栏 -->
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color); flex-shrink:0; background:var(--bg-card);">
+                    <div style="display:flex; align-items:center; gap:8px; white-space:nowrap;"><input type="checkbox" id="annActive" style="width:16px; height:16px; accent-color:var(--primary-color);"><label for="annActive" style="font-size:13px; font-weight:500; cursor:pointer;">启用公告</label></div>
+                    <div style="display:flex; gap:10px;"><button class="secondary" id="annClearBtn">清除</button><button class="secondary" id="annCancelBtn">取消</button><button class="primary" id="annPublishBtn">发布</button></div>
                 </div>
             </div>
 
@@ -665,16 +700,13 @@
                 const listEl = document.getElementById('siteList');
                 listEl.className = 'site-list site-list-grid';
 
+                // 修改：将复选框和名称放在同一行
                 listEl.innerHTML = sitesData.map(site => {
                     const checked = selectedSiteIds.has(site.id) ? 'checked' : '';
                     return `
                         <div class="site-card-admin" data-id="${site.id}">
-                            <div class="site-card-admin-header">
-                                <input type="checkbox" class="site-checkbox site-card-admin-checkbox" data-id="${site.id}" ${checked}>
-                            </div>
-                            <div class="site-card-admin-title-wrap">
-                                <span class="site-card-admin-title">${escapeHtml(site.title)}</span>
-                            </div>
+                            <input type="checkbox" class="site-checkbox site-card-admin-checkbox" data-id="${site.id}" ${checked}>
+                            <span class="site-card-admin-title">${escapeHtml(site.title)}</span>
                         </div>
                     `;
                 }).join('');
