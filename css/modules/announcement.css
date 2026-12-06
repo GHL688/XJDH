@@ -19,7 +19,7 @@
 .announcement-modal-simple.active { opacity: 1; visibility: visible; }
 .announcement-modal-container {
     width: 100%;
-    max-width: 400px;
+    max-width: 420px; /* 稍微放宽一点点，让列表显示更好看 */
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 10px;
