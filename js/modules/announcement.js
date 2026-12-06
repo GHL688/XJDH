@@ -19,7 +19,23 @@ class AnnouncementModule {
         this.createModal();
         this.bindEvents();
         this.loadAnnouncements();
+        this.setupRefreshListeners(); // 【新增】监听刷新事件
         this.isInitialized = true;
+    }
+
+    // 【新增】监听后台发来的更新信号
+    setupRefreshListeners() {
+        // 监听本地存储变化（跨标签页通信）
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'nav_refresh_required') {
+                this.loadAnnouncements();
+            }
+        });
+        
+        // 监听同页面的自定义事件
+        document.addEventListener('navRefreshRequested', () => {
+            this.loadAnnouncements();
+        });
     }
 
     createModal() {
@@ -87,14 +103,15 @@ class AnnouncementModule {
 
     async loadAnnouncements() {
         try {
-            const response = await Utils.safeFetch(`${this.apiBase}/admin/announcements`, { timeout: 5000 });
+            // 【修改】加上时间戳参数，强制打破浏览器和 CDN 的 HTTP 缓存
+            const url = `${this.apiBase}/admin/announcements?t=${Date.now()}`;
+            const response = await Utils.safeFetch(url, { timeout: 5000 });
             const data = await response.json();
             
             if (data && data.length > 0) {
                 const activeAnn = data.find(a => a.is_active === 1) || data[0];
                 this.currentData = activeAnn;
                 
-                // 核心修改：不默认自动弹窗，而是给按钮加红点提示
                 if (activeAnn && activeAnn.is_active === 1) {
                     const annBtn = document.getElementById('announcementBtn');
                     if (annBtn) {
@@ -132,7 +149,7 @@ class AnnouncementModule {
         if (updatesContent) {
             let contentHtml = this.currentData.content || '';
             
-            // 核心修复：彻底检测并解码被转义的 HTML 实体，防止显示源码
+            // 修复：彻底检测并解码被转义的 HTML 实体，防止显示源码
             if (contentHtml.includes('&lt;') || contentHtml.includes('&gt;')) {
                 const txt = document.createElement('textarea');
                 txt.innerHTML = contentHtml;
@@ -144,7 +161,7 @@ class AnnouncementModule {
                 }
             }
 
-            // 核心修改：智能兼容纯文本
+            // 智能兼容纯文本
             if (!contentHtml.includes('<') && !contentHtml.includes('>')) {
                 const lines = contentHtml.split('\n').map(l => l.trim()).filter(l => l);
                 if (lines.length > 0) {
