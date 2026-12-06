@@ -132,15 +132,20 @@ class AnnouncementModule {
         if (updatesContent) {
             let contentHtml = this.currentData.content || '';
             
-            // 核心修改：检测并解码被转义的 HTML 实体，防止显示源码
-            if (contentHtml.includes('&lt;') && contentHtml.includes('&gt;')) {
+            // 核心修复：彻底检测并解码被转义的 HTML 实体，防止显示源码
+            if (contentHtml.includes('&lt;') || contentHtml.includes('&gt;')) {
                 const txt = document.createElement('textarea');
                 txt.innerHTML = contentHtml;
                 contentHtml = txt.value;
+                // 处理可能的二次转义
+                if (contentHtml.includes('&lt;') || contentHtml.includes('&gt;')) {
+                    txt.innerHTML = contentHtml;
+                    contentHtml = txt.value;
+                }
             }
 
-            // 核心修改：智能兼容纯文本（如果你直接粘贴了很多行，没有写 ul，自动帮你转成带圆点的列表）
-            if (!contentHtml.includes('<ul') && !contentHtml.includes('<li')) {
+            // 核心修改：智能兼容纯文本
+            if (!contentHtml.includes('<') && !contentHtml.includes('>')) {
                 const lines = contentHtml.split('\n').map(l => l.trim()).filter(l => l);
                 if (lines.length > 0) {
                     contentHtml = `<ul style="padding-left: 20px; margin: 0; list-style-type: disc;">` + 
