@@ -69,9 +69,10 @@
 
         .container { flex: 1; display: flex; flex-direction: column; max-width: 1200px; margin: 0 auto; width: 100%; overflow: hidden; }
         
-        .stats-cards { display: flex; flex-direction: row; gap: 8px; margin-bottom: 12px; flex-shrink: 0; }
-        .stat-card-mini { flex: 1; background: var(--bg-card); border-radius: var(--radius); padding: 10px 4px; border: 1px solid var(--border-color); display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; text-align: center; }
-        .stat-card-mini .stat-number { font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+        /* 修改：缩小卡片高度 */
+        .stats-cards { display: flex; flex-direction: row; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
+        .stat-card-mini { flex: 1; background: var(--bg-card); border-radius: var(--radius); padding: 6px 4px; border: 1px solid var(--border-color); display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; text-align: center; }
+        .stat-card-mini .stat-number { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 1px; }
         .stat-card-mini .stat-label { font-size: 11px; color: var(--text-secondary); }
         .stat-card-mini .stat-number.blue { color: var(--primary-color); }
         .stat-card-mini .stat-number.green { color: var(--success-color); }
@@ -238,7 +239,6 @@
         
         .site-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-items: stretch; }
         
-        /* 修改：同行显示 */
         .site-card-admin { 
             background: var(--bg-card); 
             border-radius: var(--radius); 
@@ -278,17 +278,15 @@
 
         /* 多端适配 */
         @media (max-width: 992px) {
-            /* 适配平板/小笔记本 */
             .site-list-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
             .sidebar { flex: 0 0 200px; }
         }
 
         @media (max-width: 768px) {
-            /* 适配移动端 */
             body { padding: 8px; }
             .main-card { padding: 10px; }
-            .stat-card-mini { padding: 8px 2px; }
-            .stat-card-mini .stat-number { font-size: 16px; }
+            .stat-card-mini { padding: 4px 2px; } /* 移动端进一步缩小 */
+            .stat-card-mini .stat-number { font-size: 15px; }
             .stat-card-mini .stat-label { font-size: 10px; }
             
             .content-layout { flex-direction: row !important; gap: 8px; }
@@ -299,7 +297,6 @@
             .site-card-admin { padding: 8px; }
             .site-card-admin-title { font-size: 12px; }
             
-            /* 移动端输入框防放大 */
             input, textarea, select { font-size: 16px !important; }
             textarea { font-size: 14px !important; }
             
@@ -380,7 +377,6 @@
                 <div class="submissions-list" id="submissionsList"></div>
             </div>
 
-            <!-- 修改：公告编辑固定底部 -->
             <div id="announcementTab" class="tab-panel hidden" style="display:flex; flex-direction:column; height:100%;">
                 <div class="announcement-form-container" style="flex:1; overflow-y:auto; padding-right:4px; padding-bottom:10px;">
                     <div class="form-row"><label>公告标题</label><input type="text" id="annTitle" placeholder="请输入公告标题" maxlength="200"></div>
@@ -406,7 +402,6 @@
                     <div class="form-row"><label>公告日期</label><input type="date" id="annDate" class="date-input"></div>
                 </div>
                 
-                <!-- 固定的底部操作栏 -->
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color); flex-shrink:0; background:var(--bg-card);">
                     <div style="display:flex; align-items:center; gap:8px; white-space:nowrap;"><input type="checkbox" id="annActive" style="width:16px; height:16px; accent-color:var(--primary-color);"><label for="annActive" style="font-size:13px; font-weight:500; cursor:pointer;">启用公告</label></div>
                     <div style="display:flex; gap:10px;"><button class="secondary" id="annClearBtn">清除</button><button class="secondary" id="annCancelBtn">取消</button><button class="primary" id="annPublishBtn">发布</button></div>
@@ -700,7 +695,6 @@
                 const listEl = document.getElementById('siteList');
                 listEl.className = 'site-list site-list-grid';
 
-                // 修改：将复选框和名称放在同一行
                 listEl.innerHTML = sitesData.map(site => {
                     const checked = selectedSiteIds.has(site.id) ? 'checked' : '';
                     return `
@@ -875,7 +869,20 @@
                         document.getElementById('annTitle').value = currentAnnouncement.title || '';
                         document.getElementById('annImportant').value = currentAnnouncement.important || '';
                         
-                        const content = currentAnnouncement.content || '';
+                        let content = currentAnnouncement.content || '';
+                        
+                        // 核心修复：如果返回的内容是转义的 HTML 实体，先解码
+                        if (content.includes('&lt;') || content.includes('&gt;')) {
+                            const txt = document.createElement('textarea');
+                            txt.innerHTML = content;
+                            content = txt.value;
+                            // 防止二次转义
+                            if (content.includes('&lt;') || content.includes('&gt;')) {
+                                txt.innerHTML = content;
+                                content = txt.value;
+                            }
+                        }
+
                         let remainingContent = content;
                         
                         const liRegex = /<li[^>]*>(.*?)<\/li>/gi;
