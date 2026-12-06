@@ -337,18 +337,29 @@
                 <div class="submissions-list" id="submissionsList"></div>
             </div>
 
+            <!-- 重构公告编辑区域 -->
             <div id="announcementTab" class="tab-panel hidden">
-                <div class="announcement-form-container">
+                <div class="announcement-form-container" style="flex:1; overflow-y:auto; padding-right:4px;">
                     <div class="form-row"><label>公告标题</label><input type="text" id="annTitle" placeholder="请输入公告标题" maxlength="200"></div>
-                    <div class="form-row"><label>重要内容（醒目提示）</label><textarea id="annImportant" placeholder="例如：系统升级通知、重要变更等..." maxlength="500"></textarea></div>
-                    <!-- 增加套用模板按钮 -->
+                    
+                    <div class="form-row"><label>重要提示（红色醒目提示，不填则不显示）</label><textarea id="annImportant" placeholder="例如：系统升级通知、重要变更等..." rows="2" style="min-height:40px;"></textarea></div>
+                    
                     <div class="form-row">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                            <label style="margin:0;">详细内容</label>
-                            <button type="button" class="primary sm" id="annTemplateBtn" style="padding:2px 8px; font-size:10px; background:var(--warning-color); border:none;">✨ 套用高级排版</button>
+                            <label style="margin:0;">更新内容列表（前端展示为圆点列表）</label>
+                            <button type="button" class="primary sm" id="addUpdateItemBtn" style="padding:2px 8px; font-size:10px; background:var(--success-color);">+ 添加一条</button>
                         </div>
-                        <textarea id="annContent" placeholder="详细公告内容..." maxlength="10000"></textarea>
+                        <div id="annUpdateListWrapper" style="display:flex; flex-direction:column; gap:6px;"></div>
                     </div>
+
+                    <div class="form-row">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <label style="margin:0;">底部高亮标签（如邀请码）</label>
+                            <button type="button" class="primary sm" id="addTagItemBtn" style="padding:2px 8px; font-size:10px; background:var(--primary-color);">+ 添加标签</button>
+                        </div>
+                        <div id="annTagListWrapper" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    </div>
+
                     <div class="form-row"><label>公告日期</label><input type="date" id="annDate" class="date-input"></div>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px;">
                         <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;"><input type="checkbox" id="annActive" style="width:14px; height:14px; accent-color:var(--primary-color);"><label for="annActive" style="font-size:12px; font-weight:500;">启用公告</label></div>
@@ -456,6 +467,46 @@
                     }, 300);
                 };
             })();
+
+            // ====== 公告动态增删逻辑开始 ======
+            function createUpdateItemRow(value = '') {
+                const div = document.createElement('div');
+                div.className = 'ann-update-item';
+                div.style.cssText = 'display:flex; gap:6px; align-items:center;';
+                div.innerHTML = `
+                    <input type="text" class="form-input update-input" value="${escapeHtml(value)}" placeholder="例如：全新界面设计：更加现代化">
+                    <button type="button" class="danger sm remove-btn" style="padding:4px 8px; flex-shrink:0;">&times;</button>
+                `;
+                div.querySelector('.remove-btn').onclick = () => div.remove();
+                return div;
+            }
+
+            function createTagItemRow(text = '', color = 'blue') {
+                const div = document.createElement('div');
+                div.className = 'ann-tag-item';
+                div.style.cssText = 'display:flex; gap:6px; align-items:center;';
+                div.innerHTML = `
+                    <input type="text" class="form-input tag-text" value="${escapeHtml(text)}" placeholder="例如：邀请码：688" style="flex:1;">
+                    <select class="form-input tag-color" style="width:80px; flex-shrink:0; padding:4px !important;">
+                        <option value="blue" ${color==='blue'?'selected':''}>蓝色</option>
+                        <option value="green" ${color==='green'?'selected':''}>绿色</option>
+                        <option value="red" ${color==='red'?'selected':''}>红色</option>
+                        <option value="orange" ${color==='orange'?'selected':''}>橙色</option>
+                    </select>
+                    <button type="button" class="danger sm remove-btn" style="padding:4px 8px; flex-shrink:0;">&times;</button>
+                `;
+                div.querySelector('.remove-btn').onclick = () => div.remove();
+                return div;
+            }
+
+            document.getElementById('addUpdateItemBtn')?.addEventListener('click', () => {
+                document.getElementById('annUpdateListWrapper').appendChild(createUpdateItemRow());
+            });
+            
+            document.getElementById('addTagItemBtn')?.addEventListener('click', () => {
+                document.getElementById('annTagListWrapper').appendChild(createTagItemRow());
+            });
+            // ===================================
 
             function updateStats() {
                 const totalSitesEl = document.getElementById('statTotalSites');
@@ -773,32 +824,73 @@
             async function loadAnnouncement() {
                 try {
                     const data = await apiFetch('/admin/announcements');
+                    
+                    const updateWrapper = document.getElementById('annUpdateListWrapper');
+                    const tagWrapper = document.getElementById('annTagListWrapper');
+                    updateWrapper.innerHTML = '';
+                    tagWrapper.innerHTML = '';
+
                     if (data && data.length > 0) {
                         currentAnnouncement = data[0];
                         document.getElementById('annTitle').value = currentAnnouncement.title || '';
                         document.getElementById('annImportant').value = currentAnnouncement.important || '';
-                        document.getElementById('annContent').value = currentAnnouncement.content || '';
-                        const date = currentAnnouncement.date ? currentAnnouncement.date : (currentAnnouncement.created_at ? new Date(currentAnnouncement.created_at).toISOString().slice(0,10) : '');
-                        document.getElementById('annDate').value = date;
-                        document.getElementById('annActive').checked = currentAnnouncement.is_active === 1;
+                        
+                        // 解析已有的 HTML 内容，尽量还原回表单（兼容之前的数据）
+                        const content = currentAnnouncement.content || '';
+                        let remainingContent = content;
+                        
+                        // 提取 <ul> 里的 <li>
+                        const liRegex = /<li[^>]*>(.*?)<\/li>/gi;
+                        let match;
+                        let hasLi = false;
+                        while ((match = liRegex.exec(content)) !== null) {
+                            let text = match[1].replace(/<[^>]+>/g, ''); // 去掉内部标签
+                            updateWrapper.appendChild(createUpdateItemRow(text));
+                            hasLi = true;
+                        }
+                        // 去掉已经解析的 ul
+                        remainingContent = remainingContent.replace(/<ul[^>]*>.*?<\/ul>/gi, '');
+                        
+                        // 提取底部的 span 标签
+                        const spanRegex = /<span[^>]*style="([^"]*)"[^>]*>(.*?)<\/span>/gi;
+                        while ((match = spanRegex.exec(content)) !== null) {
+                            const styleStr = match[1];
+                            const text = match[2].replace(/<[^>]+>/g, '');
+                            let color = 'blue';
+                            if (styleStr.includes('#15803d')) color = 'green';
+                            else if (styleStr.includes('#b91c1c')) color = 'red';
+                            else if (styleStr.includes('#c2410c')) color = 'orange';
+                            tagWrapper.appendChild(createTagItemRow(text, color));
+                        }
+                        
+                        // 清理剩余的 div 标签等包裹层
+                        remainingContent = remainingContent.replace(/<div[^>]*>|<\/div>/gi, '').trim();
+                        
+                        // 如果既没有 ul 也没有 span，说明是纯文本，直接按行拆分进列表
+                        if (!hasLi && !content.includes('<span')) {
+                            const lines = content.split('\n').filter(l => l.trim());
+                            lines.forEach(line => {
+                                updateWrapper.appendChild(createUpdateItemRow(line.trim()));
+                            });
+                        }
+
                     } else {
                         currentAnnouncement = null;
                         document.getElementById('annTitle').value = '';
                         document.getElementById('annImportant').value = '';
-                        document.getElementById('annContent').value = '';
-                        document.getElementById('annDate').value = new Date().toISOString().slice(0,10);
-                        document.getElementById('annActive').checked = true;
                     }
                     
+                    document.getElementById('annDate').value = (currentAnnouncement && currentAnnouncement.date) ? currentAnnouncement.date : new Date().toISOString().slice(0,10);
+                    document.getElementById('annActive').checked = currentAnnouncement ? (currentAnnouncement.is_active === 1) : true;
+
                     setTimeout(() => {
-                        ['annTitle', 'annImportant', 'annContent'].forEach(id => {
-                            const el = document.getElementById(id);
-                            if (el) {
-                                autoResizeTextarea(el);
-                                el.oninput = function() { autoResizeTextarea(this); };
-                            }
-                        });
+                        const impEl = document.getElementById('annImportant');
+                        if (impEl) {
+                            autoResizeTextarea(impEl);
+                            impEl.oninput = function() { autoResizeTextarea(this); };
+                        }
                     }, 50);
+
                 } catch (e) {
                     showToast('加载公告失败: ' + (e.message || '请检查网络'), 'error');
                 }
@@ -807,13 +899,63 @@
             async function saveAnnouncement() {
                 const title = document.getElementById('annTitle').value.trim();
                 const important = document.getElementById('annImportant').value.trim();
-                const content = document.getElementById('annContent').value.trim();
                 const date = document.getElementById('annDate').value;
                 const is_active = document.getElementById('annActive').checked ? 1 : 0;
-                if (!title || !content) { showToast('标题和内容不能为空', 'error'); return; }
-                if (title.length > 200) { showToast('标题不能超过200个字符', 'error'); return; }
-                if (content.length > 10000) { showToast('内容不能超过10000个字符', 'error'); return; }
-                const payload = { title, important: important || '', content, date: date || new Date().toISOString().slice(0,10), is_active };
+                
+                if (!title) { showToast('标题不能为空', 'error'); return; }
+
+                // 组装 HTML
+                let finalHtml = '';
+                
+                // 列表部分
+                const updateItems = document.querySelectorAll('.ann-update-item .update-input');
+                let hasValidItem = false;
+                let listHtml = '<ul style="padding-left: 18px; margin: 0 0 16px 0; font-size: 12px; color: #475569;">';
+                updateItems.forEach(input => {
+                    const val = input.value.trim();
+                    if (val) {
+                        hasValidItem = true;
+                        let displayHtml = val;
+                        if (val.includes('：')) {
+                            const parts = val.split('：');
+                            displayHtml = `<b style="color:#1e293b;">${parts[0]}</b>：${parts.slice(1).join('：')}`;
+                        } else if (val.includes(':')) {
+                            const parts = val.split(':');
+                            displayHtml = `<b style="color:#1e293b;">${parts[0]}</b>：${parts.slice(1).join(':')}`;
+                        }
+                        listHtml += `<li style="margin-bottom: 6px;">${displayHtml}</li>`;
+                    }
+                });
+                listHtml += '</ul>';
+                if (hasValidItem) finalHtml += listHtml;
+
+                // 标签部分
+                const tagItems = document.querySelectorAll('.ann-tag-item');
+                let hasValidTag = false;
+                let tagsHtml = '<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">';
+                const colorStyles = {
+                    'blue': 'background: #e0e7ff; color: #4338ca;',
+                    'green': 'background: #dcfce7; color: #15803d;',
+                    'red': 'background: #fee2e2; color: #b91c1c;',
+                    'orange': 'background: #ffedd5; color: #c2410c;'
+                };
+                tagItems.forEach(item => {
+                    const textInput = item.querySelector('.tag-text');
+                    const colorSelect = item.querySelector('.tag-color');
+                    const val = textInput.value.trim();
+                    if (val) {
+                        hasValidTag = true;
+                        const style = colorStyles[colorSelect.value] || colorStyles['blue'];
+                        tagsHtml += `<span style="${style} padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; display: inline-block;">${val}</span>`;
+                    }
+                });
+                tagsHtml += '</div>';
+                if (hasValidTag) finalHtml += tagsHtml;
+
+                if (!finalHtml) { showToast('更新内容和标签不能同时为空', 'error'); return; }
+
+                const payload = { title, important: important || '', content: finalHtml, date: date || new Date().toISOString().slice(0,10), is_active };
+
                 try {
                     if (currentAnnouncement && currentAnnouncement.id) {
                         await apiFetch(`/admin/announcements/${currentAnnouncement.id}`, { method: 'PUT', body: JSON.stringify(payload) });
@@ -830,14 +972,13 @@
             function clearAnnouncementForm() {
                 document.getElementById('annTitle').value = '';
                 document.getElementById('annImportant').value = '';
-                document.getElementById('annContent').value = '';
+                document.getElementById('annUpdateListWrapper').innerHTML = '';
+                document.getElementById('annTagListWrapper').innerHTML = '';
                 document.getElementById('annDate').value = new Date().toISOString().slice(0,10);
                 document.getElementById('annActive').checked = true;
                 setTimeout(() => {
-                    ['annTitle', 'annImportant', 'annContent'].forEach(id => {
-                        const el = document.getElementById(id);
-                        if (el) autoResizeTextarea(el);
-                    });
+                    const impEl = document.getElementById('annImportant');
+                    if (impEl) autoResizeTextarea(impEl);
                 }, 10);
             }
 
@@ -2011,41 +2152,6 @@
                         e.preventDefault();
                         document.getElementById('addPartnerBtn')?.click();
                     }
-                });
-
-                // 核心修复：绑定“套用高级排版”按钮
-                document.getElementById('annTemplateBtn')?.addEventListener('click', function() {
-                    const templateHTML = `
-<div style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #334155;">
-    <div style="color: #f59e0b; font-size: 14px; font-weight: bold; margin-bottom: 8px; display: flex; align-items: center; gap: 4px;">
-        <span style="font-size:16px;">🔄</span> 更新内容
-    </div>
-    
-    <div style="background: #fef3c7; color: #d97706; padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 12px; border-left: 3px solid #f59e0b; font-weight: 500;">
-        🚧 部分调整测试中... 🏗️ 数据陆续添加中...
-    </div>
-
-    <ul style="padding-left: 18px; margin: 0 0 16px 0; font-size: 12px; color: #475569;">
-        <li style="margin-bottom: 6px;"><b style="color:#1e293b;">全新界面设计</b>：更加现代化和美观的视觉体验。</li>
-        <li style="margin-bottom: 6px;"><b style="color:#1e293b;">分类导航</b>：数据加载首次运行会有些稍缓。</li>
-        <li style="margin-bottom: 6px;"><b style="color:#1e293b;">音乐播放器</b>：支持多平台音乐搜索和播放。</li>
-        <li style="margin-bottom: 6px;"><b style="color:#1e293b;">星聚影视</b>：影视、音乐、漫画、小说。</li>
-        <li style="margin-bottom: 6px;"><b style="color:#1e293b;">更多实用工具</b>：新增多个日常使用的小工具。</li>
-        <li style="color: #ef4444; font-weight: 600; margin-top: 8px;">🔮 部分内容需要魔法才可以访问!!!</li>
-    </ul>
-
-    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <span style="background: #e0e7ff; color: #4338ca; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold;">🎬 邀请码：星聚影视688</span>
-        <span style="background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold;">🎧 访问码：688</span>
-    </div>
-</div>
-                    `.trim();
-                    
-                    const textarea = document.getElementById('annContent');
-                    textarea.value = templateHTML;
-                    textarea.style.height = 'auto'; 
-                    textarea.style.height = textarea.scrollHeight + 'px';
-                    showToast('已套用高级排版模板', 'success');
                 });
             }
 
