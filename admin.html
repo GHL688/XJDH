@@ -148,7 +148,7 @@
         }
         input:focus, select:focus, textarea:focus { border-color: var(--primary-color); }
 
-        /* ====== 修复：重构的 Modal 结构 ====== */
+        /* ====== Modal 结构样式 ====== */
         .modal { 
             position: fixed; inset: 0; 
             background: rgba(15,23,42,0.4); 
@@ -166,14 +166,14 @@
             border-radius: 8px; 
             width: 100%; 
             max-width: 460px; 
-            max-height: 85vh; /* 控制整体最大高度 */
+            max-height: 85vh; 
             display: flex; 
-            flex-direction: column; /* 纵向排列 */
+            flex-direction: column; 
             box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); 
             transform: translateY(10px) scale(0.98); 
             transition: transform 0.2s; 
             border: 1px solid var(--border-color); 
-            overflow: hidden; /* 防止内部元素溢出 */
+            overflow: hidden; 
         }
         .modal.show .modal-body { transform: translateY(0) scale(1); }
         
@@ -183,7 +183,7 @@
             display: flex; 
             justify-content: space-between; 
             align-items: center; 
-            flex-shrink: 0; /* 顶部固定 */
+            flex-shrink: 0; 
             background: var(--bg-card); 
         }
         .modal-title { 
@@ -203,12 +203,11 @@
         }
         .modal-close-btn:hover { color: var(--text-primary); }
         
-        /* 核心修复：中间内容区滚动 */
         .modal-content { 
             padding: 20px; 
-            overflow-y: auto; /* 允许滚动 */
+            overflow-y: auto; 
             flex: 1; 
-            min-height: 0; /* 允许 flex 子项收缩，这是关键 */
+            min-height: 0; 
         }
         
         .modal-footer { 
@@ -217,7 +216,7 @@
             display: flex; 
             justify-content: flex-end; 
             gap: 8px; 
-            flex-shrink: 0; /* 底部固定 */
+            flex-shrink: 0; 
             background: var(--bg-card); 
         }
         
@@ -1253,7 +1252,6 @@
                     const dropdown = document.createElement('div');
                     dropdown.className = 'custom-dropdown-list';
                     
-                    // 修复：将下拉框挂载到 body，防止被父级 overflow 裁剪
                     document.body.appendChild(dropdown);
                     
                     const listWrapper = document.createElement('div');
@@ -1299,11 +1297,11 @@
                 positionDropdown() {
                     if (!this.triggerEl || !this.dropdownEl) return;
                     const rect = this.triggerEl.getBoundingClientRect();
-                    // 固定定位，脱离文档流
                     this.dropdownEl.style.position = 'fixed';
                     this.dropdownEl.style.top = `${rect.bottom + 4}px`;
                     this.dropdownEl.style.left = `${rect.left}px`;
-                    this.dropdownEl.style.width = `${rect.width}px`;
+                    // 核心修复：限制最大宽度，避免太宽
+                    this.dropdownEl.style.width = `${Math.min(rect.width, 240)}px`; 
                     this.dropdownEl.style.maxHeight = '200px';
                     this.dropdownEl.style.overflowY = 'auto';
                 }
@@ -1574,7 +1572,6 @@
                     this.trigger.className = 'custom-select-trigger';
                     this.trigger.innerHTML = `<span class="custom-select-value">${this.getSelectedText()}</span><span class="custom-select-arrow"></span>`;
                     
-                    // 修复：下拉框挂载到 body
                     this.dropdown = document.createElement('div');
                     this.dropdown.className = 'custom-select-dropdown';
                     document.body.appendChild(this.dropdown);
@@ -1665,12 +1662,12 @@
                     const viewportHeight = window.innerHeight;
                     let top = rect.bottom + 4;
                     
-                    // 修复：固定定位悬浮
                     this.dropdown.style.position = 'fixed';
                     if (top + dropdownHeight > viewportHeight - 10) top = rect.top - dropdownHeight - 4;
                     this.dropdown.style.top = `${top}px`;
                     this.dropdown.style.left = `${rect.left}px`;
-                    this.dropdown.style.width = `${rect.width}px`;
+                    // 核心修复：限制最大宽度
+                    this.dropdown.style.width = `${Math.min(rect.width, 200)}px`; 
                     this.dropdown.style.maxHeight = '200px';
                     this.dropdown.style.overflowY = 'auto';
                 }
@@ -1732,16 +1729,16 @@
                         }
                         .custom-dropdown-trigger.open .custom-dropdown-arrow { transform: rotate(180deg); }
                         
-                        /* 修复：下拉列表挂在 body 上，使用绝对悬浮 */
+                        /* 核心修复：移除导致过宽的 min-width: 100% */
                         .custom-dropdown-list {
                             position: fixed;
                             background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius);
-                            box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 9999; /* 提高 z-index 确保在最上层 */
+                            box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 9999;
                             max-height: 200px; overflow-y: auto;
                             opacity: 0; visibility: hidden;
                             transform: scaleY(0.95); transform-origin: top center;
                             transition: var(--transition);
-                            margin-top: 2px; min-width: 100%;
+                            margin-top: 2px;
                         }
                         .custom-dropdown-list.open { opacity: 1; visibility: visible; transform: scaleY(1); }
                         
