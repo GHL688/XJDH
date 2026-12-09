@@ -5,10 +5,9 @@ const WORKER_URL = (typeof Utils !== 'undefined' && Utils.getApiBase) ? Utils.ge
 const SESSION_KEY = 'visitor_session_id';
 let pageEnterTime = Date.now();
 
-// ===== 新增：全局定时器变量，防止重复创建 =====
+// 全局定时器
 let uptimeInterval = null;
 let statsInterval = null;
-// ==========================================
 
 function getVisitorSession() {
     let sid = sessionStorage.getItem(SESSION_KEY);
@@ -42,7 +41,7 @@ async function fetchUptimeStart() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         
-        // 核心修复：清理旧定时器，再设置新定时器
+        // 清理旧定时器
         if (uptimeInterval) clearInterval(uptimeInterval);
         updateUptimeDisplay(data.startTime);
         uptimeInterval = setInterval(() => updateUptimeDisplay(data.startTime), 1000);
@@ -69,13 +68,13 @@ async function postToWorker(endpoint, extraData = {}) {
     } catch (e) {}
 }
 
-// ===== 增强：发送离线信号（含停留时长） =====
+// 发送离线信号
 function sendOfflineSignal() {
     const visitorId = getVisitorSession();
     const duration = Math.floor((Date.now() - pageEnterTime) / 1000);
     const data = { visitorId, duration };
     if (navigator.sendBeacon) {
-        // 使用 Blob 发送，防止后端解析失败
+        // 使用 Blob 发送
         const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
         navigator.sendBeacon(`${WORKER_URL}/offline`, blob);
     } else {
@@ -119,7 +118,7 @@ function handleVisibilityChange() {
             clearInterval(heartbeatInterval);
             heartbeatInterval = null;
         }
-        // 页面隐藏时暂停状态轮询，节省性能
+        // 暂停状态轮询
         if (statsInterval) {
             clearInterval(statsInterval);
             statsInterval = null;
@@ -130,7 +129,7 @@ function handleVisibilityChange() {
             postToWorker('/heartbeat');
             heartbeatInterval = setInterval(() => postToWorker('/heartbeat'), 30000);
         }
-        // 页面恢复可见时，重新开启状态轮询
+        // 恢复状态轮询
         if (!statsInterval) {
             refreshStats();
             statsInterval = setInterval(refreshStats, 60000);
