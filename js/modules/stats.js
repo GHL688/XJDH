@@ -1,10 +1,14 @@
-/* stats.js - 访客实时在线统计增强（页面离开信号 + 停留时长） 
-   修改：改用 querySelectorAll 支持多实例更新（电脑端和移动端同时更新） */
+/* stats.js - 修复定时器叠加导致的内存泄漏 */
 
 const WORKER_URL = (typeof Utils !== 'undefined' && Utils.getApiBase) ? Utils.getApiBase() : (window.APP_CONFIG?.API_BASE || 'https://api.xjdh688.ccwu.cc');
 
 const SESSION_KEY = 'visitor_session_id';
 let pageEnterTime = Date.now();
+
+// ===== 新增：全局定时器变量，防止重复创建 =====
+let uptimeInterval = null;
+let statsInterval = null;
+// ==========================================
 
 function getVisitorSession() {
     let sid = sessionStorage.getItem(SESSION_KEY);
@@ -37,8 +41,12 @@ async function fetchUptimeStart() {
         const res = await fetch(`${WORKER_URL}/uptime`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        
+        // 核心修复：清理旧定时器，再设置新定时器
+        if (uptimeInterval) clearInterval(uptimeInterval);
         updateUptimeDisplay(data.startTime);
-        setInterval(() => updateUptimeDisplay(data.startTime), 1000);
+        uptimeInterval = setInterval(() => updateUptimeDisplay(data.startTime), 1000);
+        
     } catch (e) {
         const uptimeEls = document.querySelectorAll('#uptime');
         uptimeEls.forEach(el => {
@@ -67,7 +75,7 @@ function sendOfflineSignal() {
     const duration = Math.floor((Date.now() - pageEnterTime) / 1000);
     const data = { visitorId, duration };
     if (navigator.sendBeacon) {
-        // 修复：使用 Blob 发送，防止后端解析失败
+        // 使用 Blob 发送，防止后端解析失败
         const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
         navigator.sendBeacon(`${WORKER_URL}/offline`, blob);
     } else {
@@ -97,7 +105,6 @@ async function refreshStats() {
         
         const siteCountEls = document.querySelectorAll('#siteCount');
         if (siteCountEls.length && data.total_sites !== undefined) {
-            // ===== 修复：加上 '+' 防止与 navigation.js 冲突闪烁 =====
             siteCountEls.forEach(el => { if (el) el.textContent = data.total_sites + '+'; });
         }
     } catch (e) {}
@@ -112,11 +119,21 @@ function handleVisibilityChange() {
             clearInterval(heartbeatInterval);
             heartbeatInterval = null;
         }
+        // 页面隐藏时暂停状态轮询，节省性能
+        if (statsInterval) {
+            clearInterval(statsInterval);
+            statsInterval = null;
+        }
     } else {
         pageEnterTime = Date.now();
         if (!heartbeatInterval) {
             postToWorker('/heartbeat');
             heartbeatInterval = setInterval(() => postToWorker('/heartbeat'), 30000);
+        }
+        // 页面恢复可见时，重新开启状态轮询
+        if (!statsInterval) {
+            refreshStats();
+            statsInterval = setInterval(refreshStats, 60000);
         }
     }
 }
@@ -131,14 +148,18 @@ document.addEventListener('DOMContentLoaded', function() {
     window.addEventListener('pagehide', function() {
         sendOfflineSignal();
         if (heartbeatInterval) clearInterval(heartbeatInterval);
+        if (uptimeInterval) clearInterval(uptimeInterval);
+        if (statsInterval) clearInterval(statsInterval);
     });
 
     window.addEventListener('beforeunload', function() {
         sendOfflineSignal();
         if (heartbeatInterval) clearInterval(heartbeatInterval);
+        if (uptimeInterval) clearInterval(uptimeInterval);
+        if (statsInterval) clearInterval(statsInterval);
     });
 
     refreshStats();
+    statsInterval = setInterval(refreshStats, 60000);
     fetchUptimeStart();
-    setInterval(refreshStats, 60000);
 });
