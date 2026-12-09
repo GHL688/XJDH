@@ -1,4 +1,4 @@
-/* music-player.js */
+/* music-player.js - 修复事件监听未解绑导致的内存泄漏 */
 let currentOpenCustomSelect = null;
 let customSelectInstances = new Map();
 
@@ -106,7 +106,6 @@ class CustomSelect {
         if (!this.isOpen) return;
         const rect = this.trigger.getBoundingClientRect();
         
-        // 核心修复：将宽度、高度、位置的计算放在这里，确保每次刷新都能拿到准确值
         if (this.isSpeedControl) {
             this.dropdown.style.position = 'fixed';
             this.dropdown.style.top = `${rect.bottom + 4}px`;
@@ -130,13 +129,8 @@ class CustomSelect {
         this.isOpen = true;
         this.trigger.classList.add('open');
         
-        // 核心修复 1：去掉延迟 30ms 的第二次计算，直接在此刻计算出正确的绝对坐标
         this.updateDropdownPosition();
-        
-        // 核心修复 2：强制浏览器进行重排（Reflow），让 top/left 坐标瞬间生效
         void this.dropdown.offsetWidth; 
-        
-        // 核心修复 3：此时再添加 open 类名触发过渡动画，坐标已经固定，不会再飞入
         this.dropdown.classList.add('open');
         
         currentOpenCustomSelect = this;
@@ -213,6 +207,14 @@ class MusicPlayer {
 
         this.initializeProperties();
         this.initializeElements();
+        
+        // ===== 核心修复：保存所有全局事件的引用，以便清理 =====
+        this._boundDocumentClick = this.handleDocumentClick.bind(this);
+        this._boundProgressStart = this.handleProgressStart.bind(this);
+        this._boundProgressMove = this.handleProgressMove.bind(this);
+        this._boundProgressEnd = this.handleProgressEnd.bind(this);
+        // ========================================================
+
         this.bindEvents();
         this.initializePlayer();
 
@@ -407,6 +409,16 @@ class MusicPlayer {
     savePlayState(s) { Storage.setItem('musicPlayer.playState', s); }
     loadPlayState() { return Storage.getItem('musicPlayer.playState', false); }
 
+    // ===== 核心修复：将文档点击事件提取为实例方法 =====
+    handleDocumentClick(e) {
+        if (this.isVolumeSliderVisible && 
+            !this.elements['volume-btn'].contains(e.target) && 
+            !this.elements['volume-slider-container'].contains(e.target)) {
+            this.hideVolumeSlider();
+        }
+    }
+    // ========================================================
+
     bindEvents() {
         const el = this.elements;
         el['play-btn'].addEventListener('click', () => this.togglePlay());
@@ -444,11 +456,8 @@ class MusicPlayer {
         this.bindAudioEvents();
         this.bindApiEvents();
 
-        document.addEventListener('click', (e) => {
-            if (this.isVolumeSliderVisible && !el['volume-btn'].contains(e.target) && !el['volume-slider-container'].contains(e.target)) {
-                this.hideVolumeSlider();
-            }
-        });
+        // 使用保存的引用绑定，方便后续解绑
+        document.addEventListener('click', this._boundDocumentClick);
     }
 
     bindApiEvents() {
@@ -1139,55 +1148,57 @@ class MusicPlayer {
     hideVolumeSlider() { this.elements['volume-slider-container'].style.display = 'none'; this.isVolumeSliderVisible = false; }
     toggleVolumeSlider() { this.isVolumeSliderVisible ? this.hideVolumeSlider() : this.showVolumeSlider(); }
 
+    // ===== 核心修复：进度条全局事件处理 =====
+    handleProgressStart(e) {
+        e.preventDefault();
+        if (!this.audio.duration || isNaN(this.audio.duration) || this.audio.duration === Infinity) return;
+        this.isDraggingProgress = true;
+        this.elements['progress'].style.transition = 'none';
+        this.updateSeek(e);
+        if (e.type === 'touchstart') document.body.style.overflow = 'hidden';
+    }
+
+    handleProgressMove(e) {
+        if (!this.isDraggingProgress) return;
+        e.preventDefault();
+        if (this.dragRAF) cancelAnimationFrame(this.dragRAF);
+        this.dragRAF = requestAnimationFrame(() => {
+            this.updateSeek(e);
+            this.dragRAF = null;
+        });
+    }
+
+    handleProgressEnd() {
+        if (!this.isDraggingProgress) return;
+        this.isDraggingProgress = false;
+        this.elements['progress'].style.transition = '';
+        const duration = this.audio.duration;
+        if (duration && !isNaN(duration) && duration > 0) {
+            const seekTime = (this.dragPercent / 100) * duration;
+            this.audio.currentTime = seekTime;
+            this.elements['progress'].style.width = `${this.dragPercent}%`;
+            this.elements['progress-handle'].style.left = `${this.dragPercent}%`;
+            this.elements['current-time'].textContent = Utils.formatTime(seekTime);
+        }
+        document.body.style.overflow = '';
+        if (this.dragRAF) cancelAnimationFrame(this.dragRAF);
+        this.dragRAF = null;
+        this.clickPending = true;
+        setTimeout(() => { this.clickPending = false; }, 100);
+    }
+    // ==========================================
+
     bindProgressEvents() {
         const progressBar = this.elements['progress-bar'];
         progressBar.style.touchAction = 'none';
 
-        const handleStart = (e) => {
-            e.preventDefault();
-            if (!this.audio.duration || isNaN(this.audio.duration) || this.audio.duration === Infinity) return;
-            this.isDraggingProgress = true;
-            this.elements['progress'].style.transition = 'none';
-            this.updateSeek(e);
-            if (e.type === 'touchstart') document.body.style.overflow = 'hidden';
-        };
+        progressBar.addEventListener('mousedown', this._boundProgressStart);
+        document.addEventListener('mousemove', this._boundProgressMove);
+        document.addEventListener('mouseup', this._boundProgressEnd);
 
-        const handleMove = (e) => {
-            if (!this.isDraggingProgress) return;
-            e.preventDefault();
-            if (this.dragRAF) cancelAnimationFrame(this.dragRAF);
-            this.dragRAF = requestAnimationFrame(() => {
-                this.updateSeek(e);
-                this.dragRAF = null;
-            });
-        };
-
-        const handleEnd = () => {
-            if (!this.isDraggingProgress) return;
-            this.isDraggingProgress = false;
-            this.elements['progress'].style.transition = '';
-            const duration = this.audio.duration;
-            if (duration && !isNaN(duration) && duration > 0) {
-                const seekTime = (this.dragPercent / 100) * duration;
-                this.audio.currentTime = seekTime;
-                this.elements['progress'].style.width = `${this.dragPercent}%`;
-                this.elements['progress-handle'].style.left = `${this.dragPercent}%`;
-                this.elements['current-time'].textContent = Utils.formatTime(seekTime);
-            }
-            document.body.style.overflow = '';
-            if (this.dragRAF) cancelAnimationFrame(this.dragRAF);
-            this.dragRAF = null;
-            this.clickPending = true;
-            setTimeout(() => { this.clickPending = false; }, 100);
-        };
-
-        progressBar.addEventListener('mousedown', handleStart);
-        document.addEventListener('mousemove', handleMove);
-        document.addEventListener('mouseup', handleEnd);
-
-        progressBar.addEventListener('touchstart', handleStart);
-        document.addEventListener('touchmove', handleMove, { passive: false });
-        document.addEventListener('touchend', handleEnd);
+        progressBar.addEventListener('touchstart', this._boundProgressStart);
+        document.addEventListener('touchmove', this._boundProgressMove, { passive: false });
+        document.addEventListener('touchend', this._boundProgressEnd);
 
         progressBar.addEventListener('click', (e) => {
             if (this.clickPending) { this.clickPending = false; return; }
@@ -1299,6 +1310,15 @@ class MusicPlayer {
         if (this.updateAnimationFrame) cancelAnimationFrame(this.updateAnimationFrame);
         if (this.dragRAF) cancelAnimationFrame(this.dragRAF);
         if (this.scrollAnimationId) cancelAnimationFrame(this.scrollAnimationId);
+        
+        // ===== 核心修复：清理全局事件监听 =====
+        document.removeEventListener('click', this._boundDocumentClick);
+        document.removeEventListener('mousemove', this._boundProgressMove);
+        document.removeEventListener('mouseup', this._boundProgressEnd);
+        document.removeEventListener('touchmove', this._boundProgressMove);
+        document.removeEventListener('touchend', this._boundProgressEnd);
+        // ==========================================
+
         if (this.boundResizeListener) window.removeEventListener('resize', this.boundResizeListener);
         if (this.boundScrollListener) window.removeEventListener('scroll', this.boundScrollListener, true);
         if (this.boundHandleOutsideClick) document.removeEventListener('click', this.boundHandleOutsideClick);
