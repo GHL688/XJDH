@@ -22,8 +22,8 @@ class App {
     }
 
     setupGlobalErrorHandling() {
-        if (this._cleanupErrorHandler) return;
-        this._cleanupErrorHandler = Utils.setupGlobalErrorHandler();
+        // 统一交由 error-handler.js 接管，避免重复监听 window.onerror 导致重复上报
+        return;
     }
 
     showErrorFallback(message = '页面加载失败，请刷新重试') {
@@ -321,7 +321,7 @@ class App {
         }
     }
 
-    // ====== 新增：Logo 点击彩蛋 ======
+    // Logo 点击彩蛋
     initLogoEasterEgg() {
         const brandLogo = document.querySelector('.nav-brand');
         if (!brandLogo) return;
@@ -338,10 +338,10 @@ class App {
             isFiring = true;
             setTimeout(() => { isFiring = false; }, 1000); 
 
-            // 1. 播放逼真的礼炮音效
+            // 播放礼炮音效
             this.playCannonSound();
 
-            // 2. 动态加载彩屑库
+            // 动态加载彩屑库
             if (!isConfettiLoaded) {
                 try {
                     await new Promise((resolve, reject) => {
@@ -358,14 +358,14 @@ class App {
                 }
             }
 
-            // 3. 触发彩屑
+            // 触发彩屑
             if (typeof window.confetti === 'function') {
                 this.fireConfetti();
             }
         });
     }
 
-    // 新增：使用 Web Audio API 实时合成逼真的“礼炮音效”（砰——嘶！）
+    // 合成礼炮音效
     playCannonSound() {
         try {
             if (!this.audioCtx) {
@@ -378,16 +378,14 @@ class App {
             const ctx = this.audioCtx;
             const now = ctx.currentTime;
 
-            // ---------- 1. 极低频的冲击声 (Punch) ----------
+            // 极低频的冲击声
             const punchOsc = ctx.createOscillator();
             const punchGain = ctx.createGain();
             
             punchOsc.type = 'sine';
-            // 频率极速下降，模拟礼炮出膛的空气冲击
             punchOsc.frequency.setValueAtTime(180, now);
             punchOsc.frequency.exponentialRampToValueAtTime(30, now + 0.15);
             
-            // 瞬间爆发，极速衰减
             punchGain.gain.setValueAtTime(0, now);
             punchGain.gain.linearRampToValueAtTime(0.8, now + 0.01);
             punchGain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
@@ -397,8 +395,7 @@ class App {
             punchOsc.start(now);
             punchOsc.stop(now + 0.2);
 
-            // ---------- 2. 气流爆破声 (Crack / Pop) ----------
-            // 白噪声 Buffer
+            // 气流爆破声
             const bufferSize = ctx.sampleRate * 0.4; 
             const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
             const data = buffer.getChannelData(0);
@@ -409,7 +406,6 @@ class App {
             const noise = ctx.createBufferSource();
             noise.buffer = buffer;
             
-            // 高通滤波器，去除低频，保留高频的“嘶嘶”声
             const hissFilter = ctx.createBiquadFilter();
             hissFilter.type = 'highpass';
             hissFilter.frequency.setValueAtTime(2000, now);
@@ -426,18 +422,16 @@ class App {
             noise.start(now);
             noise.stop(now + 0.4);
 
-            // ---------- 3. 纸屑散落的细微摩擦声 (Sizzle) ----------
-            // 延续前面的白噪声，做一个稍微延迟和低通处理
+            // 纸屑散落的细微摩擦声
             const sizzleFilter = ctx.createBiquadFilter();
             sizzleFilter.type = 'bandpass';
-            sizzleFilter.frequency.value = 3000; // 中高频
+            sizzleFilter.frequency.value = 3000;
             
             const sizzleGain = ctx.createGain();
             sizzleGain.gain.setValueAtTime(0, now);
             sizzleGain.gain.linearRampToValueAtTime(0.2, now + 0.05);
             sizzleGain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
             
-            // 复用 buffer 创建新的源
             const sizzleNoise = ctx.createBufferSource();
             sizzleNoise.buffer = buffer;
             
@@ -459,7 +453,6 @@ class App {
 
         const colors = ['#4361ee', '#ff7a00', '#10b981', '#f59e0b', '#ef4444', '#3a0ca3'];
 
-        // 第一波：主爆发
         window.confetti({
             particleCount: 120,
             spread: 80,
@@ -467,10 +460,9 @@ class App {
             colors: colors,
             disableForReducedMotion: true,
             zIndex: 100000,
-            startVelocity: 45 // 礼炮初速度更大
+            startVelocity: 45
         });
 
-        // 第二波：左右侧边辅助爆发
         setTimeout(() => {
             window.confetti({
                 particleCount: 60,
@@ -492,12 +484,10 @@ class App {
             });
         }, 100);
         
-        // 显示提示语
         if (window.toast) {
             window.toast.show('🎉 发现隐藏彩蛋！', 'success', 2000);
         }
     }
-    // ====================================
 
     initFloatingButtonsEffect() {
         let scrollTimer;
