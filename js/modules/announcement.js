@@ -1,4 +1,4 @@
-/* announcement.js - 公告模块（支持 HTML 渲染 & 纯文本智能兼容） */
+/* announcement.js - 公告模块（支持 HTML 渲染 & XSS 安全过滤） */
 class AnnouncementModule {
     constructor() {
         if (window.Starlink && window.Starlink.announcement) return window.Starlink.announcement;
@@ -7,7 +7,6 @@ class AnnouncementModule {
         this.isShowing = false;
         this.isInitialized = false;
         this.currentData = null;
-
         this.apiBase = Utils.getApiBase();
         
         if (window.Starlink) window.Starlink.announcement = this;
@@ -19,20 +18,18 @@ class AnnouncementModule {
         this.createModal();
         this.bindEvents();
         this.loadAnnouncements();
-        this.setupRefreshListeners(); // 【新增】监听刷新事件
+        this.setupRefreshListeners();
         this.isInitialized = true;
     }
 
-    // 【新增】监听后台发来的更新信号
+    // 监听后台发来的更新信号
     setupRefreshListeners() {
-        // 监听本地存储变化（跨标签页通信）
         window.addEventListener('storage', (e) => {
             if (e.key === 'nav_refresh_required') {
                 this.loadAnnouncements();
             }
         });
         
-        // 监听同页面的自定义事件
         document.addEventListener('navRefreshRequested', () => {
             this.loadAnnouncements();
         });
@@ -103,7 +100,7 @@ class AnnouncementModule {
 
     async loadAnnouncements() {
         try {
-            // 【修改】加上时间戳参数，强制打破浏览器和 CDN 的 HTTP 缓存
+            // 加时间戳破除 CDN 缓存
             const url = `${this.apiBase}/admin/announcements?t=${Date.now()}`;
             const response = await Utils.safeFetch(url, { timeout: 5000 });
             const data = await response.json();
@@ -137,24 +134,26 @@ class AnnouncementModule {
 
         if (titleText) titleText.textContent = this.currentData.title || '系统公告';
 
+        // 安全渲染：过滤重要提示
         if (focusSection && focusContent) {
             if (this.currentData.important && this.currentData.important.trim()) {
                 focusSection.style.display = 'block';
-                focusContent.innerHTML = this.currentData.important;
+                const safeImportant = window.DOMPurify ? window.DOMPurify.sanitize(this.currentData.important) : this.currentData.important;
+                focusContent.innerHTML = safeImportant;
             } else {
                 focusSection.style.display = 'none';
             }
         }
 
+        // 安全渲染：过滤更新内容
         if (updatesContent) {
             let contentHtml = this.currentData.content || '';
             
-            // 修复：彻底检测并解码被转义的 HTML 实体，防止显示源码
+            // 解码被转义的 HTML 实体
             if (contentHtml.includes('&lt;') || contentHtml.includes('&gt;')) {
                 const txt = document.createElement('textarea');
                 txt.innerHTML = contentHtml;
                 contentHtml = txt.value;
-                // 处理可能的二次转义
                 if (contentHtml.includes('&lt;') || contentHtml.includes('&gt;')) {
                     txt.innerHTML = contentHtml;
                     contentHtml = txt.value;
@@ -170,7 +169,10 @@ class AnnouncementModule {
                         `</ul>`;
                 }
             }
-            updatesContent.innerHTML = contentHtml;
+            
+            // 核心修复：使用 DOMPurify 进行 XSS 清洗
+            const safeContent = window.DOMPurify ? window.DOMPurify.sanitize(contentHtml) : contentHtml;
+            updatesContent.innerHTML = safeContent;
         }
 
         if (dateText) {
