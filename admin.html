@@ -69,7 +69,6 @@
 
         .container { flex: 1; display: flex; flex-direction: column; max-width: 1200px; margin: 0 auto; width: 100%; overflow: hidden; }
         
-        /* 修改：缩小卡片高度 */
         .stats-cards { display: flex; flex-direction: row; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
         .stat-card-mini { flex: 1; background: var(--bg-card); border-radius: var(--radius); padding: 6px 4px; border: 1px solid var(--border-color); display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; text-align: center; }
         .stat-card-mini .stat-number { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 1px; }
@@ -239,7 +238,6 @@
         
         .site-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-items: stretch; }
         
-        /* 修改：复选框和标题同行显示 */
         .site-card-admin { 
             background: var(--bg-card); 
             border-radius: var(--radius); 
@@ -277,7 +275,6 @@
             flex: 1; 
         }
 
-        /* 多端适配 */
         @media (max-width: 992px) {
             .site-list-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
             .sidebar { flex: 0 0 200px; }
@@ -378,7 +375,6 @@
                 <div class="submissions-list" id="submissionsList"></div>
             </div>
 
-            <!-- 修改：公告编辑固定底部，仅上方输入区滚动 -->
             <div id="announcementTab" class="tab-panel hidden" style="display:flex; flex-direction:column; height:100%;">
                 <div class="announcement-form-container" style="flex:1; overflow-y:auto; padding-right:4px; padding-bottom:10px;">
                     <div class="form-row"><label>公告标题</label><input type="text" id="annTitle" placeholder="请输入公告标题" maxlength="200"></div>
@@ -404,7 +400,6 @@
                     <div class="form-row"><label>公告日期</label><input type="date" id="annDate" class="date-input"></div>
                 </div>
                 
-                <!-- 固定的底部操作栏（已移除取消按钮） -->
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-color); flex-shrink:0; background:var(--bg-card);">
                     <div style="display:flex; align-items:center; gap:8px; white-space:nowrap;"><input type="checkbox" id="annActive" style="width:16px; height:16px; accent-color:var(--primary-color);"><label for="annActive" style="font-size:13px; font-weight:500; cursor:pointer;">启用公告</label></div>
                     <div style="display:flex; gap:10px;"><button class="secondary" id="annClearBtn">清除</button><button class="primary" id="annPublishBtn">发布</button></div>
@@ -453,7 +448,6 @@
         </div>
     </div>
 
-    <!-- 投稿详情弹窗：底部按钮固定在 modal-footer，不随内容滚动 -->
     <div class="modal" id="submissionDetailModal">
         <div class="modal-body" style="max-width: 500px;">
             <div class="modal-header">
@@ -879,12 +873,10 @@
                         
                         let content = currentAnnouncement.content || '';
                         
-                        // 核心修复：如果返回的内容是转义的 HTML 实体，先解码
                         if (content.includes('&lt;') || content.includes('&gt;')) {
                             const txt = document.createElement('textarea');
                             txt.innerHTML = content;
                             content = txt.value;
-                            // 防止二次转义
                             if (content.includes('&lt;') || content.includes('&gt;')) {
                                 txt.innerHTML = content;
                                 content = txt.value;
@@ -1038,7 +1030,6 @@
                 } catch { return 0; }
             }
 
-            // 修改：新增 showCancel 参数（第 8 位），默认 true
             function openModal(title, formHtml, submitCb, showDelete = false, deleteCb = null, onShow = null, onClose = null, showCancel = true) {
                 const modal = document.getElementById('modal');
                 document.querySelector('#modal .modal-title').textContent = title;
@@ -1164,20 +1155,17 @@
                 const btn = document.getElementById('fetchInfoBtn');
                 if (btn) { btn.disabled = true; btn.textContent = '获取中...'; }
                 try {
-                    const response = await fetch(`https://api.pearapi.ai/api/website/info/?url=${encodeURIComponent(rawUrl)}`);
-                    if (!response.ok) throw new Error('请求失败');
-                    const buffer = await response.arrayBuffer();
-                    let decoder = new TextDecoder('utf-8');
-                    let text = decoder.decode(buffer);
-                    if (text.includes('�')) { decoder = new TextDecoder('gbk'); text = decoder.decode(buffer); }
-                    const data = JSON.parse(text);
-                    if (data.code === 200 && data.data) {
-                        if (data.data.title) titleInput.value = data.data.title;
-                        if (data.data.icon) iconInput.value = data.data.icon;
-                        if (data.data.description) descInput.value = data.data.description;
+                    // ===== 修复：改为请求后端 API，复用后端的 SSRF 防御和降级容错 =====
+                    const res = await apiFetch(`/fetch-site-info?url=${encodeURIComponent(rawUrl)}`);
+                    if (res && (res.title || res.icon || res.description)) {
+                        if (res.title) titleInput.value = res.title;
+                        if (res.icon) iconInput.value = res.icon;
+                        if (res.description) descInput.value = res.description;
                         showToast('获取成功', 'success');
                     } else { showToast('未获取到信息，请手动填写', 'warn'); }
-                } catch (error) { showToast('获取失败，请手动填写', 'error'); }
+                } catch (error) { 
+                    showToast('获取失败，请手动填写', 'error'); 
+                }
                 finally { if (btn) { btn.disabled = false; btn.textContent = '获取信息'; } }
             }
 
@@ -1586,7 +1574,6 @@
                         return;
                     }
                     data.sort((a,b) => b.submit_time - a.submit_time);
-                    // 修改：只保留「编辑」按钮
                     list.innerHTML = data.map(item => `
                         <div class="link-item" style="display:flex; gap:8px; align-items:center;">
                             <div class="link-info" style="flex:1; min-width:0;">
@@ -1615,7 +1602,6 @@
                 const content = document.getElementById('submissionDetailContent');
                 const subOptions = subcategories.map(s => ({ value: s.id, label: s.name }));
 
-                // 修改：表单内不再包含底部按钮
                 content.innerHTML = `
                     <form id="submissionEditForm">
                         <div style="margin-bottom:10px;"><label style="font-weight:500;display:block;font-size:12px;">标题</label><input type="text" id="editTitle" value="${escapeHtml(item.title)}" class="form-input"></div>
@@ -1648,7 +1634,6 @@
                     if (e.target === modal) closeDetailModal();
                 };
 
-                // 修改：左下角新增「拒绝」按钮逻辑
                 const rejectBtn = document.getElementById('editRejectBtn');
                 if (rejectBtn) {
                     rejectBtn.onclick = async () => {
@@ -1697,7 +1682,6 @@
                     }
                 }, 50);
 
-                // 保存修改按钮（现在位于 modal-footer，通过 id 获取）
                 document.getElementById('editSaveBtn').onclick = async function() {
                     const title = document.getElementById('editTitle').value.trim();
                     const url = document.getElementById('editUrl').value.trim();
