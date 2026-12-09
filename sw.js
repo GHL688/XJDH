@@ -1,9 +1,8 @@
 /* sw.js - 工业级缓存与离线支持 */
-const CACHE_VERSION = 'v1.0.2'; // 版本号更新，强制覆盖旧缓存
+const CACHE_VERSION = 'v1.0.3'; // 版本号更新，强制覆盖旧缓存
 const STATIC_CACHE = `starlink-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `starlink-dynamic-${CACHE_VERSION}`;
 
-// 核心静态资源预缓存列表（已移除 cursor2.js）
 const ASSETS_TO_CACHE = [
     '/',
     '/index.html',
@@ -41,12 +40,19 @@ const ASSETS_TO_CACHE = [
     '/assets/logo.webp'
 ];
 
-// 安装事件：预缓存核心资源
+// 安装事件：预缓存核心资源（容错版）
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(STATIC_CACHE).then((cache) => {
             console.log('[SW] 正在预缓存核心资源...');
-            return cache.addAll(ASSETS_TO_CACHE);
+            // 使用 allSettled 防止单个文件 404 导致整个 SW 安装失败
+            return Promise.allSettled(
+                ASSETS_TO_CACHE.map(url => {
+                    return cache.add(url).catch(err => {
+                        console.warn('[SW] 预缓存失败:', url, err);
+                    });
+                })
+            );
         }).then(() => self.skipWaiting())
     );
 });
@@ -85,7 +91,8 @@ self.addEventListener('fetch', (event) => {
     }
 
     // 2. 针对 HTML 页面：网络优先（保证发版立刻生效），断网回退缓存
-    if (request.mode === 'navigate' || request.headers.get('accept').includes('text/html')) {
+    const acceptHeader = request.headers.get('accept');
+    if (request.mode === 'navigate' || (acceptHeader && acceptHeader.includes('text/html'))) {
         event.respondWith(
             fetch(request)
                 .then((networkResponse) => {
