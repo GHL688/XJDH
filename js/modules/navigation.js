@@ -35,6 +35,9 @@ class OptimizedNavigation {
         this.intersectionObserver = null;
         this.loadMoreTrigger = null;
         this._isDestroyed = false;
+        
+        // 懒加载观察器
+        this.imageObserver = null;
 
         if (window.Starlink) window.Starlink.navigation = this;
         window.optimizedNavigation = this;
@@ -86,31 +89,23 @@ class OptimizedNavigation {
         try { return new URL(url).hostname; } catch { return ''; }
     }
 
-    // ====== 新增：计算并更新底部弹性指示条 ======
     updateIndicator(navEl) {
         if (!navEl) return;
-        
-        // 查找或创建指示条 DOM
         let indicator = navEl.querySelector('.nav-indicator');
         if (!indicator) {
             indicator = document.createElement('div');
             indicator.className = 'nav-indicator';
             navEl.appendChild(indicator);
         }
-
         const activeBtn = navEl.querySelector('.active');
         if (activeBtn) {
-            // 计算当前激活按钮相对于容器的偏移和宽度
             const offsetLeft = activeBtn.offsetLeft;
             const width = activeBtn.offsetWidth;
-            
-            // 首帧无过渡效果，直接定位
             if (indicator.style.opacity === '0' || !indicator.style.opacity) {
                 indicator.style.transition = 'none';
                 indicator.style.transform = `translateX(${offsetLeft}px)`;
                 indicator.style.width = `${width}px`;
                 indicator.style.opacity = '1';
-                // 强制重绘后恢复过渡动画
                 indicator.offsetHeight; 
                 indicator.style.transition = '';
             } else {
@@ -121,7 +116,6 @@ class OptimizedNavigation {
             indicator.style.opacity = '0';
         }
     }
-    // ==========================================
 
     _renderSites(sites) {
         const container = this.level3Content;
@@ -136,7 +130,7 @@ class OptimizedNavigation {
         this.hasMoreData = sites.length >= this.pageSize;
 
         let html = '';
-        sites.forEach(site => {
+        sites.forEach((site, index) => {
             const views = site.views || 0;
             const formattedViews = this._formatViews(views);
             const desc = site.description || '暂无描述';
@@ -150,11 +144,19 @@ class OptimizedNavigation {
             const isHighViews = views >= 100;
             const viewsClass = isHighViews ? 'high-views' : '';
             const fallbackDisplay = imgSrc ? 'none' : 'flex';
+            
+            // 第一页的前 12 个直接加载，后面的延迟加载
+            const isEagerLoad = index < 12;
+            const imgTag = imgSrc 
+                ? (isEagerLoad 
+                    ? `<img src="${imgSrc}" class="site-logo" loading="eager">` 
+                    : `<img data-src="${imgSrc}" class="site-logo lazy-icon" loading="lazy">`)
+                : '';
 
             html += `
                 <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card" data-id="${site.id}" data-views="${views}">
                     <div class="site-logo-wrap">
-                        ${imgSrc ? `<img src="${imgSrc}" class="site-logo" loading="lazy">` : ''}
+                        ${imgTag}
                         <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
                     </div>
                     <div class="card-top-bar">
@@ -173,7 +175,115 @@ class OptimizedNavigation {
 
         container.innerHTML = html;
         this._bindCardEvents(container, sites);
+        this._initImageLazyLoad();
         this.updateLoadMoreTrigger();
+    }
+
+    _appendSites(sites) {
+        const container = this.level3Content;
+        if (!container) return;
+
+        const existingTrigger = container.querySelector('.load-more-trigger');
+        if (existingTrigger) existingTrigger.remove();
+        const emptyState = container.querySelector('.empty-state');
+        if (emptyState) emptyState.remove();
+
+        if (!sites || !sites.length) {
+            this.hasMoreData = false;
+            this.updateLoadMoreTrigger();
+            return;
+        }
+
+        let html = '';
+        sites.forEach(site => {
+            const views = site.views || 0;
+            const formattedViews = this._formatViews(views);
+            const desc = site.description || '暂无描述';
+            const domain = this._getDomain(site.url);
+            
+            let imgSrc = site.icon && (site.icon.startsWith('http')) ? site.icon : '';
+            if (!imgSrc && domain) {
+                const cachedIcon = this._getCachedIcon(domain);
+                imgSrc = cachedIcon || `https://icon.horse/icon/${domain}?size=128`;
+            }
+            const isHighViews = views >= 100;
+            const viewsClass = isHighViews ? 'high-views' : '';
+            const fallbackDisplay = imgSrc ? 'none' : 'flex';
+
+            // 追加的站点全部懒加载
+            const imgTag = imgSrc ? `<img data-src="${imgSrc}" class="site-logo lazy-icon" loading="lazy">` : '';
+
+            html += `
+                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card" data-id="${site.id}" data-views="${views}">
+                    <div class="site-logo-wrap">
+                        ${imgTag}
+                        <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
+                    </div>
+                    <div class="card-top-bar">
+                        <span class="view-count ${viewsClass}">${formattedViews}</span>
+                        <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
+                    </div>
+                    <div class="card-info">
+                        <span class="site-title">${this._escapeHtml(site.title)}</span>
+                    </div>
+                    <div class="card-desc">
+                        <div class="card-desc-inner">${this._escapeHtml(desc)}</div>
+                    </div>
+                </a>
+            `;
+        });
+
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = html;
+        const newNodes = Array.from(tempDiv.children);
+        const newSitesData = [];
+        
+        newNodes.forEach(node => {
+            container.appendChild(node);
+            const id = parseInt(node.dataset.id);
+            const site = sites.find(s => s.id === id);
+            if (site) newSitesData.push(site);
+        });
+
+        this._bindCardEvents(container, newSitesData);
+        this._initImageLazyLoad(); // 为新增的节点绑定懒加载
+        this.hasMoreData = sites.length >= this.pageSize;
+        this.updateLoadMoreTrigger();
+    }
+
+    // 初始化图片懒加载观察器
+    _initImageLazyLoad() {
+        if (!('IntersectionObserver' in window)) {
+            // 不支持 IntersectionObserver 的旧浏览器直接加载
+            document.querySelectorAll('.lazy-icon').forEach(img => {
+                if (img.dataset.src) {
+                    img.src = img.dataset.src;
+                    img.removeAttribute('data-src');
+                }
+            });
+            return;
+        }
+
+        if (!this.imageObserver) {
+            this.imageObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        if (img.dataset.src) {
+                            img.src = img.dataset.src;
+                            img.removeAttribute('data-src');
+                        }
+                        observer.unobserve(img); // 加载后取消监听
+                    }
+                });
+            }, { rootMargin: '100px 0px' }); // 提前 100px 加载
+        }
+
+        document.querySelectorAll('.lazy-icon').forEach(img => {
+            if (img.dataset.src && !img.src) {
+                this.imageObserver.observe(img);
+            }
+        });
     }
 
     _bindCardEvents(container, sites) {
@@ -184,6 +294,7 @@ class OptimizedNavigation {
 
             const imgEl = card.querySelector('.site-logo');
             const fallbackEl = card.querySelector('.site-logo-fallback');
+            
             if (imgEl) {
                 imgEl.onload = () => {
                     const domain = this._getDomain(site.url);
@@ -257,6 +368,7 @@ class OptimizedNavigation {
     }
 
     _showReportConfirm(site, card) {
+        // 样式已在 navigation.css 中全局定义
         const existing = document.getElementById('reportConfirmModal');
         if (existing) existing.remove();
 
@@ -310,74 +422,6 @@ class OptimizedNavigation {
                 btn.textContent = '确认反馈';
             }
         });
-    }
-
-    _appendSites(sites) {
-        const container = this.level3Content;
-        if (!container) return;
-
-        const existingTrigger = container.querySelector('.load-more-trigger');
-        if (existingTrigger) existingTrigger.remove();
-        const emptyState = container.querySelector('.empty-state');
-        if (emptyState) emptyState.remove();
-
-        if (!sites || !sites.length) {
-            this.hasMoreData = false;
-            this.updateLoadMoreTrigger();
-            return;
-        }
-
-        let html = '';
-        sites.forEach(site => {
-            const views = site.views || 0;
-            const formattedViews = this._formatViews(views);
-            const desc = site.description || '暂无描述';
-            const domain = this._getDomain(site.url);
-            
-            let imgSrc = site.icon && (site.icon.startsWith('http')) ? site.icon : '';
-            if (!imgSrc && domain) {
-                const cachedIcon = this._getCachedIcon(domain);
-                imgSrc = cachedIcon || `https://icon.horse/icon/${domain}?size=128`;
-            }
-            const isHighViews = views >= 100;
-            const viewsClass = isHighViews ? 'high-views' : '';
-            const fallbackDisplay = imgSrc ? 'none' : 'flex';
-
-            html += `
-                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card" data-id="${site.id}" data-views="${views}">
-                    <div class="site-logo-wrap">
-                        ${imgSrc ? `<img src="${imgSrc}" class="site-logo" loading="lazy">` : ''}
-                        <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
-                    </div>
-                    <div class="card-top-bar">
-                        <span class="view-count ${viewsClass}">${formattedViews}</span>
-                        <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
-                    </div>
-                    <div class="card-info">
-                        <span class="site-title">${this._escapeHtml(site.title)}</span>
-                    </div>
-                    <div class="card-desc">
-                        <div class="card-desc-inner">${this._escapeHtml(desc)}</div>
-                    </div>
-                </a>
-            `;
-        });
-
-        const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = html;
-        const newNodes = Array.from(tempDiv.children);
-        const newSitesData = [];
-        
-        newNodes.forEach(node => {
-            container.appendChild(node);
-            const id = parseInt(node.dataset.id);
-            const site = sites.find(s => s.id === id);
-            if (site) newSitesData.push(site);
-        });
-
-        this._bindCardEvents(container, newSitesData);
-        this.hasMoreData = sites.length >= this.pageSize;
-        this.updateLoadMoreTrigger();
     }
 
     _showSkeleton() {
@@ -517,7 +561,7 @@ class OptimizedNavigation {
         document.querySelectorAll('.level1-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.level1 === categoryName);
         });
-        this.updateIndicator(this.level1Nav); // 更新一级指示条
+        this.updateIndicator(this.level1Nav);
 
         const data = await this.loadCategoryData(categoryName);
         this.categoryCache[categoryName] = data.subcategories || [];
@@ -591,7 +635,7 @@ class OptimizedNavigation {
             this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
                 btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
             });
-            this.updateIndicator(this.level2Nav); // 更新二级指示条
+            this.updateIndicator(this.level2Nav);
         }).catch(() => {
             this.level2Nav.innerHTML = subs.map((sub) => {
                 const isActive = (this.currentLevel2 === sub.id);
@@ -600,7 +644,7 @@ class OptimizedNavigation {
             this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
                 btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
             });
-            this.updateIndicator(this.level2Nav); // 更新二级指示条
+            this.updateIndicator(this.level2Nav);
         });
     }
 
@@ -622,7 +666,7 @@ class OptimizedNavigation {
         document.querySelectorAll('.level2-btn').forEach(b => {
             b.classList.toggle('active', parseInt(b.dataset.level2) === subId);
         });
-        this.updateIndicator(this.level2Nav); // 更新二级指示条
+        this.updateIndicator(this.level2Nav);
 
         if (forceRefresh) {
             const keysToDelete = [];
@@ -850,7 +894,6 @@ class OptimizedNavigation {
 
                 this.initSwipeGesture();
 
-                // 窗口大小变化时重新计算指示条位置
                 window.addEventListener('resize', () => {
                     this.updateIndicator(this.level1Nav);
                     this.updateIndicator(this.level2Nav);
@@ -924,6 +967,10 @@ class OptimizedNavigation {
         if (this.intersectionObserver) {
             this.intersectionObserver.disconnect();
             this.intersectionObserver = null;
+        }
+        if (this.imageObserver) {
+            this.imageObserver.disconnect();
+            this.imageObserver = null;
         }
         if (this.loadMoreTrigger) this.loadMoreTrigger = null;
         if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
