@@ -38,6 +38,9 @@ class OptimizedNavigation {
         
         // 懒加载观察器
         this.imageObserver = null;
+        
+        // 新增：点击上报节流 Map
+        this.clickThrottleMap = new Map();
 
         if (window.Starlink) window.Starlink.navigation = this;
         window.optimizedNavigation = this;
@@ -145,7 +148,6 @@ class OptimizedNavigation {
             const viewsClass = isHighViews ? 'high-views' : '';
             const fallbackDisplay = imgSrc ? 'none' : 'flex';
             
-            // 第一页的前 12 个直接加载，后面的延迟加载
             const isEagerLoad = index < 12;
             const imgTag = imgSrc 
                 ? (isEagerLoad 
@@ -210,7 +212,6 @@ class OptimizedNavigation {
             const viewsClass = isHighViews ? 'high-views' : '';
             const fallbackDisplay = imgSrc ? 'none' : 'flex';
 
-            // 追加的站点全部懒加载
             const imgTag = imgSrc ? `<img data-src="${imgSrc}" class="site-logo lazy-icon" loading="lazy">` : '';
 
             html += `
@@ -246,15 +247,13 @@ class OptimizedNavigation {
         });
 
         this._bindCardEvents(container, newSitesData);
-        this._initImageLazyLoad(); // 为新增的节点绑定懒加载
+        this._initImageLazyLoad();
         this.hasMoreData = sites.length >= this.pageSize;
         this.updateLoadMoreTrigger();
     }
 
-    // 初始化图片懒加载观察器
     _initImageLazyLoad() {
         if (!('IntersectionObserver' in window)) {
-            // 不支持 IntersectionObserver 的旧浏览器直接加载
             document.querySelectorAll('.lazy-icon').forEach(img => {
                 if (img.dataset.src) {
                     img.src = img.dataset.src;
@@ -273,10 +272,10 @@ class OptimizedNavigation {
                             img.src = img.dataset.src;
                             img.removeAttribute('data-src');
                         }
-                        observer.unobserve(img); // 加载后取消监听
+                        observer.unobserve(img);
                     }
                 });
-            }, { rootMargin: '100px 0px' }); // 提前 100px 加载
+            }, { rootMargin: '100px 0px' });
         }
 
         document.querySelectorAll('.lazy-icon').forEach(img => {
@@ -329,6 +328,15 @@ class OptimizedNavigation {
                 viewEl.textContent = this._formatViews(optimisticViews);
                 if (optimisticViews >= 100) viewEl.classList.add('high-views');
                 
+                // ===== 核心修复：3秒内对同一站点重复点击只上报一次 =====
+                const now = Date.now();
+                const lastClick = this.clickThrottleMap.get(site.id) || 0;
+                if (now - lastClick < 3000) {
+                    return; // 拦截请求，仅前端自增显示
+                }
+                this.clickThrottleMap.set(site.id, now);
+                // ========================================================
+
                 let updateSuccess = false;
                 try {
                     const response = await Utils.safeFetch(`${this.apiBase}/click`, {
@@ -368,7 +376,6 @@ class OptimizedNavigation {
     }
 
     _showReportConfirm(site, card) {
-        // 样式已在 navigation.css 中全局定义
         const existing = document.getElementById('reportConfirmModal');
         if (existing) existing.remove();
 
@@ -980,6 +987,7 @@ class OptimizedNavigation {
         }
         this.siteCache.clear();
         this.iconCache = {};
+        this.clickThrottleMap.clear();
     }
 }
 
