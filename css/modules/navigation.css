@@ -336,3 +336,98 @@
     height: 1px;
     background: var(--border-color);
 }
+
+/* ===== 死链反馈确认弹窗 ===== */
+.report-confirm-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.report-confirm-modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.report-confirm-content {
+    background: var(--bg-card, #ffffff);
+    border: 1px solid var(--border-color, #e9ecef);
+    border-radius: 8px;
+    padding: 20px;
+    width: 90%;
+    max-width: 320px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    transform: scale(0.95);
+    transition: transform 0.2s ease;
+    text-align: center;
+}
+
+.report-confirm-modal.active .report-confirm-content {
+    transform: scale(1);
+}
+
+.report-confirm-content h3 {
+    margin: 0 0 12px 0;
+    font-size: 16px;
+    color: var(--text-primary, #2b2d42);
+}
+
+.report-confirm-content p {
+    margin: 0 0 20px 0;
+    font-size: 14px;
+    color: var(--text-secondary, #6c757d);
+    line-height: 1.5;
+}
+
+.report-confirm-content p strong {
+    color: var(--primary-color, #4361ee);
+}
+
+.report-confirm-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.report-confirm-actions button {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.report-confirm-actions .btn-cancel {
+    background: var(--bg-secondary, #f8f9fa);
+    color: var(--text-secondary, #6c757d);
+    border: 1px solid var(--border-color, #e9ecef);
+}
+
+.report-confirm-actions .btn-cancel:hover {
+    background: var(--border-color, #e9ecef);
+}
+
+.report-confirm-actions .btn-confirm {
+    background: var(--primary-color, #4361ee);
+    color: #fff;
+}
+
+.report-confirm-actions .btn-confirm:hover {
+    background: var(--secondary-color, #3a0ca3);
+}
+
+.dark-mode .report-confirm-content {
+    background: var(--bg-card, #2d2d2d);
+    border-color: var(--border-color, #404040);
+}
