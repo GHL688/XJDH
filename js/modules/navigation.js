@@ -36,10 +36,7 @@ class OptimizedNavigation {
         this.loadMoreTrigger = null;
         this._isDestroyed = false;
         
-        // 懒加载观察器
         this.imageObserver = null;
-        
-        // 新增：点击上报节流 Map
         this.clickThrottleMap = new Map();
 
         if (window.Starlink) window.Starlink.navigation = this;
@@ -92,6 +89,7 @@ class OptimizedNavigation {
         try { return new URL(url).hostname; } catch { return ''; }
     }
 
+    // 核心修复：使用 getBoundingClientRect 准确计算指示条位置
     updateIndicator(navEl) {
         if (!navEl) return;
         let indicator = navEl.querySelector('.nav-indicator');
@@ -100,10 +98,14 @@ class OptimizedNavigation {
             indicator.className = 'nav-indicator';
             navEl.appendChild(indicator);
         }
+
         const activeBtn = navEl.querySelector('.active');
         if (activeBtn) {
-            const offsetLeft = activeBtn.offsetLeft;
-            const width = activeBtn.offsetWidth;
+            const navRect = navEl.getBoundingClientRect();
+            const btnRect = activeBtn.getBoundingClientRect();
+            const offsetLeft = btnRect.left - navRect.left - navEl.clientLeft;
+            const width = btnRect.width;
+            
             if (indicator.style.opacity === '0' || !indicator.style.opacity) {
                 indicator.style.transition = 'none';
                 indicator.style.transform = `translateX(${offsetLeft}px)`;
@@ -328,14 +330,12 @@ class OptimizedNavigation {
                 viewEl.textContent = this._formatViews(optimisticViews);
                 if (optimisticViews >= 100) viewEl.classList.add('high-views');
                 
-                // ===== 核心修复：3秒内对同一站点重复点击只上报一次 =====
                 const now = Date.now();
                 const lastClick = this.clickThrottleMap.get(site.id) || 0;
                 if (now - lastClick < 3000) {
-                    return; // 拦截请求，仅前端自增显示
+                    return; 
                 }
                 this.clickThrottleMap.set(site.id, now);
-                // ========================================================
 
                 let updateSuccess = false;
                 try {
