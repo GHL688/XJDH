@@ -204,7 +204,6 @@
             }
         }
         
-        // 核心修改：如果是未知的、网络类的错误，不要弹窗打扰用户
         const isNetworkOrUnknown = message.includes('网络连接异常') || message.includes('未知错误') || message.includes('请求超时');
         
         if (showToast && !isNetworkOrUnknown && window.toast && typeof window.toast.show === 'function') {
@@ -272,56 +271,8 @@
     };
 
     Utils.setupGlobalErrorHandler = function() {
-        if (window._errorHandlerSetup) return;
-        window._errorHandlerSetup = true;
-
-        const shouldIgnore = (message) => {
-            const m = String(message || '');
-            return m === 'Script error.' || m === 'null' || m === 'undefined' || m.trim() === '';
-        };
-
-        const handleError = (event) => {
-            const msg = event.message || (event.error && event.error.message) || '';
-            if (shouldIgnore(msg)) return;
-            const error = event.error || event.reason;
-            const errorMessage = error?.message || msg || '未知错误';
-            if (shouldIgnore(errorMessage)) return;
-            console.error('[Global Error]', errorMessage);
-
-            if (window.errorHandler && typeof window.errorHandler.reportError === 'function') {
-                window.errorHandler.reportError(error || new Error(errorMessage), 'global');
-            } else if (!window._lastErrorTime || Date.now() - window._lastErrorTime > 5000) {
-                window._lastErrorTime = Date.now();
-                if (window.toast && typeof window.toast.show === 'function') {
-                    window.toast.show('页面遇到问题，建议刷新页面', 'error');
-                }
-            }
-
-            const apiBase = Utils.getApiBase();
-            if (apiBase) {
-                try {
-                    fetch(`${apiBase}/log`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            type: 'global_error',
-                            message: errorMessage,
-                            stack: error?.stack,
-                            url: window.location.href,
-                            timestamp: Date.now()
-                        }),
-                        keepalive: true
-                    }).catch(() => {});
-                } catch (_) {}
-            }
-        };
-
-        window.addEventListener('error', handleError);
-        window.addEventListener('unhandledrejection', handleError);
-        return () => {
-            window.removeEventListener('error', handleError);
-            window.removeEventListener('unhandledrejection', handleError);
-        };
+        // 已废弃：全局错误统一由 error-handler.js 接管处理
+        return () => {};
     };
 
     Utils.getApiBase = function() {
