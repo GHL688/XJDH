@@ -316,6 +316,27 @@ class SubmitModule {
             this.updateSubmitButton();
             this.saveDraft();
         } catch (error) {
+            const errStr = error.message || '';
+            if (errStr.includes('409') || errStr.includes('已收录') || errStr.includes('已在审核中')) {
+                let friendlyMsg = '该网站已收录或已在审核中';
+                const jsonStart = errStr.indexOf('{');
+                if (jsonStart !== -1) {
+                    try {
+                        const parsed = JSON.parse(errStr.substring(jsonStart));
+                        if (parsed.error) friendlyMsg = parsed.error;
+                    } catch (e) {}
+                }
+                window.toast.show(friendlyMsg, 'warning');
+                if (this.urlCheckResult) {
+                    this.urlCheckResult.className = 'url-check-result unsafe';
+                    this.urlCheckResult.innerHTML = '⚠️ ' + this.escapeHtml(friendlyMsg);
+                    this.urlCheckResult.style.display = 'block';
+                }
+                this.hasFetchedInfo = false;
+                this.updateSubmitButton();
+                return;
+            }
+
             if (window.errorHandler) {
                 window.errorHandler.report(error, 'submit.fetchSiteInfo');
             }
@@ -389,7 +410,7 @@ class SubmitModule {
             if (response.ok) {
                 window.toast.show('投稿成功！等待管理员审核', 'success');
                 this.updateGlobalTotalCountIncrement();
-                this.clearDraft(); // 核心：提交成功，彻底清除本地草稿
+                this.clearDraft();
                 this.hide();
                 this.resetForm();
             } else {
@@ -397,14 +418,33 @@ class SubmitModule {
                 window.toast.show(errorMsg, 'error');
             }
         } catch (error) {
+            const errStr = error.message || '';
+            // 优化：拦截 409 已收录错误并友好显示，同时清空表单方便添加下一个
+            if (errStr.includes('409') || errStr.includes('已收录') || errStr.includes('已在审核中')) {
+                let friendlyMsg = '该网站已收录或已在审核中';
+                const jsonStart = errStr.indexOf('{');
+                if (jsonStart !== -1) {
+                    try {
+                        const parsed = JSON.parse(errStr.substring(jsonStart));
+                        if (parsed.error) friendlyMsg = parsed.error;
+                    } catch (e) {}
+                }
+                window.toast.show(friendlyMsg, 'warning');
+                this.clearDraft();
+                this.resetForm();
+                return;
+            }
+            
             if (window.errorHandler) {
                 window.errorHandler.report(error, 'submit.handleSubmit');
             }
             Utils.handleApiError(error, '提交失败，请重试', true);
         } finally {
             this.submitting = false;
-            this.submitSaveBtn.disabled = false;
-            this.submitSaveBtn.textContent = '提交投稿';
+            if (this.submitSaveBtn) {
+                this.submitSaveBtn.textContent = '提交投稿';
+                this.updateSubmitButton();
+            }
         }
     }
 
@@ -420,14 +460,16 @@ class SubmitModule {
 
     resetForm() {
         // 清空四个网站信息字段
-        this.urlInput.value = '';
-        this.titleInput.value = '';
-        this.iconInput.value = '';
-        this.descInput.value = '';
+        if (this.urlInput) this.urlInput.value = '';
+        if (this.titleInput) this.titleInput.value = '';
+        if (this.iconInput) this.iconInput.value = '';
+        if (this.descInput) {
+            this.descInput.value = '';
+            this.descInput.style.height = 'auto';
+        }
         
-        this.iconPreview.style.display = 'none';
-        this.submitSaveBtn.disabled = true;
-        if (this.descInput) this.descInput.style.height = 'auto';
+        if (this.iconPreview) this.iconPreview.style.display = 'none';
+        if (this.submitSaveBtn) this.submitSaveBtn.disabled = true;
         this.submitting = false;
         this.hasFetchedInfo = false;
         
@@ -437,7 +479,8 @@ class SubmitModule {
             this.urlCheckResult.textContent = '';
         }
         
-        // 联系方式保留，不重置，不清理
+        // 联系方式保留，不重置，不清理，方便用户下次继续使用
+        // 只有用户自己手动在输入框按退格键清空，才会真正清空
     }
 
     show() {
