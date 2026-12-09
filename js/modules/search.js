@@ -1,4 +1,4 @@
-/* search.js - 引擎下拉定位改为动态计算（跟随触发按钮下方） */
+/* search.js - 修复搜索联想词竞态条件 */
 class NewSearchModule {
     constructor() {
         if (window.Starlink && window.Starlink.search) return window.Starlink.search;
@@ -24,6 +24,8 @@ class NewSearchModule {
 
         this.isOpen = false;
         this.suggestTimer = null;
+        // 新增：用来取消上一次未完成的联想请求
+        this.suggestAbortController = null;
 
         this.updateModalPosition = this.updateModalPosition.bind(this);
         this.handleResize = this.handleResize.bind(this);
@@ -145,12 +147,6 @@ class NewSearchModule {
         }
     }
 
-    /**
-     * 让引擎下拉固定在「搜索引擎触发按钮」的正下方。
-     * 以 .modal-content 的 padding box 为参考系，实时计算 top/left。
-     * 说明：由于 .modal-content 带有 transform，其会成为绝对定位后代的包含块，
-     *       因此这里以它的 border-box 左上角作为坐标原点进行换算。
-     */
     positionDropdown() {
         if (!this.triggerBtn || !this.dropdown || !this.modal) return;
         const contentEl = this.modal.querySelector('.modal-content');
@@ -162,7 +158,6 @@ class NewSearchModule {
         const borderLeft = parseFloat(cs.borderLeftWidth) || 0;
         const borderTop  = parseFloat(cs.borderTopWidth)  || 0;
 
-        // 左对齐按钮左侧；顶部对齐按钮底部 + 6px 间隙
         this.dropdown.style.top  = `${triggerRect.bottom - contentRect.top  - borderTop  + 6}px`;
         this.dropdown.style.left = `${triggerRect.left   - contentRect.left - borderLeft}px`;
     }
@@ -170,7 +165,6 @@ class NewSearchModule {
     handleResize() {
         if (this.isOpen) {
             this.updateModalPosition();
-            // 下拉处于打开状态时，窗口变化后同步重算
             if (this.dropdown && this.dropdown.classList.contains('active')) {
                 this.positionDropdown();
             }
@@ -227,7 +221,7 @@ class NewSearchModule {
 
     openDropdown() {
         if (!this.dropdown) return;
-        this.positionDropdown();       // 先计算位置，再显示，避免出现位置闪烁
+        this.positionDropdown();
         this.dropdown.classList.add('active');
     }
 
@@ -243,17 +237,16 @@ class NewSearchModule {
         this.hide();
     }
 
-    async fetchSuggestions(type, query) {
+    async fetchSuggestions(type, query, signal) {
         const apiBase = window.APP_CONFIG?.API_BASE || 'https://api.xjdh688.ccwu.cc';
         try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 5000);
-            const resp = await fetch(`${apiBase}/search/${type}?q=${encodeURIComponent(query)}`, { signal: controller.signal });
-            clearTimeout(timeoutId);
+            const resp = await fetch(`${apiBase}/search/${type}?q=${encodeURIComponent(query)}`, { signal });
             if (!resp.ok) return [];
             const data = await resp.json();
             return data.code === 200 && Array.isArray(data.data) ? data.data : [];
-        } catch { return []; }
+        } catch (e) { 
+            return []; 
+        }
     }
 
     showSuggestions() {
@@ -261,11 +254,23 @@ class NewSearchModule {
         if (!q) { this.clearSuggestions(); return; }
         clearTimeout(this.suggestTimer);
         this.suggestTimer = setTimeout(async () => {
+            // 核心修复：在发起新请求前，取消上一次未完成的联想词请求
+            if (this.suggestAbortController) {
+                this.suggestAbortController.abort();
+            }
+            this.suggestAbortController = new AbortController();
+            const signal = this.suggestAbortController.signal;
+
             const [words, related] = await Promise.all([
-                this.fetchSuggestions('suggest', q),
-                this.fetchSuggestions('related', q)
+                this.fetchSuggestions('suggest', q, signal),
+                this.fetchSuggestions('related', q, signal)
             ]);
+            
+            // 如果信号被取消了，直接丢弃结果
+            if (signal.aborted) return;
+            
             this.renderAllSuggestions(words, related);
+            this.suggestAbortController = null;
         }, 300);
     }
 
