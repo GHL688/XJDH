@@ -1,4 +1,4 @@
-/* partner.js - 合作伙伴模块（加入请求重试机制，解决 503 数据库初始化问题） */
+/* partner.js - 合作伙伴模块（防请求雪崩 + 容错加载） */
 (function() {
     'use strict';
 
@@ -27,47 +27,49 @@
                 return;
             }
             this.bindEvents();
-            // 首次加载数据，带重试（5 次，间隔 2 秒）
+            // 首次加载数据，带重试
             this.loadData(5, 2000);
         }
 
-        /**
-         * 加载合作伙伴数据（支持自动重试）
-         * @param {number} retries - 剩余重试次数
-         * @param {number} delay - 重试间隔（毫秒）
-         */
         async loadData(retries = 3, delay = 2000) {
             try {
-                const [partnersRes, settingsRes] = await Promise.all([
+                // 修复：改用 allSettled 防止其中一个接口失败导致整体崩溃
+                const [partnersResult, settingsResult] = await Promise.allSettled([
                     Utils.safeFetch(`${this.apiBase}/partners`, { timeout: 8000 }),
                     Utils.safeFetch(`${this.apiBase}/partner-settings`, { timeout: 8000 })
                 ]);
 
-                // 处理合作伙伴列表
-                if (partnersRes.ok) {
-                    this.partners = await partnersRes.json();
-                } else {
-                    // 如果是 503 或 5xx 错误，触发重试
-                    if (partnersRes.status >= 500 && retries > 0) {
-                        throw new Error(`HTTP ${partnersRes.status}: 服务暂时不可用`);
+                // 1. 处理合作伙伴列表
+                if (partnersResult.status === 'fulfilled') {
+                    if (partnersResult.value.ok) {
+                        this.partners = await partnersResult.value.json();
+                    } else {
+                        // 如果是 503 或 5xx 错误，为了重试，主动抛出异常（仅在列表请求失败时重试）
+                        if (partnersResult.value.status >= 500 && retries > 0) {
+                            throw new Error(`HTTP ${partnersResult.value.status}: 服务暂时不可用`);
+                        }
+                        this.partners = [];
                     }
+                } else {
+                    // 网络请求被 reject（比如超时）
+                    if (retries > 0) throw partnersResult.reason;
                     this.partners = [];
                 }
 
-                // 处理合作公告
-                if (settingsRes.ok) {
-                    const settings = await settingsRes.json();
+                // 2. 处理合作公告
+                if (settingsResult.status === 'fulfilled' && settingsResult.value.ok) {
+                    const settings = await settingsResult.value.json();
                     if (settings.intro && this.introContainer) {
                         this.introContainer.textContent = settings.intro;
                     }
+                } else {
+                    console.warn('公告设置加载失败，但不影响合作伙伴列表');
                 }
 
-                // 如果模态框已打开，刷新列表
                 if (this.isVisible) {
                     this.renderList();
                 }
             } catch (error) {
-                // ===== 重试逻辑：仅对 5xx 错误或网络错误重试 =====
                 const isRetryable = error.message && (
                     error.message.includes('503') ||
                     error.message.includes('500') ||
@@ -80,7 +82,6 @@
                 if (retries > 0 && isRetryable) {
                     console.warn(`合作伙伴数据加载失败（${error.message}），${retries} 次重试后重试，间隔 ${delay}ms...`);
                     await new Promise(r => setTimeout(r, delay));
-                    // 递归重试，指数退避（逐步增加间隔）
                     return this.loadData(retries - 1, Math.min(delay * 1.5, 5000));
                 } else {
                     console.error('加载合作伙伴数据失败:', error);
@@ -115,7 +116,6 @@
         open() {
             if (this.isVisible) return;
             this.closeOtherModals();
-            // 打开前重新加载数据（带重试）
             this.loadData(3, 1500).then(() => {
                 this.renderList();
             });
@@ -166,9 +166,6 @@
             });
         }
 
-        /**
-         * 手动刷新数据（外部调用）
-         */
         async refresh() {
             await this.loadData(3, 1500);
             if (this.isVisible) this.renderList();
@@ -183,7 +180,6 @@
         }
     }
 
-    // ===== 在 DOM 就绪后初始化 =====
     document.addEventListener('DOMContentLoaded', () => {
         if (!window.Starlink) window.Starlink = {};
         if (!window.Starlink.partner) {
