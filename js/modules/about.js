@@ -244,7 +244,7 @@ class AboutModule {
             z-index: 10002;
             opacity: 0;
             transition: opacity 0.3s ease;
-            padding: 12px; /* 修改点：与主页保持一致的 12px 边距 */
+            padding: 12px;
             box-sizing: border-box;
             pointer-events: auto;
         `;
@@ -277,9 +277,7 @@ class AboutModule {
 
         const style = document.createElement('style');
         style.textContent = `
-            .donate-modal-content {
-                font-size: 10px !important;
-            }
+            .donate-modal-content { font-size: 10px !important; }
             .donate-card-wrapper {
                 aspect-ratio: 1 / 1 !important;
                 display: flex;
@@ -317,132 +315,35 @@ class AboutModule {
                 box-sizing: border-box;
                 aspect-ratio: 1 / 1;
             }
-            .donate-method-btn-left i {
-                font-size: clamp(1.2rem, 5vw, 1.8rem);
-                transition: transform 0.2s;
-            }
+            .donate-method-btn-left i { font-size: clamp(1.2rem, 5vw, 1.8rem); transition: transform 0.2s; }
             .donate-method-btn-left.active {
                 background: rgba(0, 0, 0, 0.08) !important;
                 border-color: transparent !important;
                 box-shadow: 0 4px 12px rgba(0,0,0,0.1);
                 transform: scale(1.05);
             }
-            .donate-method-btn-left.active i {
-                transform: scale(1.1);
-            }
-            @media (prefers-color-scheme: dark) {
-                .donate-method-btn-left.active {
-                    background: rgba(255, 255, 255, 0.15) !important;
-                }
-            }
-            .dark-mode .donate-method-btn-left.active {
-                background: rgba(255, 255, 255, 0.15) !important;
-            }
-            .qrcode-content {
-                width: 100%;
-                height: 100%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-            .qrcode-content img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                display: block;
-            }
-            .help-content-container {
-                width: 100%;
-                height: 100%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                text-align: center;
-                padding: 12px;
-                box-sizing: border-box;
-            }
-            .help-inner {
-                width: 100%;
-            }
-            .help-inner .help-title {
-                font-size: 16px;
-                font-weight: 600;
-                margin-bottom: 12px;
-                color: ${colors.textPrimary};
-            }
-            .help-inner .help-steps {
-                font-size: 12px;
-                color: ${colors.textSecondary};
-                line-height: 1.6;
-            }
-            .help-inner .help-steps p {
-                margin: 0 0 8px 0;
-            }
-            .supporters-wrapper {
-                background: ${colors.bgCard};
-                border: 1px solid ${colors.borderColor};
-                border-radius: 8px;
-                padding: 12px;
-                margin-top: 12px;
-            }
-            .supporters-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: baseline;
-                flex-wrap: wrap;
-                margin-bottom: 12px;
-                gap: 8px;
-            }
-            .supporters-title {
-                font-size: 13px;
-                font-weight: 600;
-                color: ${colors.textPrimary};
-                margin: 0;
-            }
-            .supporters-thanks {
-                font-size: 11px;
-                color: ${colors.textSecondary};
-                font-style: italic;
-            }
-            .supporters-list-scroll {
-                max-height: 110px;
-                overflow-y: auto;
-                display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
-                gap: 6px;
-                padding-right: 4px;
-                scrollbar-width: thin;
-            }
-            .supporter-name {
-                background: ${colors.bgCard};
-                color: ${colors.textPrimary};
-                padding: 4px 8px;
-                border-radius: 6px;
-                font-size: 10px;
-                text-align: center;
-                white-space: nowrap;
-                border: 1px solid ${colors.borderColor};
-                box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-                transition: all 0.2s;
-            }
+            .donate-method-btn-left.active i { transform: scale(1.1); }
+            @media (prefers-color-scheme: dark) { .donate-method-btn-left.active { background: rgba(255, 255, 255, 0.15) !important; } }
+            .dark-mode .donate-method-btn-left.active { background: rgba(255, 255, 255, 0.15) !important; }
+            .qrcode-content { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+            .qrcode-content img { width: 100%; height: 100%; object-fit: cover; display: block; }
+            .help-content-container { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; box-sizing: border-box; }
+            .help-inner { width: 100%; }
+            .help-inner .help-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; color: ${colors.textPrimary}; }
+            .help-inner .help-steps { font-size: 12px; color: ${colors.textSecondary}; line-height: 1.6; }
+            .help-inner .help-steps p { margin: 0 0 8px 0; }
+            .supporters-wrapper { background: ${colors.bgCard}; border: 1px solid ${colors.borderColor}; border-radius: 8px; padding: 12px; margin-top: 12px; }
+            .supporters-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; margin-bottom: 12px; gap: 8px; }
+            .supporters-title { font-size: 13px; font-weight: 600; color: ${colors.textPrimary}; margin: 0; }
+            .supporters-thanks { font-size: 11px; color: ${colors.textSecondary}; font-style: italic; }
+            .supporters-list-scroll { max-height: 110px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)); gap: 6px; padding-right: 4px; scrollbar-width: thin; }
+            .supporter-name { background: ${colors.bgCard}; color: ${colors.textPrimary}; padding: 4px 8px; border-radius: 6px; font-size: 10px; text-align: center; white-space: nowrap; border: 1px solid ${colors.borderColor}; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: all 0.2s; }
             @media (max-width: 480px) {
-                .supporters-list-scroll {
-                    max-height: 90px;
-                    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
-                }
-                .left-buttons-grid {
-                    gap: 8px;
-                    padding: 8px;
-                }
-                .help-inner .help-title {
-                    font-size: 13px;
-                }
-                .help-inner .help-steps {
-                    font-size: 10px;
-                }
-                .help-inner .help-steps p {
-                    margin-bottom: 6px;
-                }
+                .supporters-list-scroll { max-height: 90px; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
+                .left-buttons-grid { gap: 8px; padding: 8px; }
+                .help-inner .help-title { font-size: 13px; }
+                .help-inner .help-steps { font-size: 10px; }
+                .help-inner .help-steps p { margin-bottom: 6px; }
             }
             @media (prefers-color-scheme: dark) {
                 .donate-card-wrapper { background: #2d2d2d; border-color: #404040; }
@@ -483,18 +384,10 @@ class AboutModule {
                 <div style="display: flex; gap: 16px; padding: 16px; min-width: 0;">
                     <div class="donate-card-wrapper" style="flex: 1;">
                         <div class="left-buttons-grid">
-                            <button class="donate-method-btn-left" data-type="qq" style="color: #6BC5FF; border-color: #6BC5FF;">
-                                <i class="fab fa-qq"></i>
-                            </button>
-                            <button class="donate-method-btn-left" data-type="wechat" style="color: #7ED321; border-color: #7ED321;">
-                                <i class="fab fa-weixin"></i>
-                            </button>
-                            <button class="donate-method-btn-left" data-type="alipay" style="color: #1677FF; border-color: #1677FF;">
-                                <i class="fab fa-alipay"></i>
-                            </button>
-                            <button class="donate-method-btn-left" data-type="help" style="color: #FFD166; border-color: #FFD166;">
-                                <i class="fas fa-question-circle"></i>
-                            </button>
+                            <button class="donate-method-btn-left" data-type="qq" style="color: #6BC5FF; border-color: #6BC5FF;"><i class="fab fa-qq"></i></button>
+                            <button class="donate-method-btn-left" data-type="wechat" style="color: #7ED321; border-color: #7ED321;"><i class="fab fa-weixin"></i></button>
+                            <button class="donate-method-btn-left" data-type="alipay" style="color: #1677FF; border-color: #1677FF;"><i class="fab fa-alipay"></i></button>
+                            <button class="donate-method-btn-left" data-type="help" style="color: #FFD166; border-color: #FFD166;"><i class="fas fa-question-circle"></i></button>
                         </div>
                     </div>
                     <div class="donate-card-wrapper" style="flex: 1; position: relative;">
@@ -562,6 +455,11 @@ class AboutModule {
 
     bindNewDonateEvents(donateModal) {
         const closeBtn = donateModal.querySelector('.donate-close-btn-bottom');
+        const handleKeydown = (e) => {
+            if (e.key === 'Escape') {
+                hideDonateModal();
+            }
+        };
         const hideDonateModal = () => {
             donateModal.style.opacity = '0';
             const content = donateModal.querySelector('.donate-modal-content');
@@ -569,16 +467,15 @@ class AboutModule {
             setTimeout(() => {
                 if (donateModal.parentNode) donateModal.parentNode.removeChild(donateModal);
             }, 300);
+            // 修复：不管用什么方式关闭，都移除 keydown 监听器，防止内存泄漏
+            document.removeEventListener('keydown', handleKeydown);
         };
+        
         closeBtn.addEventListener('click', hideDonateModal);
         donateModal.addEventListener('click', (e) => { if (e.target === donateModal) hideDonateModal(); });
-        const handleKeydown = (e) => {
-            if (e.key === 'Escape') {
-                hideDonateModal();
-                document.removeEventListener('keydown', handleKeydown);
-            }
-        };
+        
         document.addEventListener('keydown', handleKeydown);
+        
         const buttons = donateModal.querySelectorAll('.donate-method-btn-left');
         const contents = donateModal.querySelectorAll('.qrcode-content');
         const setActive = (activeBtn) => {
