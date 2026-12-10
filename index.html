@@ -230,7 +230,6 @@
     <script defer src="./js/xfyy/music-player.js"></script>
     <script defer src="./js/xfyy/music-main.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/twikoo@2.0.18/dist/twikoo.min.js"></script>
-    <!-- 新增 DOMPurify 用于 XSS 防护 -->
     <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
     <script defer src="./js/modules/comment.js"></script>
     <script defer src="./js/modules/submit.js"></script>
@@ -388,10 +387,11 @@
         <footer class="footer">
             <div class="container mobile-stats-wrapper">
                 <div class="footer-stats-cards">
-                    <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon running-icon"><i class="fas fa-heartbeat heartbeat-enhanced"></i></div><div class="stat-content"><div class="stat-name">运行时间</div><div class="stat-number" id="uptime">0天 0时 0分 0秒</div></div></div></div>
-                    <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon online-icon"><i class="fas fa-users"></i></div><div class="stat-content"><div class="stat-name">在线人数</div><div class="stat-number" id="onlineCount">0</div></div></div></div>
-                    <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon today-icon"><i class="fas fa-user-plus"></i></div><div class="stat-content"><div class="stat-name">今日访客 (UV)</div><div class="stat-number" id="todayCount">0</div></div></div></div>
-                    <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon total-icon"><i class="fas fa-chart-line"></i></div><div class="stat-content"><div class="stat-name">总浏览量 (PV)</div><div class="stat-number" id="totalCount">0</div></div></div></div>
+                    <!-- 修复：移动端 ID 加上 m- 前缀，防止与桌面端重复 -->
+                    <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon running-icon"><i class="fas fa-heartbeat heartbeat-enhanced"></i></div><div class="stat-content"><div class="stat-name">运行时间</div><div class="stat-number" id="m-uptime">0天 0时 0分 0秒</div></div></div></div>
+                    <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon online-icon"><i class="fas fa-users"></i></div><div class="stat-content"><div class="stat-name">在线人数</div><div class="stat-number" id="m-onlineCount">0</div></div></div></div>
+                    <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon today-icon"><i class="fas fa-user-plus"></i></div><div class="stat-content"><div class="stat-name">今日访客 (UV)</div><div class="stat-number" id="m-todayCount">0</div></div></div></div>
+                    <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon total-icon"><i class="fas fa-chart-line"></i></div><div class="stat-content"><div class="stat-name">总浏览量 (PV)</div><div class="stat-number" id="m-totalCount">0</div></div></div></div>
                 </div>
                 <div class="footer-disclaimer-card">
                     <div class="disclaimer-header"><span class="disclaimer-title">免责声明：</span><span class="disclaimer-version">v2.0.8</span></div>
@@ -526,8 +526,10 @@
         </div>
     </main>
 
-    <script src="https://unpkg.com/jquery@3.6.1/dist/jquery.min.js"></script>
-    <script type="text/javascript" id="myhk" src="https://myhkw.cn/api/player/178139989192" key="178139989192" m="1"></script>
+    <!-- 修复：加上 defer，防止 jQuery 阻塞页面渲染 -->
+    <script defer src="https://unpkg.com/jquery@3.6.1/dist/jquery.min.js"></script>
+    <!-- 修复：加上 defer，并将 myhk 脚本放在 jQuery 之后，确保依赖顺序 -->
+    <script defer type="text/javascript" id="myhk" src="https://myhkw.cn/api/player/178139989192" key="178139989192" m="1"></script>
 
     <script>
         (function() {
@@ -542,6 +544,33 @@
             window.addEventListener('scroll', updateScrollProgress);
             window.addEventListener('resize', updateScrollProgress);
             updateScrollProgress();
+        })();
+    </script>
+
+    <!-- 修复：加入数据同步脚本，将桌面端的统计数据实时同步给移动端，无需改动原 JS -->
+    <script>
+        (function() {
+            function initStatsSync() {
+                const keys = ['uptime', 'onlineCount', 'todayCount', 'totalCount'];
+                keys.forEach(key => {
+                    const desktopEl = document.getElementById(key);
+                    const mobileEl = document.getElementById('m-' + key);
+                    if (desktopEl && mobileEl) {
+                        // 初次同步
+                        mobileEl.textContent = desktopEl.textContent;
+                        // 监听桌面端数据变化并同步给移动端
+                        const observer = new MutationObserver(() => {
+                            mobileEl.textContent = desktopEl.textContent;
+                        });
+                        observer.observe(desktopEl, { childList: true, characterData: true, subtree: true });
+                    }
+                });
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initStatsSync);
+            } else {
+                initStatsSync();
+            }
         })();
     </script>
 
