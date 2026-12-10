@@ -6,6 +6,8 @@ class GreetingModule {
         this.eventBound = false;
         this.holidayRefreshTimer = null;
         this.holidayCheckTimer = null;
+        this.clockTimer = null;       // 新增：保存时钟定时器
+        this.holidayMinuteTimer = null; // 新增：保存检查分钟定时器
         this.currentHoliday = null;
         this.audioCtx = null;
         this.todayHolidays = [];
@@ -398,14 +400,18 @@ class GreetingModule {
     startTimers() {
         this.updateTime();
         this.updateGreeting();
-        setInterval(() => {
+        
+        // 修复：保存定时器 ID 以便销毁时清理
+        this.clockTimer = setInterval(() => {
             this.updateTime();
             this.updateGreeting();
         }, 1000);
-        setInterval(async () => {
+        
+        this.holidayCheckTimer = setInterval(async () => {
             await this.checkAndUpdateHoliday();
         }, 5 * 60 * 1000);
-        setInterval(async () => {
+        
+        this.holidayMinuteTimer = setInterval(async () => {
             const now = new Date();
             if (now.getMinutes() === 0) await this.checkAndUpdateHoliday();
         }, 60 * 1000);
@@ -480,8 +486,11 @@ class GreetingModule {
     }
 
     destroy() {
-        if (this.holidayRefreshTimer) clearTimeout(this.holidayRefreshTimer);
+        // 修复：清理所有定时器，防止内存泄漏
+        if (this.clockTimer) clearInterval(this.clockTimer);
         if (this.holidayCheckTimer) clearInterval(this.holidayCheckTimer);
+        if (this.holidayMinuteTimer) clearInterval(this.holidayMinuteTimer);
+        if (this.holidayRefreshTimer) clearTimeout(this.holidayRefreshTimer);
         if (this.audioCtx) { this.audioCtx.close().catch(() => {}); this.audioCtx = null; }
         this.initialized = false;
         this.eventBound = false;
