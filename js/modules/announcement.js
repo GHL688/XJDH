@@ -1,4 +1,4 @@
-/* announcement.js - 公告模块（支持 HTML 渲染 & XSS 安全过滤） */
+/* announcement.js - 公告模块（修复接口冲突，改用公开 API） */
 class AnnouncementModule {
     constructor() {
         if (window.Starlink && window.Starlink.announcement) return window.Starlink.announcement;
@@ -100,23 +100,23 @@ class AnnouncementModule {
 
     async loadAnnouncements() {
         try {
-            // 加时间戳破除 CDN 缓存
-            const url = `${this.apiBase}/admin/announcements?t=${Date.now()}`;
+            // 核心修复：普通用户没有 Cloudflare Access 权限访问 /admin/announcements
+            // 改用专门给前端提供的公开接口 /announcement/active
+            const url = `${this.apiBase}/announcement/active?t=${Date.now()}`;
             const response = await Utils.safeFetch(url, { timeout: 5000 });
             const data = await response.json();
             
-            if (data && data.length > 0) {
-                const activeAnn = data.find(a => a.is_active === 1) || data[0];
-                this.currentData = activeAnn;
-                
-                if (activeAnn && activeAnn.is_active === 1) {
-                    const annBtn = document.getElementById('announcementBtn');
-                    if (annBtn) {
-                        annBtn.classList.add('has-unread');
-                        const badge = annBtn.querySelector('.nav-badge');
-                        if (badge) badge.classList.add('show');
-                    }
+            // /announcement/active 返回的是单条对象 { id, title, content, ... } 或 { hasAnnouncement: false }
+            if (data && data.id) {
+                this.currentData = data;
+                const annBtn = document.getElementById('announcementBtn');
+                if (annBtn) {
+                    annBtn.classList.add('has-unread');
+                    const badge = annBtn.querySelector('.nav-badge');
+                    if (badge) badge.classList.add('show');
                 }
+            } else {
+                this.currentData = null;
             }
         } catch (error) {
             console.error('加载公告失败:', error);
@@ -149,7 +149,6 @@ class AnnouncementModule {
         if (updatesContent) {
             let contentHtml = this.currentData.content || '';
             
-            // 解码被转义的 HTML 实体
             if (contentHtml.includes('&lt;') || contentHtml.includes('&gt;')) {
                 const txt = document.createElement('textarea');
                 txt.innerHTML = contentHtml;
@@ -160,7 +159,6 @@ class AnnouncementModule {
                 }
             }
 
-            // 智能兼容纯文本
             if (!contentHtml.includes('<') && !contentHtml.includes('>')) {
                 const lines = contentHtml.split('\n').map(l => l.trim()).filter(l => l);
                 if (lines.length > 0) {
@@ -170,7 +168,6 @@ class AnnouncementModule {
                 }
             }
             
-            // 核心修复：使用 DOMPurify 进行 XSS 清洗
             const safeContent = window.DOMPurify ? window.DOMPurify.sanitize(contentHtml) : contentHtml;
             updatesContent.innerHTML = safeContent;
         }
@@ -189,7 +186,10 @@ class AnnouncementModule {
     }
 
     show() {
-        if (!this.currentData) return;
+        if (!this.currentData) {
+            window.toast && window.toast.show('暂无最新公告', 'info');
+            return;
+        }
         
         this.createModal();
         this.renderContent();
