@@ -6,10 +6,10 @@
     <title>星聚导航后台管理</title>
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'self';
-        script-src 'self' https://api.xjdh688.ccwu.cc https://api.pearapi.ai 'unsafe-inline' https://cdn.jsdelivr.net;
+        script-src 'self' https://xjdh688.ccwu.cc https://api.pearapi.ai 'unsafe-inline' https://cdn.jsdelivr.net;
         style-src 'self' 'unsafe-inline';
         img-src 'self' data: https:;
-        connect-src 'self' https://api.xjdh688.ccwu.cc https://api.pearapi.ai;
+        connect-src 'self' https://xjdh688.ccwu.cc https://api.pearapi.ai;
         font-src 'self' https://cdn.jsdelivr.net;
         frame-ancestors 'none';
         base-uri 'none';
@@ -24,12 +24,14 @@
         (function() {
             const apiBase = (window.APP_CONFIG && window.APP_CONFIG.API_BASE) || (() => {
                 const hostname = window.location.hostname;
+                const protocol = window.location.protocol;
                 if (hostname === 'localhost' || hostname === '127.0.0.1') return 'http://localhost:8787';
                 if (hostname.includes('.pages.dev')) {
                     const projectName = hostname.replace('.pages.dev', '');
                     return `https://api-${projectName}.pages.dev`;
                 }
-                return `https://api.${hostname}`;
+                // 核心修改：线上环境统一走同域的 /api 代理
+                return `${protocol}//${hostname}/api`;
             })();
             window.ADMIN_API_BASE = apiBase;
         })();
@@ -1155,7 +1157,6 @@
                 const btn = document.getElementById('fetchInfoBtn');
                 if (btn) { btn.disabled = true; btn.textContent = '获取中...'; }
                 try {
-                    // ===== 修复：改为请求后端 API，复用后端的 SSRF 防御和降级容错 =====
                     const res = await apiFetch(`/fetch-site-info?url=${encodeURIComponent(rawUrl)}`);
                     if (res && (res.title || res.icon || res.description)) {
                         if (res.title) titleInput.value = res.title;
