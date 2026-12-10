@@ -1,4 +1,4 @@
-/* theme.js - 适配多端设备，修复滚动后圆心错位问题 */
+/* theme.js - 适配多端设备，增加动画容错防止卡死 */
 class ThemeModule {
     constructor() {
         if (window.Starlink && window.Starlink.theme) return window.Starlink.theme;
@@ -87,13 +87,11 @@ class ThemeModule {
 
         localStorage.setItem(this.THEME_KEY, this.currentTheme);
 
-        // ===== 核心修复：使用文档绝对坐标，兼容各个端滚动后的场景 =====
         let x = window.innerWidth / 2;
         let y = window.innerHeight / 2;
         
         if (this.themeToggleBtn) {
             const rect = this.themeToggleBtn.getBoundingClientRect();
-            // 必须加上 scrollX / scrollY，将其转换为文档绝对坐标，否则滚动后圆心会飞走
             x = rect.left + rect.width / 2 + window.scrollX;
             y = rect.top + rect.height / 2 + window.scrollY;
         } else if (e && e.clientX !== undefined && e.clientX !== 0) {
@@ -101,59 +99,60 @@ class ThemeModule {
             y = e.clientY + window.scrollY;
         }
 
-        // 计算圆的扩散半径：必须覆盖当前视口的所有边角
-        // 视口在文档中的坐标范围是 [scrollX, scrollX + innerWidth]
         const maxDistanceX = Math.max(x - window.scrollX, window.scrollX + window.innerWidth - x);
         const maxDistanceY = Math.max(y - window.scrollY, window.scrollY + window.innerHeight - y);
         const endRadius = Math.hypot(maxDistanceX, maxDistanceY);
-        // ========================================================
 
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         if (document.startViewTransition && !prefersReducedMotion) {
-            document.documentElement.classList.add('is-theme-transitioning');
+            try {
+                document.documentElement.classList.add('is-theme-transitioning');
 
-            const transition = document.startViewTransition(() => {
+                const transition = document.startViewTransition(() => {
+                    this.applyThemeImmediate(false);
+                });
+
+                transition.ready.then(() => {
+                    document.documentElement.animate(
+                        {
+                            clipPath: [
+                                `circle(0px at ${x}px ${y}px)`,
+                                `circle(${endRadius}px at ${x}px ${y}px)`
+                            ]
+                        },
+                        {
+                            duration: 800,
+                            easing: 'cubic-bezier(0.37, 0, 0.63, 1)',
+                            pseudoElement: '::view-transition-new(root)'
+                        }
+                    );
+
+                    document.documentElement.animate(
+                        { opacity: [1, 0.9] },
+                        {
+                            duration: 800,
+                            easing: 'cubic-bezier(0.37, 0, 0.63, 1)',
+                            pseudoElement: '::view-transition-old(root)'
+                        }
+                    );
+                }).catch(err => {
+                    console.warn('View Transition 动画失败', err);
+                });
+
+                transition.finished.finally(() => {
+                    document.documentElement.classList.remove('is-theme-transitioning');
+                    this.isSwitching = false;
+                }).catch(() => {
+                    this.isSwitching = false;
+                });
+            } catch (error) {
+                // 修复：任何 API 报错都降级处理，并释放锁
+                console.warn('View Transitions API 异常', error);
                 this.applyThemeImmediate(false);
-            });
-
-            transition.ready.then(() => {
-                // 1. 使用极柔和的对称正弦曲线 (Sine In-Out)
-                // 2. 去掉 blur，仅使用纯净的圆形裁剪
-                // 3. 时长延长到 800ms，给眼睛更多反应时间
-                document.documentElement.animate(
-                    {
-                        clipPath: [
-                            `circle(0px at ${x}px ${y}px)`,
-                            `circle(${endRadius}px at ${x}px ${y}px)`
-                        ]
-                    },
-                    {
-                        duration: 800,
-                        easing: 'cubic-bezier(0.37, 0, 0.63, 1)', // Sine In-Out，起步慢，中段稳，收尾柔
-                        pseudoElement: '::view-transition-new(root)'
-                    }
-                );
-
-                // 旧图做极其轻微的变暗处理，配合“收回”的错觉
-                document.documentElement.animate(
-                    {
-                        opacity: [1, 0.9]
-                    },
-                    {
-                        duration: 800,
-                        easing: 'cubic-bezier(0.37, 0, 0.63, 1)',
-                        pseudoElement: '::view-transition-old(root)'
-                    }
-                );
-            });
-
-            transition.finished.finally(() => {
-                document.documentElement.classList.remove('is-theme-transitioning');
                 this.isSwitching = false;
-            });
+            }
         } else {
-            // 降级处理：针对不支持 View Transitions API 的设备（如旧版 Safari、部分移动端浏览器）
             document.documentElement.style.transition = 'background-color 0.4s ease, color 0.4s ease';
             this.applyThemeImmediate(false);
             setTimeout(() => {
