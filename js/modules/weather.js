@@ -1,4 +1,4 @@
-/* weather.js - 完整版 */
+/* weather.js - 完整版（修复弹窗关闭后异步渲染报错问题） */
 class WeatherModule {
     static CONFIG = {
         get API_BASE() {
@@ -334,9 +334,14 @@ class WeatherModule {
 
         this.isLoading = true;
         this.loadWeatherData().then(() => {
-            this.updateModalContent();
+            // 修复：必须判断弹窗是否还在，防止异步请求结束时弹窗已被关闭导致渲染报错
+            if (this.isShowing && this.modalElement) {
+                this.updateModalContent();
+            }
         }).catch(error => {
-            this.updateModalContent();
+            if (this.isShowing && this.modalElement) {
+                this.updateModalContent();
+            }
             const toast = window.Starlink?.toast || window.toast;
             if (toast && toast.show) toast.show('天气数据加载失败，请稍后重试', 'error');
         }).finally(() => {
