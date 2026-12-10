@@ -1,13 +1,13 @@
-/* stats.js - 修复定时器叠加导致的内存泄漏 */
+/* stats.js - 修复定时器叠加与前台心跳死锁问题 */
 
 const WORKER_URL = (typeof Utils !== 'undefined' && Utils.getApiBase) ? Utils.getApiBase() : (window.APP_CONFIG?.API_BASE || 'https://api.xjdh688.ccwu.cc');
 
 const SESSION_KEY = 'visitor_session_id';
 let pageEnterTime = Date.now();
 
-// 全局定时器
 let uptimeInterval = null;
 let statsInterval = null;
+let heartbeatInterval = null;
 
 function getVisitorSession() {
     let sid = sessionStorage.getItem(SESSION_KEY);
@@ -29,7 +29,8 @@ function updateUptimeDisplay(startTimeMs) {
     if (!startTimeMs) return;
     const uptimeMs = Date.now() - startTimeMs;
     const formatted = formatUptime(uptimeMs);
-    const uptimeEls = document.querySelectorAll('#uptime');
+    // 同时兼容桌面端 #uptime 和移动端 #m-uptime
+    const uptimeEls = document.querySelectorAll('#uptime, #m-uptime');
     uptimeEls.forEach(el => {
         if (el) el.textContent = formatted;
     });
@@ -41,13 +42,12 @@ async function fetchUptimeStart() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         
-        // 清理旧定时器
         if (uptimeInterval) clearInterval(uptimeInterval);
         updateUptimeDisplay(data.startTime);
         uptimeInterval = setInterval(() => updateUptimeDisplay(data.startTime), 1000);
         
     } catch (e) {
-        const uptimeEls = document.querySelectorAll('#uptime');
+        const uptimeEls = document.querySelectorAll('#uptime, #m-uptime');
         uptimeEls.forEach(el => {
             if (el) el.textContent = '获取失败';
         });
@@ -68,13 +68,11 @@ async function postToWorker(endpoint, extraData = {}) {
     } catch (e) {}
 }
 
-// 发送离线信号
 function sendOfflineSignal() {
     const visitorId = getVisitorSession();
     const duration = Math.floor((Date.now() - pageEnterTime) / 1000);
     const data = { visitorId, duration };
     if (navigator.sendBeacon) {
-        // 使用 Blob 发送
         const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
         navigator.sendBeacon(`${WORKER_URL}/offline`, blob);
     } else {
@@ -93,72 +91,75 @@ async function refreshStats() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         
-        const onlineEls = document.querySelectorAll('#onlineCount');
-        onlineEls.forEach(el => { if (el) el.textContent = data.online; });
+        // 同时兼容桌面端与移动端 ID
+        document.querySelectorAll('#onlineCount, #m-onlineCount').forEach(el => { if (el) el.textContent = data.online; });
+        document.querySelectorAll('#todayCount, #m-todayCount').forEach(el => { if (el) el.textContent = data.today_uv; });
+        document.querySelectorAll('#totalCount, #m-totalCount').forEach(el => { if (el) el.textContent = data.total_pv; });
         
-        const todayEls = document.querySelectorAll('#todayCount');
-        todayEls.forEach(el => { if (el) el.textContent = data.today_uv; });
-        
-        const totalEls = document.querySelectorAll('#totalCount');
-        totalEls.forEach(el => { if (el) el.textContent = data.total_pv; });
-        
-        const siteCountEls = document.querySelectorAll('#siteCount');
-        if (siteCountEls.length && data.total_sites !== undefined) {
-            siteCountEls.forEach(el => { if (el) el.textContent = data.total_sites + '+'; });
+        if (data.total_sites !== undefined) {
+            document.querySelectorAll('#siteCount').forEach(el => { if (el) el.textContent = data.total_sites + '+'; });
         }
     } catch (e) {}
 }
 
-let heartbeatInterval = null;
+function startHeartbeat() {
+    if (heartbeatInterval) return;
+    postToWorker('/heartbeat');
+    heartbeatInterval = setInterval(() => postToWorker('/heartbeat'), 30000);
+}
+
+function stopHeartbeat() {
+    if (heartbeatInterval) {
+        clearInterval(heartbeatInterval);
+        heartbeatInterval = null; // 修复：必须置为 null
+    }
+}
+
+function startStatsPolling() {
+    if (statsInterval) return;
+    refreshStats();
+    statsInterval = setInterval(refreshStats, 60000);
+}
+
+function stopStatsPolling() {
+    if (statsInterval) {
+        clearInterval(statsInterval);
+        statsInterval = null; // 修复：必须置为 null
+    }
+}
 
 function handleVisibilityChange() {
     if (document.hidden) {
         sendOfflineSignal();
-        if (heartbeatInterval) {
-            clearInterval(heartbeatInterval);
-            heartbeatInterval = null;
-        }
-        // 暂停状态轮询
-        if (statsInterval) {
-            clearInterval(statsInterval);
-            statsInterval = null;
-        }
+        stopHeartbeat();
+        stopStatsPolling();
     } else {
         pageEnterTime = Date.now();
-        if (!heartbeatInterval) {
-            postToWorker('/heartbeat');
-            heartbeatInterval = setInterval(() => postToWorker('/heartbeat'), 30000);
-        }
-        // 恢复状态轮询
-        if (!statsInterval) {
-            refreshStats();
-            statsInterval = setInterval(refreshStats, 60000);
-        }
+        startHeartbeat();
+        startStatsPolling();
     }
 }
 
 document.addEventListener('DOMContentLoaded', function() {
     pageEnterTime = Date.now();
     postToWorker('/visit');
-    postToWorker('/heartbeat');
-    heartbeatInterval = setInterval(() => postToWorker('/heartbeat'), 30000);
+    startHeartbeat();
+    startStatsPolling();
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     window.addEventListener('pagehide', function() {
         sendOfflineSignal();
-        if (heartbeatInterval) clearInterval(heartbeatInterval);
+        stopHeartbeat();
         if (uptimeInterval) clearInterval(uptimeInterval);
-        if (statsInterval) clearInterval(statsInterval);
+        stopStatsPolling();
     });
 
     window.addEventListener('beforeunload', function() {
         sendOfflineSignal();
-        if (heartbeatInterval) clearInterval(heartbeatInterval);
+        stopHeartbeat();
         if (uptimeInterval) clearInterval(uptimeInterval);
-        if (statsInterval) clearInterval(statsInterval);
+        stopStatsPolling();
     });
 
-    refreshStats();
-    statsInterval = setInterval(refreshStats, 60000);
     fetchUptimeStart();
 });
