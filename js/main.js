@@ -12,7 +12,7 @@ class App {
         this._navPollingTimer = null;
         this._isDestroyed = false;
         this._errorOverlayShown = false;
-        this.audioCtx = null; // 用于 Web Audio 音效生成
+        this.audioCtx = null;
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => { this.init(); });
@@ -22,7 +22,6 @@ class App {
     }
 
     setupGlobalErrorHandling() {
-        // 统一交由 error-handler.js 接管，避免重复监听 window.onerror 导致重复上报
         return;
     }
 
@@ -76,7 +75,9 @@ class App {
         listEl.innerHTML = '<div class="skeleton-notebook-item"></div>'.repeat(5);
 
         try {
-            const response = await Utils.safeFetch('https://api.xjdh688.ccwu.cc/notebook', { timeout: 8000 });
+            // 修复：移除硬编码 URL，动态获取 API 基础地址
+            const apiBase = Utils.getApiBase();
+            const response = await Utils.safeFetch(`${apiBase}/notebook`, { timeout: 8000 });
             const data = await response.json();
             const items = data.items || [];
             if (items.length === 0) {
@@ -307,7 +308,7 @@ class App {
             this.initServiceWorkerMessageListener();
             this.setupNavRefreshListener();
             this.initPartnerModule();
-            this.initLogoEasterEgg(); // 调用 Logo 彩蛋
+            this.initLogoEasterEgg(); 
 
             this.isInitialized = true;
             this.hideErrorFallback();
@@ -321,7 +322,6 @@ class App {
         }
     }
 
-    // Logo 点击彩蛋
     initLogoEasterEgg() {
         const brandLogo = document.querySelector('.nav-brand');
         if (!brandLogo) return;
@@ -338,10 +338,8 @@ class App {
             isFiring = true;
             setTimeout(() => { isFiring = false; }, 1000); 
 
-            // 播放礼炮音效
             this.playCannonSound();
 
-            // 动态加载彩屑库
             if (!isConfettiLoaded) {
                 try {
                     await new Promise((resolve, reject) => {
@@ -358,14 +356,12 @@ class App {
                 }
             }
 
-            // 触发彩屑
             if (typeof window.confetti === 'function') {
                 this.fireConfetti();
             }
         });
     }
 
-    // 合成礼炮音效
     playCannonSound() {
         try {
             if (!this.audioCtx) {
@@ -378,7 +374,6 @@ class App {
             const ctx = this.audioCtx;
             const now = ctx.currentTime;
 
-            // 极低频的冲击声
             const punchOsc = ctx.createOscillator();
             const punchGain = ctx.createGain();
             
@@ -395,7 +390,6 @@ class App {
             punchOsc.start(now);
             punchOsc.stop(now + 0.2);
 
-            // 气流爆破声
             const bufferSize = ctx.sampleRate * 0.4; 
             const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
             const data = buffer.getChannelData(0);
@@ -422,7 +416,6 @@ class App {
             noise.start(now);
             noise.stop(now + 0.4);
 
-            // 纸屑散落的细微摩擦声
             const sizzleFilter = ctx.createBiquadFilter();
             sizzleFilter.type = 'bandpass';
             sizzleFilter.frequency.value = 3000;
@@ -493,14 +486,18 @@ class App {
         let scrollTimer;
         const floatingBtns = document.querySelector('.floating-buttons');
         if (!floatingBtns) return;
-        window.addEventListener('scroll', () => {
+        
+        // 修复：使用节流函数处理滚动，避免高频重绘
+        const handleScroll = Utils.throttle(() => {
             floatingBtns.style.opacity = '0.4';
             floatingBtns.style.transition = 'opacity 0.3s ease';
             clearTimeout(scrollTimer);
             scrollTimer = setTimeout(() => {
                 floatingBtns.style.opacity = '1';
             }, 1000);
-        }, { passive: true });
+        }, 100);
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
     }
 
     initCoreComponents() {
@@ -579,7 +576,6 @@ class App {
                 console.warn('模块初始化警告:', err);
                 return null;
             }))).then(() => {
-                // 所有模块初始化完成
             });
         } catch (error) {
             console.error('模块初始化失败:', error);
