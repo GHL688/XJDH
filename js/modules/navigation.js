@@ -89,7 +89,6 @@ class OptimizedNavigation {
         try { return new URL(url).hostname; } catch { return ''; }
     }
 
-    // 核心修复：使用 getBoundingClientRect 准确计算指示条位置
     updateIndicator(navEl) {
         if (!navEl) return;
         let indicator = navEl.querySelector('.nav-indicator');
@@ -141,10 +140,11 @@ class OptimizedNavigation {
             const desc = site.description || '暂无描述';
             const domain = this._getDomain(site.url);
             
+            // 修复：优先使用自己的代理接口走边缘缓存，避免直连 icon.horse 造成跨域或延迟
             let imgSrc = site.icon && (site.icon.startsWith('http')) ? site.icon : '';
             if (!imgSrc && domain) {
                 const cachedIcon = this._getCachedIcon(domain);
-                imgSrc = cachedIcon || `https://icon.horse/icon/${domain}?size=128`;
+                imgSrc = cachedIcon || `${this.apiBase}/icon?domain=${encodeURIComponent(domain)}`;
             }
             const isHighViews = views >= 100;
             const viewsClass = isHighViews ? 'high-views' : '';
@@ -208,7 +208,7 @@ class OptimizedNavigation {
             let imgSrc = site.icon && (site.icon.startsWith('http')) ? site.icon : '';
             if (!imgSrc && domain) {
                 const cachedIcon = this._getCachedIcon(domain);
-                imgSrc = cachedIcon || `https://icon.horse/icon/${domain}?size=128`;
+                imgSrc = cachedIcon || `${this.apiBase}/icon?domain=${encodeURIComponent(domain)}`;
             }
             const isHighViews = views >= 100;
             const viewsClass = isHighViews ? 'high-views' : '';
@@ -289,6 +289,9 @@ class OptimizedNavigation {
 
     _bindCardEvents(container, sites) {
         container.querySelectorAll('.site-card').forEach(card => {
+            if (card.dataset.bound) return;
+            card.dataset.bound = 'true';
+
             const id = parseInt(card.dataset.id);
             const site = sites.find(s => s.id === id);
             if (!site) return;
@@ -367,11 +370,13 @@ class OptimizedNavigation {
             });
 
             const reportBtn = card.querySelector('.card-report-btn');
-            reportBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                this._showReportConfirm(site, card);
-            });
+            if (reportBtn) {
+                reportBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this._showReportConfirm(site, card);
+                });
+            }
         });
     }
 
