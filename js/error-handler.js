@@ -240,7 +240,6 @@
                 console.warn('[ErrorHandler]', errorInfo);
             }
 
-            // 核心修改：只有非 UNKNOWN 和非 NETWORK 的错误才弹窗提示
             const shouldShowToast = code !== ErrorCodes.UNKNOWN && code !== ErrorCodes.NETWORK;
             
             const now = Date.now();
@@ -280,11 +279,14 @@
                     body: JSON.stringify(payload),
                     keepalive: true
                 });
-                if (!response.ok) {
+                
+                // 修复：仅在服务端报错（5xx）或限流（429）时重试，防止死循环
+                if (!response.ok && (response.status >= 500 || response.status === 429)) {
                     this.batchQueue = [...batch, ...this.batchQueue];
                     if (this.batchQueue.length > this.BATCH_MAX_SIZE * 3) this.batchQueue = this.batchQueue.slice(-this.BATCH_MAX_SIZE * 2);
                 }
             } catch (e) {
+                // 网络错误或超时，允许重试
                 this.batchQueue = [...batch, ...this.batchQueue];
                 if (this.batchQueue.length > this.BATCH_MAX_SIZE * 3) this.batchQueue = this.batchQueue.slice(-this.BATCH_MAX_SIZE * 2);
             }
