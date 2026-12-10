@@ -1,4 +1,4 @@
-/* search.js - 修复搜索联想词竞态条件 */
+/* search.js - 修复搜索联想词竞态条件与接口硬编码 */
 class NewSearchModule {
     constructor() {
         if (window.Starlink && window.Starlink.search) return window.Starlink.search;
@@ -24,7 +24,6 @@ class NewSearchModule {
 
         this.isOpen = false;
         this.suggestTimer = null;
-        // 新增：用来取消上一次未完成的联想请求
         this.suggestAbortController = null;
 
         this.updateModalPosition = this.updateModalPosition.bind(this);
@@ -55,6 +54,7 @@ class NewSearchModule {
     loadSetting(key, def) {
         try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : def; } catch { return def; }
     }
+    
     saveSetting(key, value) {
         try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
     }
@@ -202,6 +202,12 @@ class NewSearchModule {
         this.isOpen = false;
         this.clearSuggestions();
         this.closeDropdown();
+        
+        if (this.suggestAbortController) {
+            this.suggestAbortController.abort();
+            this.suggestAbortController = null;
+        }
+
         if (this.isResizeListenerAdded) {
             window.removeEventListener('resize', this.handleResize);
             this.isResizeListenerAdded = false;
@@ -238,13 +244,16 @@ class NewSearchModule {
     }
 
     async fetchSuggestions(type, query, signal) {
-        const apiBase = window.APP_CONFIG?.API_BASE || 'https://api.xjdh688.ccwu.cc';
+        // 修复：使用统一的 Utils.getApiBase()，防止环境切换时跨域或请求失败
+        const apiBase = Utils.getApiBase();
         try {
             const resp = await fetch(`${apiBase}/search/${type}?q=${encodeURIComponent(query)}`, { signal });
             if (!resp.ok) return [];
             const data = await resp.json();
             return data.code === 200 && Array.isArray(data.data) ? data.data : [];
         } catch (e) { 
+            // 修复：如果是主动取消的请求，抛出错误以免被渲染
+            if (e.name === 'AbortError') throw e;
             return []; 
         }
     }
@@ -253,24 +262,28 @@ class NewSearchModule {
         const q = this.input.value.trim();
         if (!q) { this.clearSuggestions(); return; }
         clearTimeout(this.suggestTimer);
+        
         this.suggestTimer = setTimeout(async () => {
-            // 核心修复：在发起新请求前，取消上一次未完成的联想词请求
             if (this.suggestAbortController) {
                 this.suggestAbortController.abort();
             }
             this.suggestAbortController = new AbortController();
             const signal = this.suggestAbortController.signal;
 
-            const [words, related] = await Promise.all([
-                this.fetchSuggestions('suggest', q, signal),
-                this.fetchSuggestions('related', q, signal)
-            ]);
-            
-            // 如果信号被取消了，直接丢弃结果
-            if (signal.aborted) return;
-            
-            this.renderAllSuggestions(words, related);
-            this.suggestAbortController = null;
+            try {
+                const [words, related] = await Promise.all([
+                    this.fetchSuggestions('suggest', q, signal),
+                    this.fetchSuggestions('related', q, signal)
+                ]);
+                
+                if (signal.aborted) return;
+                
+                this.renderAllSuggestions(words, related);
+            } catch (e) {
+                if (e.name === 'AbortError') return; // 请求被取消，不处理
+            } finally {
+                this.suggestAbortController = null;
+            }
         }, 300);
     }
 
