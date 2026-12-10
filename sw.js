@@ -1,5 +1,5 @@
 /* sw.js - 工业级缓存与离线支持 */
-const CACHE_VERSION = 'v1.0.3'; // 版本号更新，强制覆盖旧缓存
+const CACHE_VERSION = 'v1.0.4'; // 版本号更新，强制覆盖旧缓存
 const STATIC_CACHE = `starlink-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `starlink-dynamic-${CACHE_VERSION}`;
 
@@ -40,12 +40,9 @@ const ASSETS_TO_CACHE = [
     '/assets/logo.webp'
 ];
 
-// 安装事件：预缓存核心资源（容错版）
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(STATIC_CACHE).then((cache) => {
-            console.log('[SW] 正在预缓存核心资源...');
-            // 使用 allSettled 防止单个文件 404 导致整个 SW 安装失败
             return Promise.allSettled(
                 ASSETS_TO_CACHE.map(url => {
                     return cache.add(url).catch(err => {
@@ -57,7 +54,6 @@ self.addEventListener('install', (event) => {
     );
 });
 
-// 激活事件：清理旧版本缓存
 self.addEventListener('activate', (event) => {
     event.waitUntil(
         caches.keys().then((cacheNames) => {
@@ -73,24 +69,23 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// 拦截请求策略
 self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
 
-    // 1. 忽略 API 请求、后台请求、第三方请求，直接走网络
+    // 修复：现在 API 是主域名下的 /api/ 路径，必须把 /api/ 排除掉，不走缓存
     if (
         request.method !== 'GET' ||
         url.pathname.includes('admin.html') || 
+        url.pathname.startsWith('/api/') || 
         url.pathname.includes('/admin') || 
         url.pathname.includes('/csp-report') ||
-        url.hostname.includes('api.') ||
         url.origin !== self.location.origin 
     ) {
-        return;
+        return; // 直接走网络
     }
 
-    // 2. 针对 HTML 页面：网络优先（保证发版立刻生效），断网回退缓存
+    // 以下逻辑保持原样
     const acceptHeader = request.headers.get('accept');
     if (request.mode === 'navigate' || (acceptHeader && acceptHeader.includes('text/html'))) {
         event.respondWith(
@@ -107,7 +102,6 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // 3. 针对图片等资源：缓存优先，后台静默更新
     if (request.destination === 'image') {
         event.respondWith(
             caches.match(request).then((cachedResponse) => {
@@ -123,7 +117,6 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // 4. 针对 JS / CSS 等：Cache-First，后台拉取最新文件
     event.respondWith(
         caches.match(request).then((cachedResponse) => {
             const fetchPromise = fetch(request).then((networkResponse) => {
@@ -137,9 +130,9 @@ self.addEventListener('fetch', (event) => {
     );
 });
 
-// 监听来自主线程的消息
 self.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'SKIP_WAITING') {
         self.skipWaiting();
     }
 });
+
