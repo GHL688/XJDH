@@ -15,7 +15,7 @@
             // 安全获取 API 基础 URL
             this.apiBase = (typeof Utils !== 'undefined' && Utils.getApiBase) 
                 ? Utils.getApiBase() 
-                : (window.APP_CONFIG?.API_BASE || 'https://api.xjdh688.ccwu.cc');
+                : (window.APP_CONFIG?.API_BASE || 'https://xjdh688.ccwu.cc/api');
             this.init();
             if (window.Starlink) window.Starlink.partner = this;
             window.partnerModule = this;
