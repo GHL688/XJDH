@@ -276,7 +276,7 @@
     };
 
     Utils.getApiBase = function() {
-        return (window.APP_CONFIG && window.APP_CONFIG.API_BASE) || 'https://api.xjdh688.ccwu.cc';
+        return (window.APP_CONFIG && window.APP_CONFIG.API_BASE) || 'https://xjdh688.ccwu.cc/api';
     };
 
     Utils.getWalineServer = function() {
