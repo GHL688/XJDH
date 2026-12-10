@@ -55,6 +55,10 @@
             this._profileModal = null;
             this._wallpaperCache = null;
             this._profileEscHandler = null;
+            
+            // 修复：先加载状态，再渲染
+            this.loadExpandedState();
+            
             this.init();
             if (window.Starlink) window.Starlink.sidebar = this;
             window.sidebar = this;
@@ -66,7 +70,6 @@
             this.bindEvents();
             this.loadUserData();
             this.loadDailyQuote();
-            this.loadExpandedState();
             this.setFixedTop();
             this.loadWallpaperBackground();
             this.initTouchGestures();
@@ -346,7 +349,12 @@
             }
 
             try {
-                const response = await fetch('https://bing.biturl.top/?resolution=1366&format=json&index=0');
+                // 修复：壁纸请求加入 3 秒超时控制
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 3000);
+                const response = await fetch('https://bing.biturl.top/?resolution=1366&format=json&index=0', { signal: controller.signal });
+                clearTimeout(timeoutId);
+                
                 if (response.ok) {
                     const data = await response.json();
                     if (data.url) {
@@ -525,7 +533,6 @@
             const wallpaperSection = document.querySelector('.wallpaper-section');
             if (!wallpaperSection || !this.sidebarEl) return;
             const topPos = wallpaperSection.offsetTop;
-            // 核心修改：把偏移量设为 0，完全顶到最上面（不遮挡导航栏即可）
             let extraOffset = 0; 
             this.sidebarEl.style.top = `${topPos + extraOffset}px`;
         }
@@ -571,10 +578,13 @@
 
         escapeHtml(str) {
             if (!str) return '';
-            return str.replace(/[&<>]/g, function(m) {
+            // 修复：补全单双引号转义，防止 XSS 注入
+            return str.replace(/[&<>"']/g, function(m) {
                 if (m === '&') return '&amp;';
                 if (m === '<') return '&lt;';
                 if (m === '>') return '&gt;';
+                if (m === '"') return '&quot;';
+                if (m === "'") return '&#39;';
                 return m;
             });
         }
