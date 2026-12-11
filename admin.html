@@ -30,7 +30,6 @@
                     const projectName = hostname.replace('.pages.dev', '');
                     return `https://api-${projectName}.pages.dev`;
                 }
-                // 核心修改：线上环境统一走同域的 /api 代理
                 return `${protocol}//${hostname}/api`;
             })();
             window.ADMIN_API_BASE = apiBase;
@@ -59,7 +58,7 @@
         
         body { 
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
-            font-size: 13px; /* 全局统一基础字号 */
+            font-size: 13px; 
             line-height: 1.5; color: var(--text-primary); 
             background-color: var(--bg-secondary); 
             display: flex; flex-direction: column; 
@@ -699,6 +698,11 @@
                 const listEl = document.getElementById('siteList');
                 listEl.className = 'site-list site-list-grid';
 
+                if (!sitesData || !sitesData.length) {
+                    listEl.innerHTML = '<div class="empty">暂无站点</div>';
+                    return;
+                }
+
                 listEl.innerHTML = sitesData.map(site => {
                     const checked = selectedSiteIds.has(site.id) ? 'checked' : '';
                     return `
@@ -785,9 +789,21 @@
 
             async function batchMoveSites() {
                 if (selectedSiteIds.size === 0) { showToast('请先选择要移动的站点', 'warning'); return; }
-                const subcategoriesData = await apiFetch('/admin/subcategories');
-                if (!subcategoriesData || !subcategoriesData.length) { showToast('暂无子分类可移动', 'error'); return; }
-                const subOptions = subcategoriesData.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+                
+                // 修复1：使用分组选项，区分同名子分类
+                let subOptions = '';
+                categories.forEach(cat => {
+                    const subs = subcategories.filter(s => s.category_id === cat.id);
+                    if (subs.length > 0) {
+                        subOptions += `<optgroup label="📁 ${escapeHtml(cat.name)}">`;
+                        subs.forEach(sub => {
+                            subOptions += `<option value="${sub.id}">${escapeHtml(sub.name)}</option>`;
+                        });
+                        subOptions += `</optgroup>`;
+                    }
+                });
+                
+                if (!subOptions) { showToast('暂无子分类可移动', 'error'); return; }
 
                 if (batchMoveCustomSelect) {
                     try { batchMoveCustomSelect.destroy(); } catch(e) {}
@@ -799,30 +815,21 @@
                         <label style="display:block;font-size:12px;margin-bottom:6px;color:var(--text-secondary);">选择目标子分类：</label>
                         <div id="batchMoveTargetWrapper"></div>
                     </div>
-                    <div style="font-size:11px;color:var(--text-secondary);">将移动 ${selectedSiteIds.size} 个站点到选中的子分类</div>`,
+                    <div style="font-size:11px;color:var(--text-secondary);">将移动 <strong>${selectedSiteIds.size}</strong> 个站点到选中的子分类</div>`,
                     async () => {
-                        const wrapper = document.getElementById('batchMoveTargetWrapper');
-                        const trigger = wrapper?.querySelector('.custom-select-trigger');
-                        let targetId = null;
-                        if (trigger) {
-                            const valueSpan = trigger.querySelector('.custom-select-value');
-                            if (valueSpan) {
-                                const selectedText = valueSpan.textContent;
-                                const selectedOption = subcategoriesData.find(s => s.name === selectedText);
-                                if (selectedOption) targetId = selectedOption.id;
-                            }
-                        }
-                        if (!targetId) {
-                            const select = document.getElementById('batchMoveTarget');
-                            if (select) targetId = parseInt(select.value);
-                        }
+                        // 修复2：直接获取原生 select 的真实 value，不再依赖文本匹配
+                        const selectEl = document.getElementById('batchMoveTarget');
+                        const targetId = selectEl ? parseInt(selectEl.value) : null;
                         if (!targetId) { showToast('请选择目标子分类', 'error'); return; }
+                        
                         const ids = Array.from(selectedSiteIds);
                         const result = await apiFetch('/admin/sites/batch-move', {
                             method: 'POST',
                             body: JSON.stringify({ siteIds: ids, targetSubcategoryId: targetId })
                         });
                         showToast(result.message || '移动成功', 'success');
+                        
+                        // 更新本地数据并刷新视图
                         const idSet = new Set(ids);
                         for (const site of sites) {
                             if (idSet.has(site.id)) site.subcategory_id = targetId;
@@ -1825,6 +1832,11 @@
                             break;
                         }
                     }
+                }
+                
+                // 补充 getValue 方法，直接返回真实 value
+                getValue() {
+                    return this.select.value;
                 }
 
                 open() {
