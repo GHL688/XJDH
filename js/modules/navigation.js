@@ -89,6 +89,7 @@ class OptimizedNavigation {
         try { return new URL(url).hostname; } catch { return ''; }
     }
 
+    // ===== 修复：使用 offsetLeft/offsetWidth 避免容器滚动引起的错位 =====
     updateIndicator(navEl) {
         if (!navEl) return;
         let indicator = navEl.querySelector('.nav-indicator');
@@ -100,17 +101,16 @@ class OptimizedNavigation {
 
         const activeBtn = navEl.querySelector('.active');
         if (activeBtn) {
-            const navRect = navEl.getBoundingClientRect();
-            const btnRect = activeBtn.getBoundingClientRect();
-            const offsetLeft = btnRect.left - navRect.left - navEl.clientLeft;
-            const width = btnRect.width;
+            // offsetLeft 和 offsetWidth 相对父元素，不受横向滚动影响
+            const offsetLeft = activeBtn.offsetLeft;
+            const width = activeBtn.offsetWidth;
             
             if (indicator.style.opacity === '0' || !indicator.style.opacity) {
                 indicator.style.transition = 'none';
                 indicator.style.transform = `translateX(${offsetLeft}px)`;
                 indicator.style.width = `${width}px`;
                 indicator.style.opacity = '1';
-                indicator.offsetHeight; 
+                indicator.offsetHeight; // 触发重绘
                 indicator.style.transition = '';
             } else {
                 indicator.style.transform = `translateX(${offsetLeft}px)`;
@@ -140,7 +140,6 @@ class OptimizedNavigation {
             const desc = site.description || '暂无描述';
             const domain = this._getDomain(site.url);
             
-            // 修复：优先使用自己的代理接口走边缘缓存，避免直连 icon.horse 造成跨域或延迟
             let imgSrc = site.icon && (site.icon.startsWith('http')) ? site.icon : '';
             if (!imgSrc && domain) {
                 const cachedIcon = this._getCachedIcon(domain);
