@@ -13,6 +13,13 @@ class App {
         this._isDestroyed = false;
         this._errorOverlayShown = false;
         this.audioCtx = null;
+        
+        // 保存绑定后的函数引用，方便统一解绑
+        this._boundStorageChange = this.handleStorageChange.bind(this);
+        this._boundNavRefreshRequested = this.refreshNavigationIfReady.bind(this);
+        this._boundVisibilityChange = this.handleVisibilityChange.bind(this);
+        this._boundBeforeUnload = this.handleBeforeUnload.bind(this);
+        this._lastRefreshMark = '';
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => { this.init(); });
@@ -75,7 +82,6 @@ class App {
         listEl.innerHTML = '<div class="skeleton-notebook-item"></div>'.repeat(5);
 
         try {
-            // 修复：移除硬编码 URL，动态获取 API 基础地址
             const apiBase = Utils.getApiBase();
             const response = await Utils.safeFetch(`${apiBase}/notebook`, { timeout: 8000 });
             const data = await response.json();
@@ -165,7 +171,7 @@ class App {
                     parent.appendChild(icon);
                 }
             } else if (fbType === 'defaultAvatar') {
-                const defaultSvg = img.dataset.defaultSvg || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iNDAiIGZpbGw9IiM0QTVGOTkiLz4KPHBhdGggZD0iTTQwIDQ0QzQ2LjYyODQgNDQgNTIgMzguNjI4NCA1MiAzMkM1MiAyNS4zNzE2IDQ2LjYyODQgMjAgNDAgMjBDMzMuMzcxNiAyMCAyOCAyNS4zNzE2IDI4IDMyQzI4IDM4LjYyODQgMzMuMzcxNiA0NCA0MCA0NFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik40MCA1MEMzMCA1MCAxNiA1NCAxNiA2NFY4MEg2NFY1NkM2NCA1NCA1MCA1MCA0MCA1MFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=';
+                const defaultSvg = img.dataset.defaultSvg || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iNDAiIGZpbGw9IiM0QTVGOTkiLz4KPHBhdGggZD0iTTQwIDQ0QzQ2LjYyODQgNDQgNTIgMzguNjI4NCA1MiAzMkM1MiAyNS4zNzE2IDQ2LjYyODQgMjAgNDAgMjBDMzMuMzcxNiAyMCAyOCAyNS4zNzE2IDI4IDMyQzI4IDM4LjYyODQgMzMuMzcxNiA0NCA0MCA0NFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik00MCA1MEMzMCA1MCAxNiA1NCAxNiA2NFY4MEg2NFY1NkM2NCA1NCA1MCA1MCA0MCA1MFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo=';
                 img.src = defaultSvg;
             } else if (fbType === 'icon') {
                 if (!parent.querySelector('i.fa-link')) {
@@ -198,59 +204,58 @@ class App {
         if (this._storageListenerBound) return;
         this._storageListenerBound = true;
 
-        const handleStorageChange = (e) => {
-            if (e.key === 'nav_refresh_required' && e.newValue) {
-                this.refreshNavigationIfReady();
-            }
-        };
+        window.addEventListener('storage', this._boundStorageChange);
+        document.addEventListener('navRefreshRequested', this._boundNavRefreshRequested);
+        document.addEventListener('visibilitychange', this._boundVisibilityChange);
+        window.addEventListener('beforeunload', this._boundBeforeUnload);
 
-        window.addEventListener('storage', handleStorageChange);
-
-        document.addEventListener('navRefreshRequested', () => {
-            this.refreshNavigationIfReady();
-        });
-
-        let lastRefreshMark = localStorage.getItem('nav_refresh_required') || '';
+        this._lastRefreshMark = localStorage.getItem('nav_refresh_required') || '';
         this._navPollingTimer = setInterval(() => {
             if (document.hidden) return;
             const currentMark = localStorage.getItem('nav_refresh_required') || '';
-            if (currentMark !== lastRefreshMark && currentMark) {
-                lastRefreshMark = currentMark;
+            if (currentMark !== this._lastRefreshMark && currentMark) {
+                this._lastRefreshMark = currentMark;
                 this.refreshNavigationIfReady();
             }
         }, 10000);
+    }
 
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                if (this._navPollingTimer) {
-                    clearInterval(this._navPollingTimer);
-                    this._navPollingTimer = null;
-                }
-            } else {
-                const currentMark = localStorage.getItem('nav_refresh_required') || '';
-                if (currentMark !== lastRefreshMark && currentMark) {
-                    lastRefreshMark = currentMark;
-                    this.refreshNavigationIfReady();
-                }
-                if (!this._navPollingTimer) {
-                    this._navPollingTimer = setInterval(() => {
-                        if (document.hidden) return;
-                        const mark = localStorage.getItem('nav_refresh_required') || '';
-                        if (mark !== lastRefreshMark && mark) {
-                            lastRefreshMark = mark;
-                            this.refreshNavigationIfReady();
-                        }
-                    }, 10000);
-                }
-            }
-        });
+    handleStorageChange(e) {
+        if (e.key === 'nav_refresh_required' && e.newValue) {
+            this.refreshNavigationIfReady();
+        }
+    }
 
-        window.addEventListener('beforeunload', () => {
+    handleVisibilityChange() {
+        if (document.hidden) {
             if (this._navPollingTimer) {
                 clearInterval(this._navPollingTimer);
                 this._navPollingTimer = null;
             }
-        });
+        } else {
+            const currentMark = localStorage.getItem('nav_refresh_required') || '';
+            if (currentMark !== this._lastRefreshMark && currentMark) {
+                this._lastRefreshMark = currentMark;
+                this.refreshNavigationIfReady();
+            }
+            if (!this._navPollingTimer) {
+                this._navPollingTimer = setInterval(() => {
+                    if (document.hidden) return;
+                    const mark = localStorage.getItem('nav_refresh_required') || '';
+                    if (mark !== this._lastRefreshMark && mark) {
+                        this._lastRefreshMark = mark;
+                        this.refreshNavigationIfReady();
+                    }
+                }, 10000);
+            }
+        }
+    }
+
+    handleBeforeUnload() {
+        if (this._navPollingTimer) {
+            clearInterval(this._navPollingTimer);
+            this._navPollingTimer = null;
+        }
     }
 
     refreshNavigationIfReady() {
@@ -487,7 +492,6 @@ class App {
         const floatingBtns = document.querySelector('.floating-buttons');
         if (!floatingBtns) return;
         
-        // 修复：使用节流函数处理滚动，避免高频重绘
         const handleScroll = Utils.throttle(() => {
             floatingBtns.style.opacity = '0.4';
             floatingBtns.style.transition = 'opacity 0.3s ease';
@@ -839,19 +843,28 @@ class App {
         }, 1500);
     }
 
+    // 修复：重置应用时正确匹配 musicPlayer 的键名（点号形式）
     resetApp() {
         if (!confirm('确定要重置应用状态吗？这将清除所有临时数据，但不会删除您的个人配置。')) return;
         this.closeAllModals();
-        const keysToRemove = [
-            'sidebar_categories_state',
-            'last_wallpaper_update',
-            'musicPlayer_volume',
-            'musicPlayer_playbackSpeed',
-            'musicPlayer_playMode',
-            'musicPlayer_playState',
-            'musicPlayer_lyricsMode'
+        
+        // 清理使用点号存储的配置
+        const dotKeysToRemove = [
+            'musicPlayer.volume',
+            'musicPlayer.playbackSpeed',
+            'musicPlayer.playMode',
+            'musicPlayer.playState',
+            'musicPlayer.lyricsMode'
         ];
-        keysToRemove.forEach(key => Storage.remove(key));
+        dotKeysToRemove.forEach(key => Storage.remove(key));
+
+        // 清理使用下划线存储的配置
+        const underscoreKeysToRemove = [
+            'sidebar_categories_state',
+            'last_wallpaper_update'
+        ];
+        underscoreKeysToRemove.forEach(key => Storage.remove(key));
+
         setTimeout(() => this.refreshAllModules(), 500);
         this.showToast('应用状态已重置', 'success');
     }
@@ -871,6 +884,15 @@ class App {
             clearInterval(this._navPollingTimer);
             this._navPollingTimer = null;
         }
+        
+        // 修复：彻底解绑全局事件，防止单页应用重载时内存泄漏
+        if (this._storageListenerBound) {
+            window.removeEventListener('storage', this._boundStorageChange);
+            document.removeEventListener('navRefreshRequested', this._boundNavRefreshRequested);
+            document.removeEventListener('visibilitychange', this._boundVisibilityChange);
+            window.removeEventListener('beforeunload', this._boundBeforeUnload);
+            this._storageListenerBound = false;
+        }
 
         Object.entries(this.components).forEach(([name, component]) => {
             if (component && typeof component.destroy === 'function') {
@@ -888,7 +910,6 @@ class App {
         this.modules = {};
         this.activeModals = [];
         this.isInitialized = false;
-        this._storageListenerBound = false;
         this._errorOverlayShown = false;
         if (this.audioCtx) {
             this.audioCtx.close().catch(() => {});
