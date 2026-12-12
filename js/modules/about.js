@@ -12,7 +12,7 @@ if (typeof Utils === 'undefined') {
             });
         },
         getApiBase: function() {
-            return (window.APP_CONFIG && window.APP_CONFIG.API_BASE) || 'https://api.xjdh688.ccwu.cc';
+            return (window.APP_CONFIG && window.APP_CONFIG.API_BASE) || '';
         }
     };
 }
@@ -467,7 +467,6 @@ class AboutModule {
             setTimeout(() => {
                 if (donateModal.parentNode) donateModal.parentNode.removeChild(donateModal);
             }, 300);
-            // 修复：不管用什么方式关闭，都移除 keydown 监听器，防止内存泄漏
             document.removeEventListener('keydown', handleKeydown);
         };
         
