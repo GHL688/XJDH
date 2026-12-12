@@ -1,5 +1,5 @@
 /* sw.js - 工业级缓存与离线支持 */
-const CACHE_VERSION = 'v1.0.4'; // 版本号更新，强制覆盖旧缓存
+const CACHE_VERSION = 'v1.0.5'; // 版本号更新
 const STATIC_CACHE = `starlink-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `starlink-dynamic-${CACHE_VERSION}`;
 
@@ -73,19 +73,18 @@ self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
 
-    // 修复：现在 API 是主域名下的 /api/ 路径，必须把 /api/ 排除掉，不走缓存
+    // 修复：精确匹配 admin 路径，避免误伤其他资源
     if (
         request.method !== 'GET' ||
-        url.pathname.includes('admin.html') || 
-        url.pathname.startsWith('/api/') || 
-        url.pathname.includes('/admin') || 
-        url.pathname.includes('/csp-report') ||
+        url.pathname === '/admin.html' ||
+        url.pathname.startsWith('/admin/') ||
+        url.pathname.startsWith('/api/') ||
+        url.pathname === '/csp-report' ||
         url.origin !== self.location.origin 
     ) {
         return; // 直接走网络
     }
 
-    // 以下逻辑保持原样
     const acceptHeader = request.headers.get('accept');
     if (request.mode === 'navigate' || (acceptHeader && acceptHeader.includes('text/html'))) {
         event.respondWith(
@@ -135,4 +134,3 @@ self.addEventListener('message', (event) => {
         self.skipWaiting();
     }
 });
-
