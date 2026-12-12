@@ -203,6 +203,12 @@ class NewSearchModule {
         this.clearSuggestions();
         this.closeDropdown();
         
+        // 修复：必须清理延迟发起的联想词定时器，防止后台泄漏请求
+        if (this.suggestTimer) {
+            clearTimeout(this.suggestTimer);
+            this.suggestTimer = null;
+        }
+
         if (this.suggestAbortController) {
             this.suggestAbortController.abort();
             this.suggestAbortController = null;
@@ -244,7 +250,6 @@ class NewSearchModule {
     }
 
     async fetchSuggestions(type, query, signal) {
-        // 修复：使用统一的 Utils.getApiBase()，防止环境切换时跨域或请求失败
         const apiBase = Utils.getApiBase();
         try {
             const resp = await fetch(`${apiBase}/search/${type}?q=${encodeURIComponent(query)}`, { signal });
@@ -252,7 +257,6 @@ class NewSearchModule {
             const data = await resp.json();
             return data.code === 200 && Array.isArray(data.data) ? data.data : [];
         } catch (e) { 
-            // 修复：如果是主动取消的请求，抛出错误以免被渲染
             if (e.name === 'AbortError') throw e;
             return []; 
         }
@@ -280,7 +284,7 @@ class NewSearchModule {
                 
                 this.renderAllSuggestions(words, related);
             } catch (e) {
-                if (e.name === 'AbortError') return; // 请求被取消，不处理
+                if (e.name === 'AbortError') return;
             } finally {
                 this.suggestAbortController = null;
             }
