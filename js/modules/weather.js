@@ -1,4 +1,4 @@
-/* weather.js - 完整版（修复弹窗关闭后异步渲染报错问题） */
+/* weather.js - 完整版（修复弹窗关闭后异步渲染报错及销毁后按钮失效问题） */
 class WeatherModule {
     static CONFIG = {
         get API_BASE() {
@@ -21,6 +21,8 @@ class WeatherModule {
         this.manualCity = null;
         this.manualProvince = null;
         this.escHandler = null;
+        
+        // 修复：保存绑定后的引用，用于正确解绑
         this.showModalBound = this.showModal.bind(this);
         this.gpsAttempted = false;
 
@@ -102,11 +104,8 @@ class WeatherModule {
         const weatherBtn = document.getElementById('weatherBtn');
         if (weatherBtn && !weatherBtn._weatherBound) {
             weatherBtn._weatherBound = true;
-            weatherBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                this.showModal();
-            });
+            // 修复：直接使用保存的绑定引用
+            weatherBtn.addEventListener('click', this.showModalBound);
         }
     }
 
@@ -334,7 +333,6 @@ class WeatherModule {
 
         this.isLoading = true;
         this.loadWeatherData().then(() => {
-            // 修复：必须判断弹窗是否还在，防止异步请求结束时弹窗已被关闭导致渲染报错
             if (this.isShowing && this.modalElement) {
                 this.updateModalContent();
             }
@@ -614,7 +612,12 @@ class WeatherModule {
         if (this.modalElement && this.modalElement.parentNode) this.modalElement.remove();
         this.modalElement = null;
         const weatherBtn = document.getElementById('weatherBtn');
-        if (weatherBtn) weatherBtn.removeEventListener('click', this.showModalBound);
+        if (weatherBtn) {
+            // 修复：使用正确的引用进行解绑
+            weatherBtn.removeEventListener('click', this.showModalBound);
+            // 修复：重置标志位，允许后续重新初始化时再次绑定
+            weatherBtn._weatherBound = false;
+        }
         this.initialized = false;
     }
 }
