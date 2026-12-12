@@ -1,4 +1,4 @@
-/* music-player.js - 修复事件监听未解绑导致的内存泄漏 */
+/* music-player.js - 修复事件监听未解绑导致的内存泄漏，统一使用 Storage 管理状态 */
 let currentOpenCustomSelect = null;
 let customSelectInstances = new Map();
 
@@ -208,12 +208,10 @@ class MusicPlayer {
         this.initializeProperties();
         this.initializeElements();
         
-        // ===== 核心修复：保存所有全局事件的引用，以便清理 =====
         this._boundDocumentClick = this.handleDocumentClick.bind(this);
         this._boundProgressStart = this.handleProgressStart.bind(this);
         this._boundProgressMove = this.handleProgressMove.bind(this);
         this._boundProgressEnd = this.handleProgressEnd.bind(this);
-        // ========================================================
 
         this.bindEvents();
         this.initializePlayer();
@@ -297,25 +295,22 @@ class MusicPlayer {
         this.restorePlaylistState();
     }
 
+    // 修复：统一使用 Storage 管理播放列表状态
     savePlaylistState() {
-        try {
-            localStorage.setItem('music_player_playlist_state', JSON.stringify({
-                playlist: this.currentPlaylist,
-                index: this.currentIndex,
-                api: this.currentApi,
-                timestamp: Date.now()
-            }));
-        } catch (e) {}
+        Storage.set('musicPlayer.playlistState', {
+            playlist: this.currentPlaylist,
+            index: this.currentIndex,
+            api: this.currentApi,
+            timestamp: Date.now()
+        });
     }
 
     restorePlaylistState() {
         try {
-            const raw = localStorage.getItem('music_player_playlist_state');
-            if (!raw) return;
-            const state = JSON.parse(raw);
-            if (!state.playlist?.length) return;
+            const state = Storage.get('musicPlayer.playlistState');
+            if (!state || !state.playlist?.length) return;
             if (Date.now() - state.timestamp > 24 * 60 * 60 * 1000) {
-                localStorage.removeItem('music_player_playlist_state');
+                Storage.remove('musicPlayer.playlistState');
                 return;
             }
             this.currentPlaylist = state.playlist;
@@ -327,26 +322,26 @@ class MusicPlayer {
         } catch (e) {}
     }
 
-    clearPlaylistState() { try { localStorage.removeItem('music_player_playlist_state'); } catch(e) {} }
+    clearPlaylistState() {
+        Storage.remove('musicPlayer.playlistState');
+    }
 
+    // 修复：统一使用 Storage 管理播放进度
     savePlaybackProgress() {
         const song = this.currentPlaylist[this.currentIndex];
         if (!song) return;
-        try {
-            localStorage.setItem('music_player_progress', JSON.stringify({
-                songId: song.id,
-                currentTime: this.audio.currentTime || 0,
-                isPlaying: this.isPlaying,
-                timestamp: Date.now()
-            }));
-        } catch(e) {}
+        Storage.set('musicPlayer.progress', {
+            songId: song.id,
+            currentTime: this.audio.currentTime || 0,
+            isPlaying: this.isPlaying,
+            timestamp: Date.now()
+        });
     }
 
     restorePlaybackProgress() {
         try {
-            const progress = localStorage.getItem('music_player_progress');
-            if (!progress) return;
-            const data = JSON.parse(progress);
+            const data = Storage.get('musicPlayer.progress');
+            if (!data) return;
             if (data.songId && data.currentTime) {
                 const checkAndRestore = () => {
                     const song = this.currentPlaylist[this.currentIndex];
@@ -400,16 +395,15 @@ class MusicPlayer {
         }
     }
 
-    saveVolume(v) { Storage.setItem('musicPlayer.volume', v); }
-    loadVolume() { return Storage.getItem('musicPlayer.volume', 0.5); }
-    savePlaybackSpeed(s) { Storage.setItem('musicPlayer.playbackSpeed', s); }
-    loadPlaybackSpeed() { return Storage.getItem('musicPlayer.playbackSpeed', 1.0); }
-    savePlayMode(m) { Storage.setItem('musicPlayer.playMode', m); }
-    loadPlayMode() { return Storage.getItem('musicPlayer.playMode', 0); }
-    savePlayState(s) { Storage.setItem('musicPlayer.playState', s); }
-    loadPlayState() { return Storage.getItem('musicPlayer.playState', false); }
+    saveVolume(v) { Storage.set('musicPlayer.volume', v); }
+    loadVolume() { return Storage.get('musicPlayer.volume', 0.5); }
+    savePlaybackSpeed(s) { Storage.set('musicPlayer.playbackSpeed', s); }
+    loadPlaybackSpeed() { return Storage.get('musicPlayer.playbackSpeed', 1.0); }
+    savePlayMode(m) { Storage.set('musicPlayer.playMode', m); }
+    loadPlayMode() { return Storage.get('musicPlayer.playMode', 0); }
+    savePlayState(s) { Storage.set('musicPlayer.playState', s); }
+    loadPlayState() { return Storage.get('musicPlayer.playState', false); }
 
-    // ===== 核心修复：将文档点击事件提取为实例方法 =====
     handleDocumentClick(e) {
         if (this.isVolumeSliderVisible && 
             !this.elements['volume-btn'].contains(e.target) && 
@@ -417,7 +411,6 @@ class MusicPlayer {
             this.hideVolumeSlider();
         }
     }
-    // ========================================================
 
     bindEvents() {
         const el = this.elements;
@@ -456,7 +449,6 @@ class MusicPlayer {
         this.bindAudioEvents();
         this.bindApiEvents();
 
-        // 使用保存的引用绑定，方便后续解绑
         document.addEventListener('click', this._boundDocumentClick);
     }
 
@@ -732,27 +724,26 @@ class MusicPlayer {
         try {
             let playlist;
             if (apiId === 'local') {
-                const cacheKey = 'local_music_cache';
-                const cached = localStorage.getItem(cacheKey);
+                const cacheKey = 'musicPlayer.localMusicCache';
+                const cached = Storage.get(cacheKey);
                 const now = Date.now();
+                
                 if (cached) {
-                    try {
-                        const data = JSON.parse(cached);
-                        if (now - data.timestamp < 24 * 60 * 60 * 1000) {
-                            playlist = data.songs;
-                            if (playlist?.length && !this.hasNotifiedLocal) {
-                                window.toast?.show(`已从缓存加载 ${playlist.length} 首本地歌曲`, 'info');
-                                this.hasNotifiedLocal = true;
-                            }
-                        } else {
-                            localStorage.removeItem(cacheKey);
+                    if (now - cached.timestamp < 24 * 60 * 60 * 1000) {
+                        playlist = cached.songs;
+                        if (playlist?.length && !this.hasNotifiedLocal) {
+                            window.toast?.show(`已从缓存加载 ${playlist.length} 首本地歌曲`, 'info');
+                            this.hasNotifiedLocal = true;
                         }
-                    } catch(e) { localStorage.removeItem(cacheKey); }
+                    } else {
+                        Storage.remove(cacheKey);
+                    }
                 }
+                
                 if (!playlist) {
                     playlist = await this.pluginManager.getPlaylist(apiId, 'local');
                     if (playlist?.length) {
-                        localStorage.setItem(cacheKey, JSON.stringify({ songs: playlist, timestamp: now }));
+                        Storage.set(cacheKey, { songs: playlist, timestamp: now });
                         if (!this.hasNotifiedLocal) {
                             window.toast?.show(`已加载 ${playlist.length} 首本地歌曲并缓存`, 'info');
                             this.hasNotifiedLocal = true;
@@ -777,7 +768,7 @@ class MusicPlayer {
 
     clearLocalMusicCache() {
         try {
-            localStorage.removeItem('local_music_cache');
+            Storage.remove('musicPlayer.localMusicCache');
             window.toast?.show('本地音乐缓存已清除', 'success');
             return true;
         } catch(e) { return false; }
@@ -1148,7 +1139,6 @@ class MusicPlayer {
     hideVolumeSlider() { this.elements['volume-slider-container'].style.display = 'none'; this.isVolumeSliderVisible = false; }
     toggleVolumeSlider() { this.isVolumeSliderVisible ? this.hideVolumeSlider() : this.showVolumeSlider(); }
 
-    // ===== 核心修复：进度条全局事件处理 =====
     handleProgressStart(e) {
         e.preventDefault();
         if (!this.audio.duration || isNaN(this.audio.duration) || this.audio.duration === Infinity) return;
@@ -1186,7 +1176,6 @@ class MusicPlayer {
         this.clickPending = true;
         setTimeout(() => { this.clickPending = false; }, 100);
     }
-    // ==========================================
 
     bindProgressEvents() {
         const progressBar = this.elements['progress-bar'];
@@ -1311,13 +1300,11 @@ class MusicPlayer {
         if (this.dragRAF) cancelAnimationFrame(this.dragRAF);
         if (this.scrollAnimationId) cancelAnimationFrame(this.scrollAnimationId);
         
-        // ===== 核心修复：清理全局事件监听 =====
         document.removeEventListener('click', this._boundDocumentClick);
         document.removeEventListener('mousemove', this._boundProgressMove);
         document.removeEventListener('mouseup', this._boundProgressEnd);
         document.removeEventListener('touchmove', this._boundProgressMove);
         document.removeEventListener('touchend', this._boundProgressEnd);
-        // ==========================================
 
         if (this.boundResizeListener) window.removeEventListener('resize', this.boundResizeListener);
         if (this.boundScrollListener) window.removeEventListener('scroll', this.boundScrollListener, true);
@@ -1351,7 +1338,7 @@ class MusicPlayer {
         this.hasNotifiedLocal = false;
 
         this.clearPlaylistState();
-        try { localStorage.removeItem('music_player_progress'); } catch(e) {}
+        Storage.remove('musicPlayer.progress');
         if (window.Starlink?.musicPlayer === this) window.Starlink.musicPlayer = null;
         if (window.musicPlayer === this) window.musicPlayer = null;
     }
