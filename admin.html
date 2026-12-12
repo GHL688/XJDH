@@ -1934,7 +1934,6 @@
                     const style = document.createElement('style');
                     style.id = 'admin-global-styles';
                     style.textContent = `
-                        /* CustomDropdown 样式 */
                         .custom-dropdown-container { position: relative; width: 100%; }
                         .custom-dropdown-trigger {
                             display: flex; align-items: center; justify-content: space-between;
@@ -1978,7 +1977,6 @@
                         .custom-dropdown-option:hover { background: var(--bg-secondary); }
                         .custom-dropdown-option.selected { background: rgba(67,97,238,0.1); color: var(--primary-color); font-weight: 500; }
 
-                        /* CustomSelect 样式（修复了缺失的问题） */
                         .custom-select-wrapper { position: relative; width: 100%; }
                         .custom-select-trigger {
                             display: flex; align-items: center; justify-content: space-between;
@@ -2235,7 +2233,8 @@
                         const keysToRemove = [];
                         for (let i = 0; i < localStorage.length; i++) {
                             const key = localStorage.key(i);
-                            if (key && (key.startsWith('nav_data_') || key.startsWith('nav_icon_'))) keysToRemove.push(key);
+                            // 修复：匹配 Storage 类统一加的 starlink_ 前缀
+                            if (key && (key.startsWith('starlink_nav_data_') || key.startsWith('starlink_nav_icon_'))) keysToRemove.push(key);
                         }
                         keysToRemove.forEach(key => localStorage.removeItem(key));
                         localStorage.removeItem('nav_cache_version');
