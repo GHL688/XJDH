@@ -14,8 +14,10 @@
 .sidebar {
     position: fixed;
     left: var(--container-padding-xs);
-    bottom: 30px; /* 调整到底部往上缩 30px */
+    /* 修复：移除 bottom，统一由 JS 控制 top 或设为 max-height */
+    top: 70px; 
     width: var(--sidebar-width);
+    max-height: calc(100vh - 100px);
     background: var(--bg-card);
     border-radius: 10px;
     border: 1px solid var(--border-color);
@@ -30,7 +32,7 @@
 }
 .sidebar.active { transform: translateX(0); }
 
-.sidebar-wallpaper { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px 10px 0 0; overflow: hidden; background-size: cover; background-position: center; }
+.sidebar-wallpaper { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px 10px 0 0; overflow: hidden; background-size: cover; background-position: center; flex-shrink: 0; }
 .sidebar-wallpaper-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.3) 100%); }
 .sidebar-wallpaper-user-info { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px; color: #fff; z-index: 2; }
 .sidebar-wallpaper-avatar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); overflow: hidden; cursor: pointer; }
@@ -38,7 +40,7 @@
 .sidebar-wallpaper-nickname { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
 .sidebar-wallpaper-signature { font-size: 11px; opacity: 0.9; }
 
-.daily-quote-card { margin: 10px 12px; padding: 8px; border-radius: 6px; background: var(--bg-secondary); }
+.daily-quote-card { margin: 10px 12px; padding: 8px; border-radius: 6px; background: var(--bg-secondary); flex-shrink: 0; }
 .daily-quote-card p { font-size: 11px; line-height: 1.4; text-align: center; margin: 0; color: var(--text-secondary); font-style: italic; }
 
 .sidebar-categories { flex: 1; overflow-y: auto; padding: 0 10px 6px; }
@@ -56,7 +58,7 @@
 .category-item:hover { background: rgba(67,97,238,0.08); color: var(--primary-color); padding-left: 40px; }
 .category-item:hover i { color: var(--primary-color); }
 
-.sidebar-footer { padding: 10px 12px; gap: 8px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; background: var(--bg-card); }
+.sidebar-footer { padding: 10px 12px; gap: 8px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; background: var(--bg-card); flex-shrink: 0; }
 .footer-btn { flex: 1; display: flex; justify-content: center; padding: 6px 0; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-secondary); cursor: pointer; transition: all 0.2s; }
 .footer-btn i { font-size: 15px; }
 .footer-btn[data-action="notebook"] { color: #8b5cf6; }
