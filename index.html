@@ -85,15 +85,16 @@
     }
     </script>
 
+    <!-- 修复：收紧 CSP 策略，移除 "*" 等宽泛匹配，防止恶意注入 -->
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'self';
-        script-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:;
-        style-src 'self' 'unsafe-inline' https: data:;
-        img-src * data: blob:;
-        media-src * https:;
-        connect-src *;
-        font-src 'self' https: data:;
-        frame-src 'self' https:;
+        script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net https://myhkw.cn;
+        style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net;
+        img-src 'self' data: blob: https://icon.horse https://www.google.com https://favicon.yandex.net https://p1.music.126.net https://p2.music.126.net https://p3.music.126.net https://p4.music.126.net https://tc688.ccwu.cc https://bing.biturl.top https://api.kuleu.com;
+        media-src 'self' https://tc688.ccwu.cc https://music.163.com https://api.i-meto.com https://dl.stream.qqmusic.qq.com;
+        connect-src 'self' https://xjdh688.ccwu.cc https://api.xjdh688.ccwu.cc https://api.pearapi.ai https://pl688.ccwu.cc https://api.kuleu.com https://bing.biturl.top https://xiaodi.ykxbl.top https://myhkw.cn https://oiapi.net https://api.injahow.cn https://api.kuleu.com;
+        font-src 'self' data: https://unpkg.com;
+        frame-src 'self' https://pl688.ccwu.cc;
         worker-src 'self' blob:;
         frame-ancestors 'none';
         base-uri 'none';
@@ -111,14 +112,12 @@
             const hostname = window.location.hostname;
             const protocol = window.location.protocol;
             
-            // 修复：本地开发与线上环境适配
             if (hostname === 'localhost' || hostname === '127.0.0.1') {
                 apiBase = 'http://localhost:8787';
             } else if (hostname.includes('.pages.dev')) {
                 const projectName = hostname.replace('.pages.dev', '');
                 apiBase = `https://api-${projectName}.pages.dev`;
             } else {
-                // 核心修改：同域下的 /api
                 apiBase = `${protocol}//${hostname}/api`;
             }
             
@@ -269,7 +268,7 @@
         <div class="sidebar-wallpaper" id="sidebarWallpaper">
             <div class="sidebar-wallpaper-overlay"></div>
             <div class="sidebar-wallpaper-user-info">
-                <div class="sidebar-wallpaper-avatar"><img id="sidebarWallpaperAvatar" src="" alt="用户头像" loading="lazy" width="56" height="56" class="js-img-fallback" data-fallback-type="defaultAvatar" data-default-svg="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iNDAiIGZpbGw9IiM0QTVGOTkiLz4KPHBhdGggZD0iTTQwIDQ0QzQ2LjYyODQgNDQgNTIgMzguNjI4NCA1MiAzMkM1MiAyNS4zNzE2IDQ2LjYyODQgMjAgNDAgMjBDMzMuMzcxNiAyMCAyOCAyNS4zNzE2IDI4IDMyQzI4IDM4LjYyODQgMzMuMzcxNiA0NCA0MCA0NFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik40MCA1MEMzMCA1MCAxNiA1NCAxNiA2NFY4MEg2NFY1NkM2NCA1NCA1MCA1MCA0MCA1MFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo="></div>
+                <div class="sidebar-wallpaper-avatar"><img id="sidebarWallpaperAvatar" src="" alt="用户头像" loading="lazy" width="56" height="56" class="js-img-fallback" data-fallback-type="defaultAvatar" data-default-svg="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA4MCA4MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iNDAiIGZpbGw9IiM0QTVGOTkiLz4KPHBhdGggZD0iTTQwIDQ0QzQ2LjYyODQgNDQgNTIgMzguNjI4NCA1MiAzMkM1MiAyNS4zNzE2IDQ2LjYyODQgMjAgNDAgMjBDMzMuMzcxNiAyMCAyOCAyNS4zNzE2IDI4IDMyQzI4IDM4LjYyODQgMzMuMzcxNiA0NCA0MCA0NFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik00MCA1MEMzMCA1MCAxNiA1NCAxNiA2NFY4MEg2NFY1NkM2NCA1NCA1MCA1MCA0MCA1MFoiIGZpbGw9IndoaXRlIi8+Cjwvc3ZnPgo="></div>
                 <div class="sidebar-wallpaper-user-text">
                     <div class="sidebar-wallpaper-nickname" id="sidebarWallpaperNickname">访客用户</div>
                     <div class="sidebar-wallpaper-signature" id="sidebarWallpaperSignature">探索无限可能</div>
@@ -391,7 +390,6 @@
         <footer class="footer">
             <div class="container mobile-stats-wrapper">
                 <div class="footer-stats-cards">
-                    <!-- 修复：移动端 ID 加上 m- 前缀，防止与桌面端重复 -->
                     <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon running-icon"><i class="fas fa-heartbeat heartbeat-enhanced"></i></div><div class="stat-content"><div class="stat-name">运行时间</div><div class="stat-number" id="m-uptime">0天 0时 0分 0秒</div></div></div></div>
                     <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon online-icon"><i class="fas fa-users"></i></div><div class="stat-content"><div class="stat-name">在线人数</div><div class="stat-number" id="m-onlineCount">0</div></div></div></div>
                     <div class="stat-card"><div class="stat-card-inner"><div class="stat-icon today-icon"><i class="fas fa-user-plus"></i></div><div class="stat-content"><div class="stat-name">今日访客 (UV)</div><div class="stat-number" id="m-todayCount">0</div></div></div></div>
@@ -530,9 +528,7 @@
         </div>
     </main>
 
-    <!-- 修复：加上 defer，防止 jQuery 阻塞页面渲染 -->
     <script defer src="https://unpkg.com/jquery@3.6.1/dist/jquery.min.js"></script>
-    <!-- 修复：加上 defer，并将 myhk 脚本放在 jQuery 之后，确保依赖顺序 -->
     <script defer type="text/javascript" id="myhk" src="https://myhkw.cn/api/player/178139989192" key="178139989192" m="1"></script>
 
     <script>
@@ -551,7 +547,6 @@
         })();
     </script>
 
-    <!-- 修复：加入数据同步脚本，将桌面端的统计数据实时同步给移动端，无需改动原 JS -->
     <script>
         (function() {
             function initStatsSync() {
@@ -560,9 +555,7 @@
                     const desktopEl = document.getElementById(key);
                     const mobileEl = document.getElementById('m-' + key);
                     if (desktopEl && mobileEl) {
-                        // 初次同步
                         mobileEl.textContent = desktopEl.textContent;
-                        // 监听桌面端数据变化并同步给移动端
                         const observer = new MutationObserver(() => {
                             mobileEl.textContent = desktopEl.textContent;
                         });
