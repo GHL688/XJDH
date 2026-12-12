@@ -154,11 +154,14 @@ class CacheManager {
         return toRemove.length;
     }
 
+    // 修复：只清理自己的数据缓存和统计，不再牵连其他模块
     clear() {
         const keys = [];
         for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
-            if (key?.startsWith(this.prefix)) keys.push(key);
+            if (key?.startsWith(this.prefix + 'data_') || key === this.prefix + 'cache_stats') {
+                keys.push(key);
+            }
         }
         for (const key of keys) localStorage.removeItem(key);
         this.accessOrder = [];
