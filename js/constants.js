@@ -1,4 +1,4 @@
-/* constants.js - 集中管理所有硬编码常量（新建文件） */
+/* constants.js - 集中管理所有硬编码常量 */
 const APP_CONSTANTS = {
     // ===== API 相关 =====
     API: {
@@ -8,7 +8,7 @@ const APP_CONSTANTS = {
         MAX_PAYLOAD_SIZE: 1024 * 1024,
     },
 
-    // ===== 导航模块 =====
+    // ===== 导航模块（所有 TTL 单位均为毫秒） =====
     NAVIGATION: {
         BATCH_SIZE: 8,
         BATCH_DELAY: 200,
@@ -16,9 +16,9 @@ const APP_CONSTANTS = {
         SKELETON_COUNT: 6,
         UPDATE_INTERVAL: 5 * 60 * 1000,
         AUTO_REFRESH_INTERVAL: 5 * 60 * 1000,
-        STRUCTURE_CACHE_TTL: 600000,
-        SITES_CACHE_TTL: 86400,
-        COUNTS_CACHE_TTL: 60000,
+        STRUCTURE_CACHE_TTL: 10 * 60 * 1000,       // 10 分钟
+        SITES_CACHE_TTL: 24 * 60 * 60 * 1000,      // 24 小时
+        COUNTS_CACHE_TTL: 60 * 1000,               // 1 分钟
     },
 
     // ===== 会话相关 =====
@@ -33,14 +33,14 @@ const APP_CONSTANTS = {
         SESSION_REFRESH_BEFORE_MS: 5 * 60 * 1000,
     },
 
-    // ===== 缓存相关 =====
+    // ===== 缓存相关（所有 TTL 单位均为毫秒） =====
     CACHE: {
-        NAVIGATION: 7200,
-        STATS: 300,
-        UPTIME: 60,
-        NOTEBOOK: 3600,
-        SITE_INFO: 3600,
-        ICON_MEMORY_TTL: 24 * 60 * 60 * 1000,
+        NAVIGATION: 2 * 60 * 60 * 1000,            // 2 小时
+        STATS: 5 * 60 * 1000,                      // 5 分钟
+        UPTIME: 60 * 1000,                         // 1 分钟
+        NOTEBOOK: 60 * 60 * 1000,                  // 1 小时
+        SITE_INFO: 60 * 60 * 1000,                 // 1 小时
+        ICON_MEMORY_TTL: 24 * 60 * 60 * 1000,      // 24 小时
         VISIT_QUEUE_TTL: 3600,
         VISIT_QUEUE_BATCH_SIZE: 100,
         SECURITY_TASK_TTL: 3600,
@@ -86,18 +86,18 @@ const APP_CONSTANTS = {
         VT_TIMEOUT: 10000,
         SAFE_BROWSING_TIMEOUT: 10000,
         SIGHTENGINE_TIMEOUT: 10000,
-        COMBINED_CACHE_TTL: 1800,
+        COMBINED_CACHE_TTL: 30 * 60 * 1000,        // 30 分钟
         VIOLATION_BAN_THRESHOLD: 20,
-        VIOLATION_BAN_DURATION: 3600,
+        VIOLATION_BAN_DURATION: 60 * 60 * 1000,    // 1 小时
         DEAD_LINK_THRESHOLD: 3,
     },
 
     // ===== 访客统计 =====
     STATS: {
         VISIT_LOG_RETENTION_DAYS: 7,
-        STATS_MEMORY_TTL: 30000,
-        ONLINE_COUNT_CACHE_TTL: 5000,
-        GLOBAL_SUBMIT_COUNT_TTL: 60000,
+        STATS_MEMORY_TTL: 30 * 1000,               // 30 秒
+        ONLINE_COUNT_CACHE_TTL: 5 * 1000,          // 5 秒
+        GLOBAL_SUBMIT_COUNT_TTL: 60 * 1000,        // 1 分钟
         VIEWS_QUEUE_BATCH_SIZE: 100,
     },
 
@@ -106,12 +106,12 @@ const APP_CONSTANTS = {
         DRAFT_EXPIRY_HOURS: 24,
         POLLING_INTERVAL: 2000,
         MAX_DESCRIPTION_LENGTH: 200,
-        TOTAL_COUNT_CACHE_TTL: 60000,
+        TOTAL_COUNT_CACHE_TTL: 60 * 1000,
     },
 
     // ===== 管理后台 =====
     ADMIN: {
-        SUBMISSIONS_CACHE_TTL: 30000,
+        SUBMISSIONS_CACHE_TTL: 30 * 1000,
         SITES_LIST_LIMIT: 200,
         BATCH_MAX_SIZE: 100,
         IMPORT_MAX_SIZE: 10 * 1024 * 1024,
@@ -183,6 +183,7 @@ const APP_CONSTANTS = {
             'p4.music.126.net',
             'y.gtimg.cn',
             'thirdparty.gtimg.com',
+            'tc688.ccwu.cc' // 修复：放行本地音乐静态资源域名
         ],
     },
 };
