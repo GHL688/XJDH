@@ -200,16 +200,6 @@
     50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
 }
 
-#announcementBtn.active {
-    background: #3764F4 !important;
-    color: #fff !important;
-    transition: none;
-}
-
-#announcementBtn.active i { 
-    color: #fff !important; 
-}
-
 @media (min-width: 1200px) {
     .brand-text { font-size: 16px; }
     .brand-subtitle { font-size: 11px; }
