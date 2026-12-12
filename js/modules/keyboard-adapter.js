@@ -27,7 +27,7 @@
             document.addEventListener('focusout', () => {
                 this.activeInput = null;
                 if (this.scrollTimeout) {
-                    clearTimeout(this.scrollTimeout);
+                    cancelAnimationFrame(this.scrollTimeout);
                     this.scrollTimeout = null;
                 }
             });
@@ -71,14 +71,18 @@
             this.scrollTimeout = requestAnimationFrame(() => {
                 try {
                     const rect = input.getBoundingClientRect();
-                    const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-                    const keyboardHeight = viewportHeight - (window.visualViewport ? window.visualViewport.height : window.innerHeight);
-                    
-                    // 如果键盘已弹出，滚动到输入框可见位置
-                    if (keyboardHeight > 100) {
-                        const targetY = rect.top + window.scrollY - 80; // 留出 80px 顶部间距
+                    const visualHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+                    const layoutHeight = window.innerHeight;
+                    const keyboardHeight = layoutHeight - visualHeight;
+
+                    // 修复：正确计算键盘高度，若键盘已弹出（高度大于 150px）
+                    if (keyboardHeight > 150) {
+                        // 计算目标滚动位置，确保输入框在可视区域内偏上的位置
+                        const visualTop = window.scrollY + (window.visualViewport ? window.visualViewport.offsetTop : 0);
+                        const targetY = visualTop + rect.top - 80; // 留出 80px 的顶部间距
+                        
                         window.scrollTo({
-                            top: targetY,
+                            top: Math.max(0, targetY),
                             behavior: 'smooth'
                         });
                     }
@@ -119,18 +123,6 @@
 
 /* ============================================================
    ⭐ 浏览器底部工具栏高度监听（星聚笔记 / 访问排行榜 共用）
-   ------------------------------------------------------------
-   原理：
-     layoutHeight   = 布局视口高度（包含被工具栏/键盘遮挡的部分）
-     visualHeight   = 视觉视口高度（用户实际可见区域）
-     vvOffsetTop    = 视觉视口相对布局视口的顶部偏移
-     底部遮挡高度   = layoutHeight - visualHeight - vvOffsetTop
-
-   逻辑：
-     - 任一目标模态框（#notebookModal / #rankModal）打开即计算；
-     - 全部关闭后归零；
-     - 无 visualViewport API 时自动退化为纯 CSS（100dvh + safe-area），
-       不影响正常显示。
    ============================================================ */
 (function() {
     'use strict';
@@ -183,7 +175,6 @@
         root.style.setProperty('--browser-bottom-inset', '0px');
     };
 
-    // 是否有任一目标模态框处于打开状态
     const isAnyTargetOpen = () => targetModals.some(m => m.classList.contains('active'));
 
     const syncInset = () => {
@@ -194,22 +185,18 @@
         }
     };
 
-    // 为每个目标模态框挂上 class 变化的观察器
     targetModals.forEach(modal => {
         const observer = new MutationObserver(syncInset);
         observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
     });
 
-    // 若初始化时已有目标模态框打开（如快速点击）
     if (isAnyTargetOpen()) {
         computeBottomInset();
     }
 
-    // 事件监听
     vv.addEventListener('resize', computeBottomInset);
     vv.addEventListener('scroll', computeBottomInset, { passive: true });
     window.addEventListener('orientationchange', () => {
-        // 旋转屏幕后工具栏高度通常会短暂变化，延后计算更准确
         setTimeout(syncInset, 300);
     });
 })();
