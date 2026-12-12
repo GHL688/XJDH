@@ -182,7 +182,8 @@ class CarouselModule {
         for (let i = 0; i < days; i++) {
             try {
                 const url = `https://bing.biturl.top/?resolution=${resolution}&format=json&index=${i}`;
-                const response = await fetch(url);
+                // 修复：加入超时控制，防止弱网下页面卡死
+                const response = await Utils.safeFetch(url, { timeout: 5000 });
                 if (response.ok) {
                     const data = await response.json();
                     if (data.url) {
@@ -204,7 +205,6 @@ class CarouselModule {
 
         this.slides = bingImages;
 
-        // ===== 修复：单张壁纸模式 =====
         if (this.slides.length <= 1) {
             this.clonedSlides = [...this.slides];
         } else {
@@ -226,7 +226,6 @@ class CarouselModule {
         this.updateSlideWidth();
         this.renderSlides();
 
-        // 如果只有一张，隐藏切换按键和圆点，停止轮播
         if (this.slides.length <= 1) {
             if (this.arrowLeft) this.arrowLeft.style.display = 'none';
             if (this.arrowRight) this.arrowRight.style.display = 'none';
@@ -288,7 +287,6 @@ class CarouselModule {
 
     goToSlide(clonedIndex, animate = true) {
         if (this.slides.length <= 1) {
-            // 单张图的处理
             const slide = this.track.children[0];
             if (slide && slide.dataset.bg) {
                 const bgUrl = slide.dataset.bg;
