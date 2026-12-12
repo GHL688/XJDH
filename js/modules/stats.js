@@ -1,6 +1,5 @@
 /* stats.js - 修复定时器叠加与前台心跳死锁问题 */
-
-const WORKER_URL = (typeof Utils !== 'undefined' && Utils.getApiBase) ? Utils.getApiBase() : (window.APP_CONFIG?.API_BASE || 'https://api.xjdh688.ccwu.cc');
+const WORKER_URL = (typeof Utils !== 'undefined' && Utils.getApiBase) ? Utils.getApiBase() : '';
 
 const SESSION_KEY = 'visitor_session_id';
 let pageEnterTime = Date.now();
@@ -29,7 +28,6 @@ function updateUptimeDisplay(startTimeMs) {
     if (!startTimeMs) return;
     const uptimeMs = Date.now() - startTimeMs;
     const formatted = formatUptime(uptimeMs);
-    // 同时兼容桌面端 #uptime 和移动端 #m-uptime
     const uptimeEls = document.querySelectorAll('#uptime, #m-uptime');
     uptimeEls.forEach(el => {
         if (el) el.textContent = formatted;
@@ -37,9 +35,10 @@ function updateUptimeDisplay(startTimeMs) {
 }
 
 async function fetchUptimeStart() {
+    if (!WORKER_URL) return;
     try {
-        const res = await fetch(`${WORKER_URL}/uptime`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        // 修复：加入超时控制
+        const res = await Utils.safeFetch(`${WORKER_URL}/uptime`, { timeout: 5000 });
         const data = await res.json();
         
         if (uptimeInterval) clearInterval(uptimeInterval);
@@ -55,20 +54,24 @@ async function fetchUptimeStart() {
 }
 
 async function postToWorker(endpoint, extraData = {}) {
+    if (!WORKER_URL) return;
     const visitorId = getVisitorSession();
     try {
-        await fetch(`${WORKER_URL}${endpoint}`, {
+        // 修复：加入超时控制
+        await Utils.safeFetch(`${WORKER_URL}${endpoint}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-Device-Id': visitorId
             },
-            body: JSON.stringify({ visitorId, ...extraData })
+            body: JSON.stringify({ visitorId, ...extraData }),
+            timeout: 5000
         });
     } catch (e) {}
 }
 
 function sendOfflineSignal() {
+    if (!WORKER_URL) return;
     const visitorId = getVisitorSession();
     const duration = Math.floor((Date.now() - pageEnterTime) / 1000);
     const data = { visitorId, duration };
@@ -86,12 +89,12 @@ function sendOfflineSignal() {
 }
 
 async function refreshStats() {
+    if (!WORKER_URL) return;
     try {
-        const res = await fetch(`${WORKER_URL}/stats`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        // 修复：加入超时控制
+        const res = await Utils.safeFetch(`${WORKER_URL}/stats`, { timeout: 5000 });
         const data = await res.json();
         
-        // 同时兼容桌面端与移动端 ID
         document.querySelectorAll('#onlineCount, #m-onlineCount').forEach(el => { if (el) el.textContent = data.online; });
         document.querySelectorAll('#todayCount, #m-todayCount').forEach(el => { if (el) el.textContent = data.today_uv; });
         document.querySelectorAll('#totalCount, #m-totalCount').forEach(el => { if (el) el.textContent = data.total_pv; });
@@ -103,7 +106,7 @@ async function refreshStats() {
 }
 
 function startHeartbeat() {
-    if (heartbeatInterval) return;
+    if (heartbeatInterval || !WORKER_URL) return;
     postToWorker('/heartbeat');
     heartbeatInterval = setInterval(() => postToWorker('/heartbeat'), 30000);
 }
@@ -111,12 +114,12 @@ function startHeartbeat() {
 function stopHeartbeat() {
     if (heartbeatInterval) {
         clearInterval(heartbeatInterval);
-        heartbeatInterval = null; // 修复：必须置为 null
+        heartbeatInterval = null; 
     }
 }
 
 function startStatsPolling() {
-    if (statsInterval) return;
+    if (statsInterval || !WORKER_URL) return;
     refreshStats();
     statsInterval = setInterval(refreshStats, 60000);
 }
@@ -124,7 +127,7 @@ function startStatsPolling() {
 function stopStatsPolling() {
     if (statsInterval) {
         clearInterval(statsInterval);
-        statsInterval = null; // 修复：必须置为 null
+        statsInterval = null; 
     }
 }
 
@@ -141,20 +144,16 @@ function handleVisibilityChange() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    if (!WORKER_URL) return;
+    
     pageEnterTime = Date.now();
     postToWorker('/visit');
     startHeartbeat();
     startStatsPolling();
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
+    // 修复：为避免重复发送，仅保留 pagehide 即可
     window.addEventListener('pagehide', function() {
-        sendOfflineSignal();
-        stopHeartbeat();
-        if (uptimeInterval) clearInterval(uptimeInterval);
-        stopStatsPolling();
-    });
-
-    window.addEventListener('beforeunload', function() {
         sendOfflineSignal();
         stopHeartbeat();
         if (uptimeInterval) clearInterval(uptimeInterval);
