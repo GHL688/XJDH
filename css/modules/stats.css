@@ -1,5 +1,5 @@
 .footer-stats-cards { display: grid; gap: 8px; grid-template-columns: repeat(4, 1fr); }
-@media (max-width: 767px) { .footer-stats-cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px) { .footer-stats-cards { grid-template-columns: repeat(2, 1fr); } }
 
 .stat-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.2s; }
 .stat-card:hover { border-color: var(--primary-color); box-shadow: 0 2px 6px rgba(67, 97, 238, 0.08); }
@@ -26,11 +26,11 @@
 .stat-content { flex: 1; min-width: 0; }
 .stat-name { font-size: 9px; font-weight: 600; color: var(--text-secondary); margin-bottom: 1px; }
 
-/* 数字专属颜色 */
+/* 数字专属颜色（修复：补齐移动端 #m- 前缀的 ID） */
 .stat-number { font-size: 12px; font-weight: 800; font-family: monospace; color: var(--text-primary); }
-#onlineCount { color: #ff9f4a; }
-#todayCount { color: #4cd964; }
-#totalCount { color: var(--primary-color); }
+#onlineCount, #m-onlineCount { color: #ff9f4a; }
+#todayCount, #m-todayCount { color: #4cd964; }
+#totalCount, #m-totalCount { color: var(--primary-color); }
 
 /* 免责声明区 */
 .footer-disclaimer-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 12px; margin-top: 8px; }
@@ -39,4 +39,4 @@
 .disclaimer-text { font-size: 10px; color: var(--text-secondary); }
 .email-text { color: var(--primary-color); font-weight: 500; font-style: italic; }
 
-@media (max-width: 767px) { .stat-number { font-size: 11px; } .stat-card { padding: 6px 8px; } .stat-icon { width: 24px; height: 24px; } }
+@media (max-width: 768px) { .stat-number { font-size: 11px; } .stat-card { padding: 6px 8px; } .stat-icon { width: 24px; height: 24px; } }
