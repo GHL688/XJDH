@@ -12,10 +12,10 @@
             this.introContainer = document.querySelector('.partner-intro p');
             this.isVisible = false;
             this.partners = [];
-            // 安全获取 API 基础 URL
-            this.apiBase = (typeof Utils !== 'undefined' && Utils.getApiBase) 
-                ? Utils.getApiBase() 
-                : (window.APP_CONFIG?.API_BASE || 'https://xjdh688.ccwu.cc/api');
+            
+            // 修复：统一使用 Utils 获取 API_BASE
+            this.apiBase = Utils.getApiBase();
+            
             this.init();
             if (window.Starlink) window.Starlink.partner = this;
             window.partnerModule = this;
@@ -27,36 +27,30 @@
                 return;
             }
             this.bindEvents();
-            // 首次加载数据，带重试
             this.loadData(5, 2000);
         }
 
         async loadData(retries = 3, delay = 2000) {
             try {
-                // 修复：改用 allSettled 防止其中一个接口失败导致整体崩溃
                 const [partnersResult, settingsResult] = await Promise.allSettled([
                     Utils.safeFetch(`${this.apiBase}/partners`, { timeout: 8000 }),
                     Utils.safeFetch(`${this.apiBase}/partner-settings`, { timeout: 8000 })
                 ]);
 
-                // 1. 处理合作伙伴列表
                 if (partnersResult.status === 'fulfilled') {
                     if (partnersResult.value.ok) {
                         this.partners = await partnersResult.value.json();
                     } else {
-                        // 如果是 503 或 5xx 错误，为了重试，主动抛出异常（仅在列表请求失败时重试）
                         if (partnersResult.value.status >= 500 && retries > 0) {
                             throw new Error(`HTTP ${partnersResult.value.status}: 服务暂时不可用`);
                         }
                         this.partners = [];
                     }
                 } else {
-                    // 网络请求被 reject（比如超时）
                     if (retries > 0) throw partnersResult.reason;
                     this.partners = [];
                 }
 
-                // 2. 处理合作公告
                 if (settingsResult.status === 'fulfilled' && settingsResult.value.ok) {
                     const settings = await settingsResult.value.json();
                     if (settings.intro && this.introContainer) {
