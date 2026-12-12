@@ -1,4 +1,9 @@
 /* local-music-data.js */
+/*
+ * ⚠️ 重要提示：
+ * 下方使用的域名 tc688.ccwu.cc 必须在后端的 MUSIC_PROXY.ALLOWED_DOMAINS 中放行，
+ * 否则代理接口 /music-proxy 会拒绝请求，导致歌词和音频无法加载。
+ */
 window.localMusicData = [
     {
         id: '1',
@@ -33,7 +38,7 @@ window.localMusicData = [
     {
         id: 'local_004',
         title: '光年之外',
-        artist: 'G.E.M.邓紫',
+        artist: 'G.E.M.邓紫棋',
         src: 'https://music.163.com/song/media/outer/url?id=449818741.mp3',
         cover: 'https://p1.music.126.net/fkqFqMaEt0CzxYS-0NpCog==/18587244069235039.jpg',
         lrc: '',
