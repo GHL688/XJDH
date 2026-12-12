@@ -47,14 +47,13 @@
 .navigation-body { display: flex; flex-direction: column; width: 100%; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; }
 .navigation-left, .navigation-middle { width: 100%; border-bottom: 1px solid var(--border-color); position: relative; }
 
-/* ====== 核心修改：显示精致滚动条，给指示条留出空间 ====== */
 .level1-nav, .level2-nav { 
     display: flex; 
     flex-direction: row; 
     overflow-x: auto; 
     white-space: nowrap; 
-    padding: 4px 6px 6px 6px; /* 底部增加 2px 留给指示条 */
-    position: relative; /* 为指示条提供定位基准 */
+    padding: 4px 6px 6px 6px;
+    position: relative; 
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
 }
@@ -87,20 +86,18 @@
     font-weight: 700; 
 }
 
-/* ====== 新增：弹性滑动指示条 ====== */
 .nav-indicator {
     position: absolute;
-    bottom: 1px; /* 贴着底部，如果觉得太靠下可以调成 2px */
+    bottom: 1px;
     left: 0;
     height: 3px;
     background-color: var(--primary-color);
     border-radius: 3px;
     z-index: 1;
     pointer-events: none;
-    /* 核心：带有回弹效果的弹性贝塞尔曲线 */
     transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
                 width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    opacity: 0; /* 默认隐藏，在 JS 计算完位置后显示，防止初始动画飞入 */
+    opacity: 0;
 }
 
 .level3-content {
@@ -116,7 +113,6 @@
 @media (min-width: 1024px) { .level3-content { gap: 12px; padding: 14px; grid-template-columns: repeat(9, 1fr); } }
 @media (min-width: 1440px) { .level3-content { gap: 14px; padding: 14px; grid-template-columns: repeat(10, 1fr); } }
 
-/* ====== 网站卡片基础布局 ====== */
 .site-card {
     position: relative;
     display: flex;
@@ -199,7 +195,8 @@
 }
 
 .site-logo-wrap { position: absolute; inset: 0; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 0; padding: 0; border-radius: 0; }
-.site-logo { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 修复：将 cover 改为 contain，防止非正方形 Logo 被裁切 */
+.site-logo { width: 100%; height: 100%; object-fit: contain; display: block; }
 .site-logo-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--primary-color); background: rgba(67, 97, 238, 0.08); }
 
 .card-top-bar {
@@ -337,7 +334,6 @@
     background: var(--border-color);
 }
 
-/* ===== 死链反馈确认弹窗 ===== */
 .report-confirm-modal {
     position: fixed;
     inset: 0;
