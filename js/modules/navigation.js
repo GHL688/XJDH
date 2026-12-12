@@ -38,6 +38,10 @@ class OptimizedNavigation {
         
         this.imageObserver = null;
         this.clickThrottleMap = new Map();
+        
+        // 修复：防止 init 重试导致事件重复绑定
+        this._isEventsBound = false;
+        this._boundResizeHandler = this.handleResize.bind(this);
 
         if (window.Starlink) window.Starlink.navigation = this;
         window.optimizedNavigation = this;
@@ -89,7 +93,6 @@ class OptimizedNavigation {
         try { return new URL(url).hostname; } catch { return ''; }
     }
 
-    // ===== 修复：使用 offsetLeft/offsetWidth 避免容器滚动引起的错位 =====
     updateIndicator(navEl) {
         if (!navEl) return;
         let indicator = navEl.querySelector('.nav-indicator');
@@ -101,7 +104,6 @@ class OptimizedNavigation {
 
         const activeBtn = navEl.querySelector('.active');
         if (activeBtn) {
-            // offsetLeft 和 offsetWidth 相对父元素，不受横向滚动影响
             const offsetLeft = activeBtn.offsetLeft;
             const width = activeBtn.offsetWidth;
             
@@ -110,7 +112,7 @@ class OptimizedNavigation {
                 indicator.style.transform = `translateX(${offsetLeft}px)`;
                 indicator.style.width = `${width}px`;
                 indicator.style.opacity = '1';
-                indicator.offsetHeight; // 触发重绘
+                indicator.offsetHeight; 
                 indicator.style.transition = '';
             } else {
                 indicator.style.transform = `translateX(${offsetLeft}px)`;
@@ -119,6 +121,11 @@ class OptimizedNavigation {
         } else {
             indicator.style.opacity = '0';
         }
+    }
+
+    handleResize() {
+        this.updateIndicator(this.level1Nav);
+        this.updateIndicator(this.level2Nav);
     }
 
     _renderSites(sites) {
@@ -894,21 +901,21 @@ class OptimizedNavigation {
                     `<button class="level1-btn ${idx === 0 ? 'active' : ''}" data-level1="${cat}">${this._escapeHtml(cat)}</button>`
                 ).join('');
 
-                this.level1Nav.addEventListener('click', (e) => {
-                    const btn = e.target.closest('.level1-btn');
-                    if (btn) this.selectLevel1(btn.dataset.level1, true);
-                });
+                // 修复：防止重试时重复绑定 click 和 resize 导致触发多次
+                if (!this._isEventsBound) {
+                    this.level1Nav.addEventListener('click', (e) => {
+                        const btn = e.target.closest('.level1-btn');
+                        if (btn) this.selectLevel1(btn.dataset.level1, true);
+                    });
+                    window.addEventListener('resize', this._boundResizeHandler);
+                    this._isEventsBound = true;
+                }
 
                 await this.selectLevel1(categories[0], false);
                 this.createSearchBox();
                 await this.updateStats();
 
                 this.initSwipeGesture();
-
-                window.addEventListener('resize', () => {
-                    this.updateIndicator(this.level1Nav);
-                    this.updateIndicator(this.level2Nav);
-                });
 
                 if ('requestIdleCallback' in window) {
                     requestIdleCallback(() => this.preloadAllCategories());
@@ -957,7 +964,7 @@ class OptimizedNavigation {
                 Object.values(data.icons).forEach(url => {
                     if (url) {
                         const img = new Image();
-                        img.src = this.apiBase + url;
+                        img.src = url.startsWith('http') ? url : `${this.apiBase}${url}`;
                     }
                 });
             }
@@ -989,6 +996,13 @@ class OptimizedNavigation {
             this.searchAbortController.abort();
             this.searchAbortController = null;
         }
+        
+        // 修复：解绑全局 resize
+        if (this._isEventsBound) {
+            window.removeEventListener('resize', this._boundResizeHandler);
+            this._isEventsBound = false;
+        }
+        
         this.siteCache.clear();
         this.iconCache = {};
         this.clickThrottleMap.clear();
