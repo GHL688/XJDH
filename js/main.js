@@ -14,12 +14,15 @@ class App {
         this._errorOverlayShown = false;
         this.audioCtx = null;
         
-        // 保存绑定后的函数引用，方便统一解绑
         this._boundStorageChange = this.handleStorageChange.bind(this);
         this._boundNavRefreshRequested = this.refreshNavigationIfReady.bind(this);
         this._boundVisibilityChange = this.handleVisibilityChange.bind(this);
         this._boundBeforeUnload = this.handleBeforeUnload.bind(this);
         this._lastRefreshMark = '';
+        
+        // 防止彩蛋脚本重复注入
+        this._isConfettiLoading = false;
+        this._isConfettiLoaded = false;
 
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => { this.init(); });
@@ -28,9 +31,7 @@ class App {
         }
     }
 
-    setupGlobalErrorHandling() {
-        return;
-    }
+    setupGlobalErrorHandling() { return; }
 
     showErrorFallback(message = '页面加载失败，请刷新重试') {
         if (this._errorOverlayShown || document.getElementById('error-fallback-overlay')) return;
@@ -42,30 +43,15 @@ class App {
         const overlay = document.createElement('div');
         overlay.id = 'error-fallback-overlay';
         overlay.style.cssText = `
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: var(--bg-primary, #ffffff);
-            z-index: 99999;
-            padding: 20px;
-            text-align: center;
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: var(--bg-primary, #ffffff); z-index: 99999; padding: 20px; text-align: center;
         `;
         overlay.innerHTML = `
             <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
             <h2 style="font-size: 18px; margin-bottom: 8px; color: var(--text-primary, #1e293b);">${Utils.escapeHtml(message)}</h2>
             <p style="font-size: 13px; color: var(--text-secondary, #64748b); margin-bottom: 20px;">请检查网络连接后刷新页面</p>
-            <button onclick="window.location.reload()" style="
-                padding: 10px 24px;
-                background: var(--primary-color, #4361ee);
-                color: white;
-                border: none;
-                border-radius: 8px;
-                font-size: 14px;
-                cursor: pointer;
-            ">刷新页面</button>
+            <button onclick="window.location.reload()" style="padding: 10px 24px; background: var(--primary-color, #4361ee); color: white; border: none; border-radius: 8px; font-size: 14px; cursor: pointer;">刷新页面</button>
         `;
         document.body.appendChild(overlay);
     }
@@ -95,11 +81,10 @@ class App {
                 const title = Utils.escapeHtml((item.title || '').trim());
                 const time = Utils.escapeHtml(item.time || '--');
                 const words = Utils.escapeHtml((item.words || '').trim()).replace(/\n/g, '<br>');
-                const numid = item.numid;
                 return `
                     <div class="notebook-item">
                         <div class="notebook-header">
-                            <span class="notebook-id">#${numid}</span>
+                            <span class="notebook-id">#${item.numid}</span>
                             <span class="notebook-time"><i class="far fa-calendar-alt"></i> ${time}</span>
                         </div>
                         <div class="notebook-title">${title}</div>
@@ -134,9 +119,7 @@ class App {
         modalEl.classList.remove('active');
         const onTransitionEnd = () => {
             modalEl.removeEventListener('transitionend', onTransitionEnd);
-            if (this.notebookModalHideRef) {
-                this.unregisterModal(this.notebookModalHideRef);
-            }
+            if (this.notebookModalHideRef) this.unregisterModal(this.notebookModalHideRef);
         };
         modalEl.addEventListener('transitionend', onTransitionEnd, { once: true });
         setTimeout(onTransitionEnd, 400);
@@ -146,12 +129,8 @@ class App {
         const modal = document.getElementById('notebookModal');
         const closeBtn = modal?.querySelector('.feedback-modal-close');
         if (!modal) return;
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) this.hideNotebookModal();
-        });
-        if (closeBtn) {
-            closeBtn.addEventListener('click', () => this.hideNotebookModal());
-        }
+        modal.addEventListener('click', (e) => { if (e.target === modal) this.hideNotebookModal(); });
+        if (closeBtn) closeBtn.addEventListener('click', () => this.hideNotebookModal());
     }
 
     initImageFallbackHandler() {
@@ -191,9 +170,7 @@ class App {
                     if (window.optimizedNavigation && typeof window.optimizedNavigation.refreshCurrentSubcategory === 'function') {
                         window.optimizedNavigation.refreshCurrentSubcategory();
                     } else {
-                        setTimeout(() => {
-                            if (!document.hidden) window.location.reload();
-                        }, 3000);
+                        setTimeout(() => { if (!document.hidden) window.location.reload(); }, 3000);
                     }
                 }
             });
@@ -228,10 +205,7 @@ class App {
 
     handleVisibilityChange() {
         if (document.hidden) {
-            if (this._navPollingTimer) {
-                clearInterval(this._navPollingTimer);
-                this._navPollingTimer = null;
-            }
+            if (this._navPollingTimer) { clearInterval(this._navPollingTimer); this._navPollingTimer = null; }
         } else {
             const currentMark = localStorage.getItem('nav_refresh_required') || '';
             if (currentMark !== this._lastRefreshMark && currentMark) {
@@ -252,23 +226,16 @@ class App {
     }
 
     handleBeforeUnload() {
-        if (this._navPollingTimer) {
-            clearInterval(this._navPollingTimer);
-            this._navPollingTimer = null;
-        }
+        if (this._navPollingTimer) { clearInterval(this._navPollingTimer); this._navPollingTimer = null; }
     }
 
     refreshNavigationIfReady() {
         if (window.optimizedNavigation && typeof window.optimizedNavigation.refreshCurrentSubcategory === 'function') {
-            window.optimizedNavigation.refreshCurrentSubcategory().catch(err => {
-                console.warn('[App] 刷新导航失败:', err);
-            });
+            window.optimizedNavigation.refreshCurrentSubcategory().catch(err => { console.warn('[App] 刷新导航失败:', err); });
         } else {
             setTimeout(() => {
                 if (window.optimizedNavigation && typeof window.optimizedNavigation.refreshCurrentSubcategory === 'function') {
-                    window.optimizedNavigation.refreshCurrentSubcategory().catch(err => {
-                        console.warn('[App] 延迟刷新导航失败:', err);
-                    });
+                    window.optimizedNavigation.refreshCurrentSubcategory().catch(err => { console.warn('[App] 延迟刷新导航失败:', err); });
                 } else {
                     if (!document.hidden) window.location.reload();
                 }
@@ -298,9 +265,7 @@ class App {
 
     init() {
         if (this.isInitialized || this._isDestroyed) return;
-
         this.setupGlobalErrorHandling();
-
         try {
             this.initImageFallbackHandler();
             this.initStorage();
@@ -327,13 +292,12 @@ class App {
         }
     }
 
+    // 修复：增加防重复注入逻辑
     initLogoEasterEgg() {
         const brandLogo = document.querySelector('.nav-brand');
         if (!brandLogo) return;
 
-        let isConfettiLoaded = false;
         let isFiring = false;
-
         brandLogo.style.cursor = 'pointer';
 
         brandLogo.addEventListener('click', async (e) => {
@@ -345,7 +309,9 @@ class App {
 
             this.playCannonSound();
 
-            if (!isConfettiLoaded) {
+            if (!this._isConfettiLoaded) {
+                if (this._isConfettiLoading) return;
+                this._isConfettiLoading = true;
                 try {
                     await new Promise((resolve, reject) => {
                         const script = document.createElement('script');
@@ -354,10 +320,12 @@ class App {
                         script.onerror = reject;
                         document.head.appendChild(script);
                     });
-                    isConfettiLoaded = true;
+                    this._isConfettiLoaded = true;
                 } catch (err) {
                     console.error('彩蛋加载失败:', err);
                     return;
+                } finally {
+                    this._isConfettiLoading = false;
                 }
             }
 
@@ -369,27 +337,20 @@ class App {
 
     playCannonSound() {
         try {
-            if (!this.audioCtx) {
-                this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (this.audioCtx.state === 'suspended') {
-                this.audioCtx.resume();
-            }
+            if (!this.audioCtx) { this.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+            if (this.audioCtx.state === 'suspended') { this.audioCtx.resume(); }
 
             const ctx = this.audioCtx;
             const now = ctx.currentTime;
 
             const punchOsc = ctx.createOscillator();
             const punchGain = ctx.createGain();
-            
             punchOsc.type = 'sine';
             punchOsc.frequency.setValueAtTime(180, now);
             punchOsc.frequency.exponentialRampToValueAtTime(30, now + 0.15);
-            
             punchGain.gain.setValueAtTime(0, now);
             punchGain.gain.linearRampToValueAtTime(0.8, now + 0.01);
             punchGain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-            
             punchOsc.connect(punchGain);
             punchGain.connect(ctx.destination);
             punchOsc.start(now);
@@ -398,9 +359,7 @@ class App {
             const bufferSize = ctx.sampleRate * 0.4; 
             const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
             const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) {
-                data[i] = Math.random() * 2 - 1;
-            }
+            for (let i = 0; i < bufferSize; i++) { data[i] = Math.random() * 2 - 1; }
             
             const noise = ctx.createBufferSource();
             noise.buffer = buffer;
@@ -438,7 +397,6 @@ class App {
             sizzleGain.connect(ctx.destination);
             sizzleNoise.start(now);
             sizzleNoise.stop(now + 0.6);
-
         } catch (e) {
             console.warn('浏览器不支持 Web Audio API', e);
         }
@@ -452,39 +410,15 @@ class App {
         const colors = ['#4361ee', '#ff7a00', '#10b981', '#f59e0b', '#ef4444', '#3a0ca3'];
 
         window.confetti({
-            particleCount: 120,
-            spread: 80,
-            origin: { x, y },
-            colors: colors,
-            disableForReducedMotion: true,
-            zIndex: 100000,
-            startVelocity: 45
+            particleCount: 120, spread: 80, origin: { x, y }, colors: colors, disableForReducedMotion: true, zIndex: 100000, startVelocity: 45
         });
 
         setTimeout(() => {
-            window.confetti({
-                particleCount: 60,
-                angle: 60,
-                spread: 60,
-                origin: { x: 0, y: 0.9 },
-                colors: colors,
-                disableForReducedMotion: true,
-                zIndex: 100000
-            });
-            window.confetti({
-                particleCount: 60,
-                angle: 120,
-                spread: 60,
-                origin: { x: 1, y: 0.9 },
-                colors: colors,
-                disableForReducedMotion: true,
-                zIndex: 100000
-            });
+            window.confetti({ particleCount: 60, angle: 60, spread: 60, origin: { x: 0, y: 0.9 }, colors: colors, disableForReducedMotion: true, zIndex: 100000 });
+            window.confetti({ particleCount: 60, angle: 120, spread: 60, origin: { x: 1, y: 0.9 }, colors: colors, disableForReducedMotion: true, zIndex: 100000 });
         }, 100);
         
-        if (window.toast) {
-            window.toast.show('🎉 发现隐藏彩蛋！', 'success', 2000);
-        }
+        if (window.toast) { window.toast.show('🎉 发现隐藏彩蛋！', 'success', 2000); }
     }
 
     initFloatingButtonsEffect() {
@@ -496,9 +430,7 @@ class App {
             floatingBtns.style.opacity = '0.4';
             floatingBtns.style.transition = 'opacity 0.3s ease';
             clearTimeout(scrollTimer);
-            scrollTimer = setTimeout(() => {
-                floatingBtns.style.opacity = '1';
-            }, 1000);
+            scrollTimer = setTimeout(() => { floatingBtns.style.opacity = '1'; }, 1000);
         }, 100);
 
         window.addEventListener('scroll', handleScroll, { passive: true });
@@ -576,11 +508,7 @@ class App {
                 }
             }
 
-            Promise.all(initPromises.map(p => p?.catch((err) => {
-                console.warn('模块初始化警告:', err);
-                return null;
-            }))).then(() => {
-            });
+            Promise.all(initPromises.map(p => p?.catch((err) => { console.warn('模块初始化警告:', err); return null; })));
         } catch (error) {
             console.error('模块初始化失败:', error);
             this.showToast('部分模块初始化失败', 'warning');
@@ -627,10 +555,7 @@ class App {
     setupGlobalEvents() {
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') this.closeAllModals();
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-                e.preventDefault();
-                this.showSearch();
-            }
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); this.showSearch(); }
         });
         window.addEventListener('online', () => this.showToast('网络已连接', 'success'));
         window.addEventListener('offline', () => {
@@ -638,12 +563,7 @@ class App {
             if (!document.getElementById('offline-indicator')) {
                 const indicator = document.createElement('div');
                 indicator.id = 'offline-indicator';
-                indicator.style.cssText = `
-                    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
-                    background: var(--error-color, #ef4444); color: white;
-                    padding: 8px 16px; border-radius: 8px;
-                    font-size: 12px; z-index: 9999;
-                `;
+                indicator.style.cssText = `position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--error-color, #ef4444); color: white; padding: 8px 16px; border-radius: 8px; font-size: 12px; z-index: 99999;`;
                 indicator.textContent = '⚠️ 网络已断开，部分功能不可用';
                 document.body.appendChild(indicator);
             }
@@ -652,15 +572,11 @@ class App {
             const indicator = document.getElementById('offline-indicator');
             if (indicator) indicator.remove();
         });
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) this.refreshOnVisibility();
-        });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) this.refreshOnVisibility(); });
     }
 
     refreshOnVisibility() {
-        if (this.modules.greeting && this.modules.greeting.updateDateTime) {
-            this.modules.greeting.updateDateTime();
-        }
+        if (this.modules.greeting && this.modules.greeting.updateDateTime) this.modules.greeting.updateDateTime();
         const now = Date.now();
         if (this.lastWeatherUpdate && (now - this.lastWeatherUpdate > 10 * 60 * 1000)) {
             if (this.modules.weather && this.modules.weather.loadWeatherData) {
@@ -675,13 +591,10 @@ class App {
         if (!this.activeModals.includes(modal)) {
             if (this.activeModals.length > 0) {
                 const previous = this.activeModals[this.activeModals.length - 1];
-                if (previous !== modal && typeof previous.hide === 'function') {
-                    previous.hide();
-                }
+                if (previous !== modal && typeof previous.hide === 'function') { previous.hide(); }
             }
             this.activeModals.push(modal);
             document.body.classList.add('modal-open');
-
             if (this.components.sidebar && this.components.sidebar !== modal && this.components.sidebar.isVisible && this.components.sidebar.isVisible()) {
                 this.components.sidebar.hide();
             }
@@ -692,19 +605,13 @@ class App {
         const index = this.activeModals.indexOf(modal);
         if (index > -1) {
             this.activeModals.splice(index, 1);
-            if (this.activeModals.length === 0) {
-                document.body.classList.remove('modal-open');
-            }
+            if (this.activeModals.length === 0) document.body.classList.remove('modal-open');
         }
     }
 
     closeAllModals() {
         const modals = [...this.activeModals];
-        modals.forEach(modal => {
-            if (modal && typeof modal.hide === 'function') {
-                modal.hide();
-            }
-        });
+        modals.forEach(modal => { if (modal && typeof modal.hide === 'function') modal.hide(); });
         this.activeModals = [];
         document.body.classList.remove('modal-open');
 
@@ -713,15 +620,11 @@ class App {
         if (this.modules.search?.isModalOpen && this.modules.search.hide) this.modules.search.hide();
         this.hideNotebookModal();
         if (window.walineFeedback?.isVisible) window.walineFeedback.hide();
-        if (window.partnerModule && window.partnerModule.isVisible) {
-            window.partnerModule.close();
-        }
+        if (window.partnerModule && window.partnerModule.isVisible) window.partnerModule.close();
     }
 
     showToast(message, type = 'info') {
-        if (window.toast && window.toast.show) {
-            window.toast.show(message, type);
-        }
+        if (window.toast && window.toast.show) window.toast.show(message, type);
     }
 
     getVisitStats() {
@@ -742,10 +645,7 @@ class App {
     }
 
     refreshWallpaper() {
-        if (!this.modules.wallpaper) {
-            this.showToast('壁纸模块未初始化', 'warning');
-            return;
-        }
+        if (!this.modules.wallpaper) { this.showToast('壁纸模块未初始化', 'warning'); return; }
         this.modules.wallpaper.refreshWallpaper();
         this.showToast('正在刷新壁纸...', 'info');
     }
@@ -756,113 +656,60 @@ class App {
         document.body.style.transition = 'opacity 0.3s ease';
         setTimeout(() => {
             this.refreshAllModules();
-            setTimeout(() => {
-                document.body.style.opacity = '1';
-                this.showToast('页面刷新完成', 'success');
-            }, 500);
+            setTimeout(() => { document.body.style.opacity = '1'; this.showToast('页面刷新完成', 'success'); }, 500);
         }, 300);
     }
 
-    toggleSidebar() {
-        if (this.components.sidebar && this.components.sidebar.toggle) {
-            this.components.sidebar.toggle();
-        }
-    }
-
-    showSidebar() {
-        if (this.components.sidebar && this.components.sidebar.show) {
-            this.components.sidebar.show();
-        }
-    }
-
-    hideSidebar() {
-        if (this.components.sidebar && this.components.sidebar.hide) {
-            this.components.sidebar.hide();
-        }
-    }
+    toggleSidebar() { if (this.components.sidebar && this.components.sidebar.toggle) this.components.sidebar.toggle(); }
+    showSidebar() { if (this.components.sidebar && this.components.sidebar.show) this.components.sidebar.show(); }
+    hideSidebar() { if (this.components.sidebar && this.components.sidebar.hide) this.components.sidebar.hide(); }
 
     showSearch() {
-        if (this.modules.search && this.modules.search.showModal) {
-            this.modules.search.showModal();
-        } else {
-            this.showToast('搜索功能暂不可用', 'warning');
-        }
+        if (this.modules.search && this.modules.search.showModal) this.modules.search.showModal();
+        else this.showToast('搜索功能暂不可用', 'warning');
     }
 
     showAnnouncement() {
-        if (this.modules.announcement && this.modules.announcement.showModal) {
-            this.modules.announcement.showModal();
-        } else {
-            this.showToast('公告功能暂不可用', 'warning');
-        }
+        if (this.modules.announcement && this.modules.announcement.showModal) this.modules.announcement.showModal();
+        else this.showToast('公告功能暂不可用', 'warning');
     }
 
     showWeather() {
-        if (this.modules.weather && typeof this.modules.weather.showModal === 'function') {
-            this.modules.weather.showModal();
-        } else {
-            console.error('天气模块未正确初始化');
-            this.showToast('天气功能暂不可用', 'warning');
-        }
+        if (this.modules.weather && typeof this.modules.weather.showModal === 'function') this.modules.weather.showModal();
+        else this.showToast('天气功能暂不可用', 'warning');
     }
 
     showAbout() {
-        if (this.modules.about && this.modules.about.show) {
-            this.modules.about.show();
-        } else {
-            this.showToast('关于功能暂不可用', 'warning');
-        }
+        if (this.modules.about && this.modules.about.show) this.modules.about.show();
+        else this.showToast('关于功能暂不可用', 'warning');
     }
 
     toggleMusicPlayer() {
-        if (this.components.navbar && this.components.navbar.toggleMusicPlayer) {
-            this.components.navbar.toggleMusicPlayer();
-        } else {
-            this.showToast('音乐播放器暂不可用', 'warning');
-        }
+        if (this.components.navbar && this.components.navbar.toggleMusicPlayer) this.components.navbar.toggleMusicPlayer();
+        else this.showToast('音乐播放器暂不可用', 'warning');
     }
 
     refreshAllModules() {
         this.showToast('开始刷新所有模块', 'info');
-        if (this.modules.wallpaper && this.modules.wallpaper.refreshWallpaper) {
-            this.modules.wallpaper.refreshWallpaper().catch(err => console.error('壁纸刷新失败:', err));
-        }
-        if (this.modules.weather && this.modules.weather.loadWeatherData) {
-            this.modules.weather.loadWeatherData().catch(err => console.error('天气刷新失败:', err));
-        }
-        if (this.modules.announcement && this.modules.announcement.loadAnnouncements) {
-            this.modules.announcement.loadAnnouncements();
-        }
+        if (this.modules.wallpaper && this.modules.wallpaper.refreshWallpaper) this.modules.wallpaper.refreshWallpaper().catch(err => console.error('壁纸刷新失败:', err));
+        if (this.modules.weather && this.modules.weather.loadWeatherData) this.modules.weather.loadWeatherData().catch(err => console.error('天气刷新失败:', err));
+        if (this.modules.announcement && this.modules.announcement.loadAnnouncements) this.modules.announcement.loadAnnouncements();
         if (this.components.sidebar) {
             if (this.components.sidebar.loadWallpaperUserInfo) this.components.sidebar.loadWallpaperUserInfo();
             if (this.components.sidebar.loadDailyQuote) this.components.sidebar.loadDailyQuote();
         }
         this.refreshNavigationIfReady();
-        setTimeout(() => {
-            this.showToast('所有模块已刷新', 'success');
-        }, 1500);
+        setTimeout(() => { this.showToast('所有模块已刷新', 'success'); }, 1500);
     }
 
-    // 修复：重置应用时正确匹配 musicPlayer 的键名（点号形式）
     resetApp() {
         if (!confirm('确定要重置应用状态吗？这将清除所有临时数据，但不会删除您的个人配置。')) return;
         this.closeAllModals();
         
-        // 清理使用点号存储的配置
-        const dotKeysToRemove = [
-            'musicPlayer.volume',
-            'musicPlayer.playbackSpeed',
-            'musicPlayer.playMode',
-            'musicPlayer.playState',
-            'musicPlayer.lyricsMode'
-        ];
+        const dotKeysToRemove = ['musicPlayer.volume', 'musicPlayer.playbackSpeed', 'musicPlayer.playMode', 'musicPlayer.playState', 'musicPlayer.lyricsMode'];
         dotKeysToRemove.forEach(key => Storage.remove(key));
 
-        // 清理使用下划线存储的配置
-        const underscoreKeysToRemove = [
-            'sidebar_categories_state',
-            'last_wallpaper_update'
-        ];
+        const underscoreKeysToRemove = ['sidebar_categories_state', 'last_wallpaper_update'];
         underscoreKeysToRemove.forEach(key => Storage.remove(key));
 
         setTimeout(() => this.refreshAllModules(), 500);
@@ -874,18 +721,9 @@ class App {
         this._isDestroyed = true;
 
         this.closeAllModals();
-
-        if (this._cleanupErrorHandler) {
-            this._cleanupErrorHandler();
-            this._cleanupErrorHandler = null;
-        }
-
-        if (this._navPollingTimer) {
-            clearInterval(this._navPollingTimer);
-            this._navPollingTimer = null;
-        }
+        if (this._cleanupErrorHandler) { this._cleanupErrorHandler(); this._cleanupErrorHandler = null; }
+        if (this._navPollingTimer) { clearInterval(this._navPollingTimer); this._navPollingTimer = null; }
         
-        // 修复：彻底解绑全局事件，防止单页应用重载时内存泄漏
         if (this._storageListenerBound) {
             window.removeEventListener('storage', this._boundStorageChange);
             document.removeEventListener('navRefreshRequested', this._boundNavRefreshRequested);
@@ -894,45 +732,27 @@ class App {
             this._storageListenerBound = false;
         }
 
-        Object.entries(this.components).forEach(([name, component]) => {
-            if (component && typeof component.destroy === 'function') {
-                try { component.destroy(); } catch (error) { console.error(`销毁组件 ${name} 失败:`, error); }
-            }
-        });
-
-        Object.entries(this.modules).forEach(([name, module]) => {
-            if (module && typeof module.destroy === 'function') {
-                try { module.destroy(); } catch (error) { console.error(`销毁模块 ${name} 失败:`, error); }
-            }
-        });
+        Object.entries(this.components).forEach(([name, component]) => { if (component && typeof component.destroy === 'function') { try { component.destroy(); } catch (error) {} } });
+        Object.entries(this.modules).forEach(([name, module]) => { if (module && typeof module.destroy === 'function') { try { module.destroy(); } catch (error) {} } });
 
         this.components = {};
         this.modules = {};
         this.activeModals = [];
         this.isInitialized = false;
         this._errorOverlayShown = false;
-        if (this.audioCtx) {
-            this.audioCtx.close().catch(() => {});
-            this.audioCtx = null;
-        }
+        if (this.audioCtx) { this.audioCtx.close().catch(() => {}); this.audioCtx = null; }
     }
 }
 
 if (!window.Starlink) window.Starlink = {};
-if (!window.Starlink.app) {
-    window.Starlink.app = new App();
-}
+if (!window.Starlink.app) window.Starlink.app = new App();
 window.app = window.Starlink.app;
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
-        if (window.app && !window.app.isInitialized) {
-            window.app.init();
-        }
+        if (window.app && !window.app.isInitialized) window.app.init();
     });
 } else {
-    if (window.app && !window.app.isInitialized) {
-        window.app.init();
-    }
+    if (window.app && !window.app.isInitialized) window.app.init();
 }
 window.getApp = function() { return window.app; };
