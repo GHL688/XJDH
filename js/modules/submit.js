@@ -15,7 +15,7 @@ class SubmitModule {
         this.submitSaveBtn = document.getElementById('submitSaveBtn');
         this.urlCheckResult = document.getElementById('urlCheckResult');
 
-        this.apiBase = (typeof Utils !== 'undefined' && Utils.getApiBase) ? Utils.getApiBase() : (window.APP_CONFIG?.API_BASE || 'https://api.xjdh688.ccwu.cc');
+        this.apiBase = Utils.getApiBase();
         this.statsBadge = null;
         this.submitting = false;
         this.cachedTotalCount = null;
@@ -26,7 +26,6 @@ class SubmitModule {
         this.hasFetchedInfo = false;
         this._isFetchingInfo = false;
 
-        // 保留草稿的 Key
         this.DRAFT_KEY = 'submit_draft';
         this.CONTACT_KEY = 'submit_contact';
         this.draftSaveTimer = null;
@@ -54,9 +53,7 @@ class SubmitModule {
         return deviceId;
     }
 
-    /* ===== 草稿保存与恢复逻辑 ===== */
     saveDraft() {
-        // 恢复草稿时不保存，避免覆盖
         if (this.isRestoringDraft) return;
         const draft = {
             url: this.urlInput?.value || '',
@@ -65,7 +62,6 @@ class SubmitModule {
             description: this.descInput?.value || '',
             timestamp: Date.now()
         };
-        // 如果全为空，就没必要保存了
         if (!draft.url && !draft.title && !draft.icon && !draft.description) {
             localStorage.removeItem(this.DRAFT_KEY);
             return;
@@ -88,7 +84,6 @@ class SubmitModule {
             const raw = localStorage.getItem(this.DRAFT_KEY);
             if (!raw) return false;
             const draft = JSON.parse(raw);
-            // 草稿有效期 24 小时
             if (Date.now() - draft.timestamp > 24 * 60 * 60 * 1000) {
                 localStorage.removeItem(this.DRAFT_KEY);
                 return false;
@@ -106,7 +101,6 @@ class SubmitModule {
             }
             this.isRestoringDraft = false;
 
-            // 如果恢复了链接，不触发获取，但要更新按钮状态
             this.hasFetchedInfo = false;
             this.updateSubmitButton();
             return true;
@@ -120,7 +114,6 @@ class SubmitModule {
             localStorage.removeItem(this.DRAFT_KEY);
         } catch (e) {}
     }
-    /* ============================== */
 
     init() {
         if (!this.modal) {
@@ -130,13 +123,11 @@ class SubmitModule {
         this.bindEvents();
         if (this.descInput) this.descInput.maxLength = 200;
 
-        // 初始读取联系方式
         const savedContact = localStorage.getItem(this.CONTACT_KEY);
         if (savedContact && this.contactInput) {
             this.contactInput.value = savedContact;
         }
         
-        // 初始读取草稿
         this.loadDraft();
 
         const observer = new MutationObserver((mutations) => {
@@ -147,7 +138,6 @@ class SubmitModule {
                     this.ensureStatsBadge();
                     this.loadGlobalTotalCount();
                     
-                    // 每次打开时恢复草稿和联系方式
                     this.loadDraft();
                     if (this.contactInput && !this.contactInput.value) {
                         const saved = localStorage.getItem(this.CONTACT_KEY);
@@ -195,7 +185,7 @@ class SubmitModule {
             this.cachedTotalCountTime = now;
             this.statsBadge.textContent = `总投稿 ${total} 次`;
         } catch (error) {
-            if (window.errorHandler) window.errorHandler.report(error, 'submit.loadGlobalTotalCount');
+            // 修复：统一由 Utils 处理，不再重复调用 errorHandler.report
             Utils.handleApiError(error, '获取投稿总数失败', false);
             this.statsBadge.textContent = '总投稿 ? 次';
         }
@@ -215,7 +205,7 @@ class SubmitModule {
         const closeBtn = this.modal.querySelector('.feedback-modal-close');
         const cancelBtn = this.modal.querySelector('.submit-cancel-btn');
         const closeModal = () => {
-            this.saveDraft(); // 关闭时保存一次
+            this.saveDraft();
             this.hide();
         };
         closeBtn?.addEventListener('click', closeModal);
@@ -230,7 +220,6 @@ class SubmitModule {
 
         this.fetchInfoBtn.addEventListener('click', () => this.fetchSiteInfo());
 
-        // 仅在输入时保存草稿，不自动触发获取信息
         this.urlInput.addEventListener('input', () => {
             this.hasFetchedInfo = false;
             this.updateSubmitButton();
@@ -251,7 +240,6 @@ class SubmitModule {
         });
         this.contactInput?.addEventListener('input', () => {
             this.updateSubmitButton();
-            // 联系方式单独存储，永不丢失
             localStorage.setItem(this.CONTACT_KEY, this.contactInput.value);
         });
 
@@ -337,9 +325,7 @@ class SubmitModule {
                 return;
             }
 
-            if (window.errorHandler) {
-                window.errorHandler.report(error, 'submit.fetchSiteInfo');
-            }
+            // 修复：统一由 Utils 处理，不再重复调用 errorHandler.report
             Utils.handleApiError(error, '获取网站信息失败', true);
             if (this.urlCheckResult) {
                 this.urlCheckResult.className = 'url-check-result checking';
@@ -419,7 +405,6 @@ class SubmitModule {
             }
         } catch (error) {
             const errStr = error.message || '';
-            // 优化：拦截 409 已收录错误并友好显示，同时清空表单方便添加下一个
             if (errStr.includes('409') || errStr.includes('已收录') || errStr.includes('已在审核中')) {
                 let friendlyMsg = '该网站已收录或已在审核中';
                 const jsonStart = errStr.indexOf('{');
@@ -435,9 +420,7 @@ class SubmitModule {
                 return;
             }
             
-            if (window.errorHandler) {
-                window.errorHandler.report(error, 'submit.handleSubmit');
-            }
+            // 修复：统一由 Utils 处理，不再重复调用 errorHandler.report
             Utils.handleApiError(error, '提交失败，请重试', true);
         } finally {
             this.submitting = false;
@@ -459,7 +442,6 @@ class SubmitModule {
     }
 
     resetForm() {
-        // 清空四个网站信息字段
         if (this.urlInput) this.urlInput.value = '';
         if (this.titleInput) this.titleInput.value = '';
         if (this.iconInput) this.iconInput.value = '';
@@ -478,9 +460,6 @@ class SubmitModule {
             this.urlCheckResult.className = 'url-check-result';
             this.urlCheckResult.textContent = '';
         }
-        
-        // 联系方式保留，不重置，不清理，方便用户下次继续使用
-        // 只有用户自己手动在输入框按退格键清空，才会真正清空
     }
 
     show() {
@@ -497,7 +476,7 @@ class SubmitModule {
 
     hide() {
         if (!this.modal || !this.isVisible) return;
-        this.saveDraft(); // 隐藏时兜底保存一次
+        this.saveDraft();
         this.modal.classList.remove('active');
         const onTransitionEnd = () => {
             this.isVisible = false;
