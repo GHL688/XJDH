@@ -209,23 +209,12 @@
         if (showToast && !isNetworkOrUnknown && window.toast && typeof window.toast.show === 'function') {
             window.toast.show(message, 'error');
         }
-        const apiBase = Utils.getApiBase();
-        if (apiBase) {
-            try {
-                fetch(`${apiBase}/log`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        type: 'api_error',
-                        message: message,
-                        stack: error?.stack,
-                        url: window.location.href,
-                        timestamp: Date.now()
-                    }),
-                    keepalive: true
-                }).catch(() => {});
-            } catch (_) {}
+        
+        // 修复：移除 Utils 内部独立的 fetch 上报，统一交由 error-handler.js 处理
+        if (window.errorHandler) {
+            window.errorHandler.report(error, 'API_ERROR');
         }
+        
         return message;
     };
 
@@ -271,12 +260,22 @@
     };
 
     Utils.setupGlobalErrorHandler = function() {
-        // 已废弃：全局错误统一由 error-handler.js 接管处理
         return () => {};
     };
 
+    // 修复：统一的 API 地址推导，杜绝各处硬编码不一致
     Utils.getApiBase = function() {
-        return (window.APP_CONFIG && window.APP_CONFIG.API_BASE) || 'https://xjdh688.ccwu.cc/api';
+        if (window.APP_CONFIG && window.APP_CONFIG.API_BASE) {
+            return window.APP_CONFIG.API_BASE;
+        }
+        const hostname = window.location.hostname;
+        const protocol = window.location.protocol;
+        if (hostname === 'localhost' || hostname === '127.0.0.1') return 'http://localhost:8787';
+        if (hostname.includes('.pages.dev')) {
+            const projectName = hostname.replace('.pages.dev', '');
+            return `https://api-${projectName}.pages.dev`;
+        }
+        return `${protocol}//${hostname}/api`;
     };
 
     Utils.getWalineServer = function() {
