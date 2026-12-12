@@ -46,7 +46,6 @@
     width: 100%;
 }
 
-/* ====== 修复：改为 inline-flex，让标签紧随文字 ====== */
 .primary-holiday {
     display: inline-flex;
     align-items: center;
@@ -67,21 +66,24 @@
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-    flex: 0 1 auto; /* 根据文字宽度自适应 */
+    flex: 0 1 auto;
 }
+
+/* 修复：倒计时背景改为更深的颜色，文字改为深色，提高对比度 */
 .primary-holiday .holiday-countdown {
     background: rgba(67, 97, 238, 0.15);
     padding: 2px 8px;
     border-radius: 20px;
     font-size: .7em;
-    font-weight: 500;
-    color: #fff !important;
+    font-weight: 600;
+    color: var(--primary-color) !important;
     display: inline-block;
     white-space: nowrap;
     flex-shrink: 0;
 }
 .primary-holiday .holiday-countdown.active-countdown {
     background: var(--success-color);
+    color: #fff !important;
 }
 .secondary-holidays-list {
     display: flex;
@@ -102,7 +104,6 @@
     flex-shrink: 0;
 }
 
-/* ========== datetime 布局容器（保持放大效果） ========== */
 .datetime {
     background: var(--bg-card);
     padding: 16px 20px;
@@ -166,7 +167,6 @@
     text-align: right;
     font-weight: 500;
 }
-/* ============================================================== */
 
 .fish-section {
     display: grid;
@@ -253,128 +253,45 @@
     pointer-events: none;
 }
 
-/* ========== 响应式 ========== */
 @media (max-width: 768px) {
-    .greeting-main-card {
-        padding: 10px;
-        gap: 10px;
-    }
-    .greeting-top-row {
-        gap: 8px;
-    }
-    .greeting-text h1 {
-        font-size: 1.2rem;
-    }
-    .primary-holiday {
-        font-size: 1.2rem;
-    }
-    .datetime {
-        padding: 10px 14px;
-        gap: 6px;
-        min-width: 135px;
-    }
-    #currentTime {
-        font-size: 1.15rem;
-    }
-    #currentDate {
-        font-size: 0.8rem;
-    }
-    .expand-holiday-btn {
-        font-size: 9px;
-        padding: 2px 6px;
-    }
-    .fish-section {
-        gap: 8px;
-    }
-    .fish-btn {
-        padding: 6px 8px;
-        min-height: 40px;
-    }
-    .fish-btn i {
-        font-size: 14px;
-    }
-    .fish-count {
-        font-size: 0.8rem;
-    }
+    .greeting-main-card { padding: 10px; gap: 10px; }
+    .greeting-top-row { gap: 8px; }
+    .greeting-text h1 { font-size: 1.2rem; }
+    .primary-holiday { font-size: 1.2rem; }
+    .datetime { padding: 10px 14px; gap: 6px; min-width: 135px; }
+    #currentTime { font-size: 1.15rem; }
+    #currentDate { font-size: 0.8rem; }
+    .expand-holiday-btn { font-size: 9px; padding: 2px 6px; }
+    .fish-section { gap: 8px; }
+    .fish-btn { padding: 6px 8px; min-height: 40px; }
+    .fish-btn i { font-size: 14px; }
+    .fish-count { font-size: 0.8rem; }
 }
 @media (max-width: 480px) {
-    .greeting-main-card {
-        padding: 8px;
-        gap: 8px;
-    }
-    .greeting-text h1 {
-        font-size: 1.1rem;
-    }
-    .primary-holiday {
-        font-size: 1.1rem;
-    }
-    .datetime {
-        padding: 8px 10px;
-        gap: 5px;
-        min-width: 120px;
-    }
-    #currentTime {
-        font-size: 1.05rem;
-    }
-    #currentDate {
-        font-size: 0.75rem;
-    }
-    .expand-holiday-btn {
-        font-size: 8px;
-        padding: 2px 4px;
-    }
-    .fish-section {
-        gap: 6px;
-    }
-    .fish-btn {
-        padding: 4px 6px;
-        min-height: 36px;
-    }
-    .fish-btn i {
-        font-size: 13px;
-    }
-    .fish-count {
-        font-size: 0.75rem;
-        min-width: 22px;
-    }
-    .bookmark-btn {
-        padding: 10px;
-        font-size: 12px;
-    }
+    .greeting-main-card { padding: 8px; gap: 8px; }
+    .greeting-text h1 { font-size: 1.1rem; }
+    .primary-holiday { font-size: 1.1rem; }
+    .datetime { padding: 8px 10px; gap: 5px; min-width: 120px; }
+    #currentTime { font-size: 1.05rem; }
+    #currentDate { font-size: 0.75rem; }
+    .expand-holiday-btn { font-size: 8px; padding: 2px 4px; }
+    .fish-section { gap: 6px; }
+    .fish-btn { padding: 4px 6px; min-height: 36px; }
+    .fish-btn i { font-size: 13px; }
+    .fish-count { font-size: 0.75rem; min-width: 22px; }
+    .bookmark-btn { padding: 10px; font-size: 12px; }
 }
 
-/* ========== 深色模式 ========== */
-.dark-mode .greeting-main-card {
-    background: var(--bg-card);
-    border-color: var(--border-color);
-}
-.dark-mode .datetime {
-    background: var(--bg-secondary);
-    border-color: var(--border-color);
-}
-.dark-mode .bookmark-btn {
-    background: var(--bg-secondary);
-    border-color: var(--border-color);
-    color: #a78bfa;
-}
-.dark-mode .fish-btn {
-    background: var(--bg-secondary);
-    border-color: var(--border-color);
-}
+.dark-mode .greeting-main-card { background: var(--bg-card); border-color: var(--border-color); }
+.dark-mode .datetime { background: var(--bg-secondary); border-color: var(--border-color); }
+.dark-mode .bookmark-btn { background: var(--bg-secondary); border-color: var(--border-color); color: #a78bfa; }
+.dark-mode .fish-btn { background: var(--bg-secondary); border-color: var(--border-color); }
 .dark-mode .fish-btn[data-type="merit"] { border-color: rgba(112, 193, 255, 0.3); }
 .dark-mode .fish-btn[data-type="luck"] { border-color: rgba(255, 158, 158, 0.3); }
 .dark-mode .fish-btn[data-type="wealth"] { border-color: rgba(255, 214, 112, 0.3); }
 .dark-mode .fish-btn[data-type="health"] { border-color: rgba(141, 223, 141, 0.3); }
-.dark-mode .fish-count {
-    background: rgba(255, 255, 255, 0.1);
-}
-.dark-mode .primary-holiday .holiday-countdown {
-    background: rgba(123, 156, 255, 0.2);
-}
-.dark-mode .expand-holiday-btn {
-    border-color: var(--border-color);
-    color: #7b9cff;
-}
-.dark-mode .secondary-holiday-item {
-    background: rgba(123, 156, 255, 0.15);
-}
+.dark-mode .fish-count { background: rgba(255, 255, 255, 0.1); }
+.dark-mode .primary-holiday .holiday-countdown { background: rgba(123, 156, 255, 0.2); color: #7b9cff !important; }
+.dark-mode .primary-holiday .holiday-countdown.active-countdown { background: var(--success-color); color: #fff !important; }
+.dark-mode .expand-holiday-btn { border-color: var(--border-color); color: #7b9cff; }
+.dark-mode .secondary-holiday-item { background: rgba(123, 156, 255, 0.15); }
