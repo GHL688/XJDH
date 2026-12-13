@@ -1068,6 +1068,14 @@
                         }
                     };
                 }
+
+                // 修复：点击遮罩层时，确保触发 onClose 进行清理
+                modal.onclick = function(e) {
+                    if (e.target === modal) {
+                        closeModalHandler();
+                    }
+                };
+
                 modal.classList.add('show');
                 if (onShow) onShow();
             }
@@ -1457,20 +1465,11 @@
                         item.className = 'custom-dropdown-option' + (opt.value === this.selectedValue ? ' selected' : '');
                         item.textContent = opt.label;
                         item.dataset.value = opt.value;
-                        
-                        let isHandling = false;
-                        const handleSelect = (e) => {
-                            if (isHandling) return;
-                            isHandling = true;
-                            setTimeout(() => { isHandling = false; }, 300);
-                            if (e.type === 'touchstart') e.preventDefault();
+                        item.addEventListener('click', (e) => {
                             e.stopPropagation();
                             this.selectValue(opt.value);
                             this.close();
-                        };
-                        item.addEventListener('click', handleSelect);
-                        item.addEventListener('touchstart', handleSelect, { passive: false });
-
+                        });
                         listWrapper.appendChild(item);
                     });
                     dropdown.appendChild(listWrapper);
@@ -1811,24 +1810,14 @@
                         div.dataset.value = option.value;
                         div.dataset.index = optionIndex;
                         
-                        let isHandling = false;
-                        const handleSelect = (e) => {
-                            if (isHandling) return;
-                            isHandling = true;
-                            setTimeout(() => { isHandling = false; }, 300);
-                            
-                            if (e.type === 'touchstart') {
-                                e.preventDefault();
-                            }
+                        // 核心修复：使用局部常量捕获当前索引，解决所有选项绑定同一个最终 index 的闭包 Bug
+                        const currentIndex = optionIndex;
+                        
+                        div.addEventListener('click', (e) => {
                             e.stopPropagation();
-                            
-                            this.selectOption(optionIndex);
+                            this.selectOption(currentIndex);
                             this.close();
-                        };
-
-                        div.addEventListener('click', handleSelect);
-                        div.addEventListener('touchstart', handleSelect, { passive: false });
-
+                        });
                         this.dropdown.appendChild(div);
                         this.options.push(div);
                         optionIndex++;
