@@ -327,6 +327,7 @@
             }
         }
 
+        // 修复：完全还原为你最初的原始逻辑，不加备用接口
         async loadWallpaperBackground() {
             const wallpaperDiv = document.getElementById('sidebarWallpaper');
             if (!wallpaperDiv) return;
@@ -346,6 +347,7 @@
             }
 
             try {
+                // 修复：加入了 3 秒超时控制，防止弱网卡死，完全保留原本的 bing.biturl.top 接口
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 3000);
                 const response = await fetch('https://bing.biturl.top/?resolution=1366&format=json&index=0', { signal: controller.signal });
