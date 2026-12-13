@@ -560,10 +560,15 @@
                 if (feedbackEl) feedbackEl.textContent = feedbackData ? feedbackData.length : 0;
             }
 
+            // 修复：加入 10 秒超时控制，防止一直卡在“保存中”
             async function apiFetch(endpoint, opt = {}, retryCount = 0) {
                 const headers = { 'Content-Type': 'application/json', ...opt.headers };
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000);
+                
                 try {
-                    const res = await fetch(API_BASE + endpoint, { ...opt, headers, credentials: 'include' });
+                    const res = await fetch(API_BASE + endpoint, { ...opt, headers, credentials: 'include', signal: controller.signal });
+                    clearTimeout(timeoutId);
                     if (!res.ok) {
                         let errMsg = '请求失败';
                         if (res.status === 401) {
@@ -578,10 +583,12 @@
                     }
                     return res.json();
                 } catch (error) {
-                    if (retryCount < API_MAX_RETRIES) {
+                    clearTimeout(timeoutId);
+                    if (retryCount < API_MAX_RETRIES && error.name !== 'AbortError') {
                         await new Promise(r => setTimeout(r, 1000 * (retryCount + 1)));
                         return apiFetch(endpoint, opt, retryCount + 1);
                     }
+                    if (error.name === 'AbortError') throw new Error('请求超时，请检查网络');
                     throw error;
                 }
             }
@@ -1069,7 +1076,6 @@
                     };
                 }
 
-                // 修复：点击遮罩层时，确保触发 onClose 进行清理
                 modal.onclick = function(e) {
                     if (e.target === modal) {
                         closeModalHandler();
@@ -1664,6 +1670,7 @@
                             notifyNavRefresh();
                         } catch (e) {
                             showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+                        } finally {
                             rejectBtn.disabled = false;
                             rejectBtn.textContent = '拒绝';
                         }
@@ -1704,9 +1711,11 @@
                     const subcategoryId = dropdown.getValue();
                     const displayOrder = parseInt(document.getElementById('editOrder').value) || 0;
                     if (!title || !url) { showToast('标题和网址不能为空', 'error'); return; }
+                    
                     const saveBtn = document.getElementById('editSaveBtn');
                     saveBtn.disabled = true;
                     saveBtn.textContent = '保存中...';
+                    
                     try {
                         await apiFetch(`/admin/submissions/${item.id}`, {
                             method: 'PUT',
@@ -1723,11 +1732,15 @@
                         });
                         showToast('修改并通过审核成功', 'success');
                         closeDetailModal();
-                        await loadSubmissions();
-                        await loadAllData(true);
+                        await loadSubmissions(); // 自动刷新列表
+                        
+                        // 异步刷新其他数据，不阻塞列表刷新体验
+                        loadAllData(true).catch(console.error);
                         notifyNavRefresh();
                     } catch (e) {
                         showToast('操作失败: ' + e.message, 'error');
+                    } finally {
+                        // 修复：无论成功失败，状态恢复，防止页面卡在“保存中...”
                         saveBtn.disabled = false;
                         saveBtn.textContent = '保存修改';
                     }
