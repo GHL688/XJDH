@@ -1457,11 +1457,20 @@
                         item.className = 'custom-dropdown-option' + (opt.value === this.selectedValue ? ' selected' : '');
                         item.textContent = opt.label;
                         item.dataset.value = opt.value;
-                        item.addEventListener('click', (e) => {
+                        
+                        let isHandling = false;
+                        const handleSelect = (e) => {
+                            if (isHandling) return;
+                            isHandling = true;
+                            setTimeout(() => { isHandling = false; }, 300);
+                            if (e.type === 'touchstart') e.preventDefault();
                             e.stopPropagation();
                             this.selectValue(opt.value);
                             this.close();
-                        });
+                        };
+                        item.addEventListener('click', handleSelect);
+                        item.addEventListener('touchstart', handleSelect, { passive: false });
+
                         listWrapper.appendChild(item);
                     });
                     dropdown.appendChild(listWrapper);
@@ -1801,11 +1810,25 @@
                         div.textContent = option.textContent;
                         div.dataset.value = option.value;
                         div.dataset.index = optionIndex;
-                        div.addEventListener('click', (e) => {
+                        
+                        let isHandling = false;
+                        const handleSelect = (e) => {
+                            if (isHandling) return;
+                            isHandling = true;
+                            setTimeout(() => { isHandling = false; }, 300);
+                            
+                            if (e.type === 'touchstart') {
+                                e.preventDefault();
+                            }
                             e.stopPropagation();
+                            
                             this.selectOption(optionIndex);
                             this.close();
-                        });
+                        };
+
+                        div.addEventListener('click', handleSelect);
+                        div.addEventListener('touchstart', handleSelect, { passive: false });
+
                         this.dropdown.appendChild(div);
                         this.options.push(div);
                         optionIndex++;
@@ -2233,7 +2256,6 @@
                         const keysToRemove = [];
                         for (let i = 0; i < localStorage.length; i++) {
                             const key = localStorage.key(i);
-                            // 修复：匹配 Storage 类统一加的 starlink_ 前缀
                             if (key && (key.startsWith('starlink_nav_data_') || key.startsWith('starlink_nav_icon_'))) keysToRemove.push(key);
                         }
                         keysToRemove.forEach(key => localStorage.removeItem(key));
