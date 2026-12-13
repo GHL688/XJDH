@@ -1,4 +1,4 @@
-/* theme.js - 适配多端设备，增加动画容错防止卡死 */
+/* theme.js - 适配多端设备，增加动画容错防止卡死，修复滚轮后扩散中心异常 */
 class ThemeModule {
     constructor() {
         if (window.Starlink && window.Starlink.theme) return window.Starlink.theme;
@@ -87,20 +87,22 @@ class ThemeModule {
 
         localStorage.setItem(this.THEME_KEY, this.currentTheme);
 
+        // 修复：扩散圆心坐标完全基于视口（Viewport）计算，不能加上 scrollX/scrollY
         let x = window.innerWidth / 2;
         let y = window.innerHeight / 2;
         
         if (this.themeToggleBtn) {
             const rect = this.themeToggleBtn.getBoundingClientRect();
-            x = rect.left + rect.width / 2 + window.scrollX;
-            y = rect.top + rect.height / 2 + window.scrollY;
+            x = rect.left + rect.width / 2;
+            y = rect.top + rect.height / 2;
         } else if (e && e.clientX !== undefined && e.clientX !== 0) {
-            x = e.clientX + window.scrollX;
-            y = e.clientY + window.scrollY;
+            x = e.clientX;
+            y = e.clientY;
         }
 
-        const maxDistanceX = Math.max(x - window.scrollX, window.scrollX + window.innerWidth - x);
-        const maxDistanceY = Math.max(y - window.scrollY, window.scrollY + window.innerHeight - y);
+        // 修复：结束半径也基于视口计算，确保能覆盖整个屏幕
+        const maxDistanceX = Math.max(x, window.innerWidth - x);
+        const maxDistanceY = Math.max(y, window.innerHeight - y);
         const endRadius = Math.hypot(maxDistanceX, maxDistanceY);
 
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -147,12 +149,12 @@ class ThemeModule {
                     this.isSwitching = false;
                 });
             } catch (error) {
-                // 修复：任何 API 报错都降级处理，并释放锁
                 console.warn('View Transitions API 异常', error);
                 this.applyThemeImmediate(false);
                 this.isSwitching = false;
             }
         } else {
+            // 降级方案
             document.documentElement.style.transition = 'background-color 0.4s ease, color 0.4s ease';
             this.applyThemeImmediate(false);
             setTimeout(() => {
