@@ -85,7 +85,6 @@
     }
     </script>
 
-    <!-- 修复：恢复对第三方插件所需的全部 HTTPS 资源的放行，确保明月浩空等组件样式和图标正常加载 -->
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'self';
         script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:;
@@ -497,7 +496,8 @@
                         <div class="form-row"><label>简短描述</label><textarea id="submitDesc" rows="2" placeholder="介绍一下这个网站..."></textarea></div>
                         <div class="form-row"><label>联系方式<span class="required-star">*</span>（仅用于审核结果通知）</label><input type="text" id="submitContact" placeholder="QQ邮箱地址"></div>
                         <div class="submit-form-buttons" style="display: flex; justify-content: space-between; align-items: center;">
-                            <div class="submit-hint" style="font-size: 11px; color: #f59e0b;"><i class="fas fa-circle-exclamation"></i> 检测稍缓，请稍等待！</div>
+                            <!-- 修改：将此处的文案改为每日投稿上限提示 -->
+                            <div class="submit-hint" style="font-size: 11px; color: #f59e0b;"><i class="fas fa-circle-exclamation"></i> 每日投稿上限为 8 次。</div>
                             <div style="display: flex; gap: 8px;"><button type="button" class="submit-cancel-btn">取消</button><button type="submit" class="submit-save-btn" id="submitSaveBtn" disabled>提交投稿</button></div>
                         </div>
                     </form>
@@ -529,7 +529,6 @@
     </main>
 
     <script defer src="https://unpkg.com/jquery@3.6.1/dist/jquery.min.js"></script>
-    <!-- 明月浩空播放器 -->
     <script defer type="text/javascript" id="myhk" src="https://myhkw.cn/api/player/178139989192" key="178139989192" m="1"></script>
 
     <script>
