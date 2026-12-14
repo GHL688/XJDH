@@ -15,6 +15,7 @@
         base-uri 'none';
         form-action 'self';
         upgrade-insecure-requests;
+        report-uri /api/csp-report;
     ">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="X-Frame-Options" content="DENY">
@@ -560,7 +561,6 @@
                 if (feedbackEl) feedbackEl.textContent = feedbackData ? feedbackData.length : 0;
             }
 
-            // 修复：加入 10 秒超时控制，防止一直卡在“保存中”
             async function apiFetch(endpoint, opt = {}, retryCount = 0) {
                 const headers = { 'Content-Type': 'application/json', ...opt.headers };
                 const controller = new AbortController();
@@ -1732,15 +1732,13 @@
                         });
                         showToast('修改并通过审核成功', 'success');
                         closeDetailModal();
-                        await loadSubmissions(); // 自动刷新列表
+                        await loadSubmissions();
                         
-                        // 异步刷新其他数据，不阻塞列表刷新体验
                         loadAllData(true).catch(console.error);
                         notifyNavRefresh();
                     } catch (e) {
                         showToast('操作失败: ' + e.message, 'error');
                     } finally {
-                        // 修复：无论成功失败，状态恢复，防止页面卡在“保存中...”
                         saveBtn.disabled = false;
                         saveBtn.textContent = '保存修改';
                     }
@@ -1823,7 +1821,6 @@
                         div.dataset.value = option.value;
                         div.dataset.index = optionIndex;
                         
-                        // 核心修复：使用局部常量捕获当前索引，解决所有选项绑定同一个最终 index 的闭包 Bug
                         const currentIndex = optionIndex;
                         
                         div.addEventListener('click', (e) => {
