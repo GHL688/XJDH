@@ -99,7 +99,7 @@
         base-uri 'none';
         form-action 'self';
         upgrade-insecure-requests;
-        report-uri /csp-report;
+        report-uri /api/csp-report;
     ">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="icon" type="image/png" href="./assets/logo.png">
@@ -496,7 +496,6 @@
                         <div class="form-row"><label>简短描述</label><textarea id="submitDesc" rows="2" placeholder="介绍一下这个网站..."></textarea></div>
                         <div class="form-row"><label>联系方式<span class="required-star">*</span>（仅用于审核结果通知）</label><input type="text" id="submitContact" placeholder="QQ邮箱地址"></div>
                         <div class="submit-form-buttons" style="display: flex; justify-content: space-between; align-items: center;">
-                            <!-- 修改：将此处的文案改为每日投稿上限提示 -->
                             <div class="submit-hint" style="font-size: 11px; color: #f59e0b;"><i class="fas fa-circle-exclamation"></i> 每日投稿上限为 8 次。</div>
                             <div style="display: flex; gap: 8px;"><button type="button" class="submit-cancel-btn">取消</button><button type="submit" class="submit-save-btn" id="submitSaveBtn" disabled>提交投稿</button></div>
                         </div>
