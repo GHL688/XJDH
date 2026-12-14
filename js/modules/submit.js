@@ -15,7 +15,7 @@ class SubmitModule {
         this.submitSaveBtn = document.getElementById('submitSaveBtn');
         this.urlCheckResult = document.getElementById('urlCheckResult');
 
-        this.apiBase = Utils.getApiBase();
+        this.apiBase = (typeof Utils !== 'undefined' && Utils.getApiBase) ? Utils.getApiBase() : (window.APP_CONFIG?.API_BASE || '');
         this.statsBadge = null;
         this.submitting = false;
         this.cachedTotalCount = null;
@@ -26,6 +26,7 @@ class SubmitModule {
         this.hasFetchedInfo = false;
         this._isFetchingInfo = false;
 
+        // 保留草稿的 Key
         this.DRAFT_KEY = 'submit_draft';
         this.CONTACT_KEY = 'submit_contact';
         this.draftSaveTimer = null;
@@ -53,6 +54,7 @@ class SubmitModule {
         return deviceId;
     }
 
+    /* ===== 草稿保存与恢复逻辑 ===== */
     saveDraft() {
         if (this.isRestoringDraft) return;
         const draft = {
@@ -62,6 +64,7 @@ class SubmitModule {
             description: this.descInput?.value || '',
             timestamp: Date.now()
         };
+        // 如果全为空，就没必要保存了
         if (!draft.url && !draft.title && !draft.icon && !draft.description) {
             localStorage.removeItem(this.DRAFT_KEY);
             return;
@@ -84,6 +87,7 @@ class SubmitModule {
             const raw = localStorage.getItem(this.DRAFT_KEY);
             if (!raw) return false;
             const draft = JSON.parse(raw);
+            // 草稿有效期 24 小时
             if (Date.now() - draft.timestamp > 24 * 60 * 60 * 1000) {
                 localStorage.removeItem(this.DRAFT_KEY);
                 return false;
@@ -101,6 +105,7 @@ class SubmitModule {
             }
             this.isRestoringDraft = false;
 
+            // 如果恢复了链接，不触发获取，但要更新按钮状态
             this.hasFetchedInfo = false;
             this.updateSubmitButton();
             return true;
@@ -114,6 +119,7 @@ class SubmitModule {
             localStorage.removeItem(this.DRAFT_KEY);
         } catch (e) {}
     }
+    /* ============================== */
 
     init() {
         if (!this.modal) {
@@ -123,11 +129,13 @@ class SubmitModule {
         this.bindEvents();
         if (this.descInput) this.descInput.maxLength = 200;
 
+        // 初始读取联系方式
         const savedContact = localStorage.getItem(this.CONTACT_KEY);
         if (savedContact && this.contactInput) {
             this.contactInput.value = savedContact;
         }
         
+        // 初始读取草稿
         this.loadDraft();
 
         const observer = new MutationObserver((mutations) => {
@@ -138,6 +146,7 @@ class SubmitModule {
                     this.ensureStatsBadge();
                     this.loadGlobalTotalCount();
                     
+                    // 每次打开时恢复草稿和联系方式
                     this.loadDraft();
                     if (this.contactInput && !this.contactInput.value) {
                         const saved = localStorage.getItem(this.CONTACT_KEY);
@@ -185,7 +194,7 @@ class SubmitModule {
             this.cachedTotalCountTime = now;
             this.statsBadge.textContent = `总投稿 ${total} 次`;
         } catch (error) {
-            // 修复：统一由 Utils 处理，不再重复调用 errorHandler.report
+            if (window.errorHandler) window.errorHandler.report(error, 'submit.loadGlobalTotalCount');
             Utils.handleApiError(error, '获取投稿总数失败', false);
             this.statsBadge.textContent = '总投稿 ? 次';
         }
@@ -205,7 +214,7 @@ class SubmitModule {
         const closeBtn = this.modal.querySelector('.feedback-modal-close');
         const cancelBtn = this.modal.querySelector('.submit-cancel-btn');
         const closeModal = () => {
-            this.saveDraft();
+            this.saveDraft(); // 关闭时保存一次
             this.hide();
         };
         closeBtn?.addEventListener('click', closeModal);
@@ -220,6 +229,7 @@ class SubmitModule {
 
         this.fetchInfoBtn.addEventListener('click', () => this.fetchSiteInfo());
 
+        // 仅在输入时保存草稿，不自动触发获取信息
         this.urlInput.addEventListener('input', () => {
             this.hasFetchedInfo = false;
             this.updateSubmitButton();
@@ -240,6 +250,7 @@ class SubmitModule {
         });
         this.contactInput?.addEventListener('input', () => {
             this.updateSubmitButton();
+            // 联系方式单独存储，永不丢失
             localStorage.setItem(this.CONTACT_KEY, this.contactInput.value);
         });
 
@@ -325,7 +336,9 @@ class SubmitModule {
                 return;
             }
 
-            // 修复：统一由 Utils 处理，不再重复调用 errorHandler.report
+            if (window.errorHandler) {
+                window.errorHandler.report(error, 'submit.fetchSiteInfo');
+            }
             Utils.handleApiError(error, '获取网站信息失败', true);
             if (this.urlCheckResult) {
                 this.urlCheckResult.className = 'url-check-result checking';
@@ -396,15 +409,29 @@ class SubmitModule {
             if (response.ok) {
                 window.toast.show('投稿成功！等待管理员审核', 'success');
                 this.updateGlobalTotalCountIncrement();
+                
+                // 修复：先清空表单，再清理草稿，这样弹窗关闭时就不会把旧数据重新存进草稿了
+                this.resetForm();
                 this.clearDraft();
                 this.hide();
-                this.resetForm();
             } else {
                 let errorMsg = data.error || '提交失败';
-                window.toast.show(errorMsg, 'error');
+                // 修复：捕获后端的频率限制（如 429）
+                if (response.status === 429 || errorMsg.includes('频繁') || errorMsg.includes('限制')) {
+                    window.toast.show('提交过于频繁，请稍后再试', 'warning');
+                } else {
+                    window.toast.show(errorMsg, 'error');
+                }
             }
         } catch (error) {
             const errStr = error.message || '';
+            
+            // 修复：捕获 HTTP 429 报错
+            if (errStr.includes('429') || errStr.includes('请求过于频繁') || errStr.includes('限制')) {
+                window.toast.show('提交过于频繁，请稍后再试', 'warning');
+                return;
+            }
+
             if (errStr.includes('409') || errStr.includes('已收录') || errStr.includes('已在审核中')) {
                 let friendlyMsg = '该网站已收录或已在审核中';
                 const jsonStart = errStr.indexOf('{');
@@ -420,7 +447,9 @@ class SubmitModule {
                 return;
             }
             
-            // 修复：统一由 Utils 处理，不再重复调用 errorHandler.report
+            if (window.errorHandler) {
+                window.errorHandler.report(error, 'submit.handleSubmit');
+            }
             Utils.handleApiError(error, '提交失败，请重试', true);
         } finally {
             this.submitting = false;
@@ -442,6 +471,7 @@ class SubmitModule {
     }
 
     resetForm() {
+        // 清空四个网站信息字段
         if (this.urlInput) this.urlInput.value = '';
         if (this.titleInput) this.titleInput.value = '';
         if (this.iconInput) this.iconInput.value = '';
@@ -460,6 +490,8 @@ class SubmitModule {
             this.urlCheckResult.className = 'url-check-result';
             this.urlCheckResult.textContent = '';
         }
+        
+        // 联系方式保留，不重置，方便用户下次继续使用
     }
 
     show() {
@@ -476,7 +508,7 @@ class SubmitModule {
 
     hide() {
         if (!this.modal || !this.isVisible) return;
-        this.saveDraft();
+        this.saveDraft(); 
         this.modal.classList.remove('active');
         const onTransitionEnd = () => {
             this.isVisible = false;
