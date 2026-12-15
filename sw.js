@@ -1,5 +1,5 @@
 /* sw.js - 工业级缓存与离线支持 */
-const CACHE_VERSION = 'v1.0.5'; // 版本号更新
+const CACHE_VERSION = 'v1.0.6';
 const STATIC_CACHE = `starlink-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `starlink-dynamic-${CACHE_VERSION}`;
 
@@ -8,6 +8,7 @@ const ASSETS_TO_CACHE = [
     '/index.html',
     '/manifest.json',
     '/css/style.css',
+    '/css/responsive.css',
     '/css/modules/navbar.css',
     '/css/modules/sidebar.css',
     '/css/modules/navigation.css',
@@ -20,13 +21,16 @@ const ASSETS_TO_CACHE = [
     '/css/modules/compact-tags.css',
     '/css/modules/announcement.css',
     '/css/modules/comment.css',
-    '/css/responsive.css',
-    '/js/main.js',
-    '/js/utils.js',
+    '/css/xfyy1/music-player.css',
     '/js/constants.js',
-    '/js/storage.js',
+    '/js/utils.js',
     '/js/toast.js',
     '/js/error-handler.js',
+    '/js/storage.js',
+    '/js/main.js',
+    '/js/partner.js',
+    '/js/components/navbar.js',
+    '/js/components/sidebar.js',
     '/js/modules/navigation.js',
     '/js/modules/greeting.js',
     '/js/modules/wallpaper.js',
@@ -34,8 +38,18 @@ const ASSETS_TO_CACHE = [
     '/js/modules/weather.js',
     '/js/modules/about.js',
     '/js/modules/theme.js',
-    '/js/components/sidebar.js',
-    '/js/components/navbar.js',
+    '/js/modules/announcement.js',
+    '/js/modules/stats.js',
+    '/js/modules/compact-tags.js',
+    '/js/modules/comment.js',
+    '/js/modules/submit.js',
+    '/js/modules/keyboard-adapter.js',
+    '/js/xfyy/cache-manager.js',
+    '/js/xfyy/lyric-parser.js',
+    '/js/xfyy/plugin-manager.js',
+    '/js/xfyy/music-player.js',
+    '/js/xfyy/music-main.js',
+    '/data/local-music-data.js',
     '/assets/logo.png',
     '/assets/logo.webp'
 ];
@@ -73,7 +87,7 @@ self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
 
-    // 修复：精确匹配 admin 路径，避免误伤其他资源
+    // 精确匹配 admin 路径，避免误伤其他资源
     if (
         request.method !== 'GET' ||
         url.pathname === '/admin.html' ||
