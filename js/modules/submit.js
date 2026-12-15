@@ -358,7 +358,7 @@ class SubmitModule {
         const url = this.urlInput.value.trim();
         const contact = this.contactInput ? this.contactInput.value.trim() : '';
         const urlValid = Utils.isValidUrl(url);
-        const contactValid = contact && contact.includes('@');
+        const contactValid = contact && Utils.isValidEmail(contact);
         const enable = !!(title && urlValid && contactValid);
         this.submitSaveBtn.disabled = !enable || this.submitting;
     }
@@ -379,7 +379,7 @@ class SubmitModule {
             window.toast.show('请输入正确的网址', 'warning');
             return;
         }
-        if (!contact || !contact.includes('@')) {
+        if (!contact || !Utils.isValidEmail(contact)) {
             window.toast.show('请填写有效的邮箱地址，用于接收审核结果通知', 'warning');
             return;
         }
@@ -410,13 +410,11 @@ class SubmitModule {
                 window.toast.show('投稿成功！等待管理员审核', 'success');
                 this.updateGlobalTotalCountIncrement();
                 
-                // 修复：先清空表单，再清理草稿，这样弹窗关闭时就不会把旧数据重新存进草稿了
                 this.resetForm();
                 this.clearDraft();
                 this.hide();
             } else {
                 let errorMsg = data.error || '提交失败';
-                // 修复：捕获后端的频率限制（如 429）
                 if (response.status === 429 || errorMsg.includes('频繁') || errorMsg.includes('限制')) {
                     window.toast.show('提交过于频繁，请稍后再试', 'warning');
                 } else {
@@ -426,7 +424,6 @@ class SubmitModule {
         } catch (error) {
             const errStr = error.message || '';
             
-            // 修复：捕获 HTTP 429 报错
             if (errStr.includes('429') || errStr.includes('请求过于频繁') || errStr.includes('限制')) {
                 window.toast.show('提交过于频繁，请稍后再试', 'warning');
                 return;
