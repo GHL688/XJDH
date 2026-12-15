@@ -62,6 +62,12 @@
         }
     };
 
+    // 与后端 Worker 的 Utils.isValidEmail 正则保持一致
+    Utils.isValidEmail = function(email) {
+        if (!email || typeof email !== 'string') return false;
+        return /^[^\s@]+@([^\s@.,]+\.)+[^\s@.,]{2,}$/.test(email.trim());
+    };
+
     Utils.generateId = function() {
         return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
     };
@@ -210,7 +216,6 @@
             window.toast.show(message, 'error');
         }
         
-        // 修复：移除 Utils 内部独立的 fetch 上报，统一交由 error-handler.js 处理
         if (window.errorHandler) {
             window.errorHandler.report(error, 'API_ERROR');
         }
@@ -263,7 +268,6 @@
         return () => {};
     };
 
-    // 修复：统一的 API 地址推导，杜绝各处硬编码不一致
     Utils.getApiBase = function() {
         if (window.APP_CONFIG && window.APP_CONFIG.API_BASE) {
             return window.APP_CONFIG.API_BASE;
