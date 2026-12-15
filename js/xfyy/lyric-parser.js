@@ -28,8 +28,8 @@ class LyricParser {
 
                 const minutes = parseInt(match[1]);
                 const seconds = parseInt(match[2]);
-                const milliseconds = match[3] ? parseInt(match[3].padEnd(3, '0')) / 1000 : 0;
-                const time = minutes * 60 + seconds + milliseconds;
+                const fractionalSeconds = match[3] ? parseInt(match[3].padEnd(3, '0')) / 1000 : 0;
+                const time = minutes * 60 + seconds + fractionalSeconds;
 
                 this.lyrics.push({ time, text });
             }
