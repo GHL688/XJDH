@@ -138,29 +138,33 @@ class SubmitModule {
         // 初始读取草稿
         this.loadDraft();
 
+        // 安全网：外部绕过 show()/hide() 直接改 class 时同步状态并补上加载逻辑
         const observer = new MutationObserver((mutations) => {
             mutations.forEach((mutation) => {
-                if (mutation.attributeName === 'class' && this.modal.classList.contains('active')) {
-                    if (this.isVisible) return;
+                if (mutation.attributeName !== 'class') return;
+                const isActive = this.modal.classList.contains('active');
+                if (isActive && !this.isVisible) {
                     this.isVisible = true;
-                    this.ensureStatsBadge();
-                    this.loadGlobalTotalCount();
-                    
-                    // 每次打开时恢复草稿和联系方式
-                    this.loadDraft();
-                    if (this.contactInput && !this.contactInput.value) {
-                        const saved = localStorage.getItem(this.CONTACT_KEY);
-                        if (saved) this.contactInput.value = saved;
-                    }
-                    
-                    this.updateSubmitButton();
-                } else if (mutation.attributeName === 'class' && !this.modal.classList.contains('active')) {
+                    this._onModalOpened();
+                } else if (!isActive && this.isVisible) {
                     this.isVisible = false;
                     this.hasFetchedInfo = false;
                 }
             });
         });
         observer.observe(this.modal, { attributes: true });
+    }
+
+    // 每次打开模态框时执行的加载逻辑（show() 和安全网都调用）
+    _onModalOpened() {
+        this.ensureStatsBadge();
+        this.loadGlobalTotalCount();
+        this.loadDraft();
+        if (this.contactInput && !this.contactInput.value) {
+            const saved = localStorage.getItem(this.CONTACT_KEY);
+            if (saved) this.contactInput.value = saved;
+        }
+        this.updateSubmitButton();
     }
 
     ensureStatsBadge() {
@@ -492,30 +496,29 @@ class SubmitModule {
     }
 
     show() {
-        if (!this.modal) return;
+        if (!this.modal || this.isVisible) return;
         if (window.Starlink?.sidebar && window.Starlink.sidebar.isVisible?.()) {
             window.Starlink.sidebar.hide();
         } else if (window.sidebar && window.sidebar.isVisible?.()) {
             window.sidebar.hide();
         }
+        // 立即同步状态，不再依赖 MutationObserver 或 transitionend
+        this.isVisible = true;
         this.modal.classList.add('active');
+        this._onModalOpened();
         if (window.Starlink?.app) window.Starlink.app.registerModal(this);
         else if (window.app) window.app.registerModal(this);
     }
 
     hide() {
         if (!this.modal || !this.isVisible) return;
-        this.saveDraft(); 
+        this.saveDraft();
+        // 立即同步状态，避免 show→hide 快速调用时 hide 因 isVisible=false 而失效
+        this.isVisible = false;
+        this.hasFetchedInfo = false;
         this.modal.classList.remove('active');
-        const onTransitionEnd = () => {
-            this.isVisible = false;
-            this.hasFetchedInfo = false;
-            if (window.Starlink?.app) window.Starlink.app.unregisterModal(this);
-            else if (window.app) window.app.unregisterModal(this);
-            this.modal.removeEventListener('transitionend', onTransitionEnd);
-        };
-        this.modal.addEventListener('transitionend', onTransitionEnd, { once: true });
-        setTimeout(onTransitionEnd, 400);
+        if (window.Starlink?.app) window.Starlink.app.unregisterModal(this);
+        else if (window.app) window.app.unregisterModal(this);
     }
 }
 
