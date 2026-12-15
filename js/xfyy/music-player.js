@@ -295,7 +295,6 @@ class MusicPlayer {
         this.restorePlaylistState();
     }
 
-    // 修复：统一使用 Storage 管理播放列表状态
     savePlaylistState() {
         Storage.set('musicPlayer.playlistState', {
             playlist: this.currentPlaylist,
@@ -326,7 +325,6 @@ class MusicPlayer {
         Storage.remove('musicPlayer.playlistState');
     }
 
-    // 修复：统一使用 Storage 管理播放进度
     savePlaybackProgress() {
         const song = this.currentPlaylist[this.currentIndex];
         if (!song) return;
@@ -944,13 +942,23 @@ class MusicPlayer {
             }
             await this.updateSongInfo(song);
             await this.loadLyrics(song);
-            await new Promise(resolve => {
-                const onCanPlay = () => { this.audio.removeEventListener('canplay', onCanPlay); resolve(); };
+            // 区分真正加载成功和超时，只有 canplay 触发才重置错误状态
+            const canPlay = await new Promise(resolve => {
+                const onCanPlay = () => {
+                    this.audio.removeEventListener('canplay', onCanPlay);
+                    resolve(true);
+                };
                 this.audio.addEventListener('canplay', onCanPlay);
-                setTimeout(() => { this.audio.removeEventListener('canplay', onCanPlay); resolve(); }, 3000);
+                setTimeout(() => {
+                    this.audio.removeEventListener('canplay', onCanPlay);
+                    resolve(false);
+                }, 3000);
             });
-            this.consecutiveErrors = 0;
-            this.maxErrorShown = false;
+            if (canPlay) {
+                this.consecutiveErrors = 0;
+                this.maxErrorShown = false;
+                this.autoPlayNext = true;
+            }
             if (this.isPlaying && !this.updateAnimationFrame) this.updateProgress();
             this.savePlaylistState();
         } catch (error) {
