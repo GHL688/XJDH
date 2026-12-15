@@ -146,7 +146,10 @@ class CarouselModule {
             if (this._destroyed) return;
             if (this.idlePreloadQueue.length === 0) return;
             if (this.activePreloads.size >= this.maxConcurrentPreloads) {
-                this._idleRetryTimer = setTimeout(processIdle, 500);
+                this._idleRetryTimer = setTimeout(() => {
+                    this._idleRetryTimer = null;
+                    processIdle();
+                }, 500);
                 return;
             }
             const nextTask = this.idlePreloadQueue.shift();
@@ -154,16 +157,19 @@ class CarouselModule {
                 Promise.resolve(nextTask()).finally(() => {
                     if (this._destroyed) return;
                     if (this.idlePreloadQueue.length > 0) {
-                        this._idleTimer = setTimeout(processIdle, 100);
+                        this._idleTimer = setTimeout(() => {
+                            this._idleTimer = null;
+                            processIdle();
+                        }, 100);
                     }
                 });
             }
         };
-        if (window.requestIdleCallback) {
-            this._idleTimer = requestIdleCallback(processIdle, { timeout: 5000 });
-        } else {
-            this._idleTimer = setTimeout(processIdle, 2000);
-        }
+        // 统一用 setTimeout，不用 requestIdleCallback，避免 ID 空间混淆导致清理失效
+        this._idleTimer = setTimeout(() => {
+            this._idleTimer = null;
+            processIdle();
+        }, 2000);
     }
 
     updateSlideWidth() {
@@ -172,32 +178,42 @@ class CarouselModule {
         }
     }
 
+    // 并行拉取 N 天 Bing 壁纸：最坏 5s，而不是 N×5s
+    async _fetchAllBingImages(days) {
+        const resolution = this.getResolution();
+        const promises = [];
+        for (let i = 0; i < days; i++) {
+            promises.push((async () => {
+                try {
+                    const url = `https://bing.biturl.top/?resolution=${resolution}&format=json&index=${i}`;
+                    const response = await Utils.safeFetch(url, { timeout: 5000 });
+                    if (!response.ok) return null;
+                    const data = await response.json();
+                    if (!data || !data.url) return null;
+                    let title = data.copyright ? data.copyright : '';
+                    title = title.replace(/^必应壁纸\s*·\s*/i, '').trim();
+                    if (!title) title = i === 0 ? '今日壁纸' : `${i}天前壁纸`;
+                    return { url: this.sanitizeImageUrl(data.url), title };
+                } catch (e) {
+                    return null;
+                }
+            })());
+        }
+        const results = await Promise.allSettled(promises);
+        const images = [];
+        for (let i = 0; i < results.length; i++) {
+            const r = results[i];
+            if (r.status === 'fulfilled' && r.value) {
+                images.push(r.value);
+            }
+        }
+        return images;
+    }
+
     async init() {
         this._destroyed = false;
 
-        const days = 7;
-        const bingImages = [];
-        const resolution = this.getResolution();
-
-        for (let i = 0; i < days; i++) {
-            try {
-                const url = `https://bing.biturl.top/?resolution=${resolution}&format=json&index=${i}`;
-                // 修复：加入超时控制，防止弱网下页面卡死
-                const response = await Utils.safeFetch(url, { timeout: 5000 });
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.url) {
-                        let imageUrl = this.sanitizeImageUrl(data.url);
-                        let title = data.copyright ? data.copyright : '';
-                        title = title.replace(/^必应壁纸\s*·\s*/i, '').trim();
-                        if (!title) title = i === 0 ? '今日壁纸' : `${i}天前壁纸`;
-                        bingImages.push({ url: imageUrl, title: title });
-                    }
-                }
-            } catch (e) {
-                // 静默处理获取失败
-            }
-        }
+        const bingImages = await this._fetchAllBingImages(7);
 
         if (bingImages.length === 0) {
             bingImages.push({ url: '', title: '星聚导航' });
@@ -245,7 +261,10 @@ class CarouselModule {
         this.bindEvents();
         
         if (this.slides.length > 1) {
-            this._idleTimer = setTimeout(() => this.preloadAllIdle(), 3000);
+            this._idleTimer = setTimeout(() => {
+                this._idleTimer = null;
+                this.preloadAllIdle();
+            }, 3000);
         }
     }
 
@@ -487,17 +506,8 @@ class CarouselModule {
         this._eventsBound = false;
     }
 
-    async refresh() {
-        this.stopAutoplay();
-        this.preloadCache.clear();
-        this.activePreloads.clear();
-        this.preloadQueue = [];
-        this.idlePreloadQueue = [];
-
+    _cancelIdleTimers() {
         if (this._idleTimer) {
-            try {
-                if (window.cancelIdleCallback) window.cancelIdleCallback(this._idleTimer);
-            } catch (e) {}
             clearTimeout(this._idleTimer);
             this._idleTimer = null;
         }
@@ -505,7 +515,16 @@ class CarouselModule {
             clearTimeout(this._idleRetryTimer);
             this._idleRetryTimer = null;
         }
+    }
 
+    async refresh() {
+        this.stopAutoplay();
+        this.preloadCache.clear();
+        this.activePreloads.clear();
+        this.preloadQueue = [];
+        this.idlePreloadQueue = [];
+
+        this._cancelIdleTimers();
         this.unbindEvents();
 
         await this.init();
@@ -516,18 +535,7 @@ class CarouselModule {
         this._destroyed = true;
         this.stopAutoplay();
 
-        if (this._idleTimer) {
-            try {
-                if (window.cancelIdleCallback) window.cancelIdleCallback(this._idleTimer);
-            } catch (e) {}
-            clearTimeout(this._idleTimer);
-            this._idleTimer = null;
-        }
-        if (this._idleRetryTimer) {
-            clearTimeout(this._idleRetryTimer);
-            this._idleRetryTimer = null;
-        }
-
+        this._cancelIdleTimers();
         this.unbindEvents();
 
         if (this.preloadQueue.length) this.preloadQueue = [];
