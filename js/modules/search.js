@@ -203,7 +203,6 @@ class NewSearchModule {
         this.clearSuggestions();
         this.closeDropdown();
         
-        // 修复：必须清理延迟发起的联想词定时器，防止后台泄漏请求
         if (this.suggestTimer) {
             clearTimeout(this.suggestTimer);
             this.suggestTimer = null;
@@ -252,13 +251,16 @@ class NewSearchModule {
     async fetchSuggestions(type, query, signal) {
         const apiBase = Utils.getApiBase();
         try {
-            const resp = await fetch(`${apiBase}/search/${type}?q=${encodeURIComponent(query)}`, { signal });
-            if (!resp.ok) return [];
+            // 走 Utils.safeFetch 加超时保护；signal 透传支持 abort
+            const resp = await Utils.safeFetch(
+                `${apiBase}/search/${type}?q=${encodeURIComponent(query)}`,
+                { signal, timeout: 5000 }
+            );
             const data = await resp.json();
             return data.code === 200 && Array.isArray(data.data) ? data.data : [];
-        } catch (e) { 
+        } catch (e) {
             if (e.name === 'AbortError') throw e;
-            return []; 
+            return [];
         }
     }
 
