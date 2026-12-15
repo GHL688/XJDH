@@ -76,7 +76,23 @@
         return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     };
 
+    // 统一走 Storage 类；首次迁移时保留旧 localStorage key，防止多 tab 并发覆盖
     Utils.getDeviceId = function() {
+        if (typeof Storage !== 'undefined') {
+            let deviceId = Storage.get('device_id');
+            if (!deviceId) {
+                const legacy = localStorage.getItem('device_id');
+                if (legacy) {
+                    deviceId = legacy;
+                    Storage.set('device_id', deviceId);
+                } else {
+                    deviceId = 'dev_' + Date.now() + '_' + Math.random().toString(36).substring(2, 15);
+                    Storage.set('device_id', deviceId);
+                }
+            }
+            return deviceId;
+        }
+        // Storage 未加载时兜底
         let deviceId = localStorage.getItem('device_id');
         if (!deviceId) {
             deviceId = 'dev_' + Date.now() + '_' + Math.random().toString(36).substring(2, 15);
