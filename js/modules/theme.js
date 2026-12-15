@@ -87,7 +87,7 @@ class ThemeModule {
 
         localStorage.setItem(this.THEME_KEY, this.currentTheme);
 
-        // 修复：扩散圆心坐标完全基于视口（Viewport）计算，不能加上 scrollX/scrollY
+        // 扩散圆心坐标完全基于视口计算，不能加上 scrollX/scrollY
         let x = window.innerWidth / 2;
         let y = window.innerHeight / 2;
         
@@ -100,7 +100,6 @@ class ThemeModule {
             y = e.clientY;
         }
 
-        // 修复：结束半径也基于视口计算，确保能覆盖整个屏幕
         const maxDistanceX = Math.max(x, window.innerWidth - x);
         const maxDistanceY = Math.max(y, window.innerHeight - y);
         const endRadius = Math.hypot(maxDistanceX, maxDistanceY);
@@ -154,13 +153,9 @@ class ThemeModule {
                 this.isSwitching = false;
             }
         } else {
-            // 降级方案
-            document.documentElement.style.transition = 'background-color 0.4s ease, color 0.4s ease';
+            // 降级方案：不支持 View Transitions 或用户偏好减少动画时，直接瞬间切换
             this.applyThemeImmediate(false);
-            setTimeout(() => {
-                document.documentElement.style.transition = '';
-                this.isSwitching = false;
-            }, 400);
+            this.isSwitching = false;
         }
 
         const toast = window.Starlink?.toast || window.toast;
