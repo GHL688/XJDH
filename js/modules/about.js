@@ -1,22 +1,4 @@
 /* about.js - 私密空间链接已替换为 https://zzzskj.ccwu.cc */
-if (typeof Utils === 'undefined') {
-    window.Utils = {
-        escapeHtml: function(str) {
-            if (!str) return '';
-            return String(str).replace(/[&<>"']/g, function(m) {
-                if (m === '&') return '&amp;';
-                if (m === '<') return '&lt;';
-                if (m === '>') return '&gt;';
-                if (m === '"') return '&quot;';
-                return '&#39;';
-            });
-        },
-        getApiBase: function() {
-            return (window.APP_CONFIG && window.APP_CONFIG.API_BASE) || '';
-        }
-    };
-}
-
 class AboutModule {
     constructor() {
         if (window.Starlink && window.Starlink.about) return window.Starlink.about;
