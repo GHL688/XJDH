@@ -22,7 +22,6 @@ class WeatherModule {
         this.manualProvince = null;
         this.escHandler = null;
         
-        // 修复：保存绑定后的引用，用于正确解绑
         this.showModalBound = this.showModal.bind(this);
         this.gpsAttempted = false;
 
@@ -104,7 +103,6 @@ class WeatherModule {
         const weatherBtn = document.getElementById('weatherBtn');
         if (weatherBtn && !weatherBtn._weatherBound) {
             weatherBtn._weatherBound = true;
-            // 修复：直接使用保存的绑定引用
             weatherBtn.addEventListener('click', this.showModalBound);
         }
     }
@@ -467,7 +465,16 @@ class WeatherModule {
 
     showCityPrompt() {
         try {
-            if (document.querySelector('.city-prompt-modal')) return;
+            // 立即清理正在关闭中的旧弹窗，避免 300ms 窗口期内重复打开被拦截
+            const existing = document.querySelector('.city-prompt-modal');
+            if (existing) {
+                if (existing.dataset.closing === 'true') {
+                    existing.remove();
+                } else {
+                    return;
+                }
+            }
+
             const esc = this._escapeHtml.bind(this);
             const modal = document.createElement('div');
             modal.className = 'city-prompt-modal';
@@ -499,7 +506,29 @@ class WeatherModule {
             const cityInput = modal.querySelector('#cityInput');
             modal.querySelectorAll('.hot-city-btn').forEach(btn => btn.addEventListener('click', () => { cityInput.value = btn.dataset.city; }));
 
-            autoLocateBtn.addEventListener('click', async () => { await this.handleGpsRefresh(); this.hideCityPrompt(modal); this.updateModalContent(); });
+            // 统一关闭逻辑：标记 closing + 清理 escHandler + 延迟移除
+            const hidePrompt = () => {
+                modal.dataset.closing = 'true';
+                modal.classList.remove('active');
+                modal.style.opacity = '0';
+                if (modal._escHandler) {
+                    document.removeEventListener('keydown', modal._escHandler);
+                    modal._escHandler = null;
+                }
+                setTimeout(() => modal.remove(), 300);
+            };
+
+            modal._escHandler = (e) => {
+                if (e.key === 'Escape') hidePrompt();
+            };
+            document.addEventListener('keydown', modal._escHandler);
+
+            autoLocateBtn.addEventListener('click', async () => {
+                await this.handleGpsRefresh();
+                this.hideCityPrompt(modal);
+                this.updateModalContent();
+            });
+
             confirmBtn.addEventListener('click', async () => {
                 let newCity = cityInput.value.trim();
                 if (!newCity) { alert('请输入城市名称'); return; }
@@ -507,29 +536,35 @@ class WeatherModule {
                 confirmBtn.innerHTML = '切换中...'; confirmBtn.disabled = true;
                 try {
                     this.useAutoLocation = false; this.manualCity = newCity; this.currentCity = newCity;
-                    await this.loadWeatherDataByCity(newCity); this.updateModalContent(); this.hideCityPrompt(modal);
-                    const toast = window.Starlink?.toast || window.toast; if (toast && toast.show) toast.show(`已切换到: ${newCity}`, 'success');
+                    await this.loadWeatherDataByCity(newCity);
+                    this.updateModalContent();
+                    this.hideCityPrompt(modal);
+                    const toast = window.Starlink?.toast || window.toast;
+                    if (toast && toast.show) toast.show(`已切换到: ${newCity}`, 'success');
                 } catch (error) {
                     confirmBtn.innerHTML = '确认'; confirmBtn.disabled = false;
-                    const toast = window.Starlink?.toast || window.toast; if (toast && toast.show) toast.show(`切换城市失败: ${error.message}`, 'error');
+                    const toast = window.Starlink?.toast || window.toast;
+                    if (toast && toast.show) toast.show(`切换城市失败: ${error.message}`, 'error');
                 }
             });
 
-            const hidePrompt = () => { modal.classList.remove('active'); modal.style.opacity = '0'; setTimeout(() => modal.remove(), 300); };
             cancelBtn.addEventListener('click', hidePrompt);
             modal.addEventListener('click', (e) => { if (e.target === modal) hidePrompt(); });
-            const escHandler = (e) => { if (e.key === 'Escape') { hidePrompt(); document.removeEventListener('keydown', escHandler); } };
-            document.addEventListener('keydown', escHandler);
             cityInput.focus(); cityInput.select();
         } catch (err) {}
     }
 
     hideCityPrompt(modal) {
         if (!modal) return;
+        modal.dataset.closing = 'true';
         modal.classList.remove('active');
         modal.style.opacity = '0';
         const content = modal.querySelector('.city-prompt-content');
         if (content) content.style.opacity = '0';
+        if (modal._escHandler) {
+            document.removeEventListener('keydown', modal._escHandler);
+            modal._escHandler = null;
+        }
         setTimeout(() => modal.remove(), 300);
     }
 
@@ -540,7 +575,8 @@ class WeatherModule {
             if (toast && toast.show) toast.show('正在获取您的位置...', 'info');
             const locationBtn = this.modalElement?.querySelector('#weatherLocationBtn');
             if (locationBtn) { locationBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; locationBtn.disabled = true; }
-            await this.tryGpsLocation(); this.updateModalContent();
+            await this.tryGpsLocation();
+            this.updateModalContent();
             if (toast && toast.show) toast.show('位置已更新', 'success');
         } catch (error) {
             const toast = window.Starlink?.toast || window.toast;
@@ -613,9 +649,7 @@ class WeatherModule {
         this.modalElement = null;
         const weatherBtn = document.getElementById('weatherBtn');
         if (weatherBtn) {
-            // 修复：使用正确的引用进行解绑
             weatherBtn.removeEventListener('click', this.showModalBound);
-            // 修复：重置标志位，允许后续重新初始化时再次绑定
             weatherBtn._weatherBound = false;
         }
         this.initialized = false;
