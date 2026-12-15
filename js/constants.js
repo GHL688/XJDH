@@ -182,13 +182,12 @@ const APP_CONSTANTS = {
             'p3.music.126.net',
             'p4.music.126.net',
             'y.gtimg.cn',
-            'thirdparty.gtimg.com',
-            'tc688.ccwu.cc' // 修复：放行本地音乐静态资源域名
+            'thirdparty.gtimg.cn', // 与后端 proxy.js 的 ALLOWED_MUSIC_DOMAINS 保持一致
+            'tc688.ccwu.cc'
         ],
     },
 };
 
-// 导出到全局
 if (typeof window !== 'undefined') {
     window.APP_CONSTANTS = APP_CONSTANTS;
 }
