@@ -1,5 +1,6 @@
 /* music-main.js - 优化版 */
 let musicPlayer = null;
+let _lastVolume = null;
 
 function tryInitMusicPlayer(retry = 0) {
     if (typeof MusicPlayer !== 'undefined') {
@@ -11,7 +12,6 @@ function tryInitMusicPlayer(retry = 0) {
             }
             window.musicPlayer = window.Starlink.musicPlayer;
 
-            // 移除多余的自动播放劫持逻辑，完全交由 MusicPlayer 内部的 waitForUserGesture 处理
             if (typeof Utils?.isMobile === 'function' && Utils.isMobile()) {
                 document.body.classList.add('mobile-device');
             }
@@ -103,7 +103,15 @@ document.addEventListener('keydown', (e) => {
     }
     if (e.code === 'KeyM' && e.ctrlKey) {
         e.preventDefault();
-        player.setVolume?.(player.volume > 0 ? 0 : 0.5);
+        const currentVol = typeof player.volume === 'number' ? player.volume : 0;
+        if (currentVol > 0) {
+            // 静音前记住当前音量
+            _lastVolume = currentVol;
+            player.setVolume?.(0);
+        } else {
+            // 恢复上次音量（首次无记录时用 0.5）
+            player.setVolume?.(_lastVolume || 0.5);
+        }
     }
 });
 
