@@ -12,7 +12,6 @@ class PluginManager {
         const apiBase = Utils.getApiBase();
         const proxyUrl = `${apiBase}/music-proxy?url=${encodeURIComponent(originalUrl)}`;
         
-        // 增加超时机制，防止网络卡死等待
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 8000);
 
@@ -190,7 +189,6 @@ class PluginManager {
         this.plugins = newPlugins;
         try {
             this.initializePlugins();
-            this.plugins = newPlugins;
             return true;
         } catch (e) {
             this.plugins = savedPlugins;
