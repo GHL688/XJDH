@@ -111,14 +111,52 @@ class GreetingModule {
         }
     }
 
+    // 本地兜底：只计算公历节日（日期固定，无需农历算法），按倒计时升序返回
+    // 农历节日（春节/端午/中秋等）在第三方 API 不可用时暂不显示，避免给出错误日期
     getDefaultHolidays() {
-        return [
-            { name: '元旦', countdown: '计算中...', displayText: '计算中...', status: 'unknown', days: null, icon: '🎉', is_today: false },
-            { name: '春节', countdown: '计算中...', displayText: '计算中...', status: 'unknown', days: null, icon: '🧧', is_today: false },
-            { name: '清明节', countdown: '计算中...', displayText: '计算中...', status: 'unknown', days: null, icon: '🌸', is_today: false },
-            { name: '端午节', countdown: '计算中...', displayText: '计算中...', status: 'unknown', days: null, icon: '🎏', is_today: false },
-            { name: '中秋节', countdown: '计算中...', displayText: '计算中...', status: 'unknown', days: null, icon: '🌕', is_today: false },
-            { name: '国庆节', countdown: '计算中...', displayText: '计算中...', status: 'unknown', days: null, icon: '🇨🇳', is_today: false }
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const thisYear = now.getFullYear();
+
+        const solarFestivals = [
+            { name: '元旦', month: 0, day: 1, icon: '🎆' },
+            { name: '劳动节', month: 4, day: 1, icon: '👷' },
+            { name: '儿童节', month: 5, day: 1, icon: '🎈' },
+            { name: '教师节', month: 8, day: 10, icon: '👨‍🏫' },
+            { name: '国庆节', month: 9, day: 1, icon: '🇨🇳' },
+            { name: '圣诞节', month: 11, day: 25, icon: '🎄' }
+        ];
+
+        const candidates = [];
+        for (const f of solarFestivals) {
+            const dateThisYear = new Date(thisYear, f.month, f.day);
+            const dateNextYear = new Date(thisYear + 1, f.month, f.day);
+            candidates.push({ ...f, date: dateThisYear });
+            candidates.push({ ...f, date: dateNextYear });
+        }
+
+        const results = candidates
+            .map(f => {
+                const days = Math.round((f.date - today) / (24 * 60 * 60 * 1000));
+                if (days < 0) return null;
+                const dateStr = `${f.date.getFullYear()}-${String(f.date.getMonth() + 1).padStart(2, '0')}-${String(f.date.getDate()).padStart(2, '0')}`;
+                return {
+                    name: f.name,
+                    countdown: `${days}天`,
+                    displayText: days === 0 ? '今日' : `${days}天`,
+                    status: days === 0 ? 'active' : 'upcoming',
+                    days: days,
+                    icon: f.icon,
+                    raw: `${f.name} ${days === 0 ? '今日' : `剩余${days}天`}`,
+                    is_today: days === 0,
+                    date: dateStr
+                };
+            })
+            .filter(Boolean)
+            .sort((a, b) => a.days - b.days);
+
+        return results.length > 0 ? results : [
+            { name: '元旦', countdown: '计算中...', displayText: '计算中...', status: 'unknown', days: null, icon: '🎆', is_today: false }
         ];
     }
 
@@ -448,7 +486,6 @@ class GreetingModule {
     }
 
     updateGreeting() {
-        // 问候语只跟小时有关，加缓存避免每秒都做 DOM 写入
         const hour = new Date().getHours();
         if (hour === this._lastGreetingHour) return;
         this._lastGreetingHour = hour;
