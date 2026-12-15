@@ -17,10 +17,14 @@ function getVisitorSession() {
 }
 
 function formatUptime(ms) {
-    if (ms < 0) return "刚刚上线";
+    if (ms < 0) return '刚刚上线';
     const days = Math.floor(ms / (24 * 3600 * 1000));
     if (days > 0) return `${days}天`;
-    return "不足1天";
+    const hours = Math.floor(ms / (3600 * 1000));
+    if (hours > 0) return `${hours}小时`;
+    const minutes = Math.floor(ms / (60 * 1000));
+    if (minutes > 0) return `${minutes}分钟`;
+    return '刚刚上线';
 }
 
 function updateUptimeDisplay(startTimeMs) {
