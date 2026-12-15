@@ -100,13 +100,10 @@ class AnnouncementModule {
 
     async loadAnnouncements() {
         try {
-            // 核心修复：普通用户没有 Cloudflare Access 权限访问 /admin/announcements
-            // 改用专门给前端提供的公开接口 /announcement/active
             const url = `${this.apiBase}/announcement/active?t=${Date.now()}`;
             const response = await Utils.safeFetch(url, { timeout: 5000 });
             const data = await response.json();
             
-            // /announcement/active 返回的是单条对象 { id, title, content, ... } 或 { hasAnnouncement: false }
             if (data && data.id) {
                 this.currentData = data;
                 const annBtn = document.getElementById('announcementBtn');
@@ -121,6 +118,15 @@ class AnnouncementModule {
         } catch (error) {
             console.error('加载公告失败:', error);
         }
+    }
+
+    // 安全渲染：DOMPurify 可用时正常消毒；不可用时降级为纯文本转义，绝不直接插原始 HTML
+    _sanitizeHtml(html) {
+        if (!html) return '';
+        if (window.DOMPurify) {
+            return window.DOMPurify.sanitize(html);
+        }
+        return Utils.escapeHtml(String(html)).replace(/\n/g, '<br>');
     }
 
     renderContent() {
@@ -138,8 +144,7 @@ class AnnouncementModule {
         if (focusSection && focusContent) {
             if (this.currentData.important && this.currentData.important.trim()) {
                 focusSection.style.display = 'block';
-                const safeImportant = window.DOMPurify ? window.DOMPurify.sanitize(this.currentData.important) : this.currentData.important;
-                focusContent.innerHTML = safeImportant;
+                focusContent.innerHTML = this._sanitizeHtml(this.currentData.important);
             } else {
                 focusSection.style.display = 'none';
             }
@@ -168,8 +173,7 @@ class AnnouncementModule {
                 }
             }
             
-            const safeContent = window.DOMPurify ? window.DOMPurify.sanitize(contentHtml) : contentHtml;
-            updatesContent.innerHTML = safeContent;
+            updatesContent.innerHTML = this._sanitizeHtml(contentHtml);
         }
 
         if (dateText) {
