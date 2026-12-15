@@ -51,12 +51,31 @@ class NewSearchModule {
         window.newSearchModule = this;
     }
 
+    // 统一走 Storage 类；首次迁移时保留旧 localStorage key，防止多 tab 并发覆盖
     loadSetting(key, def) {
+        if (typeof Storage !== 'undefined') {
+            if (Storage.has(key)) return Storage.get(key, def);
+            // 兼容旧版本：直接写在 localStorage 的 key
+            try {
+                const raw = localStorage.getItem(key);
+                if (raw !== null) {
+                    const parsed = JSON.parse(raw);
+                    Storage.set(key, parsed);
+                    return parsed;
+                }
+            } catch {}
+            return def;
+        }
+        // Storage 未加载时兜底
         try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : def; } catch { return def; }
     }
-    
+
     saveSetting(key, value) {
-        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+        if (typeof Storage !== 'undefined') {
+            Storage.set(key, value);
+        } else {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+        }
     }
 
     renderDropdown() {
