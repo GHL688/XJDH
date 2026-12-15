@@ -31,7 +31,8 @@ class PluginManager {
     }
 
     async _fetchFromMeting(server, type, id) {
-        const cacheKey = `${server}_${type}_${id}`;
+        // 缓存 key 加版本前缀，_formatSong 结构变更时升级版本即可自动失效旧缓存
+        const cacheKey = `v1_${server}_${type}_${id}`;
         const cached = this.cacheManager.get(cacheKey);
         if (cached && this._isCacheValid(cached)) return cached;
 
