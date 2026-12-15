@@ -39,7 +39,6 @@ class OptimizedNavigation {
         this.imageObserver = null;
         this.clickThrottleMap = new Map();
         
-        // 修复：防止 init 重试导致事件重复绑定
         this._isEventsBound = false;
         this._boundResizeHandler = this.handleResize.bind(this);
 
@@ -345,6 +344,11 @@ class OptimizedNavigation {
                     return; 
                 }
                 this.clickThrottleMap.set(site.id, now);
+                // 防止 Map 无限增长：超过 500 条时删除最早的记录（Map 保持插入顺序）
+                if (this.clickThrottleMap.size > 500) {
+                    const firstKey = this.clickThrottleMap.keys().next().value;
+                    this.clickThrottleMap.delete(firstKey);
+                }
 
                 let updateSuccess = false;
                 try {
@@ -901,7 +905,6 @@ class OptimizedNavigation {
                     `<button class="level1-btn ${idx === 0 ? 'active' : ''}" data-level1="${cat}">${this._escapeHtml(cat)}</button>`
                 ).join('');
 
-                // 修复：防止重试时重复绑定 click 和 resize 导致触发多次
                 if (!this._isEventsBound) {
                     this.level1Nav.addEventListener('click', (e) => {
                         const btn = e.target.closest('.level1-btn');
@@ -997,7 +1000,6 @@ class OptimizedNavigation {
             this.searchAbortController = null;
         }
         
-        // 修复：解绑全局 resize
         if (this._isEventsBound) {
             window.removeEventListener('resize', this._boundResizeHandler);
             this._isEventsBound = false;
