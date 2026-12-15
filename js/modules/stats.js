@@ -2,7 +2,6 @@
 const WORKER_URL = (typeof Utils !== 'undefined' && Utils.getApiBase) ? Utils.getApiBase() : '';
 
 const SESSION_KEY = 'visitor_session_id';
-let pageEnterTime = Date.now();
 
 let uptimeInterval = null;
 let statsInterval = null;
@@ -37,7 +36,6 @@ function updateUptimeDisplay(startTimeMs) {
 async function fetchUptimeStart() {
     if (!WORKER_URL) return;
     try {
-        // 修复：加入超时控制
         const res = await Utils.safeFetch(`${WORKER_URL}/uptime`, { timeout: 5000 });
         const data = await res.json();
         
@@ -57,7 +55,6 @@ async function postToWorker(endpoint, extraData = {}) {
     if (!WORKER_URL) return;
     const visitorId = getVisitorSession();
     try {
-        // 修复：加入超时控制
         await Utils.safeFetch(`${WORKER_URL}${endpoint}`, {
             method: 'POST',
             headers: {
@@ -70,28 +67,9 @@ async function postToWorker(endpoint, extraData = {}) {
     } catch (e) {}
 }
 
-function sendOfflineSignal() {
-    if (!WORKER_URL) return;
-    const visitorId = getVisitorSession();
-    const duration = Math.floor((Date.now() - pageEnterTime) / 1000);
-    const data = { visitorId, duration };
-    if (navigator.sendBeacon) {
-        const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-        navigator.sendBeacon(`${WORKER_URL}/offline`, blob);
-    } else {
-        fetch(`${WORKER_URL}/offline`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-            keepalive: true
-        }).catch(() => {});
-    }
-}
-
 async function refreshStats() {
     if (!WORKER_URL) return;
     try {
-        // 修复：加入超时控制
         const res = await Utils.safeFetch(`${WORKER_URL}/stats`, { timeout: 5000 });
         const data = await res.json();
         
@@ -133,11 +111,10 @@ function stopStatsPolling() {
 
 function handleVisibilityChange() {
     if (document.hidden) {
-        sendOfflineSignal();
+        // 切后台停止心跳与轮询；在线数依赖心跳 TTL 自然过期
         stopHeartbeat();
         stopStatsPolling();
     } else {
-        pageEnterTime = Date.now();
         startHeartbeat();
         startStatsPolling();
     }
@@ -146,15 +123,12 @@ function handleVisibilityChange() {
 document.addEventListener('DOMContentLoaded', function() {
     if (!WORKER_URL) return;
     
-    pageEnterTime = Date.now();
     postToWorker('/visit');
     startHeartbeat();
     startStatsPolling();
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // 修复：为避免重复发送，仅保留 pagehide 即可
     window.addEventListener('pagehide', function() {
-        sendOfflineSignal();
         stopHeartbeat();
         if (uptimeInterval) clearInterval(uptimeInterval);
         stopStatsPolling();
