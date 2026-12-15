@@ -17,7 +17,6 @@
     --radius-lg: 10px;
     --transition: all 0.2s ease;
     
-    /* 统一 z-index 层级 */
     --z-navbar: 999;
     --z-floating: 100;
     --z-sidebar: 1001;
@@ -61,7 +60,7 @@ body {
 html { scrollbar-width: none; }
 body { -ms-overflow-style: none; }
 
-html body.modal-open { overflow: hidden; height: 100vh; }
+html body.modal-open { overflow: hidden; height: 100vh; height: 100dvh; }
 
 @media screen and (max-width: 768px) {
     html body input, html body textarea, html body select { font-size: 16px; -webkit-text-size-adjust: 100%; }
@@ -190,7 +189,6 @@ footer.footer { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom:
 .partner-icon img { width: 100%; height: 100%; object-fit: contain; }
 .partner-name { flex: 1; font-size: 12px; font-weight: 500; }
 
-/* 修复：提升 Toast 的层级，防止被音乐播放器遮挡 */
 .toast-manager-container { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: var(--z-toast); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .toast-item { background: rgba(20, 20, 30, 0.85); border-radius: 16px; padding: 6px 12px; color: #fff; font-size: 12px; opacity: 0; transform: translateY(10px); transition: all 0.2s; }
 .toast-item.show { opacity: 1; transform: translateY(0); }
