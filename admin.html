@@ -18,7 +18,6 @@
         report-uri /api/csp-report;
     ">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="X-Frame-Options" content="DENY">
     <meta name="theme-color" content="#4361ee">
 
     <script>
@@ -486,7 +485,10 @@
             let partnersData = [];
             let partnerIntroText = '';
 
-            function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+            function escapeHtml(str) {
+                if (str === null || str === undefined) return '';
+                return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+            }
             function showToast(msg, type = 'success') { const toast = document.getElementById('toast'); if (!toast) return; toast.textContent = msg; toast.className = `toast ${type} show`; clearTimeout(toast._timeout); toast._timeout = setTimeout(() => toast.classList.remove('show'), 2000); }
             function checkUrl(url) { try { return ['http:', 'https:'].includes(new URL(url).protocol); } catch { return false; } }
             
@@ -896,8 +898,6 @@
                             }
                         }
 
-                        let remainingContent = content;
-                        
                         const liRegex = /<li[^>]*>(.*?)<\/li>/gi;
                         let match;
                         let hasLi = false;
@@ -906,7 +906,6 @@
                             updateWrapper.appendChild(createUpdateItemRow(text));
                             hasLi = true;
                         }
-                        remainingContent = remainingContent.replace(/<ul[^>]*>.*?<\/ul>/gi, '');
                         
                         const spanRegex = /<span[^>]*style="([^"]*)"[^>]*>(.*?)<\/span>/gi;
                         while ((match = spanRegex.exec(content)) !== null) {
@@ -918,8 +917,6 @@
                             else if (styleStr.includes('#c2410c')) color = 'orange';
                             tagWrapper.appendChild(createTagItemRow(text, color));
                         }
-                        
-                        remainingContent = remainingContent.replace(/<div[^>]*>|<\/div>/gi, '').trim();
                         
                         if (!hasLi && !content.includes('<span')) {
                             const lines = content.split('\n').filter(l => l.trim());
