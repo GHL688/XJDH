@@ -6,13 +6,14 @@ class GreetingModule {
         this.eventBound = false;
         this.holidayRefreshTimer = null;
         this.holidayCheckTimer = null;
-        this.clockTimer = null;       // 新增：保存时钟定时器
-        this.holidayMinuteTimer = null; // 新增：保存检查分钟定时器
+        this.clockTimer = null;
+        this.holidayMinuteTimer = null;
         this.currentHoliday = null;
         this.audioCtx = null;
         this.todayHolidays = [];
         this.nextHoliday = null;
         this.expanded = false;
+        this._lastGreetingHour = null;
         this.init();
         if (window.Starlink) window.Starlink.greeting = this;
         window.greetingModule = this;
@@ -401,7 +402,6 @@ class GreetingModule {
         this.updateTime();
         this.updateGreeting();
         
-        // 修复：保存定时器 ID 以便销毁时清理
         this.clockTimer = setInterval(() => {
             this.updateTime();
             this.updateGreeting();
@@ -448,7 +448,11 @@ class GreetingModule {
     }
 
     updateGreeting() {
+        // 问候语只跟小时有关，加缓存避免每秒都做 DOM 写入
         const hour = new Date().getHours();
+        if (hour === this._lastGreetingHour) return;
+        this._lastGreetingHour = hour;
+
         let greeting = '', emoji = '';
         if (hour >= 5 && hour < 9) { greeting = '早上好，朋友！'; emoji = '🍞'; }
         else if (hour >= 9 && hour < 12) { greeting = '上午好，朋友！'; emoji = '☀️'; }
@@ -486,7 +490,6 @@ class GreetingModule {
     }
 
     destroy() {
-        // 修复：清理所有定时器，防止内存泄漏
         if (this.clockTimer) clearInterval(this.clockTimer);
         if (this.holidayCheckTimer) clearInterval(this.holidayCheckTimer);
         if (this.holidayMinuteTimer) clearInterval(this.holidayMinuteTimer);
