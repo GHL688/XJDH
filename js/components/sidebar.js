@@ -108,7 +108,7 @@
                     <div class="sidebar-wallpaper-overlay"></div>
                     <div class="sidebar-wallpaper-user-info">
                         <div class="sidebar-wallpaper-avatar" id="sidebarAvatarBtn">
-                            <img id="sidebarAvatarImg" src="./assets/logo.png" alt="头像" loading="lazy">
+                            <img id="sidebarAvatarImg" src="./assets/logo-512.webp" alt="头像" loading="lazy">
                         </div>
                         <div class="sidebar-wallpaper-user-text">
                             <div class="sidebar-wallpaper-nickname" id="sidebarUserName">访客用户</div>
@@ -303,7 +303,7 @@
                 if (userBio) userBio.textContent = this.userConfig.signature || '探索无限可能';
                 if (avatarImg && this.userConfig.avatar) {
                     avatarImg.src = this.userConfig.avatar;
-                    avatarImg.onerror = () => { avatarImg.src = './assets/logo.png'; };
+                    avatarImg.onerror = () => { avatarImg.src = './assets/logo-512.webp'; };
                 }
             } catch (e) { /* 静默处理 */ }
         }
@@ -375,7 +375,7 @@
                 this._profileEscHandler = null;
             }
 
-            const currentAvatar = (this.userConfig && this.userConfig.avatar) ? this.userConfig.avatar : './assets/logo.png';
+            const currentAvatar = (this.userConfig && this.userConfig.avatar) ? this.userConfig.avatar : './assets/logo-512.webp';
             const currentQQ = (this.userConfig && this.userConfig.qq) ? this.userConfig.qq : '';
             const containerPadding = getComputedStyle(document.documentElement).getPropertyValue('--container-padding-xs').trim() || '16px';
 
