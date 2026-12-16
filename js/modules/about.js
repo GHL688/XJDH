@@ -9,8 +9,8 @@ class AboutModule {
         this.version = 'v1.6.8';
         this.updateDate = '2026-12-01';
         this.developer = '神木Ai';
-        this.wallpaperUrl = './assets/images/wallpaper-about.jpg';
-        this.logoUrl = './assets/logo.png';
+        this.wallpaperUrl = './assets/images/wallpaper-about.webp';
+        this.logoUrl = './assets/logo-512.webp';
         this.supporters = [
             '凪💭', 'Aurora叙', '하늘별', '屿风眠', '月见·凛', '星落6秒', '雾栖鹤', 'Luna禾',
             '云隙光', '달빛', '晚舟载梦行', '橘色风', '诗藏雾里', '风渡Aurora', '安☆', '星野の信',
