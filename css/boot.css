@@ -1,0 +1,29 @@
+.scroll-progress {
+    position: fixed; top: 0; left: 0; width: 0%; height: 2px;
+    background: linear-gradient(90deg, #4361ee, #ef4444);
+    z-index: 100000; transition: width 0.1s ease-out;
+    box-shadow: 0 0 6px rgba(67, 97, 238, 0.5);
+}
+@media (prefers-color-scheme: dark) {
+    .scroll-progress { background: linear-gradient(90deg, #7b9cff, #ff6b6b); box-shadow: 0 0 6px rgba(123, 156, 255, 0.5); }
+}
+.dark-mode .scroll-progress { background: linear-gradient(90deg, #7b9cff, #ff6b6b); box-shadow: 0 0 6px rgba(123, 156, 255, 0.5); }
+
+.main-content {
+    margin-top: 60px;
+    padding-top: 0;
+    min-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+}
+
+#desktopStatsSection { display: none; padding-bottom: 20px; }
+.mobile-stats-wrapper { display: block; padding-bottom: 20px; }
+@media (min-width: 769px) {
+    #desktopStatsSection { display: block; }
+    .mobile-stats-wrapper { display: none; }
+}
+@media (max-width: 768px) {
+    #desktopStatsSection { display: none; }
+    .mobile-stats-wrapper { display: block; }
+}
