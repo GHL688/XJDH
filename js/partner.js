@@ -26,6 +26,13 @@
                 console.warn('合作伙伴模块 DOM 元素缺失');
                 return;
             }
+            this.listContainer.addEventListener('error', (e) => {
+                const img = e.target;
+                if (img.tagName === 'IMG' && img.dataset.fallbackIcon) {
+                    img.style.display = 'none';
+                    if (img.parentElement) img.parentElement.innerHTML = '<i class="fas fa-link"></i>';
+                }
+            }, true);
             this.bindEvents();
             this.loadData(5, 2000);
         }
@@ -80,7 +87,8 @@
                 } else {
                     console.error('加载合作伙伴数据失败:', error);
                     if (this.isVisible) {
-                        this.listContainer.innerHTML = `<div class="empty">加载失败，请<a href="javascript:void(0)" onclick="window.partnerModule?.refresh()" style="color:var(--primary-color);text-decoration:underline;">点击重试</a></div>`;
+                        this.listContainer.innerHTML = `<div class="empty">加载失败，请<a href="#" class="partner-retry" style="color:var(--primary-color);text-decoration:underline;">点击重试</a></div>`;
+                        this.listContainer.querySelector('.partner-retry')?.addEventListener('click', (e) => { e.preventDefault(); this.refresh(); });
                     }
                 }
             }
@@ -94,7 +102,7 @@
             }
             const html = this.partners.map(p => {
                 const iconHtml = p.icon ?
-                    `<img src="${Utils.escapeHtml(p.icon)}" alt="${Utils.escapeHtml(p.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\\'fas fa-link\\'></i>';">` :
+                    `<img src="${Utils.escapeHtml(p.icon)}" alt="${Utils.escapeHtml(p.name)}" loading="lazy" data-fallback-icon="1">` :
                     '<i class="fas fa-link"></i>';
                 return `
                     <div class="partner-item">

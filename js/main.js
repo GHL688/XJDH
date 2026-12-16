@@ -51,9 +51,10 @@ class App {
             <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
             <h2 style="font-size: 18px; margin-bottom: 8px; color: var(--text-primary, #1e293b);">${Utils.escapeHtml(message)}</h2>
             <p style="font-size: 13px; color: var(--text-secondary, #64748b); margin-bottom: 20px;">请检查网络连接后刷新页面</p>
-            <button onclick="window.location.reload()" style="padding: 10px 24px; background: var(--primary-color, #4361ee); color: white; border: none; border-radius: 8px; font-size: 14px; cursor: pointer;">刷新页面</button>
+            <button class="error-reload-btn" style="padding: 10px 24px; background: var(--primary-color, #4361ee); color: white; border: none; border-radius: 8px; font-size: 14px; cursor: pointer;">刷新页面</button>
         `;
         document.body.appendChild(overlay);
+        overlay.querySelector('.error-reload-btn')?.addEventListener('click', () => window.location.reload());
     }
 
     hideErrorFallback() {
@@ -328,7 +329,9 @@ class App {
                 try {
                     await new Promise((resolve, reject) => {
                         const script = document.createElement('script');
-                        script.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js';
+                        script.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.js';
+                        script.integrity = 'sha256-mvTaORw+RTgKnX6ZHT4P5Sc9DNP2TBpSGII7F3sT8iE=';
+                        script.crossOrigin = 'anonymous';
                         script.onload = resolve;
                         script.onerror = reject;
                         document.head.appendChild(script);
