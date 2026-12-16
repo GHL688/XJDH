@@ -986,15 +986,15 @@ class MusicPlayer {
     async updateSongInfo(song) {
         this.elements['song-title'].textContent = song.title;
         this.elements['song-artist'].textContent = song.artist;
-        let coverUrl = song.cover?.startsWith('http') ? song.cover : '/assets/logo.png';
-        if (coverUrl === '/assets/logo.png' && song.pic?.startsWith('http')) coverUrl = song.pic;
+        let coverUrl = song.cover?.startsWith('http') ? song.cover : '/assets/logo-512.webp';
+        if (coverUrl === '/assets/logo-512.webp' && song.pic?.startsWith('http')) coverUrl = song.pic;
         const coverImg = this.elements['cover-img'];
         if (coverImg) {
             coverImg.src = coverUrl;
             coverImg.style.display = 'block';
             const placeholder = document.querySelector('.cover-placeholder');
             if (placeholder) placeholder.style.display = 'none';
-            coverImg.onerror = () => { coverImg.src = '/assets/logo.png'; };
+            coverImg.onerror = () => { coverImg.src = '/assets/logo-512.webp'; };
         }
     }
 
@@ -1268,7 +1268,7 @@ class MusicPlayer {
         this.setPlaybackSpeed(this.playbackSpeed);
         this.updateModeIcon();
         this.updatePlayButton();
-        const defaultLogo = '/assets/logo.png';
+        const defaultLogo = '/assets/logo-512.webp';
         if (this.elements['cover-img']) {
             this.elements['cover-img'].src = defaultLogo;
             const placeholder = document.querySelector('.cover-placeholder');
