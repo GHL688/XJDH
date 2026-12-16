@@ -1,5 +1,5 @@
 /* sw.js - 工业级缓存与离线支持 */
-const CACHE_VERSION = 'v1.0.6';
+const CACHE_VERSION = 'v1.0.7';
 const STATIC_CACHE = `starlink-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `starlink-dynamic-${CACHE_VERSION}`;
 
@@ -50,8 +50,7 @@ const ASSETS_TO_CACHE = [
     '/js/xfyy/music-player.js',
     '/js/xfyy/music-main.js',
     '/data/local-music-data.js',
-    '/assets/logo.png',
-    '/assets/logo.webp'
+    '/assets/logo-512.webp'
 ];
 
 self.addEventListener('install', (event) => {

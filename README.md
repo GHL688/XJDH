@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/logo.png" alt="星聚导航 Logo" width="100">
+  <img src="./assets/logo-512.png" alt="星聚导航 Logo" width="100">
   <h1>⭐️ 星聚导航</h1>
   <p>一个小白制作的导航（Git开源项目+Cloudflare）</p>
 
@@ -70,7 +70,7 @@ XJDH/
 ├── README.md                  # 项目说明文档
 │
 ├── assets/                    # 静态资源（图片、logo、本地壁纸）
-│   ├── logo.png
+│   ├── logo-512.png
 │   ├── images/
 │   └── wallpapers/
 │
