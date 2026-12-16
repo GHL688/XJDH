@@ -760,7 +760,8 @@ class MusicPlayer {
             this.savePlaylistState();
         } catch (error) {
             Utils.handleApiError(error, `加载 ${apiId} 歌单失败`, true);
-            el.playlistContainer.innerHTML = `<div class="error-message"><p>加载失败: ${Utils.escapeHtml(error.message)}</p><button class="retry-btn" onclick="window.Starlink?.musicPlayer?.loadApiPlaylist('${apiId}')">重试</button></div>`;
+            el.playlistContainer.innerHTML = `<div class="error-message"><p>加载失败: ${Utils.escapeHtml(error.message)}</p><button class="retry-btn">重试</button></div>`;
+            el.playlistContainer.querySelector('.retry-btn')?.addEventListener('click', () => this.loadApiPlaylist(apiId));
         }
     }
 
