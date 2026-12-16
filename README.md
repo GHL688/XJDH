@@ -17,39 +17,66 @@
 - 🧭 **三级导航**：分类 > 子分类 > 网站卡片，清晰直达
 - 🔍 **多引擎搜索**：百度、谷歌、360、抖音，支持搜索建议
 - 🖼️ **每日必应壁纸** + 风景轮播
-- 🎵 **内置音乐播放器**：支持搜索与排行榜切换，增加音乐播放器插件
-- ☁️ **天气卡片**：自动定位（GPS）、未来7天预报、手动选择城市
-- 🧾 **常用标签**：60s快讯、图片工具、热搜等 40+ 快捷入口，彩虹浅色样式
+- 🎵 **内置音乐播放器**：支持搜索、排行榜、歌词与播放插件
+- ☁️ **天气卡片**：自动定位（GPS）、未来 7 天预报、手动选择城市
+- 🧾 **常用标签**：60s 快讯、图片工具、热搜等 40+ 快捷入口
 - 🎣 **趣味木鱼**：功德/幸运/财富/健康，敲击有特效和音效
-- 🔔 **公告系统**：单公告模式，支持重要内容高亮，未读标记
+- 🔔 **公告系统**：单公告模式，支持重要内容高亮、未读标记
 - 📝 **星聚笔记**：云存储的便签（API 驱动）
-- 💬 **Twikoo评论系统**：支持 LaTeX
-- 🌓 **深色模式**：适配深色主题，跟随系统或手动切换
-- 📱 **响应式设计**：适配桌面、平板、手机
-- ⚡ **性能优化**：三级缓存（边缘缓存 + KV + 内存），静态资源 CDN 化，图片懒加载
-- 🛡️ **Cloudflare Access**：在边缘拦截未授权请求，隐藏源站IP，有效防御暴力破解和 DDoS攻击。
+- 💬 **Twikoo 评论系统**：支持 LaTeX
+- 📮 **网站投稿与合作伙伴**：访客可投稿站点，后台审核后上架
+- 🌓 **深色模式**：跟随系统或手动切换
+- 📱 **响应式 + PWA**：适配桌面、平板、手机，可安装到主屏幕，带「查看天气 / 关于我们」快捷方式
+- ⚡ **离线缓存**：Service Worker 预缓存核心资源，二次打开更快
+- 🛡️ **安全头与 CSP**：`_headers` 统一配置安全响应头与缓存策略
 
 ## 🌐 在线体验
 
-✅️星聚导航：`https://xjdh688.ccwu.cc`  
-✅️星聚图床：`https://tc688.ccwu.cc`  
-✅️星聚影视：`https://ys688.ccwu.cc`  
-✅️星聚音乐：`https://yy688.ccwu.cc`  
+- ✅ 星聚导航：https://xjdh688.ccwu.cc
+- ✅ 星聚图床：https://tc688.ccwu.cc
+- ✅ 星聚影视：https://ys688.ccwu.cc
+- ✅ 星聚音乐：https://yy688.ccwu.cc
+
+## 🧱 技术构成
+
+本仓库是**纯静态前端**，没有构建步骤，也没有 `package.json`：HTML + CSS + 原生 JavaScript，改完即可部署。
+
+导航数据、公告、笔记、投稿、统计等动态功能由独立的后端 **Cloudflare Workers** 提供（使用 D1 + KV + 定时任务），**后端代码不在本仓库中**。前端会自动推断 API 地址：
+
+| 访问方式 | API 地址 |
+|----------|----------|
+| 本地开发（localhost） | `http://localhost:8787` |
+| `*.pages.dev` 预览域名 | `https://api-<项目名>.pages.dev` |
+| 正式域名 | 同域名下的 `/api` |
+
+推断逻辑在 `index.html` 的 `window.APP_CONFIG` 中，如需改接自己的后端，改这里即可。
 
 ## 🚀 快速部署
 
-> 准备一个免费域名、Cloudflare账号，后台管理需自己编写，不会直接丢给deepseek即可
+> 准备一个域名和 Cloudflare 账号。只部署前端的话，页面能打开，但导航数据等动态功能需要后端 API 配合；后端需自己编写，不会的话直接丢给 AI 即可。
 
 1. **Fork 本仓库** 并克隆到本地
-2. 部署前端到 **Cloudflare Pages**（直接连接仓库自动部署）
-3. 配置后端 **Cloudflare Workers**：
+2. 部署前端（二选一）：
+   - **Cloudflare Workers 静态资源**（本仓库自带 `wrangler.jsonc`）：在仓库根目录执行 `npx wrangler deploy`
+   - **Cloudflare Pages**：在控制台连接本仓库，构建命令留空，输出目录填 `/`
+3. 部署后端 **Cloudflare Workers**（独立项目）：
    - 创建 D1 数据库和 KV 命名空间
    - 在 Workers 设置中绑定 `DB`（D1）和 `STATS_KV`（KV）
-   - 设置环境变量：`ADMIN_TOKEN`、`ALLOWED_ORIGINS` 等
-4. 进入Workers和Pages→前端绑定自定义域名`xxx.xxx`，后端绑定自定义域名的子域名`aip.xxx.xxx`
-5. 修改 `worker.js` 中的 `CACHE_TTL` 和域名配置以适应你的需求
+   - 按下表设置环境变量
+4. 前端绑定自定义域名 `xxx.xxx`，后端绑定子域名 `api.xxx.xxx`，或把后端路由挂到前端域名的 `/api/*` 下
+5. 访问 `/admin.html`，用 `ADMIN_TOKEN` 登录后台，添加分类和链接
 
-## 🧩 环境变量
+本地预览：
+
+```bash
+npx wrangler dev        # 或 python3 -m http.server 8000
+```
+
+本地打开时前端会请求 `http://localhost:8787` 的后端，记得同时把后端跑起来，否则导航列表为空。
+
+## 🧩 后端环境变量
+
+以下变量配置在**后端 Workers** 上，不在本仓库中：
 
 | 变量名 | 说明 |
 |--------|------|
@@ -62,91 +89,81 @@
 | `SAFE_BROWSING_KEY` | Google Safe Browsing API 密钥 |
 
 ## 📁 目录结构
+
 ```
 XJDH/
 ├── index.html                 # 主站首页入口
-├── admin.html                 # 后台管理（独立的 CSP 保护)
-├── package.json               # 依赖与脚本（构建工具等)
-├── README.md                  # 项目说明文档
+├── admin.html                 # 后台管理（独立单文件）
+├── manifest.json              # PWA 清单（含快捷方式）
+├── sw.js                      # Service Worker 离线缓存
+├── _headers                   # 安全响应头与缓存策略
+├── robots.txt / sitemap.xml   # 爬虫规则与站点地图
+├── wrangler.jsonc             # Workers 静态资源部署配置
+├── .gitignore
+├── LICENSE                    # MIT 许可证
+├── README.md
 │
-├── assets/                    # 静态资源（图片、logo、本地壁纸）
-│   ├── logo-512.png
-│   ├── images/
-│   └── wallpapers/
+├── assets/                    # 静态资源
+│   ├── logo-512.png           # Logo（512×512，图标/分享图）
+│   ├── logo-512.webp          # Logo（WebP，页面内显示）
+│   └── images/                # 收款码、关于页背景图
 │
 ├── css/
 │   ├── style.css              # 全局基础样式
-│   ├── responsive.css
-│   └── modules/               # 各功能模块样式
-│       ├── navbar.css
-│       ├── sidebar.css
-│       ├── search.css
-│       ├── navigation.css
-│       ├── wallpaper.css
-│       ├── greeting.css
-│       ├── stats.css
-│       ├── comment.css
-│       ├── compact-tags.css
-│       ├── weather.css
-│       ├── announcement.css
-│       └── about.css
+│   ├── responsive.css         # 响应式适配
+│   ├── modules/               # 各功能模块样式（导航、侧边栏、天气等）
+│   └── xfyy1/                 # 音乐播放器样式
 │
 ├── js/
 │   ├── main.js                # App 主控制器（统一管理组件与模块）
+│   ├── constants.js           # 全局常量
+│   ├── utils.js               # 工具函数与 API 地址推断
 │   ├── storage.js             # localStorage 封装
-│   ├── api.js                 # 对外部 API 的封装（壁纸、一言等）
 │   ├── toast.js               # Toast 提示管理器
-│   │
-│   ├── components/            # 核心 UI 组件
-│   │   ├── navbar.js          # 导航栏（App 管理，不挂全局）
-│   │   └── sidebar.js         # 侧边栏
-│   │
-│   ├── modules/               # 业务模块
-│   │   ├── announcement.js    # 公告模块
-│   │   ├── search.js          # 搜索模块
-│   │   ├── weather.js         # 天气模块
-│   │   ├── about.js           # 关于模块
-│   │   ├── navigation.js      # 分类导航（数据来自 Workers）
-│   │   ├── wallpaper.js       # 壁纸轮播
-│   │   ├── greeting.js        # 问候语与木鱼
-│   │   ├── stats.js           # 页脚访问统计
-│   │   ├── comment.js       # 评论系统
-│   │   └── compact-tags.js    # 常用工具标签
-│   │
-│   └── xfyy/                  # 音乐播放器子系统
-│       ├── utils.js
-│       ├── cache-manager.js
-│       ├── lyric-parser.js
-│       ├── plugin-manager.js
-│       ├── music-player.js
-│       └── music-main.js
+│   ├── error-handler.js       # 全局错误处理
+│   ├── partner.js             # 合作伙伴模块
+│   ├── components/            # 导航栏、侧边栏
+│   ├── modules/               # 业务模块：导航、搜索、天气、壁纸、
+│   │                          # 公告、关于、评论、投稿、主题等
+│   └── xfyy/                  # 音乐播放器子系统（播放、歌词、插件、缓存）
 │
 ├── data/
-│   └── local-music-data.js    # 本地音乐列表（示例）
+│   └── local-music-data.js    # 本地音乐列表
 │
-├── pages/                     # 扩展子页面（工具集、资源库等）
-    └── tools/                 # 各种小工具页面
+└── pages/                     # 独立子页面（均为单文件页面）
+    ├── tools/                 # 工具集（热搜、油价、黄金、去水印等 28 个）
+    ├── chl/                   # 趣味页（大转盘、烟花、记分牌等）
+    └── others/                # 资源仓库 ck.html、隐私条款及数据文件
 ```
+
 ## 🔧 配置与管理
 
-管理后台
+### 管理后台
 
-· 访问 /admin.html，使用预设 Token 登录
-· 支持分类、子分类、链接的增删改查
-· 可查看点击排行、死链反馈并处理
-· 备份导出为 JSON，操作日志留存
+- 访问 `/admin.html`，使用预设 Token 登录
+- 支持分类、子分类、链接的增删改查
+- 可查看点击排行、死链反馈并处理
+- 备份导出为 JSON，操作日志留存
 
-环境变量
+### 前端配置
 
-项目通过 window.APP_CONFIG 注入配置，例如 API 域名。可在 index.html 的 <script> 中设置：
+`index.html` 中通过 `window.APP_CONFIG` 注入配置，主要是 API 地址与评论服务地址。接自己的后端时改这里：
 
+```js
+window.APP_CONFIG = {
+    API_BASE: 'https://api.example.com',
+    TWIKOO_ENV_ID: 'https://your-twikoo.example.com'
+};
 ```
-javascript window.APP_CONFIG={API_BASE:'https://api.xjdh688.ccwu.cc'};
-```
 
-内容安全策略 (CSP)
+### 内容安全策略 (CSP)
 
-已为 index.html 和 admin.html 分别配置严格的CSP，限制脚本、样式、连接来源。若添加新第三方资源，请同步更新 meta 标签。
+`index.html` 和 `admin.html` 分别配置了 CSP，限制脚本、样式与连接来源。添加新的第三方资源时，记得同步更新对应页面的 meta 标签，否则会被浏览器拦截。
+
+### 缓存说明
+
+- `sw.js` 预缓存核心 CSS/JS 与 Logo，改动核心文件后请同步提升 `CACHE_VERSION`，让老用户拿到新版本
+- `_headers` 中带版本号的 Logo 文件强缓存 1 年，其他图片缓存 7 天，CSS/JS 缓存 1 小时
 
 ## 🖼️ 效果展示
 
