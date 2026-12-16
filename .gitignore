@@ -1,0 +1,18 @@
+# 依赖与构建
+node_modules/
+.wrangler/
+dist/
+
+# 本地环境与密钥
+.dev.vars
+.env
+.env.*
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/

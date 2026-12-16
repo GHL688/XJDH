@@ -9,7 +9,6 @@ Disallow: /admin/
 
 # 禁止爬取敏感页面
 Disallow: /assets/
-Disallow: /pages/others/smkj.html
 
 # 禁止爬取动态API
 Disallow: /api/

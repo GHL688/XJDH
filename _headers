@@ -12,17 +12,15 @@
   Expires: 0
 
 # ===== 静态资源缓存策略 =====
-# 图片等媒体资源（强缓存 1 年，不可变）
-/assets/*.png
+# 带版本号的 Logo 文件名不变内容，强缓存 1 年
+/assets/logo-512.png
   Cache-Control: public, max-age=31536000, immutable
-/assets/*.webp
+/assets/logo-512.webp
   Cache-Control: public, max-age=31536000, immutable
-/assets/*.jpg
-  Cache-Control: public, max-age=31536000, immutable
-/assets/*.jpeg
-  Cache-Control: public, max-age=31536000, immutable
-/assets/*.gif
-  Cache-Control: public, max-age=31536000, immutable
+
+# 其他图片文件名不带版本号，缓存 7 天，避免换图后老用户看不到
+/assets/images/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
 # CSS 文件（缓存 1 小时）
 /css/*.css
