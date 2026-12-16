@@ -278,6 +278,7 @@ class App {
             this.initServiceWorkerMessageListener();
             this.setupNavRefreshListener();
             this.initPartnerModule();
+            this.handleShortcutParam();
             this.initLogoEasterEgg(); 
 
             this.isInitialized = true;
@@ -290,6 +291,18 @@ class App {
             this.showErrorFallback('应用初始化失败，请刷新重试');
             this.isInitialized = true;
         }
+    }
+
+    handleShortcutParam() {
+        const open = new URLSearchParams(window.location.search).get('open');
+        if (open !== 'weather' && open !== 'about') return;
+        const url = new URL(window.location.href);
+        url.searchParams.delete('open');
+        window.history.replaceState(null, '', url);
+        setTimeout(() => {
+            if (open === 'weather') this.showWeather();
+            else this.showAbout();
+        }, 300);
     }
 
     // 修复：增加防重复注入逻辑
