@@ -1,5 +1,5 @@
 /* sw.js - 工业级缓存与离线支持 */
-const CACHE_VERSION = 'v1.0.8';
+const CACHE_VERSION = 'v1.0.9';
 const STATIC_CACHE = `starlink-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `starlink-dynamic-${CACHE_VERSION}`;
 
@@ -7,6 +7,7 @@ const ASSETS_TO_CACHE = [
     '/',
     '/index.html',
     '/manifest.json',
+    '/css/boot.css',
     '/css/style.css',
     '/css/responsive.css',
     '/css/modules/navbar.css',
@@ -22,6 +23,13 @@ const ASSETS_TO_CACHE = [
     '/css/modules/announcement.css',
     '/css/modules/comment.css',
     '/css/xfyy1/music-player.css',
+    '/js/boot/theme-init.js',
+    '/js/boot/sw-register.js',
+    '/js/boot/app-config.js',
+    '/js/boot/scroll-progress.js',
+    '/js/boot/stats-sync.js',
+    '/js/boot/cookie-consent.js',
+    '/js/boot/rank.js',
     '/js/constants.js',
     '/js/utils.js',
     '/js/toast.js',

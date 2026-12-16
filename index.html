@@ -1,26 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <script>
-        (function() {
-            try {
-                const savedTheme = localStorage.getItem('starlink_theme');
-                let isDark = false;
-                if (savedTheme === 'dark' || savedTheme === 'light') {
-                    isDark = savedTheme === 'dark';
-                } else {
-                    isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                }
-                if (isDark) {
-                    document.documentElement.classList.add('dark-mode');
-                }
-                document.addEventListener('DOMContentLoaded', () => {
-                    const meta = document.querySelector('meta[name="theme-color"]');
-                    if (meta) meta.setAttribute('content', isDark ? '#121212' : '#ffffff');
-                });
-            } catch (e) {}
-        })();
-    </script>
+    <script src="./js/boot/theme-init.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>星聚导航 - 您的个人导航中心</title>
@@ -40,27 +21,7 @@
     <meta name="msapplication-TileColor" content="#4361ee">
 
     <link rel="manifest" href="./manifest.json">
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').then(registration => {
-                    registration.onupdatefound = () => {
-                        const installingWorker = registration.installing;
-                        if (installingWorker == null) return;
-                        installingWorker.onstatechange = () => {
-                            if (installingWorker.state === 'installed') {
-                                if (navigator.serviceWorker.controller) {
-                                    if (window.toast && typeof window.toast.show === 'function') {
-                                        window.toast.show('🌟 发现新版本，刷新页面即可体验', 'info', 5000);
-                                    }
-                                }
-                            }
-                        };
-                    };
-                });
-            });
-        }
-    </script>
+    <script src="./js/boot/sw-register.js"></script>
 
     <script type="application/ld+json">
     {
@@ -87,8 +48,9 @@
 
     <meta http-equiv="Content-Security-Policy" content="
         default-src 'self';
-        script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:;
-        style-src 'self' 'unsafe-inline' https:;
+        script-src 'self' https://cdn.jsdelivr.net https://unpkg.com https://myhkw.cn blob:;
+        style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net;
+        object-src 'none';
         img-src * data: blob:;
         media-src * https: blob:;
         connect-src *;
@@ -105,28 +67,7 @@
     <link rel="icon" type="image/png" href="./assets/logo-512.png">
     <link rel="apple-touch-icon" href="./assets/logo-512.png">
 
-    <script>
-        (function() {
-            let apiBase = '';
-            const hostname = window.location.hostname;
-            const protocol = window.location.protocol;
-            
-            if (hostname === 'localhost' || hostname === '127.0.0.1') {
-                apiBase = 'http://localhost:8787';
-            } else if (hostname.includes('.pages.dev')) {
-                const projectName = hostname.replace('.pages.dev', '');
-                apiBase = `https://api-${projectName}.pages.dev`;
-            } else {
-                apiBase = `${protocol}//${hostname}/api`;
-            }
-            
-            window.APP_CONFIG = {
-                API_BASE: apiBase,
-                TWIKOO_ENV_ID: 'https://pl688.ccwu.cc'
-            };
-            window.Starlink = window.Starlink || {};
-        })();
-    </script>
+    <script src="./js/boot/app-config.js"></script>
 
     <link rel="preload" href="./js/main.js" as="script">
     <link rel="preload" href="./css/style.css" as="style">
@@ -170,42 +111,12 @@
     <link rel="stylesheet" href="./css/xfyy1/music-player.css">
     <link rel="stylesheet" href="./css/modules/comment.css">
 
-    <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/fontawesome.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/solid.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/brands.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/katex@0.16.45/dist/katex.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/fontawesome.min.css" integrity="sha256-PchpyCpyLZ/Xx9iBpFPuPSadRhkXx6J5Aa01fZ3Lv8Q=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/solid.min.css" integrity="sha256-tD3MiV7I+neAR7aQYvGSBykka5Rvugw0zd0V5VioAeM=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://unpkg.com/@fortawesome/fontawesome-free@6.4.0/css/brands.min.css" integrity="sha256-c32ykj/tcejMwk0x5OZpz11u8eKcFU/aPU6QwsLKkSw=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://unpkg.com/katex@0.16.45/dist/katex.min.css" integrity="sha256-I676CFAkihZHi59V1rZwKPdMwLRrgrJNwirwaKyqQXA=" crossorigin="anonymous">
 
-    <style>
-        .scroll-progress {
-            position: fixed; top: 0; left: 0; width: 0%; height: 2px;
-            background: linear-gradient(90deg, #4361ee, #ef4444);
-            z-index: 100000; transition: width 0.1s ease-out;
-            box-shadow: 0 0 6px rgba(67, 97, 238, 0.5);
-        }
-        @media (prefers-color-scheme: dark) {
-            .scroll-progress { background: linear-gradient(90deg, #7b9cff, #ff6b6b); box-shadow: 0 0 6px rgba(123, 156, 255, 0.5); }
-        }
-        .dark-mode .scroll-progress { background: linear-gradient(90deg, #7b9cff, #ff6b6b); box-shadow: 0 0 6px rgba(123, 156, 255, 0.5); }
-
-        .main-content {
-            margin-top: 60px;
-            padding-top: 0;
-            min-height: calc(100vh - 120px);
-            display: flex;
-            flex-direction: column;
-        }
-
-        #desktopStatsSection { display: none; padding-bottom: 20px; }
-        .mobile-stats-wrapper { display: block; padding-bottom: 20px; }
-        @media (min-width: 769px) {
-            #desktopStatsSection { display: block; }
-            .mobile-stats-wrapper { display: none; }
-        }
-        @media (max-width: 768px) {
-            #desktopStatsSection { display: none; }
-            .mobile-stats-wrapper { display: block; }
-        }
-    </style>
+    <link rel="stylesheet" href="./css/boot.css">
 
     <script defer src="./js/constants.js"></script>
     <script defer src="./js/utils.js"></script>
@@ -231,8 +142,8 @@
     <script defer src="./js/xfyy/plugin-manager.js"></script>
     <script defer src="./js/xfyy/music-player.js"></script>
     <script defer src="./js/xfyy/music-main.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/twikoo@2.0.18/dist/twikoo.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/twikoo@2.0.18/dist/twikoo.min.js" integrity="sha256-YX+dFE3BW0AovOmoUq2NKjNszyMtAmVLT5lRBqUmmN4=" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js" integrity="sha256-0kaYYq3qitkkVZpP/6uKTJwfTpqFNM6OHDbsaYzw9Uw=" crossorigin="anonymous"></script>
     <script defer src="./js/modules/comment.js"></script>
     <script defer src="./js/modules/submit.js"></script>
     <script defer src="./js/modules/theme.js"></script>
@@ -286,7 +197,7 @@
                 <button class="footer-btn" id="sidebarNotebookBtn" aria-label="星聚笔记"><i class="fas fa-pen"></i></button>
                 <button class="footer-btn" id="sidebarSubmitBtn" aria-label="网站投稿"><i class="fas fa-paper-plane"></i></button>
                 <button class="footer-btn" id="aboutBtn" aria-label="关于网站"><i class="fas fa-info-circle"></i></button>
-                <button class="footer-btn" onclick="window.open('https://qm.qq.com/example', '_blank')" aria-label="加入QQ群"><i class="fab fa-qq"></i></button>
+                <a class="footer-btn" href="https://qm.qq.com/example" target="_blank" rel="noopener" aria-label="加入QQ群"><i class="fab fa-qq"></i></a>
             </div>
         </div>
     </aside>
@@ -527,275 +438,18 @@
         </div>
     </main>
 
-    <script defer src="https://unpkg.com/jquery@3.6.1/dist/jquery.min.js"></script>
+    <script defer src="https://unpkg.com/jquery@3.6.1/dist/jquery.min.js" integrity="sha256-o88AwQnZB+VDvE9tvIXrMQaPlFFSUTR+nldQm1LuPXQ=" crossorigin="anonymous"></script>
     <script defer type="text/javascript" id="myhk" src="https://myhkw.cn/api/player/178139989192" key="178139989192" m="1"></script>
 
-    <script>
-        (function() {
-            const progressBar = document.getElementById('scrollProgress');
-            if (!progressBar) return;
-            function updateScrollProgress() {
-                const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
-                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                const scrolled = (winScroll / height) * 100;
-                progressBar.style.width = scrolled + '%';
-            }
-            window.addEventListener('scroll', updateScrollProgress);
-            window.addEventListener('resize', updateScrollProgress);
-            updateScrollProgress();
-        })();
-    </script>
+    <script src="./js/boot/scroll-progress.js"></script>
 
-    <script>
-        (function() {
-            function initStatsSync() {
-                const keys = ['uptime', 'onlineCount', 'todayCount', 'totalCount'];
-                keys.forEach(key => {
-                    const desktopEl = document.getElementById(key);
-                    const mobileEl = document.getElementById('m-' + key);
-                    if (desktopEl && mobileEl) {
-                        mobileEl.textContent = desktopEl.textContent;
-                        const observer = new MutationObserver(() => {
-                            mobileEl.textContent = desktopEl.textContent;
-                        });
-                        observer.observe(desktopEl, { childList: true, characterData: true, subtree: true });
-                    }
-                });
-            }
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initStatsSync);
-            } else {
-                initStatsSync();
-            }
-        })();
-    </script>
+    <script src="./js/boot/stats-sync.js"></script>
 
-    <script defer src="https://unpkg.com/katex@0.16.45/dist/katex.min.js"></script>
-    <script defer src="https://unpkg.com/katex@0.16.45/dist/contrib/auto-render.min.js"></script>
+    <script defer src="https://unpkg.com/katex@0.16.45/dist/katex.min.js" integrity="sha256-4cXZ4bW5BogcQPr2eVBYWj9dWttGNtEOlni5unS1fcw=" crossorigin="anonymous"></script>
+    <script defer src="https://unpkg.com/katex@0.16.45/dist/contrib/auto-render.min.js" integrity="sha256-5TctGZvNrotN5x0PfOunKkuhJ3SifGCm8fd9A7MijuQ=" crossorigin="anonymous"></script>
 
-    <script>
-        (function() {
-            'use strict';
-            const CONSENT_KEY = 'cookie_consent';
-            const CONSENT_VALUE = 'accepted';
+    <script src="./js/boot/cookie-consent.js"></script>
 
-            function hasConsented() {
-                try { return localStorage.getItem(CONSENT_KEY) === CONSENT_VALUE; } catch { return false; }
-            }
-
-            function setConsented() {
-                try {
-                    localStorage.setItem(CONSENT_KEY, CONSENT_VALUE);
-                    const expiry = new Date();
-                    expiry.setDate(expiry.getDate() + 365);
-                    document.cookie = CONSENT_KEY + '=' + CONSENT_VALUE + '; expires=' + expiry.toUTCString() + '; path=/; SameSite=Lax';
-                } catch(e) {}
-            }
-
-            function rejectConsent() {
-                try {
-                    localStorage.setItem(CONSENT_KEY, 'rejected');
-                    document.cookie = CONSENT_KEY + '=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-                } catch(e) {}
-            }
-
-            function createBanner() {
-                if (hasConsented()) return;
-                try {
-                    if (localStorage.getItem(CONSENT_KEY) === 'rejected') return;
-                } catch(e) {}
-
-                const banner = document.createElement('div');
-                banner.id = 'cookieBanner';
-                banner.setAttribute('role', 'dialog');
-                banner.setAttribute('aria-label', 'Cookie 使用声明');
-                banner.style.cssText = `
-                    position: fixed; bottom: 0; left: 0; right: 0; z-index: 99999;
-                    background: var(--bg-card, #ffffff); border-top: 1px solid var(--border-color, #e0e0e0);
-                    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
-                    padding: 14px 20px; transform: translateY(100%);
-                    transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-                    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-                    font-size: 13px; line-height: 1.5;
-                    color: var(--text-primary, #1e293b);
-                `;
-
-                banner.innerHTML = `
-                    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:1100px;margin:0 auto;">
-                        <div style="display:flex;align-items:flex-start;gap:10px;justify-content:center;text-align:left;width:100%;">
-                            <span style="font-size:22px;flex-shrink:0;line-height:1.5;">🍪</span>
-                            <span style="font-size:13px;color:var(--text-secondary, #475569);text-align:left;line-height:1.6;word-break:break-word;flex:1;">
-                                我们以Cookie为您打造流畅舒心的浏览体验，详情可参考
-                                <a href="/pages/others/privacy-terms.html" style="color:var(--primary-color,#4361ee);text-decoration:none;font-weight:500;" target="_blank">隐私政策与用户协议</a>。
-                            </span>
-                        </div>
-                        <div style="display:flex;justify-content:space-between;width:100%;gap:12px;">
-                            <button class="cookie-reject-btn" style="padding:6px 20px;border:1px solid var(--border-color,#e0e0e0);border-radius:8px;background:transparent;color:var(--text-secondary,#6c757d);cursor:pointer;font-size:13px;transition:all 0.2s;font-family:inherit;flex-shrink:0;">拒绝</button>
-                            <button class="cookie-accept-btn" style="padding:6px 20px;border:none;border-radius:8px;background:var(--primary-color,#4361ee);color:#fff;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.2s;font-family:inherit;flex-shrink:0;">接受</button>
-                        </div>
-                    </div>
-                `;
-                document.body.appendChild(banner);
-
-                const acceptBtn = banner.querySelector('.cookie-accept-btn');
-                const rejectBtn = banner.querySelector('.cookie-reject-btn');
-
-                const accept = function() {
-                    setConsented();
-                    banner.style.transform = 'translateY(100%)';
-                    setTimeout(function() { if (banner.parentNode) banner.parentNode.removeChild(banner); }, 400);
-                    if (window.toast) window.toast.show('✅ 已接受 Cookie 使用', 'success', 2000);
-                };
-
-                const reject = function() {
-                    rejectConsent();
-                    banner.style.transform = 'translateY(100%)';
-                    setTimeout(function() { if (banner.parentNode) banner.parentNode.removeChild(banner); }, 400);
-                    if (window.toast) window.toast.show('已拒绝 Cookie，部分功能可能受限', 'info', 3000);
-                };
-
-                acceptBtn.addEventListener('click', accept);
-                rejectBtn.addEventListener('click', reject);
-
-                acceptBtn.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); accept(); }
-                });
-                rejectBtn.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reject(); }
-                });
-
-                requestAnimationFrame(function() {
-                    banner.style.transform = 'translateY(0)';
-                });
-            }
-
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', createBanner);
-            } else {
-                createBanner();
-            }
-        })();
-    </script>
-
-    <script>
-        (function() {
-            'use strict';
-
-            const rankBtn = document.getElementById('rankBtn');
-            const rankModal = document.getElementById('rankModal');
-            const rankModalClose = document.getElementById('rankModalClose');
-            const rankListContent = document.getElementById('rankListContent');
-            let rankModalRef = null;
-
-            if (!rankBtn || !rankModal || !rankModalClose || !rankListContent) return;
-
-            async function loadRankData() {
-                rankListContent.innerHTML = '<div class="loading"><div class="loading-spinner" style="display:inline-block;width:24px;height:24px;border:3px solid var(--border-color);border-top-color:var(--primary-color);border-radius:50%;animation:spin 0.8s linear infinite;"></div> 加载中...</div>';
-
-                try {
-                    const apiBase = window.APP_CONFIG?.API_BASE || 'https://api.xjdh688.ccwu.cc';
-                    const response = await fetch(`${apiBase}/topclicks?limit=20`);
-                    if (!response.ok) throw new Error('请求失败');
-                    const data = await response.json();
-
-                    if (!data || !data.length) {
-                        rankListContent.innerHTML = '<div class="empty">📊 暂无排行数据</div>';
-                        return;
-                    }
-
-                    let html = '<div class="rank-list">';
-                    data.forEach(function(item, index) {
-                        var medal = '';
-                        if (index === 0) medal = '🥇';
-                        else if (index === 1) medal = '🥈';
-                        else if (index === 2) medal = '🥉';
-                        else medal = (index + 1) + '.';
-
-                        var title = item.title || '未命名';
-                        var url = item.url || '#';
-                        var count = item.count || 0;
-
-                        html += `
-                            <div class="rank-item">
-                                <span class="rank-number">${medal}</span>
-                                <a href="${url}" target="_blank" rel="noopener noreferrer" class="rank-title">${title}</a>
-                                <span class="rank-count">${count}次</span>
-                            </div>
-                        `;
-                    });
-                    html += '</div>';
-                    rankListContent.innerHTML = html;
-
-                } catch (error) {
-                    console.error('加载排行榜失败:', error);
-                    rankListContent.innerHTML = '<div class="error">❌ 加载失败，请稍后重试</div>';
-                }
-            }
-
-            function openRankModal() {
-                if (rankModalRef && window.Starlink && window.Starlink.app) {
-                    window.Starlink.app.unregisterModal(rankModalRef);
-                    rankModalRef = null;
-                }
-
-                if (window.Starlink && window.Starlink.sidebar && window.Starlink.sidebar.isVisible && window.Starlink.sidebar.isVisible()) {
-                    window.Starlink.sidebar.hide();
-                } else if (window.sidebar && window.sidebar.isVisible && window.sidebar.isVisible()) {
-                    window.sidebar.hide();
-                }
-
-                rankModal.classList.add('active');
-                loadRankData();
-
-                rankModalRef = {
-                    hide: function() {
-                        rankModal.classList.remove('active');
-                    },
-                    isVisible: function() {
-                        return rankModal.classList.contains('active');
-                    }
-                };
-                if (window.Starlink && window.Starlink.app) {
-                    window.Starlink.app.registerModal(rankModalRef);
-                }
-            }
-
-            function closeRankModal() {
-                rankModal.classList.remove('active');
-                if (rankModalRef && window.Starlink && window.Starlink.app) {
-                    window.Starlink.app.unregisterModal(rankModalRef);
-                    rankModalRef = null;
-                }
-            }
-
-            rankBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (rankModal.classList.contains('active')) {
-                    closeRankModal();
-                } else {
-                    openRankModal();
-                }
-            });
-
-            rankModalClose.addEventListener('click', function(e) {
-                e.stopPropagation();
-                closeRankModal();
-            });
-
-            rankModal.addEventListener('click', function(e) {
-                if (e.target === rankModal) {
-                    closeRankModal();
-                }
-            });
-
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && rankModal.classList.contains('active')) {
-                    closeRankModal();
-                }
-            });
-
-        })();
-    </script>
+    <script src="./js/boot/rank.js"></script>
 </body>
 </html>
