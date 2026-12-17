@@ -163,13 +163,14 @@ class OptimizedNavigation {
                 : '';
 
             html += `
-                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card" data-id="${site.id}" data-views="${views}">
+                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card${(site.valid === false || site.is_valid === 0) ? ' invalid' : ''}" data-id="${site.id}" data-views="${views}">
                     <div class="site-logo-wrap">
                         ${imgTag}
                         <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
                     </div>
                     <div class="card-top-bar">
                         <span class="view-count ${viewsClass}">${formattedViews}</span>
+                        ${(site.valid === false || site.is_valid === 0) ? '<span class="invalid-badge">已失效</span>' : ''}
                         <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
                     </div>
                     <div class="card-info">
@@ -222,13 +223,14 @@ class OptimizedNavigation {
             const imgTag = imgSrc ? `<img data-src="${imgSrc}" class="site-logo lazy-icon" loading="lazy">` : '';
 
             html += `
-                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card" data-id="${site.id}" data-views="${views}">
+                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card${(site.valid === false || site.is_valid === 0) ? ' invalid' : ''}" data-id="${site.id}" data-views="${views}">
                     <div class="site-logo-wrap">
                         ${imgTag}
                         <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
                     </div>
                     <div class="card-top-bar">
                         <span class="view-count ${viewsClass}">${formattedViews}</span>
+                        ${(site.valid === false || site.is_valid === 0) ? '<span class="invalid-badge">已失效</span>' : ''}
                         <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
                     </div>
                     <div class="card-info">
@@ -317,6 +319,11 @@ class OptimizedNavigation {
 
             card.addEventListener('click', async (e) => {
                 if (e.target.closest('.card-report-btn')) return;
+                if (card.classList.contains('invalid')) {
+                    e.preventDefault();
+                    if (window.toast) window.toast.show('该链接已失效，等待管理员处理', 'error');
+                    return;
+                }
 
                 if (e.target.closest('.card-info')) {
                     if (!card.classList.contains('show-desc')) {
@@ -877,6 +884,7 @@ class OptimizedNavigation {
             if (data.total !== undefined) {
                 this.totalSites = data.total;
                 if (this.siteCountEl) this.siteCountEl.textContent = this.totalSites + '+';
+                if (this.invalidCountEl && data.invalid !== undefined) this.invalidCountEl.textContent = data.invalid;
             }
         } catch (error) {
             if (this.siteCountEl && !this.siteCountEl.textContent) this.siteCountEl.textContent = '?+';
