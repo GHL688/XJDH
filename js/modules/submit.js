@@ -157,6 +157,13 @@ class SubmitModule {
 
     // 每次打开模态框时执行的加载逻辑（show() 和安全网都调用）
     _onModalOpened() {
+        // Turnstile 验证框：show() 和外部直接改 class 两种打开方式都走这里
+        if (!this._turnstile && window.StarlinkTurnstile) {
+            const box = document.getElementById('submitTurnstile');
+            if (box) window.StarlinkTurnstile.render(box).then(t => { this._turnstile = t; }).catch(() => {});
+        } else if (this._turnstile) {
+            this._turnstile.reset();
+        }
         this.ensureStatsBadge();
         this.loadGlobalTotalCount();
         this.loadDraft();
@@ -511,12 +518,6 @@ class SubmitModule {
         // 立即同步状态，不再依赖 MutationObserver 或 transitionend
         this.isVisible = true;
         this.modal.classList.add('active');
-        if (!this._turnstile && window.StarlinkTurnstile) {
-            const box = document.getElementById('submitTurnstile');
-            if (box) window.StarlinkTurnstile.render(box).then(t => { this._turnstile = t; }).catch(() => {});
-        } else if (this._turnstile) {
-            this._turnstile.reset();
-        }
         this._onModalOpened();
         if (window.Starlink?.app) window.Starlink.app.registerModal(this);
         else if (window.app) window.app.registerModal(this);
