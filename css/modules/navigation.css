@@ -427,3 +427,10 @@
     background: var(--bg-card, #2d2d2d);
     border-color: var(--border-color, #404040);
 }
+/* 已失效卡片 */
+.site-card.invalid { opacity: 0.55; filter: grayscale(0.8); }
+.site-card.invalid .site-title { text-decoration: line-through; }
+.invalid-badge {
+    font-size: 11px; line-height: 1; padding: 3px 7px; border-radius: 999px;
+    color: #fff; background: rgba(255, 77, 79, 0.92); font-weight: 600;
+}
