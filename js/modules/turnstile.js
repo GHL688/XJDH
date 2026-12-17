@@ -21,14 +21,19 @@
 
     // 在容器里渲染验证框，返回 { getToken, reset }
     async function render(container) {
-        await loadScript();
+        try {
+            await loadScript();
+        } catch (e) {
+            container.textContent = '人机验证加载失败（脚本被拦截）';
+            throw e;
+        }
         let token = '';
         const widgetId = window.turnstile.render(container, {
             sitekey: SITEKEY,
             appearance: 'always',
             callback: (t) => { token = t; },
             'expired-callback': () => { token = ''; },
-            'error-callback': () => { token = ''; }
+            'error-callback': (code) => { token = ''; container.textContent = '人机验证出错：' + code; }
         });
         return {
             getToken: () => token,
