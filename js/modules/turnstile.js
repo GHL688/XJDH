@@ -41,5 +41,21 @@
         };
     }
 
-    window.StarlinkTurnstile = { render };
+    // 投稿弹窗的验证框不等 submit.js 调用，页面加载后直接渲染，避免旧缓存脚本没调用
+    let submitWidget = null;
+    function autoRenderSubmit() {
+        const box = document.getElementById('submitTurnstile');
+        if (!box || submitWidget) return;
+        render(box).then(t => { submitWidget = t; }).catch(() => {});
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', autoRenderSubmit);
+    } else {
+        autoRenderSubmit();
+    }
+
+    window.StarlinkTurnstile = {
+        render,
+        getSubmitToken: () => (submitWidget ? submitWidget.getToken() : '')
+    };
 })();
