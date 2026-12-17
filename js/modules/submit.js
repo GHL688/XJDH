@@ -287,7 +287,12 @@ class SubmitModule {
         }
 
         try {
-            const safeUrl = url.startsWith('http') ? url : `https://${url}`;
+            const turnstileToken = this._turnstile ? this._turnstile.getToken() : '';
+        if (!turnstileToken) {
+            window.toast.show('请先完成人机验证', 'warning');
+            return;
+        }
+        const safeUrl = url.startsWith('http') ? url : `https://${url}`;
             const response = await Utils.safeFetch(`${this.apiBase}/fetch-site-info?url=${encodeURIComponent(safeUrl)}`, { timeout: 10000 });
             const data = await response.json();
 
@@ -395,7 +400,8 @@ class SubmitModule {
             url: safeUrl,
             description: this.descInput.value.trim(),
             icon: this.iconInput.value.trim(),
-            contact: contact
+            contact: contact,
+            turnstileToken: turnstileToken
         };
         this.submitting = true;
         this.submitSaveBtn.disabled = true;
@@ -505,6 +511,12 @@ class SubmitModule {
         // 立即同步状态，不再依赖 MutationObserver 或 transitionend
         this.isVisible = true;
         this.modal.classList.add('active');
+        if (!this._turnstile && window.StarlinkTurnstile) {
+            const box = document.getElementById('submitTurnstile');
+            if (box) window.StarlinkTurnstile.render(box).then(t => { this._turnstile = t; }).catch(() => {});
+        } else if (this._turnstile) {
+            this._turnstile.reset();
+        }
         this._onModalOpened();
         if (window.Starlink?.app) window.Starlink.app.registerModal(this);
         else if (window.app) window.app.registerModal(this);

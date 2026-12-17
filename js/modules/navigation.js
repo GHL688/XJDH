@@ -408,6 +408,7 @@ class OptimizedNavigation {
             <div class="report-confirm-content">
                 <h3>确认反馈</h3>
                 <p>确定已失效「<strong>${this._escapeHtml(site.title)}</strong>」吗？</p>
+                <div class="report-turnstile" style="margin: 10px 0;"></div>
                 <div class="report-confirm-actions">
                     <button class="btn-cancel">取消</button>
                     <button class="btn-confirm">确认反馈</button>
@@ -416,6 +417,11 @@ class OptimizedNavigation {
         `;
         document.body.appendChild(modal);
         requestAnimationFrame(() => { modal.classList.add('active'); });
+        let reportTurnstile = null;
+        if (window.StarlinkTurnstile) {
+            window.StarlinkTurnstile.render(modal.querySelector('.report-turnstile'))
+                .then(t => { reportTurnstile = t; }).catch(() => {});
+        }
 
         const close = () => {
             modal.classList.remove('active');
@@ -427,13 +433,18 @@ class OptimizedNavigation {
 
         modal.querySelector('.btn-confirm').addEventListener('click', async (e) => {
             const btn = e.currentTarget;
+            const turnstileToken = reportTurnstile ? reportTurnstile.getToken() : '';
+            if (!turnstileToken) {
+                window.toast.show('请先完成人机验证', 'warning');
+                return;
+            }
             btn.disabled = true;
             btn.textContent = '提交中...';
             try {
                 const res = await Utils.safeFetch(`${this.apiBase}/report-dead-link`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ url: site.url, title: site.title })
+                    body: JSON.stringify({ url: site.url, title: site.title, turnstileToken })
                 });
                 if (res.ok) {
                     window.toast.show('已反馈，管理员将处理', 'success');
