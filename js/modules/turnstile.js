@@ -7,10 +7,11 @@
         if (window.turnstile) return Promise.resolve();
         if (!loadPromise) {
             loadPromise = new Promise((resolve, reject) => {
+                // 必须用官方 onload 回调：script 的 onload 触发时 window.turnstile 可能还没就绪
+                window.onStarlinkTurnstileLoad = () => resolve();
                 const s = document.createElement('script');
-                s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+                s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onStarlinkTurnstileLoad';
                 s.async = true;
-                s.onload = resolve;
                 s.onerror = reject;
                 document.head.appendChild(s);
             });
@@ -24,6 +25,7 @@
         let token = '';
         const widgetId = window.turnstile.render(container, {
             sitekey: SITEKEY,
+            appearance: 'always',
             callback: (t) => { token = t; },
             'expired-callback': () => { token = ''; },
             'error-callback': () => { token = ''; }
