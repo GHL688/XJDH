@@ -295,10 +295,6 @@ class SubmitModule {
 
         try {
             const turnstileToken = this._turnstile ? this._turnstile.getToken() : '';
-        if (!turnstileToken) {
-            window.toast.show('请先完成人机验证', 'warning');
-            return;
-        }
         const safeUrl = url.startsWith('http') ? url : `https://${url}`;
             const response = await Utils.safeFetch(`${this.apiBase}/fetch-site-info?url=${encodeURIComponent(safeUrl)}`, { timeout: 10000 });
             const data = await response.json();

@@ -434,10 +434,6 @@ class OptimizedNavigation {
         modal.querySelector('.btn-confirm').addEventListener('click', async (e) => {
             const btn = e.currentTarget;
             const turnstileToken = reportTurnstile ? reportTurnstile.getToken() : '';
-            if (!turnstileToken) {
-                window.toast.show('请先完成人机验证', 'warning');
-                return;
-            }
             btn.disabled = true;
             btn.textContent = '提交中...';
             try {
