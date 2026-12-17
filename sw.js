@@ -1,5 +1,5 @@
 /* sw.js - 工业级缓存与离线支持 */
-const CACHE_VERSION = 'v1.0.16';
+const CACHE_VERSION = 'v1.0.17';
 const STATIC_CACHE = `starlink-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `starlink-dynamic-${CACHE_VERSION}`;
 
@@ -51,6 +51,7 @@ const ASSETS_TO_CACHE = [
     '/js/modules/compact-tags.js',
     '/js/modules/comment.js',
     '/js/modules/submit.js',
+    '/js/modules/turnstile.js',
     '/js/modules/keyboard-adapter.js',
     '/js/xfyy/cache-manager.js',
     '/js/xfyy/lyric-parser.js',
