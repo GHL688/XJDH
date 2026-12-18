@@ -170,7 +170,6 @@ class OptimizedNavigation {
                     </div>
                     <div class="card-top-bar">
                         <span class="view-count ${viewsClass}">${formattedViews}</span>
-                        ${(site.valid === false || site.is_valid === 0) ? '<span class="invalid-badge">已失效</span>' : ''}
                         <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
                     </div>
                     <div class="card-info">
@@ -230,7 +229,6 @@ class OptimizedNavigation {
                     </div>
                     <div class="card-top-bar">
                         <span class="view-count ${viewsClass}">${formattedViews}</span>
-                        ${(site.valid === false || site.is_valid === 0) ? '<span class="invalid-badge">已失效</span>' : ''}
                         <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
                     </div>
                     <div class="card-info">
