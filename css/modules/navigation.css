@@ -427,8 +427,26 @@
     background: var(--bg-card, #2d2d2d);
     border-color: var(--border-color, #404040);
 }
-/* 已失效卡片：整体变灰 + 标题红色横线，不再用大徽章遮挡图标 */
-.site-card.invalid { opacity: 0.6; filter: grayscale(1); }
+/* 已失效卡片：图标变灰 + 中央红色描边「已失效」+ 标题红色横线 */
+.site-card.invalid { opacity: 0.75; }
+.site-card.invalid .site-logo-wrap { filter: grayscale(1); opacity: 0.55; }
+.site-card.invalid::after {
+    content: '已失效';
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: #ff2d2d;
+    -webkit-text-stroke: 1px #fff;
+    paint-order: stroke fill;
+    text-shadow: 0 1px 4px rgba(255, 255, 255, 0.9), 0 0 8px rgba(255, 255, 255, 0.7);
+    pointer-events: none;
+    white-space: nowrap;
+}
 .site-card.invalid .site-title {
     text-decoration: line-through;
     text-decoration-color: #ff4d4f;
