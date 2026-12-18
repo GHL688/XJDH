@@ -294,8 +294,7 @@ class SubmitModule {
         }
 
         try {
-            const turnstileToken = (this._turnstile && this._turnstile.getToken()) || (window.StarlinkTurnstile ? window.StarlinkTurnstile.getSubmitToken() : '');
-        const safeUrl = url.startsWith('http') ? url : `https://${url}`;
+            const safeUrl = url.startsWith('http') ? url : `https://${url}`;
             const response = await Utils.safeFetch(`${this.apiBase}/fetch-site-info?url=${encodeURIComponent(safeUrl)}`, { timeout: 10000 });
             const data = await response.json();
 
@@ -397,6 +396,7 @@ class SubmitModule {
         }
         
         const safeUrl = url.startsWith('http') ? url : `https://${url}`;
+        const turnstileToken = (this._turnstile && this._turnstile.getToken()) || (window.StarlinkTurnstile ? window.StarlinkTurnstile.getSubmitToken() : '');
         const deviceId = this.getDeviceId();
         const payload = {
             title: title,
