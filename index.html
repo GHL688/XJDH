@@ -408,10 +408,9 @@
                         <div class="form-row"><label>网站图标<span class="required-star">*</span></label><div style="display:flex;align-items:center;gap:10px;"><input type="text" id="submitIcon" placeholder="自动获取或手动输入图标URL" style="flex:1;"><img id="submitIconPreview" src="" style="width:32px;height:32px;border-radius:6px;display:none;" alt="图标预览"></div></div>
                         <div class="form-row"><label>简短描述</label><textarea id="submitDesc" rows="2" placeholder="介绍一下这个网站..."></textarea></div>
                         <div class="form-row"><label>联系方式<span class="required-star">*</span>（仅用于审核结果通知）</label><input type="text" id="submitContact" placeholder="QQ邮箱地址"></div>
-                        <div id="submitTurnstile" style="margin: 10px 0;"></div>
+                        <div id="submitTurnstile" style="margin: 10px 0; display: flex; justify-content: center;"></div>
                         <div class="submit-form-buttons" style="display: flex; justify-content: space-between; align-items: center;">
-                            <div class="submit-hint" style="font-size: 11px; color: #f59e0b;"><i class="fas fa-circle-exclamation"></i> 每日投稿上限为 8 次。</div>
-                            <div style="display: flex; gap: 8px;"><button type="button" class="submit-cancel-btn">取消</button><button type="submit" class="submit-save-btn" id="submitSaveBtn" disabled>提交投稿</button></div>
+                            <button type="button" class="submit-cancel-btn">取消</button><button type="submit" class="submit-save-btn" id="submitSaveBtn" disabled>提交投稿</button>
                         </div>
                     </form>
                 </div>
