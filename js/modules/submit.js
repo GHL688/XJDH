@@ -241,7 +241,7 @@ class SubmitModule {
         this.fetchInfoBtn.addEventListener('click', () => this.fetchSiteInfo());
 
         // 仅在输入时保存草稿，不自动触发获取信息
-        this.urlInput.addEventListener('input', () => {
+        this.urlInput.addEventListener('input', () => { this.urlInput.classList.remove('input-error');
             this.hasFetchedInfo = false;
             this.updateSubmitButton();
             this.scheduleDraftSave();
@@ -250,7 +250,7 @@ class SubmitModule {
             this.updateIconPreview();
             this.scheduleDraftSave();
         });
-        this.titleInput.addEventListener('input', () => {
+        this.titleInput.addEventListener('input', () => { this.titleInput.classList.remove('input-error');
             this.updateSubmitButton();
             this.scheduleDraftSave();
         });
@@ -259,7 +259,7 @@ class SubmitModule {
             this.updateSubmitButton();
             this.scheduleDraftSave();
         });
-        this.contactInput?.addEventListener('input', () => {
+        this.contactInput?.addEventListener('input', () => { this.contactInput.classList.remove('input-error');
             this.updateSubmitButton();
             // 联系方式单独存储，永不丢失
             localStorage.setItem(this.CONTACT_KEY, this.contactInput.value);
@@ -370,8 +370,7 @@ class SubmitModule {
         const contact = this.contactInput ? this.contactInput.value.trim() : '';
         const urlValid = Utils.isValidUrl(url);
         const contactValid = contact && Utils.isValidEmail(contact);
-        const enable = !!(title && urlValid && contactValid);
-        this.submitSaveBtn.disabled = !enable || this.submitting;
+        this.submitSaveBtn.disabled = !!this.submitting;
     }
 
     async handleSubmit(e) {
@@ -382,18 +381,15 @@ class SubmitModule {
         let url = this.urlInput.value.trim();
         let contact = this.contactInput ? this.contactInput.value.trim() : '';
         
-        if (!title || !url) {
-            window.toast.show('请填写网站名称和链接', 'warning');
-            return;
-        }
-        if (!Utils.isValidUrl(url)) {
-            window.toast.show('请输入正确的网址', 'warning');
-            return;
-        }
-        if (!contact || !Utils.isValidEmail(contact)) {
-            window.toast.show('请填写有效的邮箱地址，用于接收审核结果通知', 'warning');
-            return;
-        }
+        const markError = (input, msg) => {
+            input.classList.add('input-error');
+            input.focus();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.toast.show(msg, 'warning');
+        };
+        if (!url || !Utils.isValidUrl(url)) { markError(this.urlInput, '请填写正确的网站链接'); return; }
+        if (!title) { markError(this.titleInput, '请填写网站名称'); return; }
+        if (!contact || !Utils.isValidEmail(contact)) { markError(this.contactInput, '请填写有效的邮箱地址，用于接收审核结果通知'); return; }
         
         const safeUrl = url.startsWith('http') ? url : `https://${url}`;
         const turnstileToken = (this._turnstile && this._turnstile.getToken()) || (window.StarlinkTurnstile ? window.StarlinkTurnstile.getSubmitToken() : '');
