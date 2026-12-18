@@ -453,4 +453,8 @@
     text-decoration-color: #ff4d4f;
     text-decoration-thickness: 2px;
 }
+/* 已失效文字随卡片尺寸等比缩放：移动/平板/笔记本同一效果 */
+@media (min-width: 640px) { .site-card.invalid::after { font-size: 18px; } }
+@media (min-width: 1024px) { .site-card.invalid::after { font-size: 20px; } }
+@media (min-width: 1440px) { .site-card.invalid::after { font-size: 22px; } }
 #invalidCount { color: #ff4d4f; }
