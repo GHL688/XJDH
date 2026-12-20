@@ -3,13 +3,21 @@ class NewSearchModule {
     constructor() {
         if (window.Starlink && window.Starlink.search) return window.Starlink.search;
         
+        // 国内直连有效的引擎组合；谷歌国内打不开已移除
         this.engines = [
-            { key: 'baidu',   label: '百度',   url: 'https://www.baidu.com/s?wd=', icon: 'fas fa-search' },
-            { key: 'google',  label: '谷歌',   url: 'https://www.google.com/search?q=', icon: 'fab fa-google' },
-            { key: '360',     label: '360',    url: 'https://www.so.com/s?q=', icon: 'fas fa-shield-alt' },
-            { key: 'douyin',  label: '抖音',   url: 'https://www.douyin.com/search/', icon: 'fas fa-music' }
+            { key: 'bing',     label: '必应',   url: 'https://cn.bing.com/search?q=', icon: 'fab fa-microsoft' },
+            { key: 'baidu',    label: '百度',   url: 'https://www.baidu.com/s?wd=', icon: 'fas fa-paw' },
+            { key: 'sogou',    label: '搜狗',   url: 'https://www.sogou.com/web?query=', icon: 'fas fa-magnifying-glass' },
+            { key: '360',      label: '360',    url: 'https://www.so.com/s?q=', icon: 'fas fa-shield-alt' },
+            { key: 'douyin',   label: '抖音',   url: 'https://www.douyin.com/search/', icon: 'fas fa-music' },
+            { key: 'bilibili', label: 'B站',    url: 'https://search.bilibili.com/all?keyword=', icon: 'fab fa-bilibili' }
         ];
-        this.currentEngine = this.loadSetting('currentEngine2', 'baidu');
+        this.currentEngine = this.loadSetting('currentEngine2', 'bing');
+        // 老用户存的引擎可能已下线（如 google），兜底迁移到必应
+        if (!this.engines.some(e => e.key === this.currentEngine)) {
+            this.currentEngine = 'bing';
+            this.saveSetting('currentEngine2', 'bing');
+        }
         this.history = this.loadSetting('searchHistory2', []);
         this.maxHistory = 20;
 
@@ -260,7 +268,7 @@ class NewSearchModule {
     submitSearch() {
         const query = this.input.value.trim();
         if (!query) return;
-        const eng = this.engines.find(e => e.key === this.currentEngine);
+        const eng = this.engines.find(e => e.key === this.currentEngine) || this.engines[0];
         window.open(eng.url + encodeURIComponent(query), '_blank');
         this.history = [query, ...this.history.filter(q => q !== query)].slice(0, this.maxHistory);
         this.saveSetting('searchHistory2', this.history);
