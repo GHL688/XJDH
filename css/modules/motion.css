@@ -184,3 +184,13 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     color: #d92d20;
 }
 @media (prefers-reduced-motion: reduce) { .level2-btn-count { transition: none; } }
+
+/* 参考 One Page Love / CSSDA 极简站：卡片标题栏层级微调（单处小改，可回滚） */
+.card-info {
+    height: 28px;
+    padding: 0 10px;
+    background: linear-gradient(to top, rgba(12,14,22,0.72), rgba(12,14,22,0.42));
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+.site-title { letter-spacing: 0.02em; font-weight: 500; }
