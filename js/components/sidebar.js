@@ -44,8 +44,8 @@
     ];
 
     const RECENT_KEY = 'starlink_recent_sites';
-    const RECENT_MAX = 8;
-    const FAV_KEY = 'starlink_favorite_sites';
+    const RECENT_MAX = 20;
+    const RECENT_COLLAPSED_KEY = 'starlink_recent_collapsed';
 
     class ModernSidebar {
         constructor() {
@@ -124,12 +124,10 @@
                     <p id="sidebarQuote">加载中...</p>
                 </div>
                 <div class="sidebar-recent" id="sidebarRecent" hidden></div>
-                <div class="sidebar-favorites" id="sidebarFavorites" hidden></div>
                 <div class="sidebar-categories" id="sidebarCategoriesContainer"></div>
                 <div class="sidebar-footer" id="sidebarFooter"></div>
             `;
             this.renderRecent();
-            this.renderFavorites();
             this.renderCategories();
             this.renderFooter();
             this.bindComponentEvents();
@@ -178,13 +176,25 @@
             let html = '';
             for (const btn of FOOTER_BUTTONS) {
                 html += `
-                    <button class="footer-btn" data-action="${btn.action}" style="color: ${btn.color};" aria-label="${btn.label}">
+                    <button class="footer-btn" data-action="${btn.action}" style="color: ${btn.color};" aria-label="${btn.label}" data-tooltip="${btn.label}">
                         <i class="${btn.icon}"></i>
-                        <span class="footer-btn-label">${btn.label}</span>
                     </button>
                 `;
             }
             container.innerHTML = html;
+            container.querySelectorAll('.footer-btn').forEach(btn => {
+                let timer = null, longPressed = false;
+                btn.addEventListener('touchstart', () => {
+                    longPressed = false;
+                    timer = setTimeout(() => { longPressed = true; btn.classList.add('show-tooltip'); }, 450);
+                }, { passive: true });
+                const cancel = () => { clearTimeout(timer); setTimeout(() => btn.classList.remove('show-tooltip'), 600); };
+                btn.addEventListener('touchend', cancel, { passive: true });
+                btn.addEventListener('touchcancel', cancel, { passive: true });
+                btn.addEventListener('click', (e) => {
+                    if (longPressed) { e.preventDefault(); e.stopPropagation(); longPressed = false; }
+                }, true);
+            });
         }
 
         getRecentSites() {
@@ -221,12 +231,25 @@
                         <span class="recent-title">${this.escapeHtml(site.title)}</span>
                     </button>`;
             }
+            let collapsed = false;
+            try { collapsed = localStorage.getItem(RECENT_COLLAPSED_KEY) === '1'; } catch (e) {}
+            container.classList.toggle('collapsed', collapsed);
             container.innerHTML = `
                 <div class="recent-header">
-                    <span><i class="fas fa-history"></i> 最近访问</span>
+                    <button class="recent-toggle" type="button" aria-expanded="${!collapsed}">
+                        <span><i class="fas fa-history"></i> 最近访问</span>
+                        <i class="fas fa-chevron-down recent-chevron"></i>
+                    </button>
                     <button class="recent-clear" type="button">清空</button>
                 </div>
                 <div class="recent-list">${items}</div>`;
+            container.querySelector('.recent-toggle').addEventListener('click', (e) => {
+                e.stopPropagation();
+                const nowCollapsed = !container.classList.contains('collapsed');
+                container.classList.toggle('collapsed', nowCollapsed);
+                e.currentTarget.setAttribute('aria-expanded', String(!nowCollapsed));
+                try { localStorage.setItem(RECENT_COLLAPSED_KEY, nowCollapsed ? '1' : '0'); } catch (err) {}
+            });
             container.querySelector('.recent-clear').addEventListener('click', (e) => {
                 e.stopPropagation();
                 try { localStorage.removeItem(RECENT_KEY); } catch (err) {}
@@ -244,74 +267,6 @@
             });
         }
 
-
-        getFavoriteSites() {
-            try {
-                const list = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-                return Array.isArray(list) ? list.filter(x => x && x.url && x.title) : [];
-            } catch (e) { return []; }
-        }
-
-        removeFavorite(url) {
-            try {
-                const list = this.getFavoriteSites().filter(x => x.url !== url);
-                localStorage.setItem(FAV_KEY, JSON.stringify(list));
-            } catch (e) {}
-            document.querySelectorAll('.site-card').forEach(c => {
-                const b = c.querySelector('.card-fav-btn');
-                const r = c.querySelector('.card-report-btn');
-                if (b && r && r.dataset.url === url) {
-                    b.classList.remove('active');
-                    b.title = '收藏';
-                    b.innerHTML = '<i class="far fa-star"></i>';
-                }
-            });
-            this.renderFavorites();
-        }
-
-        renderFavorites() {
-            const container = document.getElementById('sidebarFavorites');
-            if (!container) return;
-            const list = this.getFavoriteSites();
-            if (!list.length) { container.hidden = true; container.innerHTML = ''; return; }
-            container.hidden = false;
-            let items = '';
-            for (const site of list) {
-                const icon = site.icon && /^https?:\/\//.test(site.icon)
-                    ? `<img src="${this.escapeHtml(site.icon)}" alt="" loading="lazy" onerror="this.style.display='none'">`
-                    : `<span class="recent-fallback">${this.escapeHtml(String(site.title).charAt(0))}</span>`;
-                items += `
-                    <div class="fav-item-wrap">
-                        <button class="recent-item fav-item" data-url="${this.escapeHtml(site.url)}" title="${this.escapeHtml(site.title)}">
-                            <span class="recent-icon">${icon}</span>
-                            <span class="recent-title">${this.escapeHtml(site.title)}</span>
-                        </button>
-                        <button class="fav-remove" type="button" data-url="${this.escapeHtml(site.url)}" title="取消收藏" aria-label="取消收藏"><i class="fas fa-times"></i></button>
-                    </div>`;
-            }
-            container.innerHTML = `
-                <div class="recent-header">
-                    <span><i class="fas fa-star fav-header-icon"></i> 我的收藏</span>
-                    <span class="fav-count">${list.length}</span>
-                </div>
-                <div class="recent-list">${items}</div>`;
-            container.querySelectorAll('.fav-item').forEach((item, idx) => {
-                item.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const site = list[idx];
-                    if (!site) return;
-                    this.recordRecentSite(site);
-                    window.open(site.url, '_blank', 'noopener');
-                    this.hide();
-                });
-            });
-            container.querySelectorAll('.fav-remove').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    this.removeFavorite(btn.dataset.url);
-                });
-            });
-        }
 
         bindEvents() {
             document.addEventListener('click', (e) => {
@@ -735,7 +690,6 @@
             this._savedScrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
             this.closeOtherModals();
             this.renderRecent();
-            this.renderFavorites();
             this.isOpen = true;
             document.body.classList.add('sidebar-open');
             this.sidebarEl.classList.add('active');
