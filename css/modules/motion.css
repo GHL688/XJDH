@@ -1,0 +1,136 @@
+/* motion.css - 交互动效增强：按钮按压、弹窗、侧滑栏、搜索建议、toast
+   只做 transform/opacity 动画，移动端流畅；prefers-reduced-motion 全部跳过 */
+
+:root {
+    --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- 按钮按压反馈（全站） ---------- */
+button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
+.suggestion-item, .history-item, .engine-dropdown-item, .repo-btn, .bookmark-btn {
+    -webkit-tap-highlight-color: transparent;
+}
+.nav-btn, .floating-btn, .footer-btn, .engine-trigger-btn, .search-submit-btn,
+.submit-save-btn, .submit-cancel-btn, .fetch-info-btn, .partner-trigger-btn,
+.feedback-modal-close, .category-toggle, .clear-history-btn {
+    transition: transform 0.18s var(--ease-spring), background 0.2s ease,
+        color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.nav-btn:active, .floating-btn:active, .footer-btn:active,
+.engine-trigger-btn:active, .search-submit-btn:active,
+.submit-save-btn:active, .submit-cancel-btn:active, .fetch-info-btn:active,
+.partner-trigger-btn:active, .feedback-modal-close:active {
+    transform: scale(0.92);
+}
+.category-item:active, .suggestion-item:active, .history-item:active,
+.engine-dropdown-item:active { background: rgba(67, 97, 238, 0.14); }
+@media (hover: hover) and (pointer: fine) {
+    .nav-btn:hover, .footer-btn:hover { transform: translateY(-1px); }
+    .nav-btn:active, .footer-btn:active { transform: scale(0.92); }
+    .floating-btn:hover { transform: translateY(-2px) scale(1.05); }
+    .floating-btn:active { transform: scale(0.92); }
+    .search-submit-btn:hover, .submit-save-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(67, 97, 238, 0.35); }
+    .search-submit-btn:active, .submit-save-btn:active { transform: scale(0.96); box-shadow: none; }
+}
+
+/* ---------- 弹窗开合（投稿/关于/排行/笔记/公告等 feedback-modal） ---------- */
+.feedback-modal { transition: opacity 0.28s var(--ease-out), visibility 0.28s; }
+.feedback-modal-content {
+    transform: scale(0.92) translateY(14px);
+    transition: transform 0.38s var(--ease-spring), opacity 0.25s var(--ease-out);
+}
+.feedback-modal.active .feedback-modal-content { transform: scale(1) translateY(0); }
+
+/* ---------- 搜索弹窗 + 引擎下拉 + 建议列表 ---------- */
+.search-modal { transition: opacity 0.25s var(--ease-out), visibility 0.25s; }
+.search-modal .modal-content {
+    transform: scale(0.94) translateY(-16px);
+    transition: transform 0.38s var(--ease-spring), opacity 0.25s var(--ease-out);
+}
+.search-modal.active .modal-content { transform: scale(1) translateY(0); }
+.engine-dropdown {
+    transform: translateY(-8px) scale(0.97);
+    transform-origin: top left;
+    transition: opacity 0.22s var(--ease-out), transform 0.3s var(--ease-spring), visibility 0.22s;
+}
+.engine-dropdown.active { transform: translateY(0) scale(1); }
+.suggestions { transition: opacity 0.2s var(--ease-out), visibility 0.2s; }
+.suggestions.active .suggestion-item { animation: motion-item-in 0.32s var(--ease-out) both; }
+.suggestions.active .suggestion-item:nth-child(2) { animation-delay: 0.03s; }
+.suggestions.active .suggestion-item:nth-child(3) { animation-delay: 0.06s; }
+.suggestions.active .suggestion-item:nth-child(4) { animation-delay: 0.09s; }
+.suggestions.active .suggestion-item:nth-child(5) { animation-delay: 0.12s; }
+.suggestions.active .suggestion-item:nth-child(6) { animation-delay: 0.15s; }
+.suggestions.active .suggestion-item:nth-child(n+7) { animation-delay: 0.18s; }
+@keyframes motion-item-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 侧滑栏展开/收起 + 遮罩 ---------- */
+.sidebar { transition: transform 0.42s var(--ease-spring); }
+.sidebar-overlay { transition: opacity 0.32s var(--ease-out), visibility 0.32s; }
+.sidebar.active .category-group { animation: motion-item-in 0.4s var(--ease-out) both; }
+.sidebar.active .category-group:nth-child(2) { animation-delay: 0.05s; }
+.sidebar.active .category-group:nth-child(3) { animation-delay: 0.1s; }
+.sidebar.active .category-group:nth-child(4) { animation-delay: 0.15s; }
+.sidebar.active .category-group:nth-child(n+5) { animation-delay: 0.2s; }
+.category-toggle { transition: transform 0.35s var(--ease-spring), background 0.2s ease; }
+.category-items { transition: max-height 0.38s var(--ease-out); }
+
+/* ---------- Toast 提示：居中、不遮挡、进出流畅、分类型 ---------- */
+.toast-manager-container {
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    width: max-content;
+    max-width: min(92vw, 420px);
+}
+.toast-item {
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px; line-height: 1.4; text-align: center;
+    background: rgba(20, 20, 30, 0.88);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+    transition: opacity 0.3s var(--ease-out), transform 0.42s var(--ease-spring);
+    max-width: 100%;
+    word-break: break-word;
+}
+.toast-item.show { opacity: 1; transform: translateY(0) scale(1); }
+.toast-item::before {
+    content: ''; flex-shrink: 0;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #60a5fa;
+}
+.toast-item.toast-success::before { background: #34d399; }
+.toast-item.toast-warning::before { background: #fbbf24; }
+.toast-item.toast-error::before { background: #f87171; }
+
+/* ---------- 主题切换按钮图标旋转反馈 ---------- */
+#themeToggleBtn i { transition: transform 0.5s var(--ease-spring); display: inline-block; }
+#themeToggleBtn:active i { transform: rotate(180deg) scale(0.85); }
+
+/* ---------- 悬浮按钮组入场 ---------- */
+.floating-buttons .floating-btn { animation: motion-item-in 0.45s var(--ease-spring) both; }
+.floating-buttons .floating-btn:nth-child(2) { animation-delay: 0.06s; }
+.floating-buttons .floating-btn:nth-child(3) { animation-delay: 0.12s; }
+.floating-buttons .floating-btn:nth-child(4) { animation-delay: 0.18s; }
+.floating-buttons .floating-btn:nth-child(n+5) { animation-delay: 0.24s; }
+
+/* ---------- 减少动态偏好：全部跳过 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .feedback-modal, .feedback-modal-content, .search-modal, .search-modal .modal-content,
+    .engine-dropdown, .sidebar, .sidebar-overlay, .toast-item,
+    .nav-btn, .floating-btn, .footer-btn, #themeToggleBtn i {
+        transition: none !important;
+        animation: none !important;
+    }
+    .suggestions.active .suggestion-item,
+    .sidebar.active .category-group,
+    .floating-buttons .floating-btn { animation: none !important; }
+    .toast-item { transform: none; }
+    .toast-item.show { transform: none; }
+}

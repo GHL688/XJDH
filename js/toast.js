@@ -20,7 +20,7 @@ class ToastManager {
     show(message, type = 'info', duration = this.defaultDuration) {
         const id = ++this.counter;
         const toast = document.createElement('div');
-        toast.className = `toast-item`;
+        toast.className = `toast-item toast-${['success','warning','error','info'].includes(type) ? type : 'info'}`;
         toast.setAttribute('role', 'alert');
         
         toast.innerHTML = `
