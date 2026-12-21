@@ -127,6 +127,28 @@ class OptimizedNavigation {
         this.updateIndicator(this.level2Nav);
     }
 
+
+    _getFavorites() {
+        try {
+            const list = JSON.parse(localStorage.getItem('starlink_favorite_sites') || '[]');
+            return Array.isArray(list) ? list.filter(x => x && x.url && x.title) : [];
+        } catch (e) { return []; }
+    }
+
+    _toggleFavorite(site) {
+        let list = this._getFavorites();
+        const exists = list.some(x => x.url === site.url);
+        if (exists) {
+            list = list.filter(x => x.url !== site.url);
+        } else {
+            list.unshift({ id: site.id || null, title: String(site.title), url: String(site.url), icon: (site.icon && site.icon.startsWith('http')) ? site.icon : '', ts: Date.now() });
+            list = list.slice(0, 48);
+        }
+        try { localStorage.setItem('starlink_favorite_sites', JSON.stringify(list)); } catch (e) {}
+        if (window.Starlink && window.Starlink.sidebar && window.Starlink.sidebar.renderFavorites) window.Starlink.sidebar.renderFavorites();
+        return !exists;
+    }
+
     _renderSites(sites) {
         const container = this.level3Content;
         if (!container) return;
@@ -140,6 +162,7 @@ class OptimizedNavigation {
         this.hasMoreData = sites.length >= this.pageSize;
 
         let html = '';
+        const favUrls = new Set(this._getFavorites().map(x => x.url));
         sites.forEach((site, index) => {
             const views = site.views || 0;
             const formattedViews = this._formatViews(views);
@@ -170,6 +193,7 @@ class OptimizedNavigation {
                     </div>
                     <div class="card-top-bar">
                         <span class="view-count ${viewsClass}">${formattedViews}</span>
+                        <button class="card-fav-btn${favUrls.has(site.url) ? ' active' : ''}" title="${favUrls.has(site.url) ? '取消收藏' : '收藏'}" aria-label="收藏"><i class="${favUrls.has(site.url) ? 'fas' : 'far'} fa-star"></i></button>
                         <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
                     </div>
                     <div class="card-info">
@@ -223,6 +247,7 @@ class OptimizedNavigation {
         }
 
         let html = '';
+        const favUrls = new Set(this._getFavorites().map(x => x.url));
         sites.forEach(site => {
             const views = site.views || 0;
             const formattedViews = this._formatViews(views);
@@ -248,6 +273,7 @@ class OptimizedNavigation {
                     </div>
                     <div class="card-top-bar">
                         <span class="view-count ${viewsClass}">${formattedViews}</span>
+                        <button class="card-fav-btn${favUrls.has(site.url) ? ' active' : ''}" title="${favUrls.has(site.url) ? '取消收藏' : '收藏'}" aria-label="收藏"><i class="${favUrls.has(site.url) ? 'fas' : 'far'} fa-star"></i></button>
                         <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
                     </div>
                     <div class="card-info">
@@ -335,7 +361,7 @@ class OptimizedNavigation {
             }
 
             card.addEventListener('click', async (e) => {
-                if (e.target.closest('.card-report-btn')) return;
+                if (e.target.closest('.card-report-btn') || e.target.closest('.card-fav-btn')) return;
                 if (card.classList.contains('invalid')) {
                     e.preventDefault();
                     if (window.toast) window.toast.show('该链接已失效，等待管理员处理', 'error');
@@ -413,6 +439,25 @@ class OptimizedNavigation {
                     else viewEl.classList.remove('high-views');
                 }
             });
+
+            const favBtn = card.querySelector('.card-fav-btn');
+            if (favBtn) {
+                favBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const nowFav = this._toggleFavorite(site);
+                    document.querySelectorAll('.site-card').forEach(c => {
+                        const b = c.querySelector('.card-fav-btn');
+                        const r = c.querySelector('.card-report-btn');
+                        if (b && r && r.dataset.url === site.url) {
+                            b.classList.toggle('active', nowFav);
+                            b.title = nowFav ? '取消收藏' : '收藏';
+                            b.innerHTML = `<i class="${nowFav ? 'fas' : 'far'} fa-star"></i>`;
+                        }
+                    });
+                    if (window.toast) window.toast.show(nowFav ? '已收藏' : '已取消收藏', 'success');
+                });
+            }
 
             const reportBtn = card.querySelector('.card-report-btn');
             if (reportBtn) {
