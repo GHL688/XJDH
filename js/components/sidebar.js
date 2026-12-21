@@ -37,11 +37,14 @@
     ];
 
     const FOOTER_BUTTONS = [
-        { icon: 'fas fa-pen', action: 'notebook', color: '#8b5cf6' },
-        { icon: 'fas fa-paper-plane', action: 'submit', color: '#06b6d4' },
-        { icon: 'fas fa-info-circle', action: 'about', color: '#ec4899' },
-        { icon: 'fab fa-qq', action: 'qq', color: '#3b82f6' }
+        { icon: 'fas fa-pen', action: 'notebook', color: '#8b5cf6', label: '星聚笔记' },
+        { icon: 'fas fa-paper-plane', action: 'submit', color: '#06b6d4', label: '网站投稿' },
+        { icon: 'fas fa-info-circle', action: 'about', color: '#ec4899', label: '关于网站' },
+        { icon: 'fab fa-qq', action: 'qq', color: '#3b82f6', label: '加入QQ群' }
     ];
+
+    const RECENT_KEY = 'starlink_recent_sites';
+    const RECENT_MAX = 8;
 
     class ModernSidebar {
         constructor() {
@@ -119,9 +122,11 @@
                 <div class="daily-quote-card">
                     <p id="sidebarQuote">加载中...</p>
                 </div>
+                <div class="sidebar-recent" id="sidebarRecent" hidden></div>
                 <div class="sidebar-categories" id="sidebarCategoriesContainer"></div>
                 <div class="sidebar-footer" id="sidebarFooter"></div>
             `;
+            this.renderRecent();
             this.renderCategories();
             this.renderFooter();
             this.bindComponentEvents();
@@ -170,12 +175,70 @@
             let html = '';
             for (const btn of FOOTER_BUTTONS) {
                 html += `
-                    <button class="footer-btn" data-action="${btn.action}" style="color: ${btn.color};">
+                    <button class="footer-btn" data-action="${btn.action}" style="color: ${btn.color};" aria-label="${btn.label}">
                         <i class="${btn.icon}"></i>
+                        <span class="footer-btn-label">${btn.label}</span>
                     </button>
                 `;
             }
             container.innerHTML = html;
+        }
+
+        getRecentSites() {
+            try {
+                const list = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+                return Array.isArray(list) ? list.filter(x => x && x.url && x.title).slice(0, RECENT_MAX) : [];
+            } catch (e) { return []; }
+        }
+
+        recordRecentSite(site) {
+            if (!site || !site.url || !site.title) return;
+            try {
+                const list = this.getRecentSites().filter(x => x.url !== site.url);
+                list.unshift({ id: site.id || null, title: String(site.title), url: String(site.url), icon: site.icon || '', ts: Date.now() });
+                localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX)));
+            } catch (e) { /* 静默处理 */ }
+            this.renderRecent();
+        }
+
+        renderRecent() {
+            const container = document.getElementById('sidebarRecent');
+            if (!container) return;
+            const list = this.getRecentSites();
+            if (!list.length) { container.hidden = true; container.innerHTML = ''; return; }
+            container.hidden = false;
+            let items = '';
+            for (const site of list) {
+                const icon = site.icon && /^https?:\/\//.test(site.icon)
+                    ? `<img src="${this.escapeHtml(site.icon)}" alt="" loading="lazy" onerror="this.style.display='none'">`
+                    : `<span class="recent-fallback">${this.escapeHtml(String(site.title).charAt(0))}</span>`;
+                items += `
+                    <button class="recent-item" data-url="${this.escapeHtml(site.url)}" title="${this.escapeHtml(site.title)}">
+                        <span class="recent-icon">${icon}</span>
+                        <span class="recent-title">${this.escapeHtml(site.title)}</span>
+                    </button>`;
+            }
+            container.innerHTML = `
+                <div class="recent-header">
+                    <span><i class="fas fa-history"></i> 最近访问</span>
+                    <button class="recent-clear" type="button">清空</button>
+                </div>
+                <div class="recent-list">${items}</div>`;
+            container.querySelector('.recent-clear').addEventListener('click', (e) => {
+                e.stopPropagation();
+                try { localStorage.removeItem(RECENT_KEY); } catch (err) {}
+                this.renderRecent();
+            });
+            container.querySelectorAll('.recent-item').forEach((item, idx) => {
+                item.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const site = list[idx];
+                    if (!site) return;
+                    this.recordRecentSite(site);
+                    window.open(site.url, '_blank', 'noopener');
+                    this.hide();
+                });
+            });
         }
 
         bindEvents() {
@@ -599,6 +662,7 @@
             if (this.isOpen) return;
             this._savedScrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
             this.closeOtherModals();
+            this.renderRecent();
             this.isOpen = true;
             document.body.classList.add('sidebar-open');
             this.sidebarEl.classList.add('active');

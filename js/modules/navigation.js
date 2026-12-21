@@ -354,6 +354,17 @@ class OptimizedNavigation {
 
                 card.classList.remove('show-desc');
 
+                // 记录最近访问（侧滑栏展示，本地存储）
+                try {
+                    const recentKey = 'starlink_recent_sites';
+                    let recent = JSON.parse(localStorage.getItem(recentKey) || '[]');
+                    if (!Array.isArray(recent)) recent = [];
+                    recent = recent.filter(x => x && x.url !== site.url);
+                    recent.unshift({ id: site.id || null, title: String(site.title), url: String(site.url), icon: (site.icon && site.icon.startsWith('http')) ? site.icon : '', ts: Date.now() });
+                    localStorage.setItem(recentKey, JSON.stringify(recent.slice(0, 8)));
+                    if (window.Starlink && window.Starlink.sidebar && window.Starlink.sidebar.renderRecent) window.Starlink.sidebar.renderRecent();
+                } catch (err) {}
+
                 const viewEl = card.querySelector('.view-count');
                 const oldViews = parseInt(viewEl.dataset.views) || 0;
                 const optimisticViews = oldViews + 1;
