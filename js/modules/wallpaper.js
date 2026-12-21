@@ -409,6 +409,66 @@ class CarouselModule {
         this.startAutoplay();
     }
 
+
+    _realIndex() {
+        if (this.slides.length <= 1) return 0;
+        const total = this.clonedSlides.length;
+        if (this.currentIndex === 0) return this.slides.length - 1;
+        if (this.currentIndex === total - 1) return 0;
+        return this.currentIndex - 1;
+    }
+
+    openLightbox() {
+        if (!this.slides.length) return;
+        this.stopAutoplay();
+        let lb = document.getElementById('wallpaperLightbox');
+        if (!lb) {
+            lb = document.createElement('div');
+            lb.id = 'wallpaperLightbox';
+            lb.className = 'wallpaper-lightbox';
+            lb.innerHTML = '<img alt="壁纸大图"><button class="lb-btn lb-close" aria-label="关闭"><i class="fas fa-times"></i></button><button class="lb-btn lb-prev" aria-label="上一张"><i class="fas fa-chevron-left"></i></button><button class="lb-btn lb-next" aria-label="下一张"><i class="fas fa-chevron-right"></i></button><div class="lb-title"></div>';
+            document.body.appendChild(lb);
+            lb.addEventListener('click', (e) => { if (e.target === lb || e.target.closest('.lb-close')) this.closeLightbox(); });
+            lb.querySelector('.lb-prev').addEventListener('click', () => { this.prev(); this._syncLightbox(); });
+            lb.querySelector('.lb-next').addEventListener('click', () => { this.next(); this._syncLightbox(); });
+            let sx = 0;
+            lb.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+            lb.addEventListener('touchend', (e) => {
+                const dx = e.changedTouches[0].clientX - sx;
+                if (Math.abs(dx) > 50) { if (dx > 0) this.prev(); else this.next(); this._syncLightbox(); }
+            }, { passive: true });
+            document.addEventListener('keydown', (e) => {
+                if (!lb.classList.contains('open')) return;
+                if (e.key === 'Escape') this.closeLightbox();
+                else if (e.key === 'ArrowLeft') { this.prev(); this._syncLightbox(); }
+                else if (e.key === 'ArrowRight') { this.next(); this._syncLightbox(); }
+            });
+        }
+        this._syncLightbox();
+        requestAnimationFrame(() => lb.classList.add('open'));
+        document.body.style.overflow = 'hidden';
+    }
+
+    _syncLightbox() {
+        const lb = document.getElementById('wallpaperLightbox');
+        if (!lb) return;
+        const slide = this.slides[this._realIndex()];
+        if (!slide) return;
+        const img = lb.querySelector('img');
+        img.src = this.sanitizeImageUrl(slide.url);
+        lb.querySelector('.lb-title').textContent = slide.title || '';
+        const multi = this.slides.length > 1;
+        lb.querySelector('.lb-prev').style.display = multi ? 'flex' : 'none';
+        lb.querySelector('.lb-next').style.display = multi ? 'flex' : 'none';
+    }
+
+    closeLightbox() {
+        const lb = document.getElementById('wallpaperLightbox');
+        if (lb) lb.classList.remove('open');
+        document.body.style.overflow = '';
+        if (this.slides.length > 1) this.startAutoplay();
+    }
+
     bindEvents() {
         if (this._eventsBound) return;
         this._eventsBound = true;
@@ -451,6 +511,16 @@ class CarouselModule {
         }
 
         const container = document.getElementById('wallpaperCarousel');
+        if (container && !this._lightboxBound) {
+            this._lightboxBound = true;
+            let downX = 0, downY = 0;
+            container.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+            container.addEventListener('click', (e) => {
+                if (e.target.closest('.carousel-arrow, .carousel-dot, .wallpaper-title')) return;
+                if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
+                this.openLightbox();
+            });
+        }
         if (container && this.slides.length > 1) {
             this._carouselContainer = container;
             this._boundContainerMouseEnter = () => this.stopAutoplay();

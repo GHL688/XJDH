@@ -216,13 +216,20 @@
                 const clickHandler = (e) => {
                     e.stopPropagation();
                     const isExpanded = group.classList.contains('expanded');
-                    if (isExpanded) {
-                        group.classList.remove('expanded');
-                        this.categories[idx].expanded = false;
+                    const itemsEl = group.querySelector('.category-items');
+                    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    if (itemsEl && !reduce) {
+                        const startH = itemsEl.offsetHeight;
+                        group.classList.toggle('expanded', !isExpanded);
+                        itemsEl.style.height = 'auto';
+                        const endH = itemsEl.scrollHeight;
+                        itemsEl.style.height = startH + 'px';
+                        requestAnimationFrame(() => { itemsEl.style.height = (isExpanded ? 0 : endH) + 'px'; });
+                        setTimeout(() => { itemsEl.style.height = ''; }, 380);
                     } else {
-                        group.classList.add('expanded');
-                        this.categories[idx].expanded = true;
+                        group.classList.toggle('expanded', !isExpanded);
                     }
+                    this.categories[idx].expanded = !isExpanded;
                     this.saveExpandedState();
                 };
                 if (header) header.addEventListener('click', clickHandler);
