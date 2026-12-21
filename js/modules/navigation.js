@@ -186,6 +186,25 @@ class OptimizedNavigation {
         this._bindCardEvents(container, sites);
         this._initImageLazyLoad();
         this.updateLoadMoreTrigger();
+        this._animateCardsIn(container);
+    }
+
+    // 卡片入场动效：只动画首屏可见卡片，尊重减少动态效果偏好
+    _animateCardsIn(container) {
+        if (!window.anime || !window.anime.animate) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const vh = window.innerHeight || 800;
+        const cards = Array.from(container.querySelectorAll('.site-card'))
+            .filter(card => card.getBoundingClientRect().top < vh)
+            .slice(0, 36);
+        if (!cards.length) return;
+        window.anime.animate(cards, {
+            opacity: [0, 1],
+            translateY: [16, 0],
+            duration: 500,
+            delay: window.anime.stagger(30),
+            ease: 'outCubic'
+        });
     }
 
     _appendSites(sites) {
