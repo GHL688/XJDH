@@ -160,7 +160,7 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
 @keyframes uiverse-shimmer { 0% { background-position: 120% 0; } 100% { background-position: -80% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton-card { animation: none !important; } }
 
-/* 分类数字：小号淡色胶囊徽标 */
+/* 分类数字：小号淡红胶囊徽标 */
 .level2-btn-count {
     display: inline-block;
     vertical-align: middle;
@@ -171,8 +171,8 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     line-height: 16px;
     box-sizing: border-box;
     border-radius: 999px;
-    background: var(--bg-secondary);
-    color: var(--text-secondary);
+    background: color-mix(in srgb, #e5484d 10%, transparent);
+    color: #e5484d;
     font-size: 10px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -180,7 +180,7 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 .level2-btn.active .level2-btn-count {
-    background: color-mix(in srgb, var(--primary-color) 12%, transparent);
-    color: var(--primary-color);
+    background: color-mix(in srgb, #e5484d 16%, transparent);
+    color: #d92d20;
 }
 @media (prefers-reduced-motion: reduce) { .level2-btn-count { transition: none; } }
