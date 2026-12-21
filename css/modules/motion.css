@@ -151,53 +151,6 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
 .wallpaper-lightbox .lb-title { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 0; width: 100%; text-align: center; color: rgba(255,255,255,0.85); font-size: 13px; padding: 0 16px; box-sizing: border-box; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .category-items, .wallpaper-lightbox { transition: none !important; } }
 
-/* ---------- Uiverse 组件适配（纯 CSS，MIT） ----------
-   来源：dot-spinner loader by javierBarroso https://UIVERSE.IO/javierBarroso/selfish-falcon-67
-         gradient hover button by moin_7638 https://uiverse.io/moin_7638/polite-catfish-36
-         input focus by 3bdel3ziz-T https://UIVERSE.IO/3bdel3ziz-T/afraid-lion-14
-   均按本站类名/配色改写，未引入 Tailwind/React */
-
-/* 加载动画：圆点脉冲环，替代默认转圈 */
-.loading-spinner {
-    width: 34px; height: 34px; margin: 0 auto; position: relative;
-    border-radius: 50%;
-    border: 3px solid rgba(67, 97, 238, 0.15);
-    border-top-color: #4361ee;
-    animation: uiverse-spin 0.9s linear infinite;
-}
-.loading-spinner::before, .loading-spinner::after {
-    content: ''; position: absolute; width: 7px; height: 7px; border-radius: 50%;
-    background: #4361ee; animation: uiverse-dot-pulse 0.9s ease-in-out infinite;
-}
-.loading-spinner::before { top: -5px; left: 50%; margin-left: -3.5px; }
-.loading-spinner::after { bottom: -5px; left: 50%; margin-left: -3.5px; animation-delay: 0.45s; background: #7209b7; }
-@keyframes uiverse-spin { to { transform: rotate(360deg); } }
-@keyframes uiverse-dot-pulse { 0%, 100% { transform: scale(0.6); opacity: 0.5; } 50% { transform: scale(1.15); opacity: 1; } }
-.loading::after {
-    content: ''; display: inline-block; width: 1em; text-align: left;
-    animation: uiverse-ellipsis 1.2s steps(4) infinite;
-}
-@keyframes uiverse-ellipsis { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
-
-/* 主按钮：渐变 + 光泽扫过 */
-.search-submit-btn, .submit-save-btn { position: relative; overflow: hidden; isolation: isolate; }
-.search-submit-btn::after, .submit-save-btn::after {
-    content: ''; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
-    transform: translateX(-110%); transition: transform 0.6s var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-    .search-submit-btn:hover::after, .submit-save-btn:hover::after { transform: translateX(110%); }
-}
-.search-submit-btn:active::after, .submit-save-btn:active::after { transform: translateX(110%); }
-
-/* 搜索框/输入框：聚焦光晕 + placeholder 淡出 */
-.search-bar { transition: box-shadow 0.3s var(--ease-out), border-color 0.3s ease; }
-.search-bar:focus-within { box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.22), 0 6px 20px rgba(67, 97, 238, 0.18); }
-.search-input::placeholder, .search-input-wrapper input::placeholder { transition: opacity 0.25s ease; }
-.search-input:focus::placeholder, .search-input-wrapper input:focus::placeholder { opacity: 0.35; }
-.search-input-wrapper input:focus { outline: none; border-color: #4361ee; box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.18); }
-
 /* 骨架屏：微光扫过 */
 .skeleton-card {
     background: linear-gradient(100deg, var(--bg-secondary) 40%, rgba(255,255,255,0.55) 50%, var(--bg-secondary) 60%);
@@ -205,20 +158,4 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     animation: uiverse-shimmer 1.4s ease-in-out infinite;
 }
 @keyframes uiverse-shimmer { 0% { background-position: 120% 0; } 100% { background-position: -80% 0; } }
-
-@media (prefers-reduced-motion: reduce) {
-    .loading-spinner, .loading-spinner::before, .loading-spinner::after,
-    .loading::after, .skeleton-card { animation: none !important; }
-    .search-submit-btn::after, .submit-save-btn::after { display: none; }
-}
-
-/* 分类标签选中态：渐变胶囊（灵感 radio-inputs by 00Kubi https://UIVERSE.IO/00Kubi/smooth-pug-7） */
-.level1-btn.active, .level2-btn.active {
-    background: linear-gradient(135deg, #4361ee, #7209b7) !important;
-    color: #fff !important;
-    box-shadow: 0 4px 14px rgba(67, 97, 238, 0.35);
-    transform: translateY(-1px);
-}
-.level1-btn, .level2-btn { transition: transform 0.25s var(--ease-spring), background 0.25s ease, color 0.2s ease, box-shadow 0.25s ease; }
-.level1-btn:active, .level2-btn:active { transform: scale(0.94); }
-@media (prefers-reduced-motion: reduce) { .level1-btn, .level2-btn { transition: none !important; } .level1-btn.active, .level2-btn.active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .skeleton-card { animation: none !important; } }
