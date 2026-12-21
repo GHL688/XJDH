@@ -211,3 +211,14 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     .loading::after, .skeleton-card { animation: none !important; }
     .search-submit-btn::after, .submit-save-btn::after { display: none; }
 }
+
+/* 分类标签选中态：渐变胶囊（灵感 radio-inputs by 00Kubi https://UIVERSE.IO/00Kubi/smooth-pug-7） */
+.level1-btn.active, .level2-btn.active {
+    background: linear-gradient(135deg, #4361ee, #7209b7) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 14px rgba(67, 97, 238, 0.35);
+    transform: translateY(-1px);
+}
+.level1-btn, .level2-btn { transition: transform 0.25s var(--ease-spring), background 0.25s ease, color 0.2s ease, box-shadow 0.25s ease; }
+.level1-btn:active, .level2-btn:active { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) { .level1-btn, .level2-btn { transition: none !important; } .level1-btn.active, .level2-btn.active { transform: none; } }
