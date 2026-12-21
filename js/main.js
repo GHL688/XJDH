@@ -692,11 +692,13 @@ class App {
 
     showWeather() {
         if (this.modules.weather && typeof this.modules.weather.showModal === 'function') this.modules.weather.showModal();
+        else if (window.StarlinkLazy) window.StarlinkLazy.showWeather();
         else this.showToast('天气功能暂不可用', 'warning');
     }
 
     showAbout() {
         if (this.modules.about && this.modules.about.show) this.modules.about.show();
+        else if (window.StarlinkLazy) window.StarlinkLazy.showAbout();
         else this.showToast('关于功能暂不可用', 'warning');
     }
 

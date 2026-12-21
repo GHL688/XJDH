@@ -1,5 +1,5 @@
 /* sw.js - 工业级缓存与离线支持 */
-const CACHE_VERSION = 'v1.0.44';
+const CACHE_VERSION = 'v1.0.45';
 const STATIC_CACHE = `starlink-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `starlink-dynamic-${CACHE_VERSION}`;
 
@@ -30,36 +30,24 @@ const ASSETS_TO_CACHE = [
     '/js/boot/scroll-progress.js',
     '/js/boot/stats-sync.js',
     '/js/boot/cookie-consent.js',
-    '/js/boot/rank.js',
+    '/js/boot/lazy-load.js',
     '/js/constants.js',
     '/js/utils.js',
     '/js/toast.js',
     '/js/error-handler.js',
     '/js/storage.js',
     '/js/main.js',
-    '/js/partner.js',
     '/js/components/navbar.js',
     '/js/components/sidebar.js',
     '/js/modules/navigation.js',
     '/js/modules/greeting.js',
     '/js/modules/wallpaper.js',
     '/js/modules/search.js',
-    '/js/modules/weather.js',
-    '/js/modules/about.js',
     '/js/modules/theme.js',
-    '/js/modules/announcement.js',
     '/js/modules/stats.js',
     '/js/modules/compact-tags.js',
-    '/js/modules/comment.js',
     '/js/modules/submit.js',
     '/js/modules/turnstile.js',
-    '/js/modules/keyboard-adapter.js',
-    '/js/xfyy/cache-manager.js',
-    '/js/xfyy/lyric-parser.js',
-    '/js/xfyy/plugin-manager.js',
-    '/js/xfyy/music-player.js',
-    '/js/xfyy/music-main.js',
-    '/data/local-music-data.js',
     '/assets/logo-512.webp'
 ];
 

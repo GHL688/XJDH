@@ -182,11 +182,16 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    const initPartner = () => {
         if (!window.Starlink) window.Starlink = {};
         if (!window.Starlink.partner) {
             window.Starlink.partner = new PartnerModule();
         }
         window.partnerModule = window.Starlink.partner;
-    });
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initPartner);
+    } else {
+        initPartner();
+    }
 })();
