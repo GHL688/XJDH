@@ -313,7 +313,7 @@ class SubmitModule {
             if (data.alreadySubmitted) {
                 if (this.urlCheckResult) {
                     this.urlCheckResult.className = 'url-check-result unsafe';
-                    this.urlCheckResult.innerHTML = '⚠️ 该网站已收录或已在审核中，无法提交';
+                    this.urlCheckResult.innerHTML = '⚠️ ' + this.escapeHtml(data.label || '该网站已收录或已在审核中') + '，无法提交';
                 }
                 this.hasFetchedInfo = false;
             } else {
