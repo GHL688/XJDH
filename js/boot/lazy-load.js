@@ -36,8 +36,22 @@
             scripts: [['./js/modules/weather.js']],
             ready: function () { return !!(window.Starlink && window.Starlink.weather && window.Starlink.weather.initialized); },
             open: function () {
-                var m = window.Starlink.weather;
-                return Promise.resolve(m.init()).then(function () { m.showModal(); });
+                /* weather.js 只定义 WeatherModule 类、不自实例化（原由 main.js 在首屏
+                   new WeatherModule()），懒加载后必须在此实例化，否则 Starlink.weather
+                   为 undefined，每次点击都抛错进「功能加载失败」 */
+                var m = window.Starlink && window.Starlink.weather;
+                if (!m && window.WeatherModule) m = new window.WeatherModule();
+                if (!m) throw new Error('WeatherModule 未加载');
+                if (window.app && window.app.modules) window.app.modules.weather = m;
+                if (!m.initialized) {
+                    /* 同步完成 init 的非数据部分；天气数据由 showModal 自行加载，
+                       不 await GPS/接口，避免弹窗被定位超时挡住 */
+                    m.bindGlobalEvents();
+                    m.startAutoRefresh();
+                    m.loadSavedCity();
+                    m.initialized = true;
+                }
+                m.showModal();
             }
         },
         announcement: {
