@@ -67,6 +67,11 @@
             ready: function () { return !!window.aboutModule; },
             open: function () { window.aboutModule.show(); }
         },
+        donate: {
+            scripts: [['./js/modules/about.js']],
+            ready: function () { return !!window.aboutModule; },
+            open: function () { window.aboutModule.showDonateModal(); }
+        },
         partner: {
             scripts: [['./js/partner.js']],
             ready: function () { return !!(window.Starlink && window.Starlink.partner); },
@@ -159,6 +164,7 @@
     window.StarlinkLazy = {
         ensure: ensure,
         showWeather: function () { openGroup('weather'); },
-        showAbout: function () { openGroup('about'); }
+        showAbout: function () { openGroup('about'); },
+        showDonate: function () { openGroup('donate'); }
     };
 })();

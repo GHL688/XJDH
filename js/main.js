@@ -296,12 +296,17 @@ class App {
 
     handleShortcutParam() {
         const open = new URLSearchParams(window.location.search).get('open');
-        if (open !== 'weather' && open !== 'about') return;
+        if (!['weather', 'about', 'donate', 'privacy'].includes(open)) return;
+        if (open === 'privacy') {
+            window.location.replace('/pages/others/privacy-terms.html');
+            return;
+        }
         const url = new URL(window.location.href);
         url.searchParams.delete('open');
         window.history.replaceState(null, '', url);
         setTimeout(() => {
             if (open === 'weather') this.showWeather();
+            else if (open === 'donate') this.showDonate();
             else this.showAbout();
         }, 300);
     }
@@ -700,6 +705,12 @@ class App {
         if (this.modules.about && this.modules.about.show) this.modules.about.show();
         else if (window.StarlinkLazy) window.StarlinkLazy.showAbout();
         else this.showToast('关于功能暂不可用', 'warning');
+    }
+
+    showDonate() {
+        if (this.modules.about && this.modules.about.showDonateModal) this.modules.about.showDonateModal();
+        else if (window.StarlinkLazy) window.StarlinkLazy.showDonate();
+        else this.showToast('捐赠功能暂不可用', 'warning');
     }
 
     toggleMusicPlayer() {
