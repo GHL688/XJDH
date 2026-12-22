@@ -32,49 +32,15 @@
             margin-bottom: 25px;
         }
         
-        .platforms-scroll {
-            display: flex;
-            overflow-x: auto;
-            scroll-behavior: smooth;
-            padding: 8px 0;
-            margin: 0 -20px;
-            padding-left: 20px;
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-            -webkit-overflow-scrolling: touch;
-        }
         
-        .platforms-scroll::-webkit-scrollbar {
-            display: none;
-        }
         
-        .platform-btn {
-            padding: 10px 18px;
-            background: white;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 0.85rem;
-            font-weight: 500;
-            white-space: nowrap;
-            margin-right: 10px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-            color: #64748b;
-            flex-shrink: 0;
-        }
         
-        .platform-btn:hover {
-            background: #f1f5f9;
-            transform: translateY(-1px);
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
-        }
         
-        .platform-btn.active {
-            background: #3b82f6;
-            color: white;
-            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
-        }
+        
+        
+        
+        
+        
         
         .hot-list {
             background: white;
@@ -218,40 +184,16 @@
             font-size: 0.8rem;
         }
         
-        .scroll-indicator {
-            position: absolute;
-            right: 0;
-            top: 0;
-            bottom: 0;
-            width: 40px;
-            background: linear-gradient(90deg, transparent, #f8fafc);
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            padding-right: 10px;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
         
-        .scroll-indicator.visible {
-            opacity: 1;
-        }
         
-        .scroll-indicator i {
-            color: #94a3b8;
-            font-size: 1rem;
-        }
+        
+        
+        
         
         /* 响应式设计 */
         @media (max-width: 768px) {
             .container {
                 padding: 16px;
-            }
-            
-            .platform-btn {
-                padding: 8px 14px;
-                font-size: 0.8rem;
             }
             
             .hot-item {
@@ -285,13 +227,6 @@
                 width: 60px;
                 height: 45px;
                 margin-left: 12px;
-            }
-        }
-        
-        @media (max-width: 480px) {
-            .platforms-scroll {
-                margin: 0 -16px;
-                padding-left: 16px;
             }
         }
         
@@ -374,12 +309,45 @@ img,video,canvas{max-width:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important;font-size:13px;line-height:1.5}
 button,input,select,textarea{font-family:inherit}
 @media (min-width:1025px){body{font-size:13px}}
-</style><style id="xjdh-tab-wrap">
-/* 标签换行网格（独立段可回滚）：全部可见不横滑不截断 */
-.platforms-scroll{display:grid!important;grid-template-columns:repeat(4,1fr);gap:5px;overflow:visible!important;margin:0!important;padding:0!important}
-.platform-btn{margin-right:0!important;min-height:34px;padding:7px 1px!important;font-size:12px!important;line-height:1.3;white-space:nowrap}
-.scroll-indicator{display:none!important}
-@media(min-width:768px){.platforms-scroll{grid-template-columns:repeat(8,1fr)}.platform-btn{font-size:12.5px!important}}
+</style><style id="xjdh-hot-compact">
+/* 聚合热搜紧凑版（独立段可回滚）：平台下拉一行、列表收紧、深色跟随系统 */
+:root{--hot-bg:#f3f4f6;--hot-card:#fff;--hot-text:#111827;--hot-sub:#6b7280;--hot-line:#e5e7eb;--hot-blue:#2563eb}
+@media(prefers-color-scheme:dark){:root{--hot-bg:#111827;--hot-card:#1f2937;--hot-text:#f3f4f6;--hot-sub:#9ca3af;--hot-line:#374151}}
+body{background:var(--hot-bg);color:var(--hot-text)}
+.container{max-width:640px;padding:2px 12px 16px}
+@media(min-width:768px){.container{max-width:820px}}
+@media(min-width:1025px){.container{max-width:980px}}
+.xjdh-title-mid h1{font-size:19px!important}
+.hot-sub{text-align:center;color:var(--hot-sub);font-size:11px;margin:0 0 10px}
+.platforms-container{margin-bottom:10px}
+.platform-bar{display:flex;gap:8px;align-items:center}
+.platform-select-wrap{position:relative;flex:1;min-width:0}
+.platform-select-wrap select{width:100%;height:38px;padding:0 34px 0 14px;border:1px solid var(--hot-line);border-radius:999px;background:var(--hot-card);color:var(--hot-text);font-size:14px;outline:none;appearance:none;-webkit-appearance:none;cursor:pointer}
+.platform-select-wrap select:focus{border-color:var(--hot-blue)}
+.platform-select-wrap .select-arrow{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--hot-sub);font-size:12px;pointer-events:none}
+.platform-bar .refresh-btn{height:38px;min-height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--hot-blue);color:#fff;font-size:13px;cursor:pointer;white-space:nowrap}
+.platform-bar .refresh-btn:active{opacity:.85}
+.hot-list{background:var(--hot-card);border-radius:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.list-header{padding:10px 14px;background:transparent;border-bottom:1px solid var(--hot-line)}
+.list-title{font-size:15px;color:var(--hot-text)}
+.update-time{font-size:11px;color:var(--hot-sub)}
+.hot-item{padding:10px 14px;border-bottom:1px solid var(--hot-line);align-items:center}
+.hot-item:hover{background:transparent}
+.rank{width:22px;height:22px;font-size:12px;border-radius:6px;margin-right:10px;background:var(--hot-bg);color:var(--hot-sub)}
+.rank.top{background:#fee2e2;color:#dc2626}
+.rank.top-3{background:#ffedd5;color:#ea580c}
+.title{font-size:14px;margin-bottom:2px}
+.title a{color:var(--hot-text)}
+.title a:hover{color:var(--hot-blue)}
+.metrics{font-size:11.5px;color:var(--hot-sub)}
+.description{font-size:12.5px;color:var(--hot-sub)}
+.news-image{width:64px;height:48px;margin-left:10px}
+.hot-item.compact-row .content{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.hot-item.compact-row .title{margin-bottom:0;min-width:0}
+.hot-item.compact-row .metrics{flex-shrink:0}
+.hot-item.compact-row .hot-value{margin-right:0}
+.loading,.error{padding:28px 16px;font-size:13px}
+.footer{padding:4px 0 8px;font-size:11px;color:var(--hot-sub)}
 </style>
 </head>
 <body>
@@ -387,12 +355,14 @@ button,input,select,textarea{font-family:inherit}
 <div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回</a></div>
 
     <div class="container">
+        <div class="hot-sub">微博 · 知乎 · 抖音等 16 个平台热榜</div>
         <div class="platforms-container">
-            <div class="platforms-scroll" id="platformsScroll">
-                <!-- 平台按钮将通过JS动态生成 -->
-            </div>
-            <div class="scroll-indicator" id="scrollIndicator">
-                <i class="fas fa-chevron-right"></i>
+            <div class="platform-bar">
+                <label class="platform-select-wrap">
+                    <select id="platformSelect" aria-label="选择平台"></select>
+                    <span class="select-arrow">▾</span>
+                </label>
+                <button class="refresh-btn" id="refreshBtn" type="button">刷新</button>
             </div>
         </div>
         
@@ -438,8 +408,8 @@ button,input,select,textarea{font-family:inherit}
         ];
         
         // DOM元素
-        const platformsScrollEl = document.getElementById('platformsScroll');
-        const scrollIndicatorEl = document.getElementById('scrollIndicator');
+        const platformSelectEl = document.getElementById('platformSelect');
+        const refreshBtnEl = document.getElementById('refreshBtn');
         const currentPlatformEl = document.getElementById('currentPlatform');
         const updateTimeEl = document.getElementById('updateTime');
         const listContentEl = document.getElementById('listContent');
@@ -449,72 +419,61 @@ button,input,select,textarea{font-family:inherit}
         // 状态变量
         let currentData = [];
         let activePlatform = 'weibo';
+        let loadSeq = 0;
+        try {
+            const saved = localStorage.getItem('xjdh-hot-platform');
+            if (saved && platforms.some(p => p.id === saved)) activePlatform = saved;
+        } catch (e) {}
         
         // 初始化
         function init() {
-            renderPlatformButtons();
-            loadPlatformData(activePlatform);
+            renderPlatformOptions();
             setupEventListeners();
-            checkScrollIndicator();
+            loadPlatformData(activePlatform);
         }
         
-        // 渲染平台按钮
-        function renderPlatformButtons() {
-            platforms.forEach(platform => {
-                const button = document.createElement('button');
-                button.className = `platform-btn ${platform.id === activePlatform ? 'active' : ''}`;
-                button.textContent = platform.name;
-                button.dataset.platform = platform.id;
-                platformsScrollEl.appendChild(button);
+        // 渲染平台下拉列表（热榜 / 资讯分组）
+        function renderPlatformOptions() {
+            const groups = [
+                { label: '热门榜单', ids: platforms.slice(0, 12).map(p => p.id) },
+                { label: '资讯快讯', ids: platforms.slice(12).map(p => p.id) }
+            ];
+            groups.forEach(group => {
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = group.label;
+                group.ids.forEach(id => {
+                    const platform = platforms.find(p => p.id === id);
+                    const option = document.createElement('option');
+                    option.value = platform.id;
+                    option.textContent = platform.name;
+                    optgroup.appendChild(option);
+                });
+                platformSelectEl.appendChild(optgroup);
             });
+            platformSelectEl.value = activePlatform;
         }
-        
+
         // 设置事件监听
         function setupEventListeners() {
-            // 平台按钮点击事件
-            platformsScrollEl.addEventListener('click', (e) => {
-                if (e.target.classList.contains('platform-btn')) {
-                    const platformId = e.target.dataset.platform;
-                    switchPlatform(platformId);
-                }
+            platformSelectEl.addEventListener('change', () => {
+                switchPlatform(platformSelectEl.value);
             });
-            
-            // 平台滚动事件
-            platformsScrollEl.addEventListener('scroll', checkScrollIndicator);
-            
-            // 窗口大小变化事件
-            window.addEventListener('resize', checkScrollIndicator);
+            refreshBtnEl.addEventListener('click', () => {
+                loadPlatformData(activePlatform);
+            });
         }
-        
-        // 检查是否需要显示滚动指示器
-        function checkScrollIndicator() {
-            const scrollable = platformsScrollEl.scrollWidth > platformsScrollEl.clientWidth;
-            const scrolledToEnd = platformsScrollEl.scrollLeft + platformsScrollEl.clientWidth >= platformsScrollEl.scrollWidth - 10;
-            
-            if (scrollable && !scrolledToEnd) {
-                scrollIndicatorEl.classList.add('visible');
-            } else {
-                scrollIndicatorEl.classList.remove('visible');
-            }
-        }
-        
+
         // 切换平台
         function switchPlatform(platformId) {
-            // 更新活跃按钮
-            document.querySelectorAll('.platform-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            document.querySelector(`.platform-btn[data-platform="${platformId}"]`).classList.add('active');
-            
-            // 更新活跃平台
             activePlatform = platformId;
-            
-            // 加载数据
+            platformSelectEl.value = platformId;
+            try { localStorage.setItem('xjdh-hot-platform', platformId); } catch (e) {}
             loadPlatformData(platformId);
         }
         
         // 加载平台数据
         async function loadPlatformData(platformId) {
+            const seq = ++loadSeq;
             // 显示加载状态
             showLoading();
             
@@ -538,6 +497,7 @@ button,input,select,textarea{font-family:inherit}
                 }
                 
                 const data = await response.json();
+                if (seq !== loadSeq) return;
                 
                 // 处理API返回的数据
                 if (platformId === 'petnews' || platformId === 'esports' || platformId === 'film') {
@@ -569,11 +529,18 @@ button,input,select,textarea{font-family:inherit}
                     }
                 }
             } catch (error) {
+                if (seq !== loadSeq) return;
                 console.error('获取数据失败:', error);
                 showError(`加载失败: ${error.message}`);
             }
         }
         
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
         // 渲染热搜列表
         function renderHotList(data) {
             // 隐藏加载状态和错误状态
@@ -595,7 +562,7 @@ button,input,select,textarea{font-family:inherit}
             // 渲染热搜项
             data.forEach((item, index) => {
                 const hotItem = document.createElement('div');
-                hotItem.className = 'hot-item';
+                hotItem.className = 'hot-item compact-row';
                 
                 // 根据不同平台的数据结构适配
                 const title = item.title || item.name || item.query || '未知标题';
@@ -615,10 +582,10 @@ button,input,select,textarea{font-family:inherit}
                     <div class="rank ${rankClass}">${rank}</div>
                     <div class="content">
                         <div class="title">
-                            <a href="${url}" target="_blank" rel="noopener noreferrer">${title}</a>
+                            <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>
                         </div>
                         <div class="metrics">
-                            ${hotValue ? `<div class="hot-value">${formatHotValue(hotValue)}</div>` : ''}
+                            ${hotValue ? `<div class="hot-value">${escapeHtml(formatHotValue(hotValue))}</div>` : ''}
                         </div>
                     </div>
                 `;
@@ -679,19 +646,19 @@ button,input,select,textarea{font-family:inherit}
                 
                 let imageHtml = '';
                 if (fullPicUrl && (platformId === 'esports' || platformId === 'film')) {
-                    imageHtml = `<img src="${fullPicUrl}" alt="${title}" class="news-image" onerror="this.style.display='none'">`;
+                    imageHtml = `<img src="${escapeHtml(fullPicUrl)}" alt="${escapeHtml(title)}" class="news-image" onerror="this.style.display='none'">`;
                 }
                 
                 hotItem.innerHTML = `
                     <div class="rank ${rankClass}">${rank}</div>
                     <div class="content">
                         <div class="title">
-                            <a href="${url}" target="_blank" rel="noopener noreferrer">${title}</a>
+                            <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>
                         </div>
-                        ${description ? `<div class="description">${description}</div>` : ''}
+                        ${description ? `<div class="description">${escapeHtml(description)}</div>` : ''}
                         <div class="metrics">
-                            <div class="hot-value">${source}</div>
-                            ${time ? `<div class="hot-value">${time}</div>` : ''}
+                            <div class="hot-value">${escapeHtml(source)}</div>
+                            ${time ? `<div class="hot-value">${escapeHtml(time)}</div>` : ''}
                         </div>
                     </div>
                     ${imageHtml}
@@ -741,9 +708,9 @@ button,input,select,textarea{font-family:inherit}
                     <div class="rank ${rankClass}">${rank}</div>
                     <div class="content">
                         <div class="title">
-                            <a href="${url}" target="_blank" rel="noopener noreferrer">${title}</a>
+                            <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>
                         </div>
-                        ${content ? `<div class="description">${content}</div>` : ''}
+                        ${content ? `<div class="description">${escapeHtml(content)}</div>` : ''}
                     </div>
                 `;
                 
@@ -761,7 +728,9 @@ button,input,select,textarea{font-family:inherit}
         
         // 显示加载状态
         function showLoading() {
+            listContentEl.innerHTML = '';
             loadingEl.classList.remove('hidden');
+            listContentEl.appendChild(loadingEl);
             hideError();
         }
         
@@ -773,7 +742,9 @@ button,input,select,textarea{font-family:inherit}
         // 显示错误状态
         function showError(message) {
             errorEl.textContent = message;
+            listContentEl.innerHTML = '';
             errorEl.classList.remove('hidden');
+            listContentEl.appendChild(errorEl);
             hideLoading();
         }
         
