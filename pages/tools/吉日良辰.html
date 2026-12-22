@@ -87,13 +87,6 @@
   .detail-content {
     font-size:0.75rem;line-height:1rem;color:#4b5563;line-height:1.625;@media(min-width:768px){&{font-size:0.875rem;line-height:1.25rem}} .dark &{color:#d1d5db}
   }
-  /* 主题切换按钮 */
-  .theme-btn {
-    width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;border-radius:9999px;background-color:#ffffff;box-shadow:0 1px 2px 0 rgb(0 0 0/0.05);transition-property:all;transition-duration:150ms;transition-timing-function:cubic-bezier(.4,0,.2,1);@media(min-width:768px){&{width:2.5rem}} @media(min-width:768px){&{height:2.5rem}} .dark &{background-color:#1f2937} &:hover{box-shadow:0 4px 6px -1px rgb(0 0 0/0.1),0 2px 4px -2px rgb(0 0 0/0.1)}
-  }
-  .theme-btn:hover {
-    --tw-sx:1.05;--tw-sy:1.05;transform:translate(var(--tw-tx,0),var(--tw-ty,0)) rotate(var(--tw-r,0)) scale(var(--tw-sx,1),var(--tw-sy,1));
-  }
   /* 城市标签滚动容器隐藏滚动条 */
   .city-scroll::-webkit-scrollbar {
     display: none;
@@ -565,7 +558,6 @@ body>div:nth-of-type(2){padding-left:12px!important;padding-right:12px!important
 body>div:nth-of-type(2)>div:first-child{margin-bottom:8px!important;position:relative}
 body>div:nth-of-type(2) h1{font-size:19px!important;line-height:1.25;letter-spacing:.02em}
 body>div:nth-of-type(2)>div:first-child p{font-size:11.5px!important;margin-top:2px!important}
-.theme-btn{width:36px!important;height:36px!important;min-height:36px!important;border:1px solid rgba(127,127,127,.18);box-shadow:none!important}
 body>div:nth-of-type(2)>div:nth-child(2){margin-bottom:12px!important;gap:2px;overflow-x:hidden!important;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.12);border-radius:12px;padding:3px}
 .tab{min-width:0!important;flex:1 1 0!important;padding:8px 1px!important;font-size:12.5px!important;line-height:1.3!important;border-radius:9px;border-bottom:none!important;white-space:nowrap;min-height:40px;display:flex;align-items:center;justify-content:center}
 .tab-active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);color:#1f2937!important}
@@ -606,7 +598,7 @@ input,select{border-radius:10px!important;min-height:42px}
 
 <!-- 核心容器：全端响应式宽度与内边距 -->
 <div class="max-w-full sm:max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto px-3 md:px-4 lg:px-6">
-  <!-- 页面顶部栏：标题居中+副标题，主题按钮居右 -->
+  <!-- 页面顶部栏：返回与标题同行，标题居中 -->
   <div class="flex justify-between items-center mb-4 md:mb-6">
     <!-- 左侧占位，保证标题居中平衡 -->
     <a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4;white-space:nowrap">‹ 返回</a>
@@ -615,11 +607,8 @@ input,select{border-radius:10px!important;min-height:42px}
       <h1 class="text-lg md:text-xl lg:text-2xl font-bold text-primary">吉日良辰</h1>
       <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">十二时辰 · 万年黄历 · 时光印记</p>
     </div>
-    <!-- 右侧主题切换按钮 -->
-    <button id="theme-toggle" class="theme-btn">
-      <i class="fa fa-moon-o dark:hidden text-gray-600 text-base md:text-lg"></i>
-      <i class="fa fa-sun-o hidden dark:block text-yellow-300 text-base md:text-lg"></i>
-    </button>
+    <!-- 右侧等宽占位，保证标题居中 -->
+    <span aria-hidden="true" style="width:64px;flex:none"></span>
   </div>
   <!-- 全局功能标签切换栏：新增历史上的今天标签 -->
   <div class="flex border-b border-gray-200 dark:border-gray-700 mb-6 md:mb-8 overflow-x-auto city-scroll">
@@ -1811,7 +1800,6 @@ const DOM = {
   detailHuangli: document.getElementById('detail-huangli'), gengdianBlock: document.getElementById('gengdian-block'),
   detailGengdian: document.getElementById('detail-gengdian'), detailGuihua: document.getElementById('detail-guihua'),
   jieqiShiLink: document.getElementById('jieqi-shi-link'),
-  themeToggle: document.getElementById('theme-toggle'),
   locationTip: document.getElementById('location-tip'),
   setLocation: document.getElementById('set-location'),
   locationModal: document.getElementById('location-modal'),
@@ -2191,16 +2179,12 @@ const updateTopInfo = (shi, keInfo) => {
   DOM.currDesc.textContent = shi.desc;
   DOM.currJingluo.textContent = shi.jingluo;
 };
-// ===================== 主题切换逻辑 =====================
+// 深色跟随系统
 const initTheme = () => {
-  const savedTheme = localStorage.getItem('theme') || 'light';
-  document.documentElement.className = savedTheme;
-};
-DOM.themeToggle.onclick = () => {
-  const isDark = document.documentElement.classList.contains('dark');
-  const newTheme = isDark ? 'light' : 'dark';
-  document.documentElement.className = newTheme;
-  localStorage.setItem('theme', newTheme);
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => { document.documentElement.className = mq.matches ? 'dark' : 'light'; };
+  apply();
+  mq.addEventListener?.('change', apply);
 };
 // ===================== 经纬度设置弹窗逻辑 =====================
 const initLocationModal = () => {
