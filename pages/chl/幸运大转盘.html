@@ -750,6 +750,41 @@
         .batch-box{border-color:#e7e3dd;background:#fbfaf8;border-radius:12px}
         button:active{transform:scale(.98)}
         @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+        /* 整体缩小+防横向溢出覆盖段（删段可回滚） */
+        html,body{overflow-x:clip;max-width:100%}
+        body{gap:8px;padding:10px 10px calc(14px + env(safe-area-inset-bottom))}
+        .main-title{font-size:19px}.sub-title{font-size:11px}
+        .select-container,.count-group,.unique-group,.record-group{width:min(94vw,460px);max-width:460px;min-width:0}
+        .select-input{padding:8px 12px;font-size:13px}.select-option{padding:8px 12px;font-size:13px}
+        .count-group,.unique-group{padding:8px 10px;font-size:12px;gap:6px}
+        #countInput{min-width:0;padding:6px 9px}#saveCount{padding:6px 12px;font-size:12px}
+        #wheelContainer{width:min(86vw,400px)}
+        .btn-group{gap:8px;margin:4px 0}
+        #pickButton{min-height:40px;padding:8px 24px;font-size:14px}
+        #settingButton,#shareButton{min-height:36px;padding:7px 13px;font-size:12px}
+        .record-group{padding:12px}.record-title{font-size:13px;margin-bottom:6px}
+        #recordList{max-height:96px;font-size:11.5px;line-height:1.6}
+        .modal{width:min(94vw,460px);max-width:calc(100vw - 20px);padding:14px 12px;overflow-x:hidden}
+        #settingModal{width:min(94vw,480px);max-width:calc(100vw - 20px);padding:14px 12px}
+        .modal h3{font-size:15px;margin-bottom:9px}
+        .wheel-save-row{gap:6px;margin-bottom:8px}
+        .wheel-save-row input{flex:1 1 auto;min-width:0;padding:7px 9px;font-size:13px}
+        .wheel-save-row button{flex:0 1 auto;padding:7px 9px;font-size:12px;white-space:normal}
+        .batch-box{margin:8px 0;padding:9px}.batch-box label{font-size:11.5px;margin-bottom:5px}
+        #batchInput{min-height:58px;padding:7px;font-size:14px;max-width:100%}
+        .batch-btns{gap:6px;margin-top:7px}.batch-btns button{min-width:0;padding:7px 6px;font-size:12px}
+        .setting-head-row{font-size:10px;gap:6px}
+        #prizeListContainer{padding:8px;margin-bottom:10px;max-height:190px;overflow-x:hidden}
+        .prize-item{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
+        .prize-item input{width:100%;min-width:0;padding:6px 7px;font-size:13px}
+        .prize-item .del-prize{padding:6px 8px;font-size:11.5px;white-space:nowrap}
+        .setting-btn-group{gap:8px;margin-top:8px}
+        #addPrize,#confirmSetting{padding:7px 12px;font-size:12px}
+        .share-card{width:min(290px,92vw);padding:15px}
+        #share-qr canvas{width:min(170px,58vw);height:auto;aspect-ratio:1}
+        @media (min-width:481px){#wheelContainer{width:min(64vmin,500px)}.main-title{font-size:22px}#settingModal{width:min(92vw,560px)}}
+        @media (min-width:1025px){#wheelContainer{width:min(56vmin,520px)}}
     </style>
     <script src="confetti.min.js"></script>
 </head>
@@ -954,7 +989,7 @@
             if(!audioContext._out){
                 const comp=audioContext.createDynamicsCompressor();
                 comp.threshold.value=-18; comp.ratio.value=6;
-                const master=audioContext.createGain(); master.gain.value=0.5;
+                const master=audioContext.createGain(); master.gain.value=0.38;
                 master.connect(comp); comp.connect(audioContext.destination);
                 audioContext._out=master;
             }
@@ -974,7 +1009,7 @@
         function playPrizeSound() {
             if (!audioContext) return;
             try {
-                [523.25,659.25,783.99,1046.5].forEach((f,i)=>playTone(f,i*0.11,0.45,0.32));
+                [523.25,659.25,783.99,1046.5].forEach((f,i)=>playTone(f,i*0.11,0.5,0.22));
                 playTone(1567.98,0.44,0.6,0.14,"sine");
                 playTone(2093,0.55,0.5,0.07,"sine");
             } catch (err) { console.log("中奖音效播放失败：", err); }
@@ -993,7 +1028,7 @@
                 filter.type="lowpass"; filter.frequency.setValueAtTime(900,t);
                 filter.frequency.exponentialRampToValueAtTime(220,t+0.35);
                 const g=audioContext.createGain();
-                g.gain.setValueAtTime(0.55,t);
+                g.gain.setValueAtTime(0.34,t);
                 g.gain.exponentialRampToValueAtTime(0.001,t+0.4);
                 src.connect(filter); filter.connect(g); g.connect(out); src.start(t);
                 [1318.5,1567.98,1760,2093].forEach((f,i)=>playTone(f,0.12+i*0.07,0.35,0.06,"sine"));
@@ -1007,7 +1042,7 @@
             let delay=70; const started=Date.now();
             const tick=()=>{
                 if(Date.now()-started>4800) return;
-                playTone(1800,0,0.03,0.05,"sine");
+                playTone(950,0,0.04,0.032,"triangle");
                 delay=Math.min(420,delay*1.09);
                 tickTimer=setTimeout(tick,delay);
             };
