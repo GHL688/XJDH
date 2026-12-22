@@ -1,99 +1,121 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8">
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>二维码工具 - 星聚导航</title><style>*{box-sizing:border-box}html{overflow-x:clip}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;line-height:1.5;color:#1f2328;background:#f6f4ef;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
-.wrap{max-width:920px;margin:0 auto}@media(min-width:1025px){.wrap{max-width:1080px}}
-.back{display:inline-flex;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(255,255,255,.6);backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px}
-h1{font-size:19px;text-align:center;margin:14px 0 4px}.sub{text-align:center;color:#6b7280;margin:0 0 14px}
-.card{background:rgba(255,255,255,.82);border:1px solid rgba(127,127,127,.18);border-radius:14px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.05);margin-bottom:12px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tabs button{flex:1;min-width:90px}
-button{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid rgba(127,127,127,.3);background:#fff;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
-button.on{background:#e5484d;border-color:#e5484d;color:#fff}
-button.primary{background:#e5484d;border-color:#e5484d;color:#fff;width:100%}
-input,select,textarea{font:inherit;font-size:max(16px,1em);padding:9px 11px;border:1px solid rgba(127,127,127,.35);border-radius:10px;background:#fff;color:inherit;width:100%;min-width:0}
-textarea{min-height:110px;resize:vertical}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
-label{display:block;margin:10px 0 5px;color:#555}
-.out{white-space:pre-wrap;word-break:break-all;background:#faf9f6;border:1px solid rgba(127,127,127,.18);border-radius:10px;padding:12px;min-height:44px;margin-top:10px}
-.hidden{display:none!important}.hint{color:#6b7280;font-size:12px;margin-top:8px;text-align:center}
-img.preview{max-width:100%;border-radius:10px;display:block;margin:10px auto}
-@media(prefers-color-scheme:dark){body{background:#17181a;color:#eee}.card{background:rgba(36,37,40,.9)}button,input,select,textarea{background:#242528;color:#eee}.out{background:#1d1e20}label{color:#bbb}}
-@media(max-width:480px){button{min-height:44px}.card{padding:12px}}</style><script src="../chl/qrcode.min.js"></script></head>
+<title>二维码工具 - 星聚导航</title>
+<meta name="description" content="二维码工具：输入网址或文本在线生成二维码，上传图片识别二维码内容。">
+<link rel="preconnect" href="https://api.zxki.cn">
+<link rel="preconnect" href="https://aisenseapi.com">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f6f8;--card:#fff;--text:#1c2333;--muted:#6b7280;--line:#e5e7eb;--blue:#2563eb;--blue-d:#1d4ed8;--soft:#eef3ff;--warn:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b1f2a;--text:#e6eaf2;--muted:#9aa3b5;--line:#2a3040;--soft:#1e2a45}}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);padding:6px 12px calc(20px + env(safe-area-inset-bottom));min-height:100dvh}
+.wrap{max-width:760px;margin:0 auto}
+@media(min-width:641px){.wrap{max-width:820px}}
+@media(min-width:1025px){.wrap{max-width:980px}}
+.top{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;margin:2px 0 4px}
+.back{justify-self:start;display:inline-flex;align-items:center;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);text-decoration:none;font-size:14px}
+h1{font-size:19px;text-align:center;font-weight:700}
+.sub{text-align:center;color:var(--muted);font-size:11px;margin:1px 0 10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:999px;padding:4px;margin-bottom:10px}
+.tabs button{height:34px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:13.5px;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:0 0 5px}
+textarea{width:100%;min-height:64px;resize:vertical;padding:9px 11px;font-size:16px;font-family:inherit;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);outline:none}
+textarea:focus{border-color:var(--blue)}
+.row{display:flex;gap:8px;margin-top:9px}
+.row>div{flex:1;min-width:0}
+select{width:100%;height:38px;padding:0 9px;font-size:14px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);outline:none}
+.qrbox{text-align:center;margin:13px 0 4px;min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+.qrbox img{width:min(220px,72vw);height:auto;background:#fff;border-radius:10px;padding:6px}
+.btn{width:100%;height:40px;margin-top:10px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-size:14.5px;font-weight:600;cursor:pointer}
+.btn:active{background:var(--blue-d)}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+input[type=file]{width:100%;font-size:14px;color:var(--muted)}
+img.preview{max-width:min(220px,72vw);border-radius:10px;display:block;margin:11px auto 0}
+.out{white-space:pre-wrap;word-break:break-all;background:var(--soft);border-radius:11px;padding:11px;font-size:14px;line-height:1.6;margin-top:11px;min-height:42px}
+.hidden{display:none!important}
+.hint{text-align:center;color:var(--muted);font-size:11.5px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:9px 17px;border-radius:999px;font-size:13.5px;z-index:99;white-space:nowrap}
+</style>
+</head>
 <body><div class="wrap">
-<a class="back" href="../../">‹ 返回</a>
-<h1>二维码工具</h1><p class="sub">生成与识别，本地完成</p>
+<div class="top"><a class="back" href="../../">‹ 返回</a><h1>二维码工具</h1><span></span></div>
+<p class="sub">在线生成 · 上传识别</p>
 <div class="tabs"><button class="on" data-tab="gen">生成二维码</button><button data-tab="dec">识别二维码</button></div>
+
 <div class="card" data-panel="gen">
-<label>内容（网址 / 文本）</label><textarea id="qrText" placeholder="https://xjdh688.ccwu.cc">https://xjdh688.ccwu.cc</textarea>
-<div class="row"><div><label>尺寸</label><select id="qrSize"><option>256</option><option selected>512</option><option>1024</option></select></div>
-<div><label>纠错等级</label><select id="qrLevel"><option value="M" selected>M 中</option><option value="L">L 低</option><option value="Q">Q 高</option><option value="H">H 最高</option></select></div></div>
-<div id="qrBox" style="text-align:center;margin:14px 0"></div>
-<button class="primary" id="qrDown">下载 PNG</button></div>
+<label>内容（网址 / 文本）</label>
+<textarea id="qrText" placeholder="https://xjdh688.ccwu.cc">https://xjdh688.ccwu.cc</textarea>
+<div class="row">
+<div><label>尺寸</label><select id="qrSize"><option>256</option><option selected>512</option><option>1024</option></select></div>
+</div>
+<div class="qrbox" id="qrBox">生成中…</div>
+<button class="btn" id="qrDown">下载 PNG</button>
+</div>
+
 <div class="card hidden" data-panel="dec">
-<label>选择含二维码的图片</label><input type="file" id="qrFile" accept="image/*">
+<label>选择含二维码的图片</label>
+<input type="file" id="qrFile" accept="image/*">
 <img class="preview hidden" id="qrImg" alt="">
 <div class="out" id="qrOut">识别结果将显示在这里</div>
-<button id="qrCopy" style="width:100%;margin-top:8px">复制结果</button></div>
-<p class="hint">纯本地处理，数据不出浏览器，断网也能用</p>
-</div><script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==b.dataset.tab));});
-function toast(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:10px 18px;border-radius:999px;z-index:99999';document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
-function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('已复制'));}
+<button class="btn ghost" id="qrCopy">复制结果</button>
+</div>
+<p class="hint">生成与识别均由在线接口完成</p>
+</div>
+<script>
+var $=function(id){return document.getElementById(id)};
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){
+document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b)});
+document.querySelectorAll('[data-panel]').forEach(function(p){p.classList.toggle('hidden',p.dataset.panel!==b.dataset.tab)});};});
+function toast(m){var d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},2200);}
+function copyText(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('已复制')},function(){toast('复制失败')});else toast('复制失败');}
+function timeoutFetch(url,opt,ms){var c=new AbortController();var t=setTimeout(function(){c.abort()},ms||20000);
+opt=opt||{};opt.signal=c.signal;return fetch(url,opt).finally(function(){clearTimeout(t)});}
 
-var qrSvg='';
-function makeQr(){var t=document.getElementById('qrText').value.trim();var box=document.getElementById('qrBox');box.textContent='';if(!t){qrSvg='';return;}
-try{var q=qrcode(0,document.getElementById('qrLevel').value);q.addData(t);q.make();qrSvg=q.createSvgTag({cellSize:8,margin:16,scalable:true});
-box.innerHTML=qrSvg;var s=box.querySelector('svg');s.style.width='min(260px,80vw)';s.style.height='auto';s.style.background='#fff';s.style.borderRadius='10px';}
-catch(e){box.textContent='内容太长，生成失败，请缩短后重试';qrSvg='';}}
-['qrText','qrLevel'].forEach(id=>document.getElementById(id).addEventListener('input',makeQr));makeQr();
-document.getElementById('qrDown').onclick=function(){if(!qrSvg)return toast('先输入内容');
-var size=+document.getElementById('qrSize').value;var img=new Image();
-img.onload=function(){var c=document.createElement('canvas');c.width=c.height=size;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,size,size);x.drawImage(img,0,0,size,size);
-var a=document.createElement('a');a.download='qrcode.png';a.href=c.toDataURL('image/png');a.click();};
-img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qrSvg);};
+/* 生成：机器人同源 zxki，失败切 qrserver */
+var qrUrl='',qrTimer=null,qrSeq=0;
+function genUrls(text,size){var e=encodeURIComponent(text);
+return ['https://api.zxki.cn/api/qr?text='+e+'&size='+size,
+'https://api.qrserver.com/v1/create-qr-code/?size='+size+'x'+size+'&margin=8&data='+e];}
+function makeQr(){var text=$('qrText').value.trim(),size=$('qrSize').value,box=$('qrBox');
+if(!text){qrUrl='';box.textContent='输入内容后自动生成';return;}
+var seq=++qrSeq,urls=genUrls(text,size);
+box.textContent='生成中…';
+(function tryUrl(i){if(i>=urls.length){if(seq===qrSeq){qrUrl='';box.textContent='生成失败，检查网络后重试';}return;}
+var img=new Image();
+img.onload=function(){if(seq!==qrSeq)return;qrUrl=urls[i];box.textContent='';img.alt='二维码';box.appendChild(img);};
+img.onerror=function(){tryUrl(i+1);};
+img.src=urls[i];})(0);}
+$('qrText').addEventListener('input',function(){clearTimeout(qrTimer);qrTimer=setTimeout(makeQr,450);});
+$('qrSize').addEventListener('change',makeQr);
+makeQr();
+$('qrDown').onclick=function(){if(!qrUrl)return toast('先输入内容');
+timeoutFetch(qrUrl).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
+var a=document.createElement('a');a.download='qrcode.png';a.href=URL.createObjectURL(b);a.click();
+setTimeout(function(){URL.revokeObjectURL(a.href)},4000);}).catch(function(){window.open(qrUrl,'_blank','noopener');});};
+
+/* 识别：aisense 免密钥，失败切 qrserver */
 var decText='';
-document.getElementById('qrFile').onchange=async function(){var f=this.files[0];if(!f)return;
-var img=document.getElementById('qrImg');img.src=URL.createObjectURL(f);img.classList.remove('hidden');
-var out=document.getElementById('qrOut');out.textContent='识别中…';
-if(!('BarcodeDetector' in window)){out.textContent='当前浏览器不支持本地识别（Safari/Firefox 暂不支持），请用 Chrome/Edge 打开本页再试';return;}
-try{var bmp=await createImageBitmap(f);var det=new BarcodeDetector({formats:['qr_code']});var codes=await det.detect(bmp);
-decText=codes.length?codes.map(c=>c.rawValue).join('\n'):'';
-out.textContent=decText||'没识别到二维码，换一张清晰、正对的图试试';}
-catch(e){out.textContent='识别失败，换一张图试试';}};
-document.getElementById('qrCopy').onclick=()=>decText?copyText(decText):toast('暂无结果');</script>
-<!-- xjdh-title-row: 返回与标题同一行 -->
-<style id="xjdh-title-row-style">
-.xjdh-title-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;box-sizing:border-box;margin:2px 0 8px;padding-top:env(safe-area-inset-top)}
-.xjdh-title-left{justify-self:start;min-width:0}
-.xjdh-title-mid{justify-self:center;text-align:center;min-width:0;max-width:62vw}
-.xjdh-title-mid h1{margin:0!important;text-align:center}
-.xjdh-back-btn{white-space:nowrap}
-@media(max-width:480px){.xjdh-title-mid{max-width:56vw}}
-</style>
-<script id="xjdh-title-row">
-(function(){
-  var a=document.querySelector('a[href="../../"]');
-  if(!a||a.dataset.xjdhRow)return;
-  a.dataset.xjdhRow='1';
-  var wrap=a.parentElement;
-  var t=document.querySelector('h1');
-  if(!t){
-    t=document.createElement('h1');
-    t.textContent=(document.title||'').split(' - ')[0]||'工具';
-    t.style.cssText='font-size:19px;font-weight:700;margin:0';
-    document.body.insertBefore(t,document.body.firstChild);
-  }
-  var row=document.createElement('div');row.className='xjdh-title-row';
-  var left=document.createElement('div');left.className='xjdh-title-left';
-  var mid=document.createElement('div');mid.className='xjdh-title-mid';
-  var right=document.createElement('div');
-  t.parentNode.insertBefore(row,t);
-  a.textContent='\u2039 \u8fd4\u56de';
-  a.classList.add('xjdh-back-btn');
-  left.appendChild(a);mid.appendChild(t);
-  row.appendChild(left);row.appendChild(mid);row.appendChild(right);
-  if(wrap&&wrap!==document.body&&wrap.tagName==='DIV'&&wrap.children.length===0)wrap.remove();
-})();
+function decAisense(f){var fd=new FormData();fd.append('qrcode_image',f);
+return timeoutFetch('https://aisenseapi.com/services/v1/qrcode_decode',{method:'POST',body:fd})
+.then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(j){return (j&&j.qrcode_content)||'';});}
+function decQrserver(f){var fd=new FormData();fd.append('file',f);
+return timeoutFetch('https://api.qrserver.com/v1/read-qr-code/',{method:'POST',body:fd})
+.then(function(r){if(!r.ok)throw 0;return r.json();})
+.then(function(j){var s=j&&j[0]&&j[0].symbol&&j[0].symbol[0];return (s&&s.data)||'';});}
+$('qrFile').onchange=function(){var f=this.files[0];if(!f)return;
+var img=$('qrImg');img.src=URL.createObjectURL(f);img.classList.remove('hidden');
+var out=$('qrOut');out.textContent='识别中…';decText='';
+decAisense(f).then(function(t){return t||decQrserver(f);})
+.catch(function(){return decQrserver(f);})
+.then(function(t){decText=t||'';out.textContent=decText||'没识别到二维码，换一张清晰、正对的图试试';})
+.catch(function(){out.textContent='识别失败，检查网络后换一张图试试';});};
+$('qrCopy').onclick=function(){decText?copyText(decText):toast('暂无结果');};
 </script>
 </body></html>
