@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>隐私政策与用户协议 - 星聚导航</title>
     <meta name="description" content="星聚导航隐私政策与用户协议 - 个人独立开发维护的免费导航站，前端开源、后端私有，数据以本地存储为主">
     <meta name="robots" content="index, follow">
@@ -19,8 +19,8 @@
             background: var(--bg-primary, #f8f9fa);
             color: var(--text-primary, #1e293b);
             line-height: 1.7;
-            padding: 20px;
-            min-height: 100vh;
+            padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+            min-height: 100dvh;
         }
         :root {
             --bg-primary: #f8f9fa;
@@ -306,6 +306,7 @@
 </head>
 <body>
     <div class="container">
+        <a href="/" class="back-link">‹ 返回主页</a>
         <div class="header">
             <div class="logo">
                 <img src="/assets/logo-512.png" alt="星聚导航">

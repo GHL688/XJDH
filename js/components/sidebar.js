@@ -3,27 +3,7 @@
     const CATEGORIES_DATA = [
         { name: '常用工具', icon: 'fas fa-tools', expanded: false, items: [
             { icon: 'fas fa-mobile-alt', label: '手机软件', link: './pages/chl/手机软件.html' },
-            { icon: 'fas fa-desktop', label: '电脑软件', link: './pages/chl/电脑软件.html' },
-            { icon: 'fas fa-film', label: '电影大全', link: './pages/chl/影视推荐.html' },
-            { icon: 'fas fa-images', label: '共享图片', link: './pages/chl/共享图片链接.html' }
-        ] },
-        { name: '网盘工具', icon: 'fas fa-cloud', expanded: false, items: [
-            { icon: 'fas fa-cloud-upload-alt', label: '夸克网盘', link: './pages/chl/夸克网盘.html' },
-            { icon: 'fas fa-hdd', label: '123云盘', link: './pages/chl/123云盘.html' },
-            { icon: 'fas fa-cloud', label: '天翼云盘', link: './pages/chl/天翼云盘.html' },
-            { icon: 'fas fa-box', label: '115生活', link: './pages/chl/115生活.html' },
-            { icon: 'fas fa-database', label: '阿里云盘', link: './pages/chl/阿里云盘.html' },
-            { icon: 'fas fa-sim-card', label: '移动网盘', link: './pages/chl/移动网盘.html' },
-            { icon: 'fab fa-baidu', label: '百度网盘', link: './pages/chl/百度网盘.html' },
-            { icon: 'fas fa-server', label: '城通网盘', link: './pages/chl/城通网盘.html' },
-            { icon: 'fas fa-file-archive', label: '蓝奏云', link: './pages/chl/蓝奏云链接.html' }
-        ] },
-        { name: '学习资源', icon: 'fas fa-graduation-cap', expanded: false, items: [
-            { icon: 'fas fa-child', label: '小学阶段', link: './pages/chl/小学阶段.html' },
-            { icon: 'fas fa-school', label: '初中阶段', link: './pages/chl/初中阶段.html' },
-            { icon: 'fas fa-university', label: '高中阶段', link: './pages/chl/高中阶段.html' },
-            { icon: 'fas fa-user-graduate', label: '大学生活', link: './pages/chl/大学生活.html' },
-            { icon: 'fas fa-briefcase', label: '社会实践', link: './pages/chl/社会实践.html' }
+            { icon: 'fas fa-film', label: '电影大全', link: './pages/chl/影视推荐.html' }
         ] },
         { name: '自制小工具', icon: 'fas fa-cogs', expanded: false, items: [
             { icon: 'fas fa-scroll', label: '手持弹幕', link: './pages/chl/手持弹幕.html' },
