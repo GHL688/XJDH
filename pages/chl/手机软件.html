@@ -3,37 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>软件下载中心</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
-    <style type="text/tailwindcss">
-        @layer utilities {
-            .app-card {
-                @apply bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex items-center;
-            }
-            .app-icon {
-                @apply w-10 h-10 rounded object-cover bg-white border border-gray-200;
-            }
-            .download-btn {
-                @apply bg-green-600 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-green-700 transition-colors;
-            }
-            .back-btn {
-                @apply bg-gray-200 text-gray-800 w-8 h-8 rounded-full flex items-center justify-center hover:bg-gray-300 transition-colors;
-            }
-            .search-input {
-                @apply w-full text-xs px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-gray-500;
-            }
-            .tag-btn {
-                @apply text-xs px-2 py-1 rounded-md border border-gray-300 hover:bg-gray-100 transition-colors;
-            }
-            .tag-btn.active {
-                @apply bg-gray-800 text-white border-gray-800;
-            }
-            .app-tag {
-                @apply text-[10px] px-1.5 py-0.5 rounded text-white ml-1.5 font-medium;
-            }
-        }
-    </style>
+    <title>手机软件 - 星聚导航</title>
+    <style>
+*{box-sizing:border-box}body{margin:0;background:#f9fafb;color:#1f2937;font-size:.75rem;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh}
+.bg-gray-50{background:#f9fafb}.border-b{border-bottom:1px solid #e5e7eb}.border-gray-200{border-color:#e5e7eb}.sticky{position:sticky}.top-0{top:0}.z-10{z-index:10}
+.container{width:100%;max-width:56rem;margin:0 auto}.mx-auto{margin-left:auto;margin-right:auto}.px-3{padding-left:.75rem;padding-right:.75rem}.pt-4{padding-top:1rem}.pb-3{padding-bottom:.75rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}
+.text-center{text-align:center}.mb-4{margin-bottom:1rem}.text-base{font-size:1rem}.font-semibold{font-weight:600}.text-gray-500{color:#6b7280}.text-xs{font-size:.75rem}.mt-1{margin-top:.25rem}.mb-3{margin-bottom:.75rem}
+.search-input{width:100%;font-size:.75rem;padding:.5rem .75rem;border:1px solid #d1d5db;border-radius:.375rem;background:#fff}
+.search-input:focus{outline:none;box-shadow:0 0 0 1px #6b7280}
+.overflow-x-auto{overflow-x:auto}.flex{display:flex}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.min-w-max{min-width:max-content}
+.tag-btn{font-size:.75rem;padding:.25rem .5rem;border-radius:.375rem;border:1px solid #d1d5db;background:#fff;cursor:pointer;transition:background .15s}
+.tag-btn:hover{background:#f3f4f6}.tag-btn.active{background:#1f2937;color:#fff;border-color:#1f2937}
+#tagList{display:contents}
+.flex-1{flex:1}.overflow-auto{overflow:auto}.grid{display:grid}.grid-cols-1{grid-template-columns:1fr}
+.app-card{background:#fff;border-radius:.5rem;box-shadow:0 1px 2px rgba(0,0,0,.05);border:1px solid #e5e7eb;overflow:hidden;display:flex;align-items:center}
+.p-3{padding:.75rem}.w-full{width:100%}.app-icon{width:2.5rem;height:2.5rem;border-radius:.25rem;object-fit:cover;background:#fff;border:1px solid #e5e7eb}.shrink-0{flex-shrink:0}
+.min-w-0{min-width:0}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.mb-0\.5{margin-bottom:.125rem}.font-medium{font-weight:500}
+.app-tag{font-size:10px;padding:.125rem .375rem;border-radius:.25rem;color:#fff;margin-left:.375rem;font-weight:500}
+.line-clamp-1{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.download-btn{background:#16a34a;color:#fff;width:2rem;height:2rem;border-radius:999px;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:background .15s}
+.download-btn:hover{background:#15803d}
+.text-center.py-4{padding-top:1rem;padding-bottom:1rem}
+h1,h3,p{margin:0}
+.bg-amber-500{background:#f59e0b}.bg-blue-500{background:#3b82f6}.bg-cyan-500{background:#06b6d4}.bg-emerald-500{background:#10b981}.bg-gray-700{background:#374151}.bg-green-500{background:#22c55e}.bg-indigo-500{background:#6366f1}.bg-orange-500{background:#f97316}.bg-pink-500{background:#ec4899}.bg-purple-400{background:#c084fc}.bg-purple-500{background:#a855f7}.bg-red-500{background:#ef4444}.bg-rose-500{background:#f43f5e}.bg-sky-500{background:#0ea5e9}.bg-teal-500{background:#14b8a6}.bg-yellow-500{background:#eab308}
+</style>
 </head>
 <body class="bg-gray-50 text-gray-800 text-xs flex flex-col h-screen">
     <!-- 固定头部区域 -->
@@ -126,7 +119,7 @@
                             <p class="text-gray-500 line-clamp-1">${app.desc}</p>
                         </div>
                         <a href="${app.url}" class="download-btn shrink-0" target="_blank" title="下载">
-                            <i class="fa fa-download text-xs"></i>
+                            ⬇
                         </a>
                     </div>
                 `;
@@ -153,5 +146,7 @@
             filterAndRenderApps();
         });
     </script>
+<style>.xjdh-back{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:99990;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;background:rgba(20,22,31,.55);color:#fff;font:500 14px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 6px 20px rgba(0,0,0,.25)}</style>
+<a class="xjdh-back" href="/" aria-label="返回星聚导航主页">‹ 返回主页</a>
 </body>
 </html>
