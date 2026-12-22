@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>铃声搜索 - 简约铃声库</title>
+    <title>铃声搜索 - 星聚导航</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome 图标 -->
@@ -78,6 +78,9 @@
     </style>
 </head>
 <body class="bg-white dark:bg-gray-900 text-textPrimary dark:text-darkTextPrimary min-h-screen flex flex-col transition-colors duration-300 text-sm">
+<!-- xjdh-back-home -->
+<div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回主页</a></div>
+
     <!-- 头部导航 -->
     <header class="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-neutral dark:border-darkNeutral backdrop-blur-sm bg-white/90 dark:bg-gray-900/90 transition-colors duration-300">
         <div class="container mx-auto px-4 py-2 flex items-center justify-between">
@@ -417,7 +420,7 @@
                 updateNavButtons();
             }).catch(error => {
                 console.error('播放失败:', error);
-                alert('播放失败，请尝试下载后收听');
+                __xjdhToast('播放失败，请尝试下载后收听');
                 updatePlayPauseIcon(false);
             });
         }
@@ -432,7 +435,7 @@
                     updatePlayButtonsUI();
                 }).catch(error => {
                     console.error('播放失败:', error);
-                    alert('播放失败，请尝试下载后收听');
+                    __xjdhToast('播放失败，请尝试下载后收听');
                 });
             } else {
                 audioPlayer.pause();
@@ -573,7 +576,7 @@
 
         // 处理音频错误
         function handleAudioError() {
-            alert('音频播放失败，请尝试下载后收听');
+            __xjdhToast('音频播放失败，请尝试下载后收听');
             updatePlayPauseIcon(false);
             updatePlayButtonsUI();
         }
@@ -582,7 +585,7 @@
         function downloadRing(url, title, singer, btnElement) {
             // 检查是否正在下载
             if (downloadTasks.has(url)) {
-                alert('正在下载中，请稍候');
+                __xjdhToast('正在下载中，请稍候');
                 return;
             }
             
@@ -644,7 +647,7 @@
                         btnElement.disabled = false;
                     }, 3000);
                     
-                    alert('下载失败，请稍后重试');
+                    __xjdhToast('下载失败，请稍后重试');
                 })
                 .finally(() => {
                     downloadTasks.delete(url);
@@ -664,5 +667,9 @@
         // 暴露搜索函数到全局，供热门搜索使用
         window.search = search;
     </script>
+<!-- xjdh-toast -->
+<script>
+window.__xjdhToast=function(msg){var t=document.getElementById("__xjdh_toast");if(!t){t=document.createElement("div");t.id="__xjdh_toast";t.style.cssText="position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:min(88vw,420px);padding:10px 18px;border-radius:999px;background:rgba(30,30,34,.88);color:#fff;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99999";document.body.appendChild(t);}t.textContent=msg;t.style.opacity="1";t.style.transform="translate(-50%,0)";clearTimeout(t.__h);t.__h=setTimeout(function(){t.style.opacity="0";t.style.transform="translate(-50%,16px)";},2600);};
+</script>
 </body>
 </html>

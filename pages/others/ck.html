@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>迷你资源仓库</title>
+    <title>迷你资源仓库 - 星聚导航</title>
     <style>
         * {
             margin: 0;
@@ -620,6 +620,9 @@
     </style>
 </head>
 <body>
+<!-- xjdh-back-home -->
+<div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回主页</a></div>
+
     <div class="container">
         <header>
             <h1>迷你资源仓库</h1>
@@ -840,7 +843,7 @@
                     if (app.downloadUrl && app.downloadUrl !== '#') {
                         window.open(app.downloadUrl, '_blank');
                     } else {
-                        alert('暂无下载链接');
+                        __xjdhToast('暂无下载链接');
                     }
                 });
                 
@@ -878,7 +881,7 @@
                     if (website.url && website.url !== '#') {
                         window.open(website.url, '_blank');
                     } else {
-                        alert('暂无网站链接');
+                        __xjdhToast('暂无网站链接');
                     }
                 });
             });
@@ -911,7 +914,7 @@
                 
                 // 点击拨号（模拟）
                 phonebookItem.addEventListener('click', () => {
-                    alert(`拨打 ${item.name}: ${item.number}`);
+                    __xjdhToast(`拨打 ${item.name}: ${item.number}`);
                 });
             });
         }
@@ -941,7 +944,7 @@
                 
                 // 点击显示详情
                 iconCard.addEventListener('click', () => {
-                    alert(`${item.name}\n点击查看详情`);
+                    __xjdhToast(`${item.name}\n点击查看详情`);
                 });
             });
         }
@@ -971,7 +974,7 @@
                 
                 // 点击显示详情
                 sizeCard.addEventListener('click', () => {
-                    alert(`${size.name}: ${size.desc}`);
+                    __xjdhToast(`${size.name}: ${size.desc}`);
                 });
             });
         }
@@ -1005,7 +1008,7 @@
                 
                 // 点击显示详情
                 timeCard.addEventListener('click', () => {
-                    alert(`${period.name}（${period.animal}）\n时间：${period.time}\n${period.desc}`);
+                    __xjdhToast(`${period.name}（${period.animal}）\n时间：${period.time}\n${period.desc}`);
                 });
             });
         }
@@ -1034,5 +1037,9 @@
             });
         });
     </script>
+<!-- xjdh-toast -->
+<script>
+window.__xjdhToast=function(msg){var t=document.getElementById("__xjdh_toast");if(!t){t=document.createElement("div");t.id="__xjdh_toast";t.style.cssText="position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:min(88vw,420px);padding:10px 18px;border-radius:999px;background:rgba(30,30,34,.88);color:#fff;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99999";document.body.appendChild(t);}t.textContent=msg;t.style.opacity="1";t.style.transform="translate(-50%,0)";clearTimeout(t.__h);t.__h=setTimeout(function(){t.style.opacity="0";t.style.transform="translate(-50%,16px)";},2600);};
+</script>
 </body>
 </html>

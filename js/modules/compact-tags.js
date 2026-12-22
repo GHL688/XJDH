@@ -30,6 +30,7 @@ class CompactTagsModule {
             { name: '一言合集', icon: 'fa-solid fa-quote-left', link: 'pages/tools/一言合集.html' },
             { name: '找表情包', icon: 'fa-solid fa-face-smile', link: 'pages/tools/找表情包.html' },
             { name: '转换格式', icon: 'fa-solid fa-right-left', link: 'pages/tools/转换格式.html' },
+            { name: '图床大全', icon: 'fa-solid fa-images', link: 'pages/tools/图床大全.html' },
             { name: '助眠声控', icon: 'fa-solid fa-moon', link: 'pages/tools/助眠声控.html' }
         ].sort((a, b) => a.name.localeCompare(b.name, 'zh'));
 
