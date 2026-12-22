@@ -390,10 +390,6 @@ button,input,select,textarea{font-family:inherit}
                 <i class="fa fa-file-text-o mr-1.5"></i>文本工具箱
             </h1>
             <div class="flex items-center gap-2 absolute right-4">
-                <button id="themeToggle" class="circle-btn bg-secondary dark:bg-darkSecondary hover:bg-primary hover:text-white transition-colors">
-                    <i class="fa fa-moon-o dark:hidden text-xs"></i>
-                    <i class="fa fa-sun-o hidden dark:inline-block text-xs"></i>
-                </button>
             </div>
         </div>
     </header>
@@ -929,13 +925,8 @@ button,input,select,textarea{font-family:inherit}
 
         // ========== 主题切换 ==========
         function initTheme() {
-            const saved = localStorage.getItem('theme');
-            const isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             document.documentElement.classList.toggle('dark', isDark);
-            document.getElementById('themeToggle').addEventListener('click', () => {
-                const dark = document.documentElement.classList.toggle('dark');
-                localStorage.setItem('theme', dark ? 'dark' : 'light');
-            });
         }
 
         // ========== 标签切换 ==========

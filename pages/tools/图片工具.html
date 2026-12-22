@@ -395,10 +395,6 @@ button,input,select,textarea{font-family:inherit}
                 <i class="fa fa-picture-o mr-1.5"></i>图片工具
             </h1>
             <div class="flex items-center gap-2 absolute right-4">
-                <button id="themeToggle" class="circle-btn bg-secondary dark:bg-darkSecondary hover:bg-primary hover:text-white transition-colors">
-                    <i class="fa fa-moon-o dark:hidden text-xs"></i>
-                    <i class="fa fa-sun-o hidden dark:inline-block text-xs"></i>
-                </button>
             </div>
         </div>
     </header>
@@ -862,20 +858,13 @@ button,input,select,textarea{font-family:inherit}
 
         // ========== 主题切换 ==========
         function loadThemePreference() {
-            const savedTheme = localStorage.getItem('theme');
-            const isDarkMode = savedTheme === 'dark' || 
-                              (savedTheme === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
             
             if (isDarkMode) {
                 document.documentElement.classList.add('dark');
             } else {
                 document.documentElement.classList.remove('dark');
             }
-        }
-
-        function toggleTheme() {
-            const isDarkMode = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
         }
 
         // ========== 自定义下拉组件 ==========
@@ -1426,7 +1415,6 @@ button,input,select,textarea{font-family:inherit}
 
         // 绑定事件
         function bindEvents() {
-            $('#themeToggle').addEventListener('click', toggleTheme);
             
             $$('.tab-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
