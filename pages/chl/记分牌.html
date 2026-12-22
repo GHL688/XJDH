@@ -624,6 +624,9 @@
             background: var(--accent-warning);
             border-color: var(--accent-warning);
         }
+        .footer-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .footer-btn:disabled:hover { background: var(--bg-tertiary); border-color: var(--border-color); color: var(--text-primary); }
+        .confirm-text { font-size: 13px; color: var(--text-secondary); text-align: center; line-height: 1.6; }
         .footer-btn.danger:hover {
             background: var(--accent-danger);
             border-color: var(--accent-danger);
@@ -871,6 +874,18 @@
         </div>
     </div>
 
+    <!-- 重置确认弹窗 -->
+    <div class="modal-mask" id="confirmModal" role="dialog" aria-modal="true">
+        <div class="modal-container">
+            <div class="modal-title" id="confirmTitle">确认重置？</div>
+            <div class="confirm-text" id="confirmText"></div>
+            <div class="modal-btn-group">
+                <button class="modal-btn modal-btn-cancel" id="confirmCancel">取消</button>
+                <button class="modal-btn modal-btn-confirm" id="confirmOk">确认重置</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 顶部导航栏 -->
     <header class="header">
         <div class="header-title">赛事记分牌</div>
@@ -894,6 +909,9 @@
         </div>
 
         <div class="header-right">
+            <button class="icon-btn" id="wakeBtn" title="屏幕常亮" aria-label="屏幕常亮" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7zM9 21a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-1H9v1z"/></svg>
+            </button>
             <!-- 主题切换按钮 -->
             <button class="icon-btn" id="themeBtn" title="切换主题">
                 <svg viewBox="0 0 24 24">
@@ -969,6 +987,10 @@
             <svg viewBox="0 0 24 24"><path d="M17 17H7V14H17V17M17 12H7V9H17V12M14 2H6A2 2 0 0 0 4 4V20A2 2 0 0 0 6 22H18A2 2 0 0 0 20 20V7.83L14 2Z"/></svg>
             换边
         </button>
+        <button class="footer-btn" id="undoBtn" disabled>
+            <svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+            撤销
+        </button>
         <button class="footer-btn warning" id="resetSetBtn">
             <svg viewBox="0 0 24 24"><path d="M17 3L21 7L17 11V9H7V15H13V17L7 21L3 17L7 13V11H17V3Z"/></svg>
             重置本局
@@ -984,6 +1006,12 @@
         let timerInterval = null;
         let timerRunning = false;
         let timerSeconds = 12 * 60;
+        let timerEndAt = null;
+        let wakeLock = null;
+        let wakeLockWanted = true;
+        let undoStack = [];
+        let lastWinTeam = null;
+        let confirmAction = null;
         let currentMatchType = 'basketball';
         let winConfig = { winScore: 0, needClearWin: false, maxSets: 0 };
         let currentTheme = localStorage.getItem('scoreboardTheme') || 'dark';
@@ -1012,6 +1040,12 @@
             initTimerModal(); // 初始化自定义时间弹窗
             initTimerBtn();
             initFooterBtn();
+            initConfirmModal();
+            initWakeLock();
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.target.isContentEditable && e.target.tagName !== 'INPUT') { e.preventDefault(); undoLast(); }
+            });
+            window.addEventListener('pagehide', saveData);
             document.querySelectorAll('.team-name').forEach(el => el.addEventListener('blur', saveData));
         };
 
@@ -1073,6 +1107,96 @@
             } catch (e) {}
         }
 
+        // 屏幕常亮：可见时申请，切回前台自动重申请（MDN Wake Lock 通行做法）
+        async function requestWakeLock() {
+            updateWakeBtn();
+            if (!wakeLockWanted || wakeLock || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+            try {
+                wakeLock = await navigator.wakeLock.request('screen');
+                wakeLock.addEventListener('release', () => { wakeLock = null; updateWakeBtn(); });
+            } catch (e) { wakeLock = null; }
+            updateWakeBtn();
+        }
+        function updateWakeBtn() {
+            const btn = document.getElementById('wakeBtn');
+            if (!btn) return;
+            btn.classList.toggle('active', !!wakeLock);
+            btn.setAttribute('aria-pressed', wakeLock ? 'true' : 'false');
+            btn.title = wakeLock ? '屏幕常亮已开启，点击关闭' : '屏幕常亮，点击开启';
+        }
+        function initWakeLock() {
+            document.getElementById('wakeBtn').addEventListener('click', async () => {
+                if (!('wakeLock' in navigator)) { showToast('当前浏览器不支持屏幕常亮', 'warning'); return; }
+                wakeLockWanted = !wakeLock;
+                if (wakeLockWanted) { await requestWakeLock(); showToast(wakeLock ? '屏幕常亮已开启' : '屏幕常亮开启失败', wakeLock ? 'success' : 'warning'); }
+                else if (wakeLock) { const l = wakeLock; wakeLock = null; try { await l.release(); } catch (e) {} updateWakeBtn(); showToast('屏幕常亮已关闭', 'default'); }
+                playSound('click');
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') { requestWakeLock(); tickTimer(); }
+            });
+            document.addEventListener('pointerdown', () => requestWakeLock(), { once: true });
+            requestWakeLock();
+        }
+
+        // 撤销上一步：操作前存快照
+        function snapshotState() {
+            return {
+                team1Name: document.getElementById('team1Name').textContent,
+                team2Name: document.getElementById('team2Name').textContent,
+                team1Score: document.getElementById('team1Score').textContent,
+                team2Score: document.getElementById('team2Score').textContent,
+                team1Set: document.getElementById('team1Set').textContent,
+                team2Set: document.getElementById('team2Set').textContent
+            };
+        }
+        function pushUndo() {
+            undoStack.push(snapshotState());
+            if (undoStack.length > 50) undoStack.shift();
+            updateUndoBtn();
+        }
+        function updateUndoBtn() {
+            const btn = document.getElementById('undoBtn');
+            if (btn) btn.disabled = undoStack.length === 0;
+        }
+        function undoLast() {
+            const prev = undoStack.pop();
+            if (!prev) return;
+            document.getElementById('team1Name').textContent = prev.team1Name;
+            document.getElementById('team2Name').textContent = prev.team2Name;
+            document.getElementById('team1Score').textContent = prev.team1Score;
+            document.getElementById('team2Score').textContent = prev.team2Score;
+            document.getElementById('team1Set').textContent = prev.team1Set;
+            document.getElementById('team2Set').textContent = prev.team2Set;
+            document.querySelectorAll('.score-btn').forEach(btn => btn.disabled = false);
+            lastWinTeam = null;
+            checkWinStatus(true);
+            updateUndoBtn();
+            playSound('click');
+            showToast('已撤销上一步', 'default');
+            saveData();
+        }
+
+        // 重置确认弹窗
+        function initConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            const close = () => { modal.classList.remove('open'); confirmAction = null; };
+            document.getElementById('confirmCancel').addEventListener('click', () => { close(); playSound('click'); });
+            modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+            document.getElementById('confirmOk').addEventListener('click', () => {
+                const action = confirmAction;
+                close();
+                if (action) action();
+            });
+        }
+        function askConfirm(title, text, action) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmText').textContent = text;
+            confirmAction = action;
+            document.getElementById('confirmModal').classList.add('open');
+            playSound('click');
+        }
+
         // 全屏相关
         function autoFullscreen() {
             const docEl = document.documentElement;
@@ -1095,7 +1219,7 @@
         }
         function bindDblclickFullscreen() {
             document.addEventListener('dblclick', (e) => {
-                if (e.target.classList.contains('team-name') || e.target.closest('#timerModal')) return;
+                if (e.target.classList.contains('team-name') || e.target.closest('#timerModal, #confirmModal')) return;
                 toggleFullscreen();
                 playSound('click');
             });
@@ -1255,6 +1379,7 @@
             // 重置队名
             document.getElementById('team1Name').textContent = config.defaultTeam1;
             document.getElementById('team2Name').textContent = config.defaultTeam2;
+            undoStack = []; updateUndoBtn(); lastWinTeam = null;
             resetSet(false);
             showToast(`已切换为${config.name}记分牌，默认时间${config.defaultTimer/60 || '无'}分钟`, 'success');
         }
@@ -1263,7 +1388,10 @@
         function changeScore(team, num) {
             const scoreEl = document.getElementById(`${team}Score`);
             let score = parseInt(scoreEl.textContent);
-            score = Math.max(0, score + num);
+            const next = Math.max(0, score + num);
+            if (next === score) return;
+            pushUndo();
+            score = next;
             scoreEl.textContent = score;
 
             if (num > 0) {
@@ -1278,8 +1406,8 @@
         }
 
         // 获胜状态检查
-        function checkWinStatus() {
-            if (winConfig.winScore === 0) return;
+        function checkWinStatus(silent = false) {
+            if (winConfig.winScore === 0) { lastWinTeam = null; return; }
             const s1 = parseInt(document.getElementById('team1Score').textContent);
             const s2 = parseInt(document.getElementById('team2Score').textContent);
             const btns = document.querySelectorAll('.score-btn');
@@ -1290,10 +1418,13 @@
 
             if (winTeam) {
                 const name = document.getElementById(`${winTeam}Name`).textContent;
-                playSound('win');
                 btns.forEach(btn => btn.disabled = true);
-                showToast(`${name} 本局获胜！`, 'success');
+                if (!silent && lastWinTeam !== winTeam) {
+                    playSound('win');
+                    showToast(`${name} 本局获胜！`, 'success');
+                }
             }
+            lastWinTeam = winTeam;
         }
 
         // 计时核心
@@ -1307,35 +1438,51 @@
                 document.getElementById('timerDisplay').classList.remove('warning');
             }
         }
+        // 计时存结束时间戳，每次 tick 按真实时钟重算，切后台/节流不漂移
+        function tickTimer() {
+            if (!timerRunning || !timerEndAt) return;
+            const remainMs = timerEndAt - Date.now();
+            timerSeconds = Math.max(0, Math.ceil(remainMs / 1000));
+            updateTimerDisplay();
+            if (remainMs <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerRunning = false;
+                timerEndAt = null;
+                playSound('timerEnd');
+                document.getElementById('timerStartBtn').disabled = false;
+                document.getElementById('timerPauseBtn').disabled = true;
+                showToast('比赛时间到！', 'warning');
+                saveData();
+            }
+        }
         function startTimer() {
             if (timerRunning || timerSeconds <= 0) return;
             timerRunning = true;
+            timerEndAt = Date.now() + timerSeconds * 1000;
             document.getElementById('timerStartBtn').disabled = true;
             document.getElementById('timerPauseBtn').disabled = false;
-            timerInterval = setInterval(() => {
-                timerSeconds--;
-                updateTimerDisplay();
-                if (timerSeconds <= 0) {
-                    clearInterval(timerInterval);
-                    timerRunning = false;
-                    playSound('timerEnd');
-                    document.getElementById('timerStartBtn').disabled = false;
-                    document.getElementById('timerPauseBtn').disabled = true;
-                    showToast('比赛时间到！', 'warning');
-                }
-            }, 1000);
+            clearInterval(timerInterval);
+            timerInterval = setInterval(tickTimer, 250);
             playSound('click');
+            saveData();
         }
         function pauseTimer() {
+            if (timerRunning && timerEndAt) {
+                timerSeconds = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+            }
             clearInterval(timerInterval);
+            timerInterval = null;
             timerRunning = false;
-            document.getElementById('timerStartBtn').disabled = false;
+            timerEndAt = null;
+            document.getElementById('timerStartBtn').disabled = timerSeconds <= 0;
             document.getElementById('timerPauseBtn').disabled = true;
+            updateTimerDisplay();
         }
         // 计时按钮初始化
         function initTimerBtn() {
             document.getElementById('timerStartBtn').addEventListener('click', startTimer);
-            document.getElementById('timerPauseBtn').addEventListener('click', () => { pauseTimer(); playSound('click'); });
+            document.getElementById('timerPauseBtn').addEventListener('click', () => { pauseTimer(); playSound('click'); saveData(); });
             document.getElementById('timerResetBtn').addEventListener('click', () => {
                 pauseTimer();
                 const config = matchConfig[currentMatchType];
@@ -1349,7 +1496,9 @@
 
         // 底部按钮初始化
         function initFooterBtn() {
+            document.getElementById('undoBtn').addEventListener('click', undoLast);
             document.getElementById('team1WinBtn').addEventListener('click', () => {
+                pushUndo();
                 const setEl = document.getElementById('team1Set');
                 setEl.textContent = Math.min(winConfig.maxSets, parseInt(setEl.textContent) + 1);
                 playSound('win');
@@ -1358,6 +1507,7 @@
                 saveData();
             });
             document.getElementById('team2WinBtn').addEventListener('click', () => {
+                pushUndo();
                 const setEl = document.getElementById('team2Set');
                 setEl.textContent = Math.min(winConfig.maxSets, parseInt(setEl.textContent) + 1);
                 playSound('win');
@@ -1366,6 +1516,7 @@
                 saveData();
             });
             document.getElementById('swapBtn').addEventListener('click', () => {
+                pushUndo();
                 const [n1, n2] = [document.getElementById('team1Name').textContent, document.getElementById('team2Name').textContent];
                 const [s1, s2] = [document.getElementById('team1Score').textContent, document.getElementById('team2Score').textContent];
                 const [se1, se2] = [document.getElementById('team1Set').textContent, document.getElementById('team2Set').textContent];
@@ -1379,8 +1530,8 @@
                 showToast('已完成双方换边', 'default');
                 saveData();
             });
-            document.getElementById('resetSetBtn').addEventListener('click', () => { resetSet(true); });
-            document.getElementById('resetAllBtn').addEventListener('click', () => { resetAll(true); });
+            document.getElementById('resetSetBtn').addEventListener('click', () => askConfirm('重置本局？', '本局比分将清零（局数保留），可点撤销恢复。', () => { pushUndo(); resetSet(true); }));
+            document.getElementById('resetAllBtn').addEventListener('click', () => askConfirm('重置全场？', '比分和局数将全部清零，可点撤销恢复。', () => { pushUndo(); resetAll(true); }));
         }
 
         // 重置本局/全场
@@ -1388,6 +1539,7 @@
             document.getElementById('team1Score').textContent = '0';
             document.getElementById('team2Score').textContent = '0';
             document.querySelectorAll('.score-btn').forEach(btn => btn.disabled = false);
+            lastWinTeam = null;
             pauseTimer();
             if (matchConfig[currentMatchType].defaultTimer > 0) {
                 timerSeconds = matchConfig[currentMatchType].defaultTimer;
@@ -1403,6 +1555,7 @@
             document.getElementById('team1Set').textContent = '0';
             document.getElementById('team2Set').textContent = '0';
             document.querySelectorAll('.score-btn').forEach(btn => btn.disabled = false);
+            lastWinTeam = null;
             pauseTimer();
             timerSeconds = matchConfig[currentMatchType].defaultTimer;
             updateTimerDisplay();
@@ -1421,7 +1574,9 @@
                 team2Score: document.getElementById('team2Score').textContent,
                 team1Set: document.getElementById('team1Set').textContent,
                 team2Set: document.getElementById('team2Set').textContent,
-                timerSeconds: timerSeconds
+                timerSeconds: timerRunning && timerEndAt ? Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000)) : timerSeconds,
+                timerRunning: timerRunning,
+                timerEndAt: timerRunning ? timerEndAt : null
             }));
         }
         function loadSavedData() {
@@ -1441,11 +1596,19 @@
             document.getElementById('team2Score').textContent = data.team2Score || '0';
             document.getElementById('team1Set').textContent = data.team1Set || '0';
             document.getElementById('team2Set').textContent = data.team2Set || '0';
-            if (data.timerSeconds) {
+            if (data.timerRunning && data.timerEndAt) {
+                const remainMs = data.timerEndAt - Date.now();
+                timerSeconds = Math.max(0, Math.ceil(remainMs / 1000));
+                updateTimerDisplay();
+                if (remainMs > 0) startTimer();
+                else document.getElementById('timerStartBtn').disabled = true;
+            } else if (data.timerSeconds) {
                 timerSeconds = data.timerSeconds;
                 updateTimerDisplay();
+                document.getElementById('timerStartBtn').disabled = timerSeconds <= 0;
             }
-            checkWinStatus();
+            checkWinStatus(true);
+            saveData();
         }
     </script>
 <style>.xjdh-back{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:99990;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;background:rgba(20,22,31,.55);color:#fff;font:500 14px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 6px 20px rgba(0,0,0,.25)}</style>
