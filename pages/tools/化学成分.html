@@ -4,19 +4,145 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>化学成分 - 星聚导航</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#165DFF',
-                    },
-                }
-            }
-        }
-    </script>
+    
+    
+    
+<style>/* xjdh-local-css: Tailwind/FontAwesome 外链已本地化 */
+*,::before,::after{box-sizing:border-box;border:0 solid #e5e7eb}
+html{line-height:1.5;-webkit-text-size-adjust:100%;font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+body{margin:0;line-height:inherit}
+h1,h2,h3,h4,h5,h6,p,figure,blockquote,dl,dd{margin:0}
+ul,ol{list-style:none;margin:0;padding:0}
+a{color:inherit;text-decoration:inherit}
+button,input,select,textarea{font:inherit;color:inherit;margin:0;padding:0;background:transparent}
+button{cursor:pointer}
+img,video{max-width:100%;height:auto;display:block}
+table{border-collapse:collapse}
+textarea{resize:vertical}
+::placeholder{color:#9ca3af;opacity:1}
+
+.-translate-y-1\/2{--tw-ty:-50%;transform:translate(var(--tw-tx,0),var(--tw-ty,0)) rotate(var(--tw-r,0)) scale(var(--tw-sx,1),var(--tw-sy,1))}
+.absolute{position:absolute}
+.animate-spin{animation:tw-spin 1s linear infinite}
+.bg-gray-50{background-color:#f9fafb}
+.bg-primary{background-color:#165DFF}
+.bg-primary\/5{background-color:rgb(22 93 255/0.05)}
+.bg-white{background-color:#ffffff}
+.border{border-width:1px}
+.border-4{border-width:4px}
+.border-b{border-bottom-width:1px}
+.border-gray-300{border-color:#d1d5db}
+.border-primary{border-color:#165DFF}
+.border-t-transparent{border-top-color:transparent}
+.container{width:100%}
+.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}
+.disabled\:opacity-50:disabled{opacity:0.5}
+.flex{display:flex}
+.flex-1{flex:1 1 0%}
+.flex-col{flex-direction:column}
+.flex-wrap{flex-wrap:wrap}
+.focus\:border-primary:focus{border-color:#165DFF}
+.focus\:ring-2:focus{box-shadow:0 0 0 2px var(--tw-ring,rgba(59,130,246,.5))}
+.focus\:ring-primary\/30:focus{--tw-ring:rgb(22 93 255/0.3)}
+.font-bold{font-weight:700}
+.font-medium{font-weight:500}
+.font-mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.font-sans{font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+.gap-2{gap:0.5rem}
+.gap-3{gap:0.75rem}
+.gap-4{gap:1rem}
+.grid{display:grid}
+.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+.h-6{height:1.5rem}
+.h-auto{height:auto}
+.hidden{display:none}
+.hover\:bg-gray-100:hover{background-color:#f3f4f6}
+.hover\:bg-gray-50:hover{background-color:#f9fafb}
+.hover\:bg-primary\/90:hover{background-color:rgb(22 93 255/0.9)}
+.inline-block{display:inline-block}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.left-3{left:0.75rem}
+@media(min-width:1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.max-w-2xl{max-width:42rem}
+.max-w-5xl{max-width:64rem}
+.max-w-full{max-width:100%}
+.mb-1{margin-bottom:0.25rem}
+.mb-2{margin-bottom:0.5rem}
+.mb-3{margin-bottom:0.75rem}
+.mb-6{margin-bottom:1.5rem}
+@media(min-width:768px){.md\:col-span-2{grid-column:span 2/span 2}}
+@media(min-width:768px){.md\:col-span-3{grid-column:span 3/span 3}}
+@media(min-width:768px){.md\:flex-row{flex-direction:row}}
+@media(min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:768px){.md\:mx-auto{margin-left:auto;margin-right:auto}}
+@media(min-width:768px){.md\:text-2xl{font-size:1.5rem;line-height:2rem}}
+@media(min-width:768px){.md\:w-auto{width:auto}}
+.min-h-screen{min-height:100vh}
+.min-w-\[100px\]{min-width:100px}
+.ml-1{margin-left:0.25rem}
+.mr-1{margin-right:0.25rem}
+.mr-2{margin-right:0.5rem}
+.mt-2{margin-top:0.5rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.outline-none{outline:2px solid transparent;outline-offset:2px}
+.overflow-x-auto{overflow-x:auto}
+.p-2{padding:0.5rem}
+.p-3{padding:0.75rem}
+.p-4{padding:1rem}
+.pb-2{padding-bottom:0.5rem}
+.pl-10{padding-left:2.5rem}
+.pr-4{padding-right:1rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-6{padding-left:1.5rem;padding-right:1.5rem}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.py-6{padding-top:1.5rem;padding-bottom:1.5rem}
+.relative{position:relative}
+.rounded-full{border-radius:9999px}
+.rounded-lg{border-radius:0.5rem}
+.rounded-xl{border-radius:0.75rem}
+.shadow-sm{box-shadow:0 1px 2px 0 rgb(0 0 0/0.05)}
+.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}
+.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}
+.text-2xl{font-size:1.5rem;line-height:2rem}
+.text-base{font-size:1rem;line-height:1.5rem}
+.text-center{text-align:center}
+.text-gray-400{color:#9ca3af}
+.text-gray-500{color:#6b7280}
+.text-gray-600{color:#4b5563}
+.text-gray-700{color:#374151}
+.text-gray-800{color:#1f2937}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-primary{color:#165DFF}
+.text-sm{font-size:0.875rem;line-height:1.25rem}
+.text-white{color:#ffffff}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-xs{font-size:0.75rem;line-height:1rem}
+.top-1\/2{top:50%}
+.transition-all{transition-property:all;transition-duration:150ms;transition-timing-function:cubic-bezier(.4,0,.2,1)}
+.w-6{width:1.5rem}
+.w-full{width:100%}
+.whitespace-pre-wrap{white-space:pre-wrap}
+@media(min-width:640px){.container{max-width:640px}}@media(min-width:768px){.container{max-width:768px}}@media(min-width:1024px){.container{max-width:1024px}}@media(min-width:1280px){.container{max-width:1280px}}
+.fa,.fas,.far,.fab,.fa-solid,.fa-regular,.fa-brands{display:inline-block;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto;-webkit-font-smoothing:antialiased}
+.fa-spin{animation:tw-spin 1s linear infinite}
+@keyframes tw-spin{to{transform:rotate(360deg)}}
+@keyframes tw-pulse{50%{opacity:.5}}
+@keyframes tw-bounce{0%,100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,.2,1)}}
+@keyframes tw-ping{75%,100%{transform:scale(2);opacity:0}}@keyframes tw-fade{from{opacity:0}to{opacity:1}}@keyframes tw-slide-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fa-atom::before{content:"⚛"}
+.fa-calculator::before{content:"🧮"}
+.fa-chevron-left::before{content:"‹"}
+.fa-chevron-right::before{content:"›"}
+.fa-flask::before{content:"⚗"}
+.fa-flask-vial::before{content:"⚗"}
+.fa-search::before{content:"🔍"}
+.fa-spinner::before{content:"◌"}
+.fa-vial::before{content:"🧪"}
+</style>
 </head>
 <body class="bg-gray-50 min-h-screen font-sans text-sm">
 <!-- xjdh-back-home -->

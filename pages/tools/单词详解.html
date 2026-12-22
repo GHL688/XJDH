@@ -5,22 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>单词详解 - 星聚导航</title>
   <!-- 引入Tailwind CSS实现响应式样式 -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  
   <!-- 自定义Tailwind主题配置 -->
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            primary: '#165DFF',
-          },
-          fontFamily: {
-            mono: ['Menlo', 'Monaco', 'Consolas', 'monospace'],
-          },
-        },
-      }
-    }
-  </script>
+  
   <!-- 每日英语功能专属样式 + 新增：隐藏滚动条+Tab栏滚动样式 -->
   <style>
     /* 全局样式重置与基础配置 */
@@ -286,6 +273,117 @@
       }
     }
   </style>
+<style>/* xjdh-local-css: Tailwind/FontAwesome 外链已本地化 */
+*,::before,::after{box-sizing:border-box;border:0 solid #e5e7eb}
+html{line-height:1.5;-webkit-text-size-adjust:100%;font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+body{margin:0;line-height:inherit}
+h1,h2,h3,h4,h5,h6,p,figure,blockquote,dl,dd{margin:0}
+ul,ol{list-style:none;margin:0;padding:0}
+a{color:inherit;text-decoration:inherit}
+button,input,select,textarea{font:inherit;color:inherit;margin:0;padding:0;background:transparent}
+button{cursor:pointer}
+img,video{max-width:100%;height:auto;display:block}
+table{border-collapse:collapse}
+textarea{resize:vertical}
+::placeholder{color:#9ca3af;opacity:1}
+
+.animate-spin{animation:tw-spin 1s linear infinite}
+.bg-gray-50{background-color:#f9fafb}
+.bg-primary{background-color:#165DFF}
+.bg-red-50{background-color:#fef2f2}
+.bg-white{background-color:#ffffff}
+.border{border-width:1px}
+.border-4{border-width:4px}
+.border-gray-100{border-color:#f3f4f6}
+.border-gray-200{border-color:#e5e7eb}
+.border-gray-300{border-color:#d1d5db}
+.border-primary{border-color:#165DFF}
+.border-red-200{border-color:#fecaca}
+.border-t{border-top-width:1px}
+.border-t-transparent{border-top-color:transparent}
+.break-all{word-break:break-all}
+.disabled\:bg-gray-400:disabled{background-color:#9ca3af}
+.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}
+.flex{display:flex}
+.flex-1{flex:1 1 0%}
+.flex-col{flex-direction:column}
+.flex-nowrap{flex-wrap:nowrap}
+.flex-wrap{flex-wrap:wrap}
+.focus\:border-transparent:focus{border-color:transparent}
+.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
+.focus\:ring-2:focus{box-shadow:0 0 0 2px var(--tw-ring,rgba(59,130,246,.5))}
+.focus\:ring-offset-2:focus{--tw-ring-offset:2px}
+.focus\:ring-primary:focus{--tw-ring:#165DFF}
+.font-bold{font-weight:700}
+.font-medium{font-weight:500}
+.font-mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.font-semibold{font-weight:600}
+.gap-2{gap:0.5rem}
+.gap-3{gap:0.75rem}
+.gap-4{gap:1rem}
+.h-5{height:1.25rem}
+.h-8{height:2rem}
+.hidden{display:none}
+.hover\:bg-gray-100:hover{background-color:#f3f4f6}
+.hover\:bg-primary\/90:hover{background-color:rgb(22 93 255/0.9)}
+.hover\:text-primary\/80:hover{color:rgb(22 93 255/0.8)}
+.inline-block{display:inline-block}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+@media(min-width:1024px){.lg\:px-8{padding-left:2rem;padding-right:2rem}}
+.max-w-3xl{max-width:48rem}
+.mb-1{margin-bottom:0.25rem}
+.mb-2{margin-bottom:0.5rem}
+.mb-3{margin-bottom:0.75rem}
+.mb-4{margin-bottom:1rem}
+.mb-6{margin-bottom:1.5rem}
+.mb-8{margin-bottom:2rem}
+.min-h-screen{min-height:100vh}
+.min-w-\[120px\]{min-width:120px}
+.min-w-\[24px\]{min-width:24px}
+.mt-2{margin-top:0.5rem}
+.mx-auto{margin-left:auto;margin-right:auto}
+.overflow-x-auto{overflow-x:auto}
+.p-1{padding:0.25rem}
+.p-4{padding:1rem}
+.p-6{padding:1.5rem}
+.pl-6{padding-left:1.5rem}
+.pt-4{padding-top:1rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-6{padding-left:1.5rem;padding-right:1.5rem}
+.py-12{padding-top:3rem;padding-bottom:3rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.py-8{padding-top:2rem;padding-bottom:2rem}
+.rounded-full{border-radius:9999px}
+.rounded-lg{border-radius:0.5rem}
+.scrollbar-hide{scrollbar-width:none}
+.shadow-sm{box-shadow:0 1px 2px 0 rgb(0 0 0/0.05)}
+@media(min-width:640px){.sm\:flex-row{flex-direction:row}}
+@media(min-width:640px){.sm\:items-end{align-items:flex-end}}
+@media(min-width:640px){.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}
+.space-y-2>:not([hidden])~:not([hidden]){margin-top:0.5rem}
+.space-y-3>:not([hidden])~:not([hidden]){margin-top:0.75rem}
+.space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}
+.space-y-6>:not([hidden])~:not([hidden]){margin-top:1.5rem}
+.text-3xl{font-size:1.875rem;line-height:2.25rem}
+.text-4xl{font-size:2.25rem;line-height:2.5rem}
+.text-center{text-align:center}
+.text-gray-500{color:#6b7280}
+.text-gray-600{color:#4b5563}
+.text-gray-700{color:#374151}
+.text-gray-800{color:#1f2937}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-primary{color:#165DFF}
+.text-red-600{color:#dc2626}
+.text-white{color:#ffffff}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.transition{transition-property:color,background-color,border-color,opacity,box-shadow,transform;transition-duration:150ms;transition-timing-function:cubic-bezier(.4,0,.2,1)}
+.transition-all{transition-property:all;transition-duration:150ms;transition-timing-function:cubic-bezier(.4,0,.2,1)}
+.w-5{width:1.25rem}
+.w-8{width:2rem}
+@keyframes tw-spin{to{transform:rotate(360deg)}}@keyframes tw-pulse{50%{opacity:.5}}@keyframes tw-bounce{0%,100%{transform:translateY(-25%)}50%{transform:none}}@keyframes tw-ping{75%,100%{transform:scale(2);opacity:0}}@keyframes tw-fade{from{opacity:0}to{opacity:1}}@keyframes tw-slide-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
 </head>
 <body class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
 <!-- xjdh-back-home -->
