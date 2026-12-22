@@ -1995,5 +1995,22 @@ body.controls-hidden .xjdh-back,body.controls-hidden .settings-btn{opacity:0;vis
   schedule();
 })();
 </script>
+<style>
+/* 返回/设置移入大卡片左下/右下角，保留自动隐藏（可整段回滚） */
+.main-card{padding-bottom:76px}
+.main-card .xjdh-back{position:absolute;top:auto;left:16px;bottom:16px;z-index:5;height:40px;padding:0 16px;font-size:13px;box-shadow:none;background:rgba(255,255,255,.14)}
+.main-card .settings-btn{position:absolute;top:auto;right:16px;bottom:16px;z-index:5;height:40px;padding:0 16px;font-size:13px;box-shadow:none;background:rgba(255,255,255,.14)}
+@media (max-width:480px){.main-card{padding-bottom:68px}.main-card .xjdh-back{left:12px;bottom:12px;height:38px;padding:0 13px}.main-card .settings-btn{right:12px;bottom:12px;height:38px;padding:0 13px}}
+@media (orientation:landscape) and (max-height:480px){.main-card{padding-bottom:60px}.main-card .xjdh-back{left:12px;bottom:10px;height:36px}.main-card .settings-btn{right:12px;bottom:10px;height:36px}}
+</style>
+<script>
+(function(){
+  var card=document.querySelector('.main-card');
+  var back=document.querySelector('.xjdh-back');
+  var settings=document.getElementById('settingsBtn');
+  if(card&&back)card.appendChild(back);
+  if(card&&settings)card.appendChild(settings);
+})();
+</script>
 </body>
 </html>
