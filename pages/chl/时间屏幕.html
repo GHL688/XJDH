@@ -2001,5 +2001,30 @@ body.immersive-idle .main-card .xjdh-back,body.immersive-idle .main-card .settin
   wake();
 })();
 </script>
+<style>
+/* 年度进度绿线移到按钮下方一行：按钮行 → 绿线 → 本年度文字（可整段回滚） */
+.main-card{padding-bottom:108px}
+.main-card .xjdh-back,.main-card .settings-btn{bottom:48px}
+#clockPanel .progress-container{position:absolute;left:16px;right:16px;bottom:34px;width:auto;margin:0}
+#clockPanel .progress-text{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;line-height:1.4}
+.main-card:has(>#stopwatchPanel.active),.main-card:has(>#countdownPanel.active){padding-bottom:76px}
+.main-card:has(>#stopwatchPanel.active) .xjdh-back,.main-card:has(>#stopwatchPanel.active) .settings-btn,.main-card:has(>#countdownPanel.active) .xjdh-back,.main-card:has(>#countdownPanel.active) .settings-btn{bottom:16px}
+@media (max-width:480px){
+  .main-card{padding-bottom:100px}
+  .main-card .xjdh-back,.main-card .settings-btn{bottom:44px}
+  #clockPanel .progress-container{left:12px;right:12px;bottom:31px}
+  #clockPanel .progress-text{bottom:10px}
+  .main-card:has(>#stopwatchPanel.active),.main-card:has(>#countdownPanel.active){padding-bottom:68px}
+  .main-card:has(>#stopwatchPanel.active) .xjdh-back,.main-card:has(>#stopwatchPanel.active) .settings-btn,.main-card:has(>#countdownPanel.active) .xjdh-back,.main-card:has(>#countdownPanel.active) .settings-btn{bottom:12px}
+}
+@media (orientation:landscape) and (max-height:480px){
+  .main-card{padding-bottom:92px}
+  .main-card .xjdh-back,.main-card .settings-btn{bottom:40px}
+  #clockPanel .progress-container{bottom:28px}
+  #clockPanel .progress-text{bottom:8px;font-size:10px}
+  .main-card:has(>#stopwatchPanel.active),.main-card:has(>#countdownPanel.active){padding-bottom:60px}
+  .main-card:has(>#stopwatchPanel.active) .xjdh-back,.main-card:has(>#stopwatchPanel.active) .settings-btn,.main-card:has(>#countdownPanel.active) .xjdh-back,.main-card:has(>#countdownPanel.active) .settings-btn{bottom:10px}
+}
+</style>
 </body>
 </html>
