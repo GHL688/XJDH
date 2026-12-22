@@ -582,7 +582,6 @@
         #toast.info {
             background: #3498db;
         }
-        .prize-prob{flex:0 0 44px;text-align:center;color:#e63946;font-weight:600}
         .wheel-save-row{display:flex;gap:8px;margin-bottom:10px}
         .wheel-save-row input{flex:1;padding:6px 8px;border:1px solid #eee;border-radius:4px;font-size:12px;outline:none;min-width:0}
         .wheel-save-row button{padding:6px 12px;background:#fff;color:#e63946;border:1px solid #e63946;border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap}
@@ -593,7 +592,7 @@
         .saved-wheel-item button.del{border-color:#ddd;color:#999}
         .saved-empty{color:#999;font-size:11px;padding:2px 0 6px}
         .setting-head-row{display:flex;gap:8px;padding:0 2px 6px;color:#999;font-size:10px}
-        .setting-head-row .h-name{flex:2}.setting-head-row .h-num{flex:1;text-align:center}.setting-head-row .h-prob{flex:0 0 44px;text-align:center}.setting-head-row .h-del{flex:0 0 52px}
+        .setting-head-row .h-name{flex:2}.setting-head-row .h-num{flex:1;text-align:center}.setting-head-row .h-del{flex:0 0 52px}
         @media (max-width: 500px) {
             .main-title {
                 font-size: 18px;
@@ -668,7 +667,7 @@
 <body>
     <div class="title-group">
         <h1 class="main-title">幸运大转盘</h1>
-        <p class="sub-title">转一转，好运来 · 扇区大小即中奖概率</p>
+        <p class="sub-title">转一转，好运来</p>
     </div>
     <div class="select-container" id="wheelSelect">
         <div class="select-input" id="selectInput">
@@ -739,7 +738,7 @@
             <button id="saveWheelBtn">保存为我的转盘</button>
         </div>
         <div id="savedWheelList"></div>
-        <div class="setting-head-row"><span class="h-name">奖品名称</span><span class="h-num">数量</span><span class="h-num">权重</span><span class="h-prob">概率</span><span class="h-del"></span></div>
+        <div class="setting-head-row"><span class="h-name">奖品名称</span><span class="h-num">数量</span><span class="h-num">权重</span><span class="h-del"></span></div>
         <div id="prizeListContainer">
             <div id="prizeList"></div>
         </div>
@@ -822,7 +821,6 @@
         }
 
         function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-        function fmtPct(v){return (v>=10?v.toFixed(0):v.toFixed(1)).replace(/\.0$/,"")+"%";}
         // 本地保存：当前转盘（刷新不丢）+ 多套命名转盘
         function persistCurrent(){try{localStorage.setItem(CURRENT_KEY,JSON.stringify({source:currentSource,wheel:currentWheel}));}catch(e){}}
         function loadSavedWheels(){try{const a=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]");return Array.isArray(a)?a.filter(w=>w&&w.name&&Array.isArray(w.prizes)&&w.prizes.length):[];}catch(e){return[];}}
@@ -845,98 +843,73 @@
             }
         }
 
-        // 【喜庆中奖音】三音调+方波+泛音
+        // 柔和中奖音：三角波琶音+轻泛音，经压缩器防爆音
+        function audioOut(){
+            if(!audioContext) return null;
+            if(!audioContext._out){
+                const comp=audioContext.createDynamicsCompressor();
+                comp.threshold.value=-18; comp.ratio.value=6;
+                const master=audioContext.createGain(); master.gain.value=0.5;
+                master.connect(comp); comp.connect(audioContext.destination);
+                audioContext._out=master;
+            }
+            return audioContext._out;
+        }
+        function playTone(freq,delay,dur,vol,type="triangle"){
+            const out=audioOut(); if(!out) return;
+            const t=audioContext.currentTime+delay;
+            const osc=audioContext.createOscillator(), g=audioContext.createGain();
+            osc.type=type; osc.frequency.setValueAtTime(freq,t);
+            g.gain.setValueAtTime(0,t);
+            g.gain.linearRampToValueAtTime(vol,t+0.02);
+            g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+            osc.connect(g); g.connect(out);
+            osc.start(t); osc.stop(t+dur+0.05);
+        }
         function playPrizeSound() {
             if (!audioContext) return;
             try {
-                const gainNode = audioContext.createGain();
-                gainNode.connect(audioContext.destination);
-                gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-                gainNode.gain.linearRampToValueAtTime(0.6, audioContext.currentTime + 0.03);
-                gainNode.gain.linearRampToValueAtTime(0.4, audioContext.currentTime + 0.15);
-                gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.6);
-
-                const tones = [
-                    { freq: 523.25, duration: 0.12, delay: 0 },
-                    { freq: 659.25, duration: 0.12, delay: 0.1 },
-                    { freq: 783.99, duration: 0.15, delay: 0.22 },
-                    { freq: 1046.50, duration: 0.2, delay: 0.37 }
-                ];
-
-                tones.forEach(ton => {
-                    const osc = audioContext.createOscillator();
-                    osc.type = "square";
-                    osc.frequency.setValueAtTime(ton.freq, audioContext.currentTime + ton.delay);
-                    osc.connect(gainNode);
-                    osc.start(audioContext.currentTime + ton.delay);
-                    osc.stop(audioContext.currentTime + ton.delay + ton.duration);
-                });
-
-                const harmonics = audioContext.createOscillator();
-                harmonics.type = "sawtooth";
-                harmonics.frequency.setValueAtTime(2093.00, audioContext.currentTime + 0.37);
-                harmonics.connect(gainNode);
-                harmonics.start(audioContext.currentTime + 0.37);
-                harmonics.stop(audioContext.currentTime + 0.57);
-            } catch (err) {
-                console.log("中奖音效播放失败：", err);
-            }
+                [523.25,659.25,783.99,1046.5].forEach((f,i)=>playTone(f,i*0.11,0.45,0.32));
+                playTone(1567.98,0.44,0.6,0.14,"sine");
+                playTone(2093,0.55,0.5,0.07,"sine");
+            } catch (err) { console.log("中奖音效播放失败：", err); }
         }
-
-        // 【精简礼花音效】仅保留：嘭的爆炸→簌簌散落
+        // 轻礼花：低通噪声轻嘭+细碎闪烁，不刺耳
         function playFireworkSound() {
             if (!audioContext) return;
             try {
-                // 总增益控制（避免音量过大）
-                const masterGain = audioContext.createGain();
-                masterGain.gain.setValueAtTime(0.8, audioContext.currentTime);
-                masterGain.connect(audioContext.destination);
-
-                // 1. 爆炸声：宽频白噪声+低频增强（嘭的冲击波，更厚重）
-                const explodeNoise = audioContext.createBufferSource();
-                const explodeFilter = audioContext.createBiquadFilter();
-                const explodeGain = audioContext.createGain();
-                // 白噪声缓冲区（延长至0.4秒，爆炸声更饱满）
-                const explodeBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.4, audioContext.sampleRate);
-                const explodeData = explodeBuffer.getChannelData(0);
-                for (let i = 0; i < explodeData.length; i++) explodeData[i] = Math.random() * 2 - 1;
-                // 滤波增强低频冲击力
-                explodeFilter.type = "lowshelf";
-                explodeFilter.frequency.setValueAtTime(600, audioContext.currentTime);
-                explodeFilter.gain.setValueAtTime(8, audioContext.currentTime);
-                // 瞬态音量爆发（更自然的爆炸衰减）
-                explodeGain.gain.setValueAtTime(0, audioContext.currentTime);
-                explodeGain.gain.linearRampToValueAtTime(1.2, audioContext.currentTime + 0.05);
-                explodeGain.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.2);
-                explodeGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.4);
-                // 连接节点
-                explodeNoise.buffer = explodeBuffer;
-                explodeNoise.connect(explodeFilter).connect(explodeGain).connect(masterGain);
-                explodeNoise.start(audioContext.currentTime);
-
-                // 2. 散落声：多频正弦波衰减（簌簌声，紧跟爆炸后）
-                const scatterTones = [
-                    { freq: 330, delay: 0.15, duration: 0.4 },  // 低频散落
-                    { freq: 440, delay: 0.2, duration: 0.35 },
-                    { freq: 660, delay: 0.25, duration: 0.3 },
-                    { freq: 880, delay: 0.3, duration: 0.25 },
-                    { freq: 1100, delay: 0.35, duration: 0.2 }  // 高频细碎声
-                ];
-                scatterTones.forEach(tone => {
-                    const osc = audioContext.createOscillator();
-                    const gain = audioContext.createGain();
-                    osc.type = "sine";
-                    osc.frequency.setValueAtTime(tone.freq, audioContext.currentTime + tone.delay);
-                    gain.gain.setValueAtTime(0.3, audioContext.currentTime + tone.delay);
-                    gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + tone.delay + tone.duration);
-                    osc.connect(gain).connect(masterGain);
-                    osc.start(audioContext.currentTime + tone.delay);
-                    osc.stop(audioContext.currentTime + tone.delay + tone.duration);
-                });
-            } catch (err) {
-                console.log("礼花音效播放失败：", err);
-            }
+                const out=audioOut(); const t=audioContext.currentTime;
+                const len=Math.floor(audioContext.sampleRate*0.35);
+                const buf=audioContext.createBuffer(1,len,audioContext.sampleRate);
+                const d=buf.getChannelData(0);
+                for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+                const src=audioContext.createBufferSource(); src.buffer=buf;
+                const filter=audioContext.createBiquadFilter();
+                filter.type="lowpass"; filter.frequency.setValueAtTime(900,t);
+                filter.frequency.exponentialRampToValueAtTime(220,t+0.35);
+                const g=audioContext.createGain();
+                g.gain.setValueAtTime(0.55,t);
+                g.gain.exponentialRampToValueAtTime(0.001,t+0.4);
+                src.connect(filter); filter.connect(g); g.connect(out); src.start(t);
+                [1318.5,1567.98,1760,2093].forEach((f,i)=>playTone(f,0.12+i*0.07,0.35,0.06,"sine"));
+            } catch (err) { console.log("礼花音效播放失败：", err); }
         }
+        // 转动滴答：间隔随减速拉长
+        let tickTimer=null;
+        function startSpinTicks(){
+            stopSpinTicks();
+            if(!audioContext) return;
+            let delay=70; const started=Date.now();
+            const tick=()=>{
+                if(Date.now()-started>4800) return;
+                playTone(1800,0,0.03,0.05,"sine");
+                delay=Math.min(420,delay*1.09);
+                tickTimer=setTimeout(tick,delay);
+            };
+            tickTimer=setTimeout(tick,delay);
+        }
+        function stopSpinTicks(){ if(tickTimer){clearTimeout(tickTimer); tickTimer=null;} }
+        function vibrate(pattern){ try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){} }
 
         // 工具函数：显示/隐藏模态框
         function showModal(modal, show) {
@@ -997,12 +970,11 @@
             return available[available.length-1];
         }
 
-        // 生成转盘：扇区角度按权重比例，标注概率
+        // 生成转盘：扇区角度按权重比例
         function createWheel() {
             if (!currentWheel || currentWheel.prizes.length === 0) return;
             const prizes = currentWheel.prizes;
             const totalWeight = prizes.reduce((sum,p)=>sum+p.weight,0) || 1;
-            const availWeight = prizes.filter(p=>!isUnique||p.drawn<p.count).reduce((sum,p)=>sum+p.weight,0) || 1;
             let rotationAngle = 0;
             wheel.innerHTML = `<defs><pattern id="drawnPattern" width="8" height="8" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="8" y2="8" stroke="#999" stroke-width="1" stroke-opacity="0.3"/></pattern></defs>`;
             prizes.forEach((prize, i) => {
@@ -1031,28 +1003,33 @@
                 isDrawn && segment.classList.add("drawn");
                 wheel.appendChild(segment);
                 const textAngle = rotationAngle + anglePerItem / 2;
-                const mkText=(radius,content,size,weight)=>{
-                    const el=document.createElementNS("http://www.w3.org/2000/svg","text");
-                    const x=150+radius*Math.cos(textAngle*(Math.PI/180));
-                    const y=150+radius*Math.sin(textAngle*(Math.PI/180));
-                    el.setAttribute("x",x); el.setAttribute("y",y);
-                    el.setAttribute("text-anchor","end");
-                    el.setAttribute("dominant-baseline","middle");
-                    el.setAttribute("fill",textColor);
-                    el.setAttribute("font-size",size);
-                    el.setAttribute("font-weight",weight);
-                    el.setAttribute("transform",`rotate(${textAngle}, ${x}, ${y})`);
-                    el.textContent=content;
-                    isDrawn && el.classList.add("drawn");
-                    wheel.appendChild(el);
-                };
-                mkText(95, prize.name, anglePerItem<18?8:10, "600");
-                mkText(66, isDrawn?"0%":fmtPct(prize.weight/availWeight*100), 8, "500");
+                // 左半边文字翻转180°，避免倒置；锚点随之切换，文字始终沿半径排布且正向可读
+                const normAngle = ((textAngle % 360) + 360) % 360;
+                const flipped = normAngle > 90 && normAngle < 270;
+                const nameLen = [...prize.name].length;
+                let fontSize = anglePerItem < 16 ? 7.5 : anglePerItem < 26 ? 9 : 11;
+                if (nameLen > 6) fontSize = Math.min(fontSize, 9);
+                if (nameLen > 9) fontSize = Math.min(fontSize, 7.5);
+                const el=document.createElementNS("http://www.w3.org/2000/svg","text");
+                const radius = 132;
+                const x=150+radius*Math.cos(textAngle*(Math.PI/180));
+                const y=150+radius*Math.sin(textAngle*(Math.PI/180));
+                el.setAttribute("x",x); el.setAttribute("y",y);
+                el.setAttribute("text-anchor", flipped ? "start" : "end");
+                el.setAttribute("dominant-baseline","middle");
+                el.setAttribute("fill",textColor);
+                el.setAttribute("font-size",fontSize);
+                el.setAttribute("font-weight","600");
+                el.setAttribute("letter-spacing","0.5");
+                el.setAttribute("transform",`rotate(${flipped ? textAngle + 180 : textAngle}, ${x}, ${y})`);
+                el.textContent=prize.name;
+                isDrawn && el.classList.add("drawn");
+                wheel.appendChild(el);
                 rotationAngle += anglePerItem;
             });
         }
 
-        // 转动转盘核心逻辑（中奖音+精简礼花音联动）
+        // 转动转盘核心逻辑
         function spinWheel() {
             if (isSpinning) return;
             if (currentCount <= 0) {
@@ -1092,12 +1069,16 @@
             const delta = ((-targetCenterAngle - currentRotation) % 360 + 360) % 360;
             const totalAngle = currentRotation + totalSpins*360 + delta;
             currentRotation = totalAngle;
+            vibrate(30);
+            startSpinTicks();
             wheel.style.transition = "transform 5s cubic-bezier(0.2, 0.8, 0.2, 1)";
             wheel.style.transform = `rotate(${totalAngle}deg)`;
             // 开奖：中奖音 → 精简礼花音（爆炸→散落）→ 结果弹窗+礼花特效
             setTimeout(() => {
-                playPrizeSound(); // 先播放喜庆中奖音
-                setTimeout(playFireworkSound, 200); // 200ms后衔接爆炸+散落音效
+                stopSpinTicks();
+                vibrate([80,60,120,60,220]);
+                playPrizeSound();
+                setTimeout(playFireworkSound, 250);
                 if (isUnique) { winningPrize.drawn++; persistCurrent(); }
                 result.textContent = `${winningPrize.name} 🎉`;
                 result.classList.add("show");
@@ -1181,14 +1162,13 @@
             const item = document.createElement("div");
             item.className = "prize-item";
             item.dataset.index = index === -1 ? currentWheel.prizes.length : index;
-            item.innerHTML = `<input type="text" class="prize-name" placeholder="奖品名称" value="${escapeHtml(name)}" required><input type="number" class="prize-count" placeholder="数量" value="${count}" min="1" step="1" required><input type="number" class="prize-weight" placeholder="权重" value="${weight}" min="1" step="1" required><span class="prize-prob"></span><button class="del-prize">删除</button>`;
+            item.innerHTML = `<input type="text" class="prize-name" placeholder="奖品名称" value="${escapeHtml(name)}" required><input type="number" class="prize-count" placeholder="数量" value="${count}" min="1" step="1" required><input type="number" class="prize-weight" placeholder="权重" value="${weight}" min="1" step="1" required><button class="del-prize">删除</button>`;
             item.querySelector(".del-prize").addEventListener("click", () => {
                 if (prizeList.children.length <= 1) {
                     showToast("至少保留1个奖品！", "error");
                     return;
                 }
                 item.remove();
-                updatePrizeProbabilities();
             });
             prizeList.appendChild(item);
         }
@@ -1205,11 +1185,6 @@
                 prizes.push({name, count, weight, drawn: 0});
             }
             return prizes;
-        }
-        function updatePrizeProbabilities(){
-            const items=[...document.querySelectorAll(".prize-item")];
-            const total=items.reduce((s,it)=>s+(parseInt(it.querySelector(".prize-weight").value)||0),0)||1;
-            items.forEach(it=>{const w=parseInt(it.querySelector(".prize-weight").value)||0;const el=it.querySelector(".prize-prob");if(el)el.textContent=fmtPct(w/total*100);});
         }
         function renderSavedWheels(){
             const box=document.getElementById("savedWheelList");
@@ -1375,13 +1350,11 @@
             // 奖品设置
             settingButton.addEventListener("click", () => {
                 initPrizeList();
-                updatePrizeProbabilities();
                 document.getElementById("wheelNameInput").value = currentSource.type==="saved" ? currentWheel.name : "";
                 renderSavedWheels();
                 showModal(settingModal, true);
             });
-            addPrize.addEventListener("click", () => { addPrizeItem(); updatePrizeProbabilities(); });
-            prizeList.addEventListener("input", updatePrizeProbabilities);
+            addPrize.addEventListener("click", () => { addPrizeItem(); });
             document.getElementById("saveWheelBtn").addEventListener("click", saveNamedWheel);
             confirmSetting.addEventListener("click", savePrizeSetting);
 
