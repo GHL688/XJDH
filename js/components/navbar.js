@@ -242,7 +242,7 @@ class Navbar {
         this.announcements = Storage.get('announcements') || [{
             id: 'single_announcement',
             title: '星聚导航公告',
-            focus: '本站为免费开源的个人导航站，不收费、不设会员，欢迎投稿推荐好站',
+            focus: '本站为免费的个人导航站，前端开源，不收费、不设会员，欢迎投稿推荐好站',
             updates: ['全新界面设计', '音乐播放器', '个性化设置', '更多实用工具', '性能优化'],
             time: new Date().toLocaleString('zh-CN'),
             read: false
