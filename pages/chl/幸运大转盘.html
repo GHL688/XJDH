@@ -788,15 +788,18 @@
 
         /* 奖品设置弹窗关闭/取消 */
         #settingModal{position:fixed}
-        #settingCloseX{position:absolute;top:8px;right:8px;width:32px;height:32px;border:none;border-radius:50%;background:#f3f0eb;color:#555;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
-        #settingCloseX:hover{background:#e9e4dc;color:#222}
-        #settingModal h3{padding-right:36px}
+        #settingModal h3{text-align:center;padding-right:0}
+        /* 返回主页融入顶部 */
+        .page-top{width:min(94vw,560px);display:flex;justify-content:flex-start;margin-bottom:-4px}
+        .xjdh-back{display:inline-flex;align-items:center;min-height:32px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.72);color:#666;font:500 13px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;border:1px solid #e7dfd2;box-shadow:0 2px 8px rgba(60,50,30,.06)}
+        .xjdh-back:hover{color:#222;background:#fff}
         #cancelSetting{padding:7px 12px;font-size:12px;border:1px solid #ddd6cc;border-radius:8px;background:#fff;color:#555;cursor:pointer}
         #cancelSetting:hover{background:#f7f4ef}
     </style>
     <script src="confetti.min.js"></script>
 </head>
 <body>
+    <div class="page-top"><a class="xjdh-back" href="/" aria-label="返回星聚导航主页">‹ 返回主页</a></div>
     <div class="title-group">
         <h1 class="main-title">幸运大转盘</h1>
         <p class="sub-title">转一转，好运来</p>
@@ -865,7 +868,6 @@
         <button class="modal-btn outline" id="modalClose">关闭不重复</button>
     </div>
     <div class="modal" id="settingModal" role="dialog" aria-modal="true" aria-label="奖品权重与数量设置">
-        <button id="settingCloseX" type="button" aria-label="关闭">×</button>
         <h3>🎁 奖品权重&数量设置</h3>
         <div class="wheel-save-row">
             <input type="text" id="wheelNameInput" placeholder="给这个转盘起个名字" maxlength="20">
@@ -1608,7 +1610,6 @@
                 catch(err){input.select();document.execCommand("copy");showToast("链接已复制","success");}
             });
             const closeSetting=()=>showModal(settingModal,false);
-            document.getElementById("settingCloseX").addEventListener("click",closeSetting);
             document.getElementById("cancelSetting").addEventListener("click",closeSetting);
             document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingModal.classList.contains("show"))closeSetting();});
             confirmSetting.addEventListener("click", savePrizeSetting);
@@ -1638,7 +1639,5 @@
             });
         });
     </script>
-<style>.xjdh-back{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:99990;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;background:rgba(20,22,31,.55);color:#fff;font:500 14px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 6px 20px rgba(0,0,0,.25)}</style>
-<a class="xjdh-back" href="/" aria-label="返回星聚导航主页">‹ 返回主页</a>
 </body>
 </html>
