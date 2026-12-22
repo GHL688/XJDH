@@ -94,7 +94,7 @@ class AboutModule {
                                 <img class="about-logo-img" src="${Utils.escapeHtml(this.logoUrl)}" alt="星聚导航Logo">
                             </div>
                             <div class="about-brand-title">星聚导航</div>
-                            <div class="about-brand-subtitle">一款开源的个人网站</div>
+                            <div class="about-brand-subtitle">聚散落星光，抵达每一站</div>
                         </div>
                     </div>
                 </div>
@@ -106,7 +106,7 @@ class AboutModule {
                             </div>
                             <div class="card-content">
                                 <h3>简介</h3>
-                                <p>一个免费开源的个人导航，致力于收集并整理公开互联网上的优质资源和个人开发的小工具，为用户提供便捷的上网导航体验！</p>
+                                <p>星聚导航——汇聚 700+ 精选好站，搜索、音乐、天气、壁纸，一页抵达。</p>
                             </div>
                         </div>
                         <div class="about-card white-bg">

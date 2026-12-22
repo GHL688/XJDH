@@ -1,7 +1,8 @@
 <div align="center">
   <img src="./assets/logo-512.png" alt="星聚导航 Logo" width="100">
   <h1>⭐️ 星聚导航</h1>
-  <p>一个小白制作的导航（Git开源项目+Cloudflare）</p>
+  <p>聚散落星光，抵达每一站</p>
+  <p>星聚导航——汇聚 700+ 精选好站，搜索、音乐、天气、壁纸，一页抵达。</p>
 
   ![GitHub Repo stars](https://img.shields.io/github/stars/GHL688/XJDH?style=social)
   ![GitHub forks](https://img.shields.io/github/forks/GHL688/XJDH?style=social)

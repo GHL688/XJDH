@@ -115,7 +115,7 @@
                         </div>
                         <div class="sidebar-wallpaper-user-text">
                             <div class="sidebar-wallpaper-nickname" id="sidebarUserName">访客用户</div>
-                            <div class="sidebar-wallpaper-signature" id="sidebarUserBio">探索无限可能</div>
+                            <div class="sidebar-wallpaper-signature" id="sidebarUserBio">聚散落星光，抵达每一站</div>
                         </div>
                     </div>
                 </div>
@@ -395,7 +395,7 @@
                 const userBio = document.getElementById('sidebarUserBio');
                 const avatarImg = document.getElementById('sidebarAvatarImg');
                 if (userName) userName.textContent = this.userConfig.nickname || '访客用户';
-                if (userBio) userBio.textContent = this.userConfig.signature || '探索无限可能';
+                if (userBio) userBio.textContent = this.userConfig.signature || '聚散落星光，抵达每一站';
                 if (avatarImg && this.userConfig.avatar) {
                     avatarImg.src = this.userConfig.avatar;
                     avatarImg.onerror = () => { avatarImg.src = './assets/logo-512.webp'; };
@@ -586,7 +586,7 @@
 
             saveBtn?.addEventListener('click', () => {
                 const newName = document.getElementById('profileNickname')?.value.trim() || '访客用户';
-                const newSig = document.getElementById('profileSignature')?.value.trim() || '探索无限可能';
+                const newSig = document.getElementById('profileSignature')?.value.trim() || '聚散落星光，抵达每一站';
                 const newQQ = document.getElementById('profileQQ')?.value.trim() || '';
                 const userConfig = Storage.get('userConfig') || {};
                 userConfig.nickname = newName;
