@@ -1272,14 +1272,14 @@
 
             function animate(timestamp) {
                 if (!lastTime) lastTime = timestamp;
-                const deltaTime = (timestamp - lastTime) / 1000;
+                const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.05);
                 lastTime = timestamp;
 
                 const delta = animConfig.speed * deltaTime;
                 animConfig.positionAcc += delta;
 
-                let renderPosition = animConfig.positionAcc;
-                if (animConfig.pixelMode) renderPosition = Math.round(renderPosition);
+                // 亚像素平滑滚动: 不做整数取整, 否则低速时每帧1/2px跳动像逐帧
+                const renderPosition = animConfig.positionAcc;
 
                 const currentConfig = animConfig.directionConfig[animConfig.direction];
                 const isOut = currentConfig.isHorizontal
@@ -1287,9 +1287,9 @@
                     : currentConfig.outCondition(renderPosition, animConfig.boxHeight, animConfig.barrageHeight);
 
                 if (animConfig.isHorizontalScroll) {
-                    animConfig.wrapElement.style.transform = `translateX(${renderPosition}px) ${animConfig.baseTransform}`;
+                    animConfig.wrapElement.style.transform = `translate3d(${renderPosition}px, 0, 0) ${animConfig.baseTransform}`;
                 } else {
-                    animConfig.wrapElement.style.transform = `translateY(${renderPosition}px) ${animConfig.baseTransform}`;
+                    animConfig.wrapElement.style.transform = `translate3d(0, ${renderPosition}px, 0) ${animConfig.baseTransform}`;
                 }
 
                 if (isOut) {
@@ -1731,5 +1731,23 @@
     </script>
 <style>.xjdh-back{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));z-index:99990;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;background:rgba(20,22,31,.55);color:#fff;font:500 14px/1 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 6px 20px rgba(0,0,0,.25)}</style>
 <a class="xjdh-back" href="/" aria-label="返回星聚导航主页">‹ 返回主页</a>
+<style>
+/* 2026-12-22 流畅/居中/返回跟随覆盖段, 删段可回滚 */
+#barrage-box{position:fixed;inset:0;width:100vw;height:100vh;width:100dvw;height:100dvh}
+.barrage-content{will-change:transform;text-rendering:optimizeSpeed}
+.barrage-wrap{will-change:transform}
+.xjdh-back{transition:opacity .3s ease,transform .3s ease,visibility .3s}
+.xjdh-back.xjdh-back-hidden{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px)}
+</style>
+<script>
+(function(){
+  var back=document.querySelector('.xjdh-back');
+  var panel=document.getElementById('control-panel');
+  if(!back||!panel) return;
+  function sync(){ back.classList.toggle('xjdh-back-hidden', panel.classList.contains('hidden')); }
+  new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['class']});
+  sync();
+})();
+</script>
 </body>
 </html>
