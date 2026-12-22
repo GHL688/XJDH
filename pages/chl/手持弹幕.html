@@ -592,6 +592,17 @@
         details.advanced summary::-webkit-details-marker{display:none}
         details.advanced summary::after{content:'▾';float:right;color:rgba(255,255,255,.5)}
         details.advanced[open] summary::after{content:'▴'}
+
+        .share-modal{position:fixed;inset:0;z-index:99995;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
+        .share-modal.show{display:flex}
+        .share-card{background:linear-gradient(160deg,rgba(38,42,58,.92),rgba(20,22,31,.94));border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:20px;width:min(340px,92vw);text-align:center;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+        .share-card h3{font-size:16px;font-weight:600;margin-bottom:6px}
+        .share-card p{font-size:12px;color:rgba(255,255,255,.65);margin-bottom:14px}
+        #share-qr{background:#fff;border-radius:12px;padding:10px;display:inline-block;line-height:0}
+        #share-qr canvas{width:220px;height:220px;image-rendering:pixelated}
+        #share-link{width:100%;margin-top:14px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:rgba(255,255,255,.85);font-size:12px;user-select:text;-webkit-user-select:text}
+        .share-btns{display:flex;gap:10px;margin-top:12px}
+        .share-btns .btn{flex:1}
     </style>
 </head>
 <body>
@@ -704,6 +715,9 @@
                 <button class="btn btn-primary" id="send-btn">应用弹幕</button>
                 <button class="btn btn-secondary" id="clear-btn">清空弹幕</button>
             </div>
+            <div class="btn-row">
+                <button class="btn btn-secondary" id="share-btn" type="button">分享同款弹幕（链接 / 二维码）</button>
+            </div>
             <details class="advanced" id="advanced-settings">
                 <summary>高级设置（渐变 / 镜像 / 动画 / 开关）</summary>
             <!-- 功能开关 -->
@@ -789,6 +803,19 @@
         </div>
     </div>
 
+    <div class="share-modal" id="share-modal">
+        <div class="share-card">
+            <h3>分享同款弹幕</h3>
+            <p>朋友扫码或打开链接，就是你现在这款弹幕</p>
+            <div id="share-qr"></div>
+            <input id="share-link" readonly>
+            <div class="share-btns">
+                <button class="btn btn-primary" id="share-copy" type="button">复制链接</button>
+                <button class="btn btn-secondary" id="share-close" type="button">关闭</button>
+            </div>
+        </div>
+    </div>
+    <script src="qrcode.min.js"></script>
     <script>
         // 核心元素获取
         const box = document.getElementById('barrage-box');
@@ -1419,6 +1446,83 @@
         initPresets();
         restoreSettings();
         renderHistory();
+
+        // ========== 分享链接 / 二维码 ==========
+        const SHARE_DEFAULTS = { color:'#ffffff', bg:'#000000', gradient:false, gradientStart:'#ff0000', gradientEnd:'#ffff00', pixel:true, fontSize:'150', letterSpacing:'0', opacity:'100', speed:'100', position:'50', loop:true, bold:true, wake:false, mode:'static', direction:'rtl', glow:'0', mirror:'none', animation:'none' };
+        function encodeShare() {
+            const st = collectSettings(), out = {};
+            Object.keys(st).forEach(k => { if (k === 'text' || String(st[k]) !== String(SHARE_DEFAULTS[k])) out[k] = st[k]; });
+            const bytes = new TextEncoder().encode(JSON.stringify(out));
+            let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+        function buildShareUrl() {
+            return location.origin + location.pathname + '#s=' + encodeShare();
+        }
+        function applySharedFromHash() {
+            const m = location.hash.match(/[#&]s=([A-Za-z0-9_-]+)/);
+            if (!m) return false;
+            try {
+                const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+                const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+                const st = JSON.parse(new TextDecoder().decode(bytes));
+                const color = v => /^#[0-9a-fA-F]{6}$/.test(v || '') ? v : undefined;
+                const num = (v, lo, hi) => { const n = Number(v); return isFinite(n) ? String(Math.min(hi, Math.max(lo, n))) : undefined; };
+                const pick = (v, list) => list.includes(v) ? v : undefined;
+                const set = (el, v) => { if (v !== undefined) el.value = v; };
+                const setChk = (el, v) => { if (typeof v === 'boolean') el.checked = v; };
+                if (typeof st.text === 'string') textInput.value = st.text.slice(0, 100);
+                set(colorInput, color(st.color)); set(bgColorInput, color(st.bg));
+                set(gradientStartInput, color(st.gradientStart)); set(gradientEndInput, color(st.gradientEnd));
+                set(fontSizeInput, num(st.fontSize, 50, 500)); set(letterSpacingInput, num(st.letterSpacing, 0, 200));
+                set(opacityInput, num(st.opacity, 10, 100)); set(speedInput, num(st.speed, 20, 500));
+                set(positionInput, num(st.position, 0, 100));
+                setChk(gradientInput, st.gradient); setChk(pixelModeInput, st.pixel);
+                setChk(loopInput, st.loop); setChk(boldInput, st.bold); setChk(wakeLockInput, st.wake);
+                const mode = pick(st.mode, ['static','scroll']); if (mode) modeSelect.setValue(mode);
+                const dir = pick(st.direction, ['rtl','ltr','ttb','btt']); if (dir) directionSelect.setValue(dir);
+                const glow = pick(String(st.glow), ['0','5','15','30','50']); if (glow) glowSelect.setValue(glow);
+                const mirror = pick(st.mirror, ['none','horizontal','vertical','both']); if (mirror) mirrorSelect.setValue(mirror);
+                const anim = pick(st.animation, ['none','breathe','blink','pulse','rainbow','shake']); if (anim) animationSelect.setValue(anim);
+                syncValueLabels(); renderBarrage(); saveSettings();
+                showToast('已载入分享的同款弹幕', 2600);
+                return true;
+            } catch (e) { return false; }
+        }
+        applySharedFromHash();
+        const shareModal = document.getElementById('share-modal');
+        function drawShareQr(url) {
+            const wrap = document.getElementById('share-qr');
+            wrap.innerHTML = '';
+            try {
+                const qr = qrcode(0, 'M');
+                qr.addData(url, 'Byte'); qr.make();
+                const n = qr.getModuleCount(), scale = 8, quiet = 2;
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = (n + quiet * 2) * scale;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#111';
+                for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+                    if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+                wrap.appendChild(canvas);
+            } catch (e) { wrap.textContent = '二维码生成失败，请复制链接分享'; }
+        }
+        document.getElementById('share-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const url = buildShareUrl();
+            document.getElementById('share-link').value = url;
+            drawShareQr(url);
+            shareModal.classList.add('show');
+        });
+        document.getElementById('share-close').addEventListener('click', (e) => { e.stopPropagation(); shareModal.classList.remove('show'); });
+        shareModal.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === shareModal) shareModal.classList.remove('show'); });
+        document.getElementById('share-copy').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const input = document.getElementById('share-link');
+            try { await navigator.clipboard.writeText(input.value); showToast('链接已复制'); }
+            catch (err) { input.select(); document.execCommand('copy'); showToast('链接已复制'); }
+        });
 
         // 按钮事件
         sendBtn.addEventListener('click', () => { renderBarrage(); pushHistory(textInput.value); saveSettings(); });
