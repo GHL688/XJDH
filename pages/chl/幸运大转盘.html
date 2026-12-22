@@ -993,16 +993,15 @@
             labelSyncRaf = requestAnimationFrame(step);
         }
 
-        // 生成转盘：扇区角度按权重比例
+        // 生成转盘：扇区等分，权重只影响抽中概率
         function createWheel() {
             if (!currentWheel || currentWheel.prizes.length === 0) return;
             const prizes = currentWheel.prizes;
-            const totalWeight = prizes.reduce((sum,p)=>sum+p.weight,0) || 1;
+            const anglePerItem = 360 / prizes.length;
             let rotationAngle = 0;
             wheelLabels = [];
             wheel.innerHTML = `<defs><pattern id="drawnPattern" width="8" height="8" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="8" y2="8" stroke="#999" stroke-width="1" stroke-opacity="0.3"/></pattern></defs>`;
             prizes.forEach((prize, i) => {
-                const anglePerItem = prize.weight / totalWeight * 360;
                 const isDrawn = isUnique && prize.drawn >= prize.count;
                 const color = LIGHT_RAINBOW_COLORS[i % LIGHT_RAINBOW_COLORS.length];
                 const textColor = getContrastColor(color);
@@ -1086,10 +1085,8 @@
                 updateUniqueStat();
                 return;
             }
-            const totalWeight = currentWheel.prizes.reduce((sum,p)=>sum+p.weight,0) || 1;
-            let startAngle = 0;
-            for (let i=0;i<picked.index;i++) startAngle += currentWheel.prizes[i].weight/totalWeight*360;
-            const sectorAngle = winningPrize.weight/totalWeight*360;
+            const sectorAngle = 360 / currentWheel.prizes.length;
+            const startAngle = picked.index * sectorAngle;
             const jitter = (Math.random()-0.5) * sectorAngle * 0.5;
             const targetCenterAngle = startAngle + sectorAngle/2 + jitter;
             const totalSpins = 5 + Math.floor(Math.random() * 3);
