@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>壁纸引擎 - 星聚导航</title>
 <link rel="preconnect" href="https://api.zxki.cn"><link rel="preconnect" href="https://www.98qy.com"><link rel="preconnect" href="https://t.alcy.cc"><link rel="preconnect" href="https://api.suyanw.cn"><link rel="dns-prefetch" href="https://p2.qhimg.com">
-<meta name="description" content="壁纸引擎：分类高清壁纸、随机壁纸、次元图库，点击查看大图并下载。">
+<meta name="description" content="壁纸引擎：分类高清壁纸、随机壁纸、次元图库、动漫视频，点击查看大图或播放视频。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#f4f6f8;--card:#fff;--text:#1d2733;--muted:#6b7885;--line:#e1e8ee;--blue:#2f6fd0;--blue-d:#255cae;--soft:#e9f1fb;--warn:#b3261e}
@@ -17,7 +17,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei
 h1{font-size:19px;text-align:center;font-weight:700}
 .sub{text-align:center;color:var(--muted);font-size:11px;margin:1px 0 10px}
 .tabs{display:flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px}
-.tabs button{flex:1;height:32px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:13.5px;cursor:pointer;font-family:inherit}
+.tabs button{flex:1;height:32px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;padding:0 2px}
 .tabs button.on{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .chip{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font-size:13px;cursor:pointer;font-family:inherit}
@@ -29,15 +29,17 @@ h1{font-size:19px;text-align:center;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
 .cell{position:relative;border-radius:12px;overflow:hidden;background:var(--soft);aspect-ratio:16/9;cursor:pointer;border:1px solid var(--line)}
 .grid.portrait .cell{aspect-ratio:3/4}
-.cell img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
-.cell img.ok{opacity:1}
+.cell img,.cell video{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
+.cell img.ok,.cell video.ok{opacity:1}
+.cell .snd{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.45);color:#fff;font-size:10.5px;line-height:1;padding:4px 7px;border-radius:999px;pointer-events:none}
 .cell .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
 .state{text-align:center;color:var(--muted);padding:26px 10px;font-size:13px;line-height:1.7}
 .state.err{color:var(--warn)}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:14px}
 .modal.show{display:flex}
 .modal .box{max-width:920px;width:100%;max-height:92dvh;display:flex;flex-direction:column;gap:10px}
-.modal img{max-width:100%;max-height:76dvh;object-fit:contain;border-radius:12px;margin:0 auto;background:#000}
+.modal img,.modal video{max-width:100%;max-height:76dvh;object-fit:contain;border-radius:12px;margin:0 auto;background:#000}
+.modal video{width:100%}
 .modal .row{display:flex;gap:8px;justify-content:center}
 .modal a,.modal button{height:36px;padding:0 18px;border-radius:999px;font-size:14px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;font-family:inherit}
 .modal a{background:var(--blue);color:#fff;border:0;font-weight:600}
@@ -50,7 +52,7 @@ h1{font-size:19px;text-align:center;font-weight:700}
 <body>
 <div class="wrap">
   <div class="top"><a class="back" href="/">‹ 返回</a><h1>壁纸引擎</h1><span></span></div>
-  <p class="sub">分类壁纸 · 随机壁纸 · 次元图库</p>
+  <p class="sub">分类壁纸 · 随机壁纸 · 次元图库 · 动漫视频</p>
 
   <div class="tabs" id="tabs"></div>
   <div class="chips" id="chips"></div>
@@ -63,6 +65,7 @@ h1{font-size:19px;text-align:center;font-weight:700}
 <div class="modal" id="modal" role="dialog" aria-label="壁纸大图">
   <div class="box">
     <img id="big" alt="壁纸大图">
+    <video id="bigv" controls loop playsinline style="display:none"></video>
     <div class="row">
       <a id="open" target="_blank" rel="noopener noreferrer">打开原图</a>
       <button id="close" type="button">关闭</button>
@@ -77,7 +80,9 @@ h1{font-size:19px;text-align:center;font-weight:700}
    分类壁纸 = 壁纸1 api.zxki.cn/api/gqbjt（16 分类，302 直出图）
    随机壁纸 = 壁纸6 www.98qy.com/sjbz（format=images 直出图）
    次元图库 = t.alcy.cc（横屏/竖屏/风景/二次元/原神/初音）
-   风景壁纸 = 壁纸5 api.suyanw.cn/api/scenery.php */
+   风景壁纸 = 壁纸5 api.suyanw.cn/api/scenery.php
+   动漫视频 = 机器人「动漫视频」t.alcy.cc/acg（302 直出 mp4 横屏短循环，单条较大：
+   网格只预载元数据、可见才静音播放、滚走/切源暂停，点开弹窗带声音） */
 var SOURCES=[
  {name:"分类壁纸",portrait:false,
   cats:["风景","动漫","爱情","清新","明星","萌宠","游戏","汽车","时尚","美女","日历","影视","军事","体育","萌娃","格言"],
@@ -91,14 +96,24 @@ var SOURCES=[
   url:function(c){var t={"横屏":"pc","竖屏":"mp","风景":"fj","二次元":"ycy","原神横图":"ys","原神竖图":"ysmp","初音横图":"miku","初音竖图":"mikump"}[c];
     return "https://t.alcy.cc/"+t;}},
  {name:"风景壁纸",portrait:false,cats:["风景"],
-  url:function(){return "https://api.suyanw.cn/api/scenery.php";}}
+  url:function(){return "https://api.suyanw.cn/api/scenery.php";}},
+ {name:"动漫视频",portrait:false,video:true,cats:["动漫视频"],
+  url:function(){return "https://t.alcy.cc/acg";}}
 ];
 var PORTRAIT={"竖屏":1,"原神竖图":1,"初音竖图":1};
 var si=0,cat=SOURCES[0].cats[0],seq=0;
 var tabs=document.getElementById("tabs"),chips=document.getElementById("chips"),
     grid=document.getElementById("grid"),state=document.getElementById("state"),
     tip=document.getElementById("tip"),modal=document.getElementById("modal"),
-    big=document.getElementById("big"),open=document.getElementById("open");
+    big=document.getElementById("big"),bigv=document.getElementById("bigv"),
+    open=document.getElementById("open");
+var vObserver=null;
+function stopVideos(){
+  if(vObserver){vObserver.disconnect();vObserver=null;}
+  Array.prototype.forEach.call(grid.querySelectorAll("video"),function(v){
+    v.pause();v.removeAttribute("src");v.load();
+  });
+}
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 
 SOURCES.forEach(function(s,i){
@@ -117,9 +132,11 @@ function renderChips(){
   chips.style.display=SOURCES[si].cats.length>1?"flex":"none";
 }
 function load(){
+  stopVideos();
   var my=++seq,src=SOURCES[si],base=src.url(cat);
   grid.className="grid"+(PORTRAIT[cat]?" portrait":"");
   grid.textContent="";state.textContent="";
+  if(src.video){loadVideos(my,base);return;}
   tip.textContent=src.name+" · "+cat+"，点图片看大图";
   var ok=0,fail=0,N=8;
   for(var i=0;i<N;i++)(function(i){
@@ -139,14 +156,71 @@ function load(){
     });
     cell.addEventListener("click",function(){
       if(!img.classList.contains("ok"))return;
-      big.src=img.currentSrc||img.src;open.href=img.currentSrc||img.src;
+      bigv.pause();bigv.removeAttribute("src");bigv.style.display="none";big.style.display="";
+      big.src=img.currentSrc||img.src;open.href=img.currentSrc||img.src;open.textContent="打开原图";
       modal.classList.add("show");document.body.style.overflow="hidden";
     });
     setSrc();
   })(i);
 }
+function loadVideos(my,base){
+  tip.textContent="动漫视频 · 静音预览，点视频带声音播放";
+  var saveData=!!(navigator.connection&&navigator.connection.saveData);
+  var ok=0,fail=0,N=6;
+  if("IntersectionObserver" in window&&!saveData){
+    vObserver=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var v=en.target;
+        if(en.isIntersecting&&!modal.classList.contains("show")){
+          var p=v.play();if(p&&p.catch)p.catch(function(){});
+        }else v.pause();
+      });
+    },{threshold:0.35});
+  }
+  for(var i=0;i<N;i++)(function(i){
+    var cell=el("div","cell"),ph=el("div","ph","加载中…"),v=el("video"),snd=el("span","snd","点开有声");
+    v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");
+    v.preload=saveData?"none":"metadata";v.disableRemotePlayback=true;
+    cell.appendChild(ph);cell.appendChild(v);cell.appendChild(snd);grid.appendChild(cell);
+    var tries=0;
+    function setSrc(){v.src=base+"?r="+Date.now()+"-"+i+"-"+tries;}
+    v.addEventListener("loadedmetadata",function(){
+      if(my!==seq)return;v.classList.add("ok");ph.remove();ok++;
+      if(vObserver)vObserver.observe(v);
+    });
+    v.addEventListener("error",function(){
+      if(my!==seq)return;
+      if(tries<1){tries++;setSrc();return;}
+      if(vObserver)vObserver.unobserve(v);
+      cell.remove();fail++;
+      if(ok===0&&fail>=N){
+        state.appendChild(el("div","state err","视频接口暂时无响应，点「换一批」重试。"));
+      }
+    },true);
+    if(saveData){ph.textContent="省流量 · 点开播放";v.classList.add("ok");ok++;}
+    cell.addEventListener("click",function(){
+      if(!v.classList.contains("ok"))return;
+      Array.prototype.forEach.call(grid.querySelectorAll("video"),function(x){x.pause();});
+      big.removeAttribute("src");big.style.display="none";bigv.style.display="";
+      bigv.src=v.currentSrc||v.src;open.href=v.currentSrc||v.src;open.textContent="打开原视频";
+      modal.classList.add("show");document.body.style.overflow="hidden";
+      var p=bigv.play();if(p&&p.catch)p.catch(function(){});
+    });
+    setSrc();
+  })(i);
+}
 document.getElementById("more").addEventListener("click",load);
-function hide(){modal.classList.remove("show");document.body.style.overflow="";big.removeAttribute("src");}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)Array.prototype.forEach.call(grid.querySelectorAll("video"),function(v){v.pause();});
+});
+function hide(){
+  modal.classList.remove("show");document.body.style.overflow="";
+  big.removeAttribute("src");bigv.pause();bigv.removeAttribute("src");bigv.load();
+  Array.prototype.forEach.call(grid.querySelectorAll("video.ok"),function(v){
+    var r=v.getBoundingClientRect();
+    if(r.bottom>0&&r.top<window.innerHeight){var p=v.play();if(p&&p.catch)p.catch(function(){});}
+  });
+}
 document.getElementById("close").addEventListener("click",hide);
 modal.addEventListener("click",function(e){if(e.target===modal)hide();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});
