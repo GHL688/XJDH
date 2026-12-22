@@ -708,7 +708,7 @@ button,input,select,textarea{font-family:inherit}
 
                 // 处理接口返回
                 if (!data || data.length === 0) throw new Error('未查询到该药材的相关信息');
-                const drugData = data[0];
+                const drugData = data.find(x=>x.Name===keyword)||data[0];
                 // 接口返回多条时全部列出可切换
                 var listEl=document.getElementById('zhongcaoList');listEl.textContent='';
                 if(data.length>1){listEl.classList.remove('hidden');
@@ -980,7 +980,6 @@ header p{margin:0!important}
     };
   }
   // 精确匹配优先（查人参不再先出土人参）
-  var origQuery=window.queryZhongcao;
   // 分类速查：药名入口，数据全部接口实时返回
   var CATS={'补气':['人参','黄芪','党参','白术'],'清热':['黄连','金银花','板蓝根','连翘'],'解表':['麻黄','桂枝','薄荷','菊花'],'活血':['当归','丹参','川芎','红花'],'安神':['酸枣仁','远志','柏子仁','合欢皮']};
   var tabs=document.querySelector('.tabs-wrap');
