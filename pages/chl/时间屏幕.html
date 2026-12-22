@@ -1964,5 +1964,42 @@
   if(card&&settings)card.appendChild(settings);
 })();
 </script>
+<style>
+/* 沉浸式：返回/设置/时钟·秒表·倒计时标签 3 秒无操作自动隐藏（可整段回滚） */
+.tab-container,.main-card .xjdh-back,.main-card .settings-btn{transition:opacity .45s ease,visibility .45s ease,transform .45s ease}
+body.immersive-idle{cursor:none}
+body.immersive-idle .tab-container{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px)}
+body.immersive-idle .main-card .xjdh-back,body.immersive-idle .main-card .settings-btn{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px)}
+@media (prefers-reduced-motion:reduce){.tab-container,.main-card .xjdh-back,.main-card .settings-btn{transition:none}}
+</style>
+<script>
+(function(){
+  var IDLE_MS=3000,timer=null;
+  function blocked(){
+    var panel=document.getElementById('settingsPanel');
+    if(panel&&panel.classList.contains('active'))return true;
+    var overlay=document.getElementById('confirmOverlay');
+    if(overlay&&overlay.style.display==='flex')return true;
+    var ae=document.activeElement;
+    if(ae&&ae.closest&&ae.closest('.tab-container,.xjdh-back,.settings-btn,.settings-panel'))return true;
+    return false;
+  }
+  function attemptHide(){
+    if(blocked()){timer=setTimeout(attemptHide,1000);return;}
+    document.body.classList.add('immersive-idle');
+  }
+  function wake(){
+    document.body.classList.remove('immersive-idle');
+    clearTimeout(timer);
+    timer=setTimeout(attemptHide,IDLE_MS);
+  }
+  document.addEventListener('pointerdown',wake,{passive:true});
+  document.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.pointerType==='pen')wake();},{passive:true});
+  document.addEventListener('keydown',wake);
+  document.addEventListener('wheel',wake,{passive:true});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)wake();});
+  wake();
+})();
+</script>
 </body>
 </html>
