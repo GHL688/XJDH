@@ -377,6 +377,22 @@ function toast(){var n=Date.now();if(n-last<8000)return;last=n;var d=document.ge
 var of=window.fetch;window.fetch=function(u,o){o=o||{};if(o.signal)return of(u,o);var c=new AbortController();var t=setTimeout(function(){c.abort()},20000);o.signal=c.signal;return of(u,o).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);if(e&&e.name==='AbortError')toast();throw e;});};
 window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&&(r.name==='AbortError'||r.name==='TypeError'))toast();});})();
 </script>
+<script>/* xss-guard: sanitize innerHTML (allowlist) */
+(function(){var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!d||!d.set)return;
+var bad={SCRIPT:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,BASE:1,TITLE:1};
+var okClick=/^(event\.stopPropagation\(\);)?(openImgModal|copyText|switchTab)\('[^']*'\)$/;
+var okErr=/^this\.style\.display\s*=\s*'none'$/;
+function clean(html){var t=document.createElement('template');t.innerHTML=html;
+ t.content.querySelectorAll('*').forEach(function(el){
+  if(bad[el.tagName]){el.remove();return;}
+  Array.from(el.attributes).forEach(function(a){var n=a.name.toLowerCase(),v=a.value.trim();
+   if(n.indexOf('on')===0){if(!((n==='onclick'&&okClick.test(v))||(n==='onerror'&&okErr.test(v))))el.removeAttribute(a.name);}
+   else if((n==='href'||n==='src'||n==='action'||n==='xlink:href')&&/^(javascript|vbscript|data\s*:\s*text\/html)/i.test(v))el.removeAttribute(a.name);
+   else if(n==='srcdoc')el.removeAttribute(a.name);});
+  if(el.tagName==='IMG'){if(!el.hasAttribute('loading'))el.setAttribute('loading','lazy');el.setAttribute('decoding','async');}
+ });return t.innerHTML;}
+Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,typeof v==='string'?clean(v):v);}});
+})();</script>
 </head>
 <body>
 <!-- xjdh-back-home -->
@@ -403,7 +419,6 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
                         <div id="dropdownPanel" class="absolute top-full left-0 mt-1.5 w-full rounded-btn bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-lg py-1 overflow-hidden hidden z-70">
                             <ul id="dropdownOptions" class="max-h-[210px] scrollbar-hide">
                                 <li class="dropdown-item-active dropdown-option px-2.5 py-1.5 text-sm cursor-pointer transition-colors duration-200 hover:bg-neutral-100 dark:hover:bg-neutral-800" data-value="yuexia">月下独酌API</li>
-                                <li class="dropdown-option px-2.5 py-1.5 text-sm cursor-pointer transition-colors duration-200 hover:bg-neutral-100 dark:hover:bg-neutral-800" data-value="qianxia">浅夏API</li>
                             </ul>
                         </div>
                     </div>
@@ -480,12 +495,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
     <script>
         // API配置映射 - 移除luoluoapi，添加浅夏API
         const API_CONFIG = {
-            yuexia: { base: 'https://jcy.lvlong.xyz/api/api/4k.php', hasSearch: true },
-            qianxia: { 
-                base: 'https://115exuq280928.vicp.fun/API/360bz.php', 
-                hasSearch: false, 
-                types: ['美女', '爱情', '风景', '清新', '动漫', '明星', '萌宠', '游戏', '汽车', '时尚', '日历', '影视', '军事', '体育', '萌娃', '格言'] 
-            }
+            yuexia: { base: 'https://jcy.lvlong.xyz/api/api/4k.php', hasSearch: true }
         };
         
         // 全局状态
@@ -700,7 +710,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&
                 const { id, title, resolution, thumbnail } = wallpaper;
                 const card = document.createElement('div');
                 card.className = 'bg-white dark:bg-neutral-900 rounded-card overflow-hidden border border-neutral-200 dark:border-neutral-800 card-hover cursor-pointer';
-                card.innerHTML = `<div class="aspect-[16/9] overflow-hidden bg-neutral-100 dark:bg-neutral-800"><img src="${thumbnail}" alt="${title}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.src='https://picsum.photos/384/216?random=${id}'"></div><div class="p-2"><h3 class="font-normal text-xs line-clamp-2 mb-1.5" title="${title}">${title}</h3><div class="flex justify-between items-center text-[0.65rem] text-neutral-500"><span>${resolution}</span><span>ID: ${id}</span></div></div>`;
+                card.innerHTML = `<div class="aspect-[16/9] overflow-hidden bg-neutral-100 dark:bg-neutral-800"><img src="${thumbnail}" alt="${title}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" onerror="this.style.display='none'"></div><div class="p-2"><h3 class="font-normal text-xs line-clamp-2 mb-1.5" title="${title}">${title}</h3><div class="flex justify-between items-center text-[0.65rem] text-neutral-500"><span>${resolution}</span><span>ID: ${id}</span></div></div>`;
                 card.addEventListener('click', () => fetchWallpaperDetail(wallpaper));
                 elements.wallpaperGrid.appendChild(card);
             });
