@@ -970,12 +970,36 @@
             return available[available.length-1];
         }
 
+        // 扇区文字：实时反向旋转抵消转盘角度，任何停靠位置都水平正向、不倒置
+        let wheelLabels = [];
+        let labelSyncRaf = null;
+        function syncLabelOrientation() {
+            const m = getComputedStyle(wheel).transform;
+            let angle = currentRotation;
+            if (m && m.startsWith("matrix")) {
+                const v = m.slice(7, -1).split(",").map(Number);
+                angle = Math.atan2(v[1], v[0]) * 180 / Math.PI;
+            }
+            wheelLabels.forEach(({el, x, y}) => {
+                el.setAttribute("transform", `rotate(${-angle}, ${x}, ${y})`);
+            });
+        }
+        function startLabelSync() {
+            cancelAnimationFrame(labelSyncRaf);
+            const step = () => {
+                syncLabelOrientation();
+                if (isSpinning) labelSyncRaf = requestAnimationFrame(step);
+            };
+            labelSyncRaf = requestAnimationFrame(step);
+        }
+
         // 生成转盘：扇区角度按权重比例
         function createWheel() {
             if (!currentWheel || currentWheel.prizes.length === 0) return;
             const prizes = currentWheel.prizes;
             const totalWeight = prizes.reduce((sum,p)=>sum+p.weight,0) || 1;
             let rotationAngle = 0;
+            wheelLabels = [];
             wheel.innerHTML = `<defs><pattern id="drawnPattern" width="8" height="8" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="8" y2="8" stroke="#999" stroke-width="1" stroke-opacity="0.3"/></pattern></defs>`;
             prizes.forEach((prize, i) => {
                 const anglePerItem = prize.weight / totalWeight * 360;
@@ -1003,30 +1027,34 @@
                 isDrawn && segment.classList.add("drawn");
                 wheel.appendChild(segment);
                 const textAngle = rotationAngle + anglePerItem / 2;
-                // 左半边文字翻转180°，避免倒置；锚点随之切换，文字始终沿半径排布且正向可读
-                const normAngle = ((textAngle % 360) + 360) % 360;
-                const flipped = normAngle > 90 && normAngle < 270;
-                const nameLen = [...prize.name].length;
-                let fontSize = anglePerItem < 16 ? 7.5 : anglePerItem < 26 ? 9 : 11;
-                if (nameLen > 6) fontSize = Math.min(fontSize, 9);
-                if (nameLen > 9) fontSize = Math.min(fontSize, 7.5);
+                const nameLen = Math.max(1, [...prize.name].length);
+                // 文字水平居中于扇区中半径处；字号按扇区弦宽与名称长度自适应，过长时压缩到扇区内
+                const radius = 98;
+                const chord = 2 * radius * Math.sin(Math.min(anglePerItem, 120) * Math.PI / 360);
+                const avail = Math.max(28, chord - 8);
+                let fontSize = Math.min(12, avail / (nameLen * 1.02));
+                fontSize = Math.max(7, Math.round(fontSize * 2) / 2);
                 const el=document.createElementNS("http://www.w3.org/2000/svg","text");
-                const radius = 132;
                 const x=150+radius*Math.cos(textAngle*(Math.PI/180));
                 const y=150+radius*Math.sin(textAngle*(Math.PI/180));
                 el.setAttribute("x",x); el.setAttribute("y",y);
-                el.setAttribute("text-anchor", flipped ? "start" : "end");
+                el.setAttribute("text-anchor","middle");
                 el.setAttribute("dominant-baseline","middle");
                 el.setAttribute("fill",textColor);
                 el.setAttribute("font-size",fontSize);
                 el.setAttribute("font-weight","600");
                 el.setAttribute("letter-spacing","0.5");
-                el.setAttribute("transform",`rotate(${flipped ? textAngle + 180 : textAngle}, ${x}, ${y})`);
+                if (nameLen * fontSize * 1.02 > avail) {
+                    el.setAttribute("textLength", avail);
+                    el.setAttribute("lengthAdjust", "spacingAndGlyphs");
+                }
                 el.textContent=prize.name;
                 isDrawn && el.classList.add("drawn");
                 wheel.appendChild(el);
+                wheelLabels.push({el, x, y});
                 rotationAngle += anglePerItem;
             });
+            syncLabelOrientation();
         }
 
         // 转动转盘核心逻辑
@@ -1073,6 +1101,7 @@
             startSpinTicks();
             wheel.style.transition = "transform 5s cubic-bezier(0.2, 0.8, 0.2, 1)";
             wheel.style.transform = `rotate(${totalAngle}deg)`;
+            startLabelSync();
             // 开奖：中奖音 → 精简礼花音（爆炸→散落）→ 结果弹窗+礼花特效
             setTimeout(() => {
                 stopSpinTicks();
@@ -1085,9 +1114,10 @@
                 confetti({particleCount: 180, spread: 90, origin: { y: 0.6 },colors: LIGHT_RAINBOW_COLORS, gravity: 0.8, ticks: 220});
                 addDrawRecord(winningPrize.name);
                 showToast(`恭喜抽中：${winningPrize.name}`, "success");
+                isSpinning = false;
                 createWheel();
                 updateUniqueStat();
-                isSpinning = false;
+                syncLabelOrientation();
             }, 5000);
         }
 
