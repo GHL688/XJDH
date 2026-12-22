@@ -1948,55 +1948,7 @@
 </style>
 <a class="xjdh-back" href="/" aria-label="返回星聚导航主页">‹ 返回主页</a>
 <style>
-/* 返回/设置按钮无操作自动隐藏，点按/移动唤出（可整段回滚） */
-.xjdh-back,.settings-btn{transition:opacity .45s ease,transform .45s ease,background .3s ease,visibility 0s}
-body.controls-hidden{cursor:none}
-body.controls-hidden .xjdh-back,body.controls-hidden .settings-btn{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px);transition:opacity .45s ease,transform .45s ease,background .3s ease,visibility 0s linear .45s}
-@media (prefers-reduced-motion:reduce){.xjdh-back,.settings-btn{transition:none}}
-</style>
-<script>
-(function(){
-  var IDLE_MS=3000,timer=null,lastMove=0;
-  function panelOpen(){
-    var p=document.getElementById('settingsPanel');
-    var c=document.getElementById('confirmOverlay');
-    return (p&&p.classList.contains('active'))||(c&&c.style.display==='flex');
-  }
-  function controlsFocused(){
-    var a=document.activeElement;
-    return a&&(a.classList.contains('xjdh-back')||a.id==='settingsBtn');
-  }
-  function hide(){
-    if(panelOpen()||controlsFocused()){schedule(1000);return;}
-    document.body.classList.add('controls-hidden');
-  }
-  function schedule(ms){
-    clearTimeout(timer);
-    timer=setTimeout(hide,ms==null?IDLE_MS:ms);
-  }
-  function wake(){
-    document.body.classList.remove('controls-hidden');
-    schedule();
-  }
-  document.addEventListener('pointermove',function(e){
-    if(e.pointerType==='touch')return;
-    var now=Date.now();
-    if(now-lastMove<200)return;
-    lastMove=now;
-    wake();
-  },{passive:true});
-  document.addEventListener('pointerdown',wake,{passive:true});
-  document.addEventListener('touchstart',wake,{passive:true});
-  document.addEventListener('keydown',wake);
-  document.addEventListener('focusin',wake);
-  document.addEventListener('visibilitychange',function(){
-    if(document.visibilityState==='visible')wake();
-  });
-  schedule();
-})();
-</script>
-<style>
-/* 返回/设置移入大卡片左下/右下角，保留自动隐藏（可整段回滚） */
+/* 返回/设置移入大卡片左下/右下角，常显（可整段回滚） */
 .main-card{padding-bottom:76px}
 .main-card .xjdh-back{position:absolute;top:auto;left:16px;bottom:16px;z-index:5;height:40px;padding:0 16px;font-size:13px;box-shadow:none;background:rgba(255,255,255,.14)}
 .main-card .settings-btn{position:absolute;top:auto;right:16px;bottom:16px;z-index:5;height:40px;padding:0 16px;font-size:13px;box-shadow:none;background:rgba(255,255,255,.14)}
