@@ -785,6 +785,14 @@
         #share-qr canvas{width:min(170px,58vw);height:auto;aspect-ratio:1}
         @media (min-width:481px){#wheelContainer{width:min(64vmin,500px)}.main-title{font-size:22px}#settingModal{width:min(92vw,560px)}}
         @media (min-width:1025px){#wheelContainer{width:min(56vmin,520px)}}
+
+        /* 奖品设置弹窗关闭/取消 */
+        #settingModal{position:fixed}
+        #settingCloseX{position:absolute;top:8px;right:8px;width:32px;height:32px;border:none;border-radius:50%;background:#f3f0eb;color:#555;font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+        #settingCloseX:hover{background:#e9e4dc;color:#222}
+        #settingModal h3{padding-right:36px}
+        #cancelSetting{padding:7px 12px;font-size:12px;border:1px solid #ddd6cc;border-radius:8px;background:#fff;color:#555;cursor:pointer}
+        #cancelSetting:hover{background:#f7f4ef}
     </style>
     <script src="confetti.min.js"></script>
 </head>
@@ -856,7 +864,8 @@
         <button class="modal-btn" id="modalReset">重置抽取记录</button>
         <button class="modal-btn outline" id="modalClose">关闭不重复</button>
     </div>
-    <div class="modal" id="settingModal">
+    <div class="modal" id="settingModal" role="dialog" aria-modal="true" aria-label="奖品权重与数量设置">
+        <button id="settingCloseX" type="button" aria-label="关闭">×</button>
         <h3>🎁 奖品权重&数量设置</h3>
         <div class="wheel-save-row">
             <input type="text" id="wheelNameInput" placeholder="给这个转盘起个名字" maxlength="20">
@@ -873,6 +882,7 @@
             <div id="prizeList"></div>
         </div>
         <div class="setting-btn-group">
+            <button id="cancelSetting" type="button">取消</button>
             <button id="confirmSetting">确定保存</button>
             <button id="addPrize">+ 添加奖品</button>
         </div>
@@ -1597,6 +1607,10 @@
                 try{await navigator.clipboard.writeText(input.value);showToast("链接已复制","success");}
                 catch(err){input.select();document.execCommand("copy");showToast("链接已复制","success");}
             });
+            const closeSetting=()=>showModal(settingModal,false);
+            document.getElementById("settingCloseX").addEventListener("click",closeSetting);
+            document.getElementById("cancelSetting").addEventListener("click",closeSetting);
+            document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingModal.classList.contains("show"))closeSetting();});
             confirmSetting.addEventListener("click", savePrizeSetting);
 
             // 抽奖按钮：初始化音频上下文
