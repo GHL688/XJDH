@@ -187,7 +187,12 @@ img,video,canvas{max-width:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important;font-size:13px;line-height:1.5}
 button,input,select,textarea{font-family:inherit}
 @media (min-width:1025px){body{font-size:13px}}
-</style></head>
+</style><style id="xjdh-tab-wrap">
+/* 标签换行网格（独立段可回滚）：全部可见不横滑不截断 */
+div:has(>#tabPinyin){display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px!important;overflow:visible!important}
+div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1px!important;font-size:12.5px!important;line-height:1.3;white-space:nowrap}
+</style>
+</head>
 <body class="bg-gray-50 min-h-screen p-3 md:p-6 text-gray-700">
 <!-- xjdh-back-home -->
 <div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回</a></div>
