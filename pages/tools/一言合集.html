@@ -568,6 +568,12 @@ button,input,select,textarea{font-family:inherit}
                             <option value="dialogue">经典台词</option>
                             <option value="highQuality">高质量文案</option>
                             <option value="novel">小说文案</option>
+                            <option value="wangyiyun">网抑云语录</option>
+                            <option value="douyin">抖音热门文案</option>
+                            <option value="tuwei">土味情话精选</option>
+                            <option value="pengyouquanLocal">朋友圈短句精选</option>
+                            <option value="shanggan">伤感文案</option>
+                            <option value="lizhi">励志文案</option>
                         </select>
                     </div>
                 </div>
@@ -577,10 +583,11 @@ button,input,select,textarea{font-family:inherit}
                         <div class="content-text">正在加载...</div>
                     </div>
                     
-                    <div class="app-actions">
+                    <div class="app-actions" style="gap:10px;flex-wrap:wrap">
                         <button class="app-btn" id="copywritingRefreshBtn">
-                            <i class="fas fa-sync-alt"></i> 刷新
+                            <i class="fas fa-sync-alt"></i> 换一句
                         </button>
+                        <button class="app-btn" id="copywritingCopyBtn" style="background:#fff;color:#3498db;border:1px solid #dbeafe;box-shadow:none">复制文案</button>
                     </div>
                     
                     <div id="copywritingErrorMessage" class="error-message"></div>
@@ -1153,6 +1160,16 @@ button,input,select,textarea{font-family:inherit}
             const refreshBtn = document.getElementById('copywritingRefreshBtn');
             const errorMessage = document.getElementById('copywritingErrorMessage');
             
+
+            const localCopywriting = {
+                wangyiyun: ['凌晨的歌单很诚实，白天装没事的人，夜里一句都躲不过。','后来我学会了安静，不是没话说，是说了也没人懂。','有些人路过心里一阵子，却在记忆里住了很久。','我把想念调成静音，它还是在深夜震动。','长大就是把哭声调小，把日子继续过下去。','不是放不下，是那段时光太认真了。','夜越深，越想和过去的自己说声对不起。','我们都说下次见，可有些下次再也没有来。','心事适合收藏，日子适合继续。','愿天亮以后，难过自动过期。','一个人听歌的时候，眼泪都比较听话。','没说出口的话，最后都变成了歌词。'],
+                douyin: ['生活不在别处，当下即是全部。','把普通的日子，过成值得纪念的样子。','努力的意义，是让选择权回到自己手里。','风会记得每一朵花的香，时间会记得每一个努力的人。','不慌不忙，也是一种力量。','今天的你，比昨天更接近想成为的人。','热爱可抵岁月漫长，坚持可抵道阻且长。','先成为自己的光，再照亮想去的地方。','慢慢来，比较快。','把烦恼留在昨天，把好运带到今天。','成年人的浪漫，是把日子过得有声有色。','愿你眼里有光，心里有海，脚下有路。'],
+                tuwei: ['你知道我最喜欢什么吗？喜欢看你笑。','我最近有点忙，忙着想你。','你是不是有超能力？一出现，我的心就乱了。','我对你的喜欢，像手机没电时的百分之一，格外珍贵。','你猜我的心在哪边？在你那边。','我想借你的余生，利息用一辈子还。','你一靠近，我的理智就自动下线。','世界上有两种人，一种是你，一种是其他人。','我本来想环游世界，后来发现你就是我的世界。','你不用太好，我喜欢就好；我不用太好，你不嫌弃就好。','见到你，我的心跳就开始加班。','你是我所有不期而遇里，最想留住的那个。'],
+                pengyouquanLocal: ['日子平淡，好在我喜欢。','把生活调成自己喜欢的频道。','风吹哪页读哪页，哪页难懂撕哪页。','保持热爱，奔赴下一场山海。','今天也要做个快乐的普通人。','生活需要仪式感，就像平凡的日子需要一束光。','慢慢理解世界，慢慢更新自己。','愿所有美好，都恰逢其时。','心有半亩花田，藏于世俗人间。','不赶浪潮，也不搭船，我有自己的海。','把期待降到最低，所有遇见都是礼物。','认真生活，就能找到被生活藏起来的糖。'],
+                shanggan: ['有些告别没有声音，却震耳欲聋。','我们笑着说再见，却深知再见遥遥无期。','遗憾是常态，释怀是必修课。','后来才懂，沉默也是一种回答。','人总要和握不住的东西说再见。','心酸的是，我连打扰都找不到合适的身份。','故事不长，也不难讲，相识一场，爱而不得。','我试着销声匿迹，原来我真的无人问津。','有些人光是遇见，就已经花光了所有运气。','愿你以后遇见的人，都值得你错过我。','把眼泪留给昨天，把微笑留给明天。','失去不可怕，可怕的是失去以后还念念不忘。'],
+                lizhi: ['你走过的每一步，都算数。','低谷不是终点，是蓄力的开始。','没有白费的努力，也没有碰巧的成功。','把目标写在心里，把行动落在今天。','熬过无人问津的日子，才有诗和远方。','你只管努力，剩下的交给时间。','梦想不会逃跑，逃跑的永远是自己。','今天的汗水，是明天的底气。','慢一点没关系，别停下就行。','真正的强大，是跌倒后还能笑着站起来。','与其仰望星空，不如脚踏实地。','愿你历经千帆，归来仍是少年。']
+            };
+            const localLastIndex = {};
             // API配置
             const copywritingApis = {
                 pengyouquan: { url: 'https://api.lbbb.cc/api/pengyouquan', name: '朋友圈文案', type: 'text' },
@@ -1178,7 +1195,13 @@ button,input,select,textarea{font-family:inherit}
                 },
                 highQuality: { url: 'https://api.jkyai.top/API/gzlwak.php', name: '高质量文案', type: 'text' },
                 // 新增小说文案
-                novel: { url: 'https://api.jkyai.top/API/xszcwa.php', name: '小说文案', type: 'text' }
+                novel: { url: 'https://api.jkyai.top/API/xszcwa.php', name: '小说文案', type: 'text' },
+                wangyiyun: { name: '网抑云语录', type: 'local' },
+                douyin: { name: '抖音热门文案', type: 'local' },
+                tuwei: { name: '土味情话精选', type: 'local' },
+                pengyouquanLocal: { name: '朋友圈短句精选', type: 'local' },
+                shanggan: { name: '伤感文案', type: 'local' },
+                lizhi: { name: '励志文案', type: 'local' }
             };
             
             let currentApi = 'pengyouquan'; // 默认API
@@ -1203,6 +1226,21 @@ button,input,select,textarea{font-family:inherit}
                 // 获取当前API配置
                 const api = copywritingApis[currentApi];
                 
+                if (api.type === 'local') {
+                    const list = localCopywriting[currentApi] || [];
+                    let idx = Math.floor(Math.random() * list.length);
+                    if (list.length > 1 && idx === localLastIndex[currentApi]) idx = (idx + 1) % list.length;
+                    localLastIndex[currentApi] = idx;
+                    const content = list[idx] || '暂无文案';
+                    display.textContent = '';
+                    const textEl = document.createElement('div'); textEl.className = 'content-text'; textEl.textContent = content;
+                    const infoEl = document.createElement('div'); infoEl.className = 'content-info';
+                    const authorEl = document.createElement('div'); authorEl.className = 'content-author'; authorEl.textContent = api.name;
+                    infoEl.appendChild(authorEl); display.append(textEl, infoEl);
+                    setTimeout(() => { display.classList.remove('loading'); display.classList.add('show'); setTimeout(() => authorEl.classList.add('show'), 200); }, 50);
+                    refreshBtn.disabled = false;
+                    return;
+                }
                 // 调用API
                 fetch(api.url)
                   .then(response => {
@@ -1301,6 +1339,13 @@ button,input,select,textarea{font-family:inherit}
                   });
             }
             
+            document.getElementById('copywritingCopyBtn').addEventListener('click', async function() {
+                const text = display.querySelector('.content-text')?.textContent?.trim();
+                if (!text || text === '正在加载...') return;
+                try { await navigator.clipboard.writeText(text); this.textContent = '已复制'; }
+                catch (_) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); this.textContent = '已复制'; }
+                setTimeout(() => { this.textContent = '复制文案'; }, 1600);
+            });
             // 初始加载文案
             fetchCopywriting();
             
