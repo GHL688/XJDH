@@ -45,7 +45,6 @@
 
     const RECENT_KEY = 'starlink_recent_sites';
     const RECENT_MAX = 20;
-    const RECENT_COLLAPSED_KEY = 'starlink_recent_collapsed';
 
     class ModernSidebar {
         constructor() {
@@ -53,6 +52,7 @@
             this.sidebarEl = document.getElementById('sidebar');
             this.overlayEl = document.getElementById('sidebarOverlay');
             this.isOpen = false;
+            this._recentCollapsed = true;
             this.categories = JSON.parse(JSON.stringify(CATEGORIES_DATA));
             this.userConfig = null;
             this._savedScrollY = 0;
@@ -230,8 +230,7 @@
                         <span class="recent-title">${this.escapeHtml(site.title)}</span>
                     </button>`;
             }
-            let collapsed = false;
-            try { collapsed = localStorage.getItem(RECENT_COLLAPSED_KEY) === '1'; } catch (e) {}
+            const collapsed = this._recentCollapsed !== false;
             container.classList.toggle('collapsed', collapsed);
             container.innerHTML = `
                 <div class="recent-header">
@@ -246,8 +245,8 @@
                 e.stopPropagation();
                 const nowCollapsed = !container.classList.contains('collapsed');
                 container.classList.toggle('collapsed', nowCollapsed);
+                this._recentCollapsed = nowCollapsed;
                 e.currentTarget.setAttribute('aria-expanded', String(!nowCollapsed));
-                try { localStorage.setItem(RECENT_COLLAPSED_KEY, nowCollapsed ? '1' : '0'); } catch (err) {}
             });
             container.querySelector('.recent-clear').addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -694,6 +693,7 @@
             });
             this._savedScrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
             this.closeOtherModals();
+            this._recentCollapsed = true;
             this.renderRecent();
             this.isOpen = true;
             document.body.classList.add('sidebar-open');
