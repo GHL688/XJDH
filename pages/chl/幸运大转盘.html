@@ -582,6 +582,18 @@
         #toast.info {
             background: #3498db;
         }
+        .prize-prob{flex:0 0 44px;text-align:center;color:#e63946;font-weight:600}
+        .wheel-save-row{display:flex;gap:8px;margin-bottom:10px}
+        .wheel-save-row input{flex:1;padding:6px 8px;border:1px solid #eee;border-radius:4px;font-size:12px;outline:none;min-width:0}
+        .wheel-save-row button{padding:6px 12px;background:#fff;color:#e63946;border:1px solid #e63946;border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap}
+        #savedWheelList{margin-bottom:12px}
+        .saved-wheel-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #f0f0f0;border-radius:4px;margin-bottom:6px}
+        .saved-wheel-item span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .saved-wheel-item button{padding:4px 10px;border-radius:4px;cursor:pointer;font-size:11px;border:1px solid #e63946;background:#fff;color:#e63946}
+        .saved-wheel-item button.del{border-color:#ddd;color:#999}
+        .saved-empty{color:#999;font-size:11px;padding:2px 0 6px}
+        .setting-head-row{display:flex;gap:8px;padding:0 2px 6px;color:#999;font-size:10px}
+        .setting-head-row .h-name{flex:2}.setting-head-row .h-num{flex:1;text-align:center}.setting-head-row .h-prob{flex:0 0 44px;text-align:center}.setting-head-row .h-del{flex:0 0 52px}
         @media (max-width: 500px) {
             .main-title {
                 font-size: 18px;
@@ -656,7 +668,7 @@
 <body>
     <div class="title-group">
         <h1 class="main-title">幸运大转盘</h1>
-        <p class="sub-title">权重定制 | 数量可控 | 中奖+精简礼花音效</p>
+        <p class="sub-title">转一转，好运来 · 扇区大小即中奖概率</p>
     </div>
     <div class="select-container" id="wheelSelect">
         <div class="select-input" id="selectInput">
@@ -722,6 +734,12 @@
     </div>
     <div class="modal" id="settingModal">
         <h3>🎁 奖品权重&数量设置</h3>
+        <div class="wheel-save-row">
+            <input type="text" id="wheelNameInput" placeholder="给这个转盘起个名字" maxlength="20">
+            <button id="saveWheelBtn">保存为我的转盘</button>
+        </div>
+        <div id="savedWheelList"></div>
+        <div class="setting-head-row"><span class="h-name">奖品名称</span><span class="h-num">数量</span><span class="h-num">权重</span><span class="h-prob">概率</span><span class="h-del"></span></div>
         <div id="prizeListContainer">
             <div id="prizeList"></div>
         </div>
@@ -770,6 +788,10 @@
         let currentCount = maxCount;
         let currentWheel = null;
         const STORAGE_KEY = "lottery_draw_record";
+        const SAVED_KEY = "lottery_custom_wheels_v1";
+        const CURRENT_KEY = "lottery_current_wheel_v1";
+        let currentRotation = 0;
+        let currentSource = {type: "preset", index: 0};
         // Web Audio API 全局音频上下文（单例）
         let audioContext = null;
 
@@ -798,6 +820,14 @@
             setTimeout(() => toast.classList.add("show"), 10);
             setTimeout(() => toast.classList.remove("show"), duration);
         }
+
+        function escapeHtml(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+        function fmtPct(v){return (v>=10?v.toFixed(0):v.toFixed(1)).replace(/\.0$/,"")+"%";}
+        // 本地保存：当前转盘（刷新不丢）+ 多套命名转盘
+        function persistCurrent(){try{localStorage.setItem(CURRENT_KEY,JSON.stringify({source:currentSource,wheel:currentWheel}));}catch(e){}}
+        function loadSavedWheels(){try{const a=JSON.parse(localStorage.getItem(SAVED_KEY)||"[]");return Array.isArray(a)?a.filter(w=>w&&w.name&&Array.isArray(w.prizes)&&w.prizes.length):[];}catch(e){return[];}}
+        function storeSavedWheels(a){try{localStorage.setItem(SAVED_KEY,JSON.stringify(a));}catch(e){}}
+        function cleanPrizes(list){return list.map(p=>({name:String(p.name||"奖品").slice(0,30),count:Math.max(1,parseInt(p.count)||1),weight:Math.max(1,parseInt(p.weight)||1),drawn:Math.max(0,parseInt(p.drawn)||0)}));}
 
         // 工具函数：初始化Web Audio API
         function initAudioContext() {
@@ -946,69 +976,78 @@
         function resetUniqueRecord(showToastTip = true) {
             if (!currentWheel) return;
             currentWheel.prizes.forEach(p => p.drawn = 0);
+            persistCurrent();
             createWheel();
             updateUniqueStat();
             showToastTip && showToast("不重复抽取记录已重置", "success");
         }
 
-        // 权重随机抽奖
+        // 权重随机抽奖（返回下标，同名奖品也能准确定位）
         function randomPrizeByWeight() {
             if (!currentWheel) return null;
-            let availablePrizes = [...currentWheel.prizes];
-            if (isUnique) {
-                availablePrizes = availablePrizes.filter(p => p.drawn < p.count);
-                if (availablePrizes.length === 0) return null;
-            }
-            const totalWeight = availablePrizes.reduce((sum, p) => sum + p.weight, 0);
+            const available = currentWheel.prizes.map((prize,index)=>({prize,index}))
+                .filter(x => !isUnique || x.prize.drawn < x.prize.count);
+            if (available.length === 0) return null;
+            const totalWeight = available.reduce((sum,x) => sum + x.prize.weight, 0);
             let random = Math.random() * totalWeight;
-            for (const prize of availablePrizes) {
-                random -= prize.weight;
-                if (random <= 0) return prize;
+            for (const x of available) {
+                random -= x.prize.weight;
+                if (random <= 0) return x;
             }
-            return availablePrizes[0];
+            return available[available.length-1];
         }
 
-        // 生成转盘
+        // 生成转盘：扇区角度按权重比例，标注概率
         function createWheel() {
             if (!currentWheel || currentWheel.prizes.length === 0) return;
             const prizes = currentWheel.prizes;
-            const sectorCount = prizes.length;
-            const anglePerItem = 360 / sectorCount;
+            const totalWeight = prizes.reduce((sum,p)=>sum+p.weight,0) || 1;
+            const availWeight = prizes.filter(p=>!isUnique||p.drawn<p.count).reduce((sum,p)=>sum+p.weight,0) || 1;
             let rotationAngle = 0;
             wheel.innerHTML = `<defs><pattern id="drawnPattern" width="8" height="8" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="8" y2="8" stroke="#999" stroke-width="1" stroke-opacity="0.3"/></pattern></defs>`;
             prizes.forEach((prize, i) => {
+                const anglePerItem = prize.weight / totalWeight * 360;
                 const isDrawn = isUnique && prize.drawn >= prize.count;
                 const color = LIGHT_RAINBOW_COLORS[i % LIGHT_RAINBOW_COLORS.length];
                 const textColor = getContrastColor(color);
-                const segment = document.createElementNS("http://www.w3.org/2000/svg", "path");
-                const startAngle = rotationAngle * (Math.PI / 180);
-                const endAngle = (rotationAngle + anglePerItem) * (Math.PI / 180);
-                const x1 = 150 + 145 * Math.cos(startAngle);
-                const y1 = 150 + 145 * Math.sin(startAngle);
-                const x2 = 150 + 145 * Math.cos(endAngle);
-                const y2 = 150 + 145 * Math.sin(endAngle);
-                const largeArcFlag = anglePerItem > 180 ? 1 : 0;
-                segment.setAttribute("d", `M150,150 L${x1},${y1} A145,145 0 ${largeArcFlag},1 ${x2},${y2} Z`);
+                let segment;
+                if (anglePerItem >= 359.9) {
+                    segment = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    segment.setAttribute("cx","150"); segment.setAttribute("cy","150"); segment.setAttribute("r","145");
+                } else {
+                    segment = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    const startAngle = rotationAngle * (Math.PI / 180);
+                    const endAngle = (rotationAngle + anglePerItem) * (Math.PI / 180);
+                    const x1 = 150 + 145 * Math.cos(startAngle);
+                    const y1 = 150 + 145 * Math.sin(startAngle);
+                    const x2 = 150 + 145 * Math.cos(endAngle);
+                    const y2 = 150 + 145 * Math.sin(endAngle);
+                    const largeArcFlag = anglePerItem > 180 ? 1 : 0;
+                    segment.setAttribute("d", `M150,150 L${x1},${y1} A145,145 0 ${largeArcFlag},1 ${x2},${y2} Z`);
+                }
                 segment.setAttribute("fill", color);
                 segment.setAttribute("stroke", "#fff");
                 segment.setAttribute("stroke-width", "2");
                 isDrawn && segment.classList.add("drawn");
                 wheel.appendChild(segment);
-                const textElement = document.createElementNS("http://www.w3.org/2000/svg", "text");
                 const textAngle = rotationAngle + anglePerItem / 2;
-                const textX = 150 + 90 * Math.cos(textAngle * (Math.PI / 180));
-                const textY = 150 + 90 * Math.sin(textAngle * (Math.PI / 180));
-                textElement.setAttribute("x", textX);
-                textElement.setAttribute("y", textY);
-                textElement.setAttribute("text-anchor", "end");
-                textElement.setAttribute("dominant-baseline", "middle");
-                textElement.setAttribute("fill", textColor);
-                textElement.setAttribute("font-size", "10");
-                textElement.setAttribute("font-weight", "600");
-                textElement.setAttribute("transform", `rotate(${textAngle}, ${textX}, ${textY})`);
-                textElement.textContent = prize.name;
-                isDrawn && textElement.classList.add("drawn");
-                wheel.appendChild(textElement);
+                const mkText=(radius,content,size,weight)=>{
+                    const el=document.createElementNS("http://www.w3.org/2000/svg","text");
+                    const x=150+radius*Math.cos(textAngle*(Math.PI/180));
+                    const y=150+radius*Math.sin(textAngle*(Math.PI/180));
+                    el.setAttribute("x",x); el.setAttribute("y",y);
+                    el.setAttribute("text-anchor","end");
+                    el.setAttribute("dominant-baseline","middle");
+                    el.setAttribute("fill",textColor);
+                    el.setAttribute("font-size",size);
+                    el.setAttribute("font-weight",weight);
+                    el.setAttribute("transform",`rotate(${textAngle}, ${x}, ${y})`);
+                    el.textContent=content;
+                    isDrawn && el.classList.add("drawn");
+                    wheel.appendChild(el);
+                };
+                mkText(95, prize.name, anglePerItem<18?8:10, "600");
+                mkText(66, isDrawn?"0%":fmtPct(prize.weight/availWeight*100), 8, "500");
                 rotationAngle += anglePerItem;
             });
         }
@@ -1034,26 +1073,32 @@
                 currentCount--;
                 countInput.value = currentCount;
             }
-            const winningPrize = randomPrizeByWeight();
+            const picked = randomPrizeByWeight();
+            const winningPrize = picked && picked.prize;
             if (!winningPrize) {
                 showModal(emptyModal, true);
                 isSpinning = false;
                 updateUniqueStat();
                 return;
             }
-            const sectorCount = currentWheel.prizes.length;
-            const anglePerItem = 360 / sectorCount;
-            const winningIndex = currentWheel.prizes.findIndex(p => p.name === winningPrize.name);
-            const targetCenterAngle = winningIndex * anglePerItem + anglePerItem / 2;
+            const totalWeight = currentWheel.prizes.reduce((sum,p)=>sum+p.weight,0) || 1;
+            let startAngle = 0;
+            for (let i=0;i<picked.index;i++) startAngle += currentWheel.prizes[i].weight/totalWeight*360;
+            const sectorAngle = winningPrize.weight/totalWeight*360;
+            const jitter = (Math.random()-0.5) * sectorAngle * 0.5;
+            const targetCenterAngle = startAngle + sectorAngle/2 + jitter;
             const totalSpins = 5 + Math.floor(Math.random() * 3);
-            const totalAngle = totalSpins * 360 + (360 - targetCenterAngle);
+            // 累计角度只增不减，连抽不倒转
+            const delta = ((-targetCenterAngle - currentRotation) % 360 + 360) % 360;
+            const totalAngle = currentRotation + totalSpins*360 + delta;
+            currentRotation = totalAngle;
             wheel.style.transition = "transform 5s cubic-bezier(0.2, 0.8, 0.2, 1)";
             wheel.style.transform = `rotate(${totalAngle}deg)`;
             // 开奖：中奖音 → 精简礼花音（爆炸→散落）→ 结果弹窗+礼花特效
             setTimeout(() => {
                 playPrizeSound(); // 先播放喜庆中奖音
                 setTimeout(playFireworkSound, 200); // 200ms后衔接爆炸+散落音效
-                if (isUnique) winningPrize.drawn++;
+                if (isUnique) { winningPrize.drawn++; persistCurrent(); }
                 result.textContent = `${winningPrize.name} 🎉`;
                 result.classList.add("show");
                 confetti({particleCount: 180, spread: 90, origin: { y: 0.6 },colors: LIGHT_RAINBOW_COLORS, gravity: 0.8, ticks: 220});
@@ -1090,7 +1135,7 @@
             }
             drawRecord.forEach((item) => {
                 const li = document.createElement("li");
-                li.innerHTML = `<span class="time">[${item.time}]</span> 抽中 <span class="prize">${item.item}</span>`;
+                li.innerHTML = `<span class="time">[${escapeHtml(item.time)}]</span> 抽中 <span class="prize">${escapeHtml(item.item)}</span>`;
                 recordList.appendChild(li);
             });
         }
@@ -1136,13 +1181,14 @@
             const item = document.createElement("div");
             item.className = "prize-item";
             item.dataset.index = index === -1 ? currentWheel.prizes.length : index;
-            item.innerHTML = `<input type="text" class="prize-name" placeholder="奖品名称" value="${name}" required><input type="number" class="prize-count" placeholder="数量" value="${count}" min="1" step="1" required><input type="number" class="prize-weight" placeholder="权重" value="${weight}" min="1" step="1" required><button class="del-prize">删除</button>`;
+            item.innerHTML = `<input type="text" class="prize-name" placeholder="奖品名称" value="${escapeHtml(name)}" required><input type="number" class="prize-count" placeholder="数量" value="${count}" min="1" step="1" required><input type="number" class="prize-weight" placeholder="权重" value="${weight}" min="1" step="1" required><span class="prize-prob"></span><button class="del-prize">删除</button>`;
             item.querySelector(".del-prize").addEventListener("click", () => {
                 if (prizeList.children.length <= 1) {
                     showToast("至少保留1个奖品！", "error");
                     return;
                 }
                 item.remove();
+                updatePrizeProbabilities();
             });
             prizeList.appendChild(item);
         }
@@ -1156,16 +1202,54 @@
                 const weight = parseInt(item.querySelector(".prize-weight").value);
                 if (!name) {showToast("奖品名称不能为空！", "error");return null;}
                 if (isNaN(count) || count < 1 || isNaN(weight) || weight < 1) {showToast("数量/权重必须是正整数！", "error");return null;}
-                if (names.includes(name)) {showToast(`奖品【${name}】重复，请修改！`, "error");return null;}
-                names.push(name);
                 prizes.push({name, count, weight, drawn: 0});
             }
             return prizes;
+        }
+        function updatePrizeProbabilities(){
+            const items=[...document.querySelectorAll(".prize-item")];
+            const total=items.reduce((s,it)=>s+(parseInt(it.querySelector(".prize-weight").value)||0),0)||1;
+            items.forEach(it=>{const w=parseInt(it.querySelector(".prize-weight").value)||0;const el=it.querySelector(".prize-prob");if(el)el.textContent=fmtPct(w/total*100);});
+        }
+        function renderSavedWheels(){
+            const box=document.getElementById("savedWheelList");
+            const saved=loadSavedWheels();
+            if(!saved.length){box.innerHTML='<div class="saved-empty">还没有保存的转盘，起个名字保存后刷新不丢</div>';return;}
+            box.innerHTML="";
+            saved.forEach((w,i)=>{
+                const row=document.createElement("div");row.className="saved-wheel-item";
+                const label=document.createElement("span");label.textContent="★ "+w.name+"（"+w.prizes.length+" 项）";
+                const load=document.createElement("button");load.textContent="载入";
+                load.addEventListener("click",()=>{selectSavedWheel(i);showModal(settingModal,false);});
+                const del=document.createElement("button");del.textContent="删除";del.className="del";
+                del.addEventListener("click",()=>{const a=loadSavedWheels();a.splice(i,1);storeSavedWheels(a);renderSavedWheels();initSelectOptions(false);showToast("已删除保存的转盘","success");});
+                row.append(label,load,del);box.appendChild(row);
+            });
+        }
+        function saveNamedWheel(){
+            const valid=getValidPrizeList(); if(!valid) return;
+            const nameInput=document.getElementById("wheelNameInput");
+            const name=(nameInput.value||"").trim()||currentWheel.name||"我的转盘";
+            const saved=loadSavedWheels();
+            const clean=valid.map(p=>({name:p.name,count:p.count,weight:p.weight}));
+            const exist=saved.findIndex(w=>w.name===name);
+            if(exist>=0) saved[exist]={name,prizes:clean}; else saved.push({name,prizes:clean});
+            storeSavedWheels(saved);
+            currentWheel={name,prizes:cleanPrizes(clean)};
+            currentSource={type:"saved",name};
+            persistCurrent(); renderSavedWheels(); initSelectOptions(false);
+            createWheel(); updateUniqueStat(); result.classList.remove("show");
+            showToast(`已保存转盘【${name}】`,"success");
         }
         function savePrizeSetting() {
             const validPrizes = getValidPrizeList();
             if (!validPrizes) return;
             currentWheel.prizes = validPrizes;
+            if(currentSource.type==="saved"){
+                const saved=loadSavedWheels();const i=saved.findIndex(w=>w.name===currentSource.name);
+                if(i>=0){saved[i].prizes=validPrizes.map(p=>({name:p.name,count:p.count,weight:p.weight}));storeSavedWheels(saved);}
+            }
+            persistCurrent();
             resetUniqueRecord(false);
             createWheel();
             updateUniqueStat();
@@ -1173,35 +1257,60 @@
             showToast("奖品配置保存成功", "success");
         }
 
-        // 转盘切换逻辑
-        function initSelectOptions() {
+        // 转盘切换逻辑（预设 + 我的保存）
+        function initSelectOptions(restore=true) {
             selectOptions.innerHTML = "";
             WHEEL_PRESETS.forEach((preset, index) => {
                 const li = document.createElement("li");
-                li.className = "select-option";
-                li.dataset.index = index;
+                li.className = "select-option"; li.dataset.type="preset"; li.dataset.index=index;
                 li.textContent = preset.name;
-                if (index === 0) {
-                    li.classList.add("active");
-                    currentWheel = JSON.parse(JSON.stringify(preset));
-                    selectText.textContent = preset.name;
-                }
                 selectOptions.appendChild(li);
+            });
+            loadSavedWheels().forEach((w,index)=>{
+                const li=document.createElement("li");
+                li.className="select-option"; li.dataset.type="saved"; li.dataset.index=index;
+                li.textContent="★ "+w.name;
+                selectOptions.appendChild(li);
+            });
+            if (restore) {
+                let restored=false;
+                try{
+                    const savedCur=JSON.parse(localStorage.getItem(CURRENT_KEY)||"null");
+                    if(savedCur&&savedCur.wheel&&Array.isArray(savedCur.wheel.prizes)&&savedCur.wheel.prizes.length){
+                        currentWheel={name:String(savedCur.wheel.name||"自定义转盘"),prizes:cleanPrizes(savedCur.wheel.prizes)};
+                        currentSource=savedCur.source||{type:"preset",index:0};
+                        restored=true;
+                    }
+                }catch(e){}
+                if(!restored){currentWheel=JSON.parse(JSON.stringify(WHEEL_PRESETS[0]));currentSource={type:"preset",index:0};}
+            }
+            selectText.textContent = (currentSource.type==="saved"?"★ ":"")+currentWheel.name;
+            document.querySelectorAll(".select-option").forEach(li=>{
+                const active=(li.dataset.type===currentSource.type)&&
+                    (currentSource.type==="preset"?+li.dataset.index===currentSource.index:
+                     (loadSavedWheels()[+li.dataset.index]||{}).name===currentSource.name);
+                li.classList.toggle("active",!!active);
             });
             createWheel();
             updateUniqueStat();
         }
+        function applyWheel(wheel,source){
+            currentWheel=wheel; currentSource=source;
+            selectText.textContent=(source.type==="saved"?"★ ":"")+wheel.name;
+            result.classList.remove("show");
+            persistCurrent();
+            resetUniqueRecord(false);
+            createWheel(); updateUniqueStat();
+            initSelectOptions(false);
+            showToast(`已切换为【${wheel.name}】`,"success");
+        }
         function selectWheelPreset(index) {
             const preset = WHEEL_PRESETS[index];
-            currentWheel = JSON.parse(JSON.stringify(preset));
-            selectText.textContent = preset.name;
-            result.classList.remove("show");
-            resetUniqueRecord(false);
-            createWheel();
-            updateUniqueStat();
-            showToast(`已切换为【${preset.name}】`, "success");
-            document.querySelectorAll(".select-option").forEach(li => li.classList.remove("active"));
-            document.querySelector(`.select-option[data-index="${index}"]`).classList.add("active");
+            applyWheel(JSON.parse(JSON.stringify(preset)),{type:"preset",index:+index});
+        }
+        function selectSavedWheel(index){
+            const w=loadSavedWheels()[index]; if(!w) return;
+            applyWheel({name:w.name,prizes:cleanPrizes(w.prizes)},{type:"saved",name:w.name});
         }
         function clickOutsideSelect(e) {
             if (!document.getElementById("wheelSelect").contains(e.target)) {
@@ -1224,7 +1333,11 @@
                 selectInput.classList.toggle("active");
             });
             selectOptions.addEventListener("click", (e) => {
-                if (e.target.classList.contains("select-option")) selectWheelPreset(e.target.dataset.index);
+                if (e.target.classList.contains("select-option")) {
+                    if(e.target.dataset.type==="saved") selectSavedWheel(+e.target.dataset.index);
+                    else selectWheelPreset(+e.target.dataset.index);
+                    selectDropdown.classList.remove("show"); selectInput.classList.remove("active");
+                }
             });
             document.addEventListener("click", clickOutsideSelect);
 
@@ -1262,9 +1375,14 @@
             // 奖品设置
             settingButton.addEventListener("click", () => {
                 initPrizeList();
+                updatePrizeProbabilities();
+                document.getElementById("wheelNameInput").value = currentSource.type==="saved" ? currentWheel.name : "";
+                renderSavedWheels();
                 showModal(settingModal, true);
             });
-            addPrize.addEventListener("click", () => addPrizeItem());
+            addPrize.addEventListener("click", () => { addPrizeItem(); updatePrizeProbabilities(); });
+            prizeList.addEventListener("input", updatePrizeProbabilities);
+            document.getElementById("saveWheelBtn").addEventListener("click", saveNamedWheel);
             confirmSetting.addEventListener("click", savePrizeSetting);
 
             // 抽奖按钮：初始化音频上下文
@@ -1274,10 +1392,8 @@
                     showToast("请先配置奖品！", "error");
                     return;
                 }
-                wheel.style.transition = "none";
-                wheel.style.transform = "rotate(0deg)";
                 result.classList.remove("show");
-                setTimeout(spinWheel, 50);
+                spinWheel();
             });
 
             // LOGO兜底
