@@ -2,14 +2,13 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>烟花模拟器 - 璀璨夜空 | 自定义优雅下拉</title>
+    <title>烟花模拟器 - 星聚导航</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
-    <link href="https://fonts.googleapis.com/css?family=Russo+One" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/meyer-reset/2.0/reset.min.css">
     <style>
+        html,body,div,span,h1,h2,p,a,form,label,button{margin:0;padding:0;border:0;font:inherit;vertical-align:baseline}button{background:none}
         * {
             position: relative;
             box-sizing: border-box;
@@ -26,7 +25,7 @@
         body {
             overflow: hidden;
             color: rgba(255, 255, 255, 0.5);
-            font-family: "Russo One", arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
             line-height: 1.25;
             letter-spacing: 0.06em;
         }
@@ -179,7 +178,7 @@
             border-radius: 4px;
             padding: 6px 12px;
             font-size: 1rem;
-            font-family: "Russo One", arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
             color: rgba(255, 255, 255, 0.85);
             letter-spacing: 0.06em;
             cursor: pointer;
@@ -239,7 +238,7 @@
         .custom-select-option {
             padding: 8px 12px;
             font-size: 0.9rem;
-            font-family: "Russo One", arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
             color: rgba(255, 255, 255, 0.7);
             letter-spacing: 0.06em;
             cursor: pointer;
@@ -381,7 +380,7 @@
             border-radius: 2px;
             padding: 0.25em 0.75em;
             margin-top: 0.36em;
-            font-family: "Russo One", arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
             font-size: 1em;
             color: rgba(255, 255, 255, 0.5);
             text-transform: uppercase;
@@ -408,6 +407,12 @@
             transition-timing-function: ease-out;
             transition-duration: 0.4s;
         }
+
+        .home-btn{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:rgba(20,22,31,.42);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.88);font-size:14px;letter-spacing:.04em;text-decoration:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.75;transition:opacity .3s}
+        .home-btn:hover{opacity:1}
+        .tap-hint{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;color:rgba(255,255,255,.75);font-size:15px;letter-spacing:.18em;white-space:nowrap;pointer-events:none;opacity:0;animation:hintFade 6s ease forwards}
+        @keyframes hintFade{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
+        @media (prefers-reduced-motion:reduce){.tap-hint{animation:none;opacity:.8}}
     </style>
 </head>
 <body>
@@ -469,10 +474,13 @@
         </div>
     </div>
 
-    <script src='https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/fscreen%401.0.1.js'></script>
-    <script src='https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/Stage%400.1.4.js'></script>
-    <script src='https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/MyMath.js'></script>
+<a class="home-btn" href="/" aria-label="返回星聚导航主页">‹ 返回主页</a>
+    <div class="tap-hint">点击夜空放烟花</div>
+    <script src='fireworks/fscreen.js'></script>
+    <script src='fireworks/Stage.js'></script>
+    <script src='fireworks/MyMath.js'></script>
 
+    <script src='fireworks/sounds.js'></script>
     <script>
         'use strict';
         console.clear();
@@ -742,7 +750,7 @@
         function handlePointerEnd(event) { activePointerCount--; isUpdatingSpeed = false; }
         function handlePointerMove(event) { if (!isRunning()) return; if (isUpdatingSpeed) updateSpeedFromEvent(event); }
         function handleKeydown(event) { if (event.keyCode === 80) togglePause(); else if (event.keyCode === 79) toggleMenu(); else if (event.keyCode === 27) toggleMenu(false); }
-        mainStage.addEventListener('pointerstart', handlePointerStart); mainStage.addEventListener('pointerend', handlePointerEnd); mainStage.addEventListener('pointermove', handlePointerMove); window.addEventListener('keydown', handleKeydown);
+        mainStage.addEventListener('pointerstart', handlePointerStart); window.addEventListener('pointerdown',()=>{const h=document.querySelector('.tap-hint'); if(h) h.style.display='none';},{once:true}); mainStage.addEventListener('pointerend', handlePointerEnd); mainStage.addEventListener('pointermove', handlePointerMove); window.addEventListener('keydown', handleKeydown);
         function handleResize() { const w = window.innerWidth, h = window.innerHeight; const containerW = Math.min(w, MAX_WIDTH); const containerH = w <= 420 ? h : Math.min(h, MAX_HEIGHT); appNodes.stageContainer.style.width = containerW + 'px'; appNodes.stageContainer.style.height = containerH + 'px'; stages.forEach(stage => stage.resize(containerW, containerH)); const scaleFactor = scaleFactorSelector(); stageW = containerW / scaleFactor; stageH = containerH / scaleFactor; }
         handleResize(); window.addEventListener('resize', handleResize);
         let currentFrame = 0, speedBarOpacity = 0, autoLaunchTime = 0;
@@ -764,9 +772,9 @@
         function createParticleCollection() { const collection = {}; COLOR_CODES_W_INVIS.forEach(color => { collection[color] = []; }); return collection; }
         const Star = { drawWidth: 3, airDrag: 0.98, airDragHeavy: 0.992, active: createParticleCollection(), _pool: [], _new() { return {}; }, add(x,y,color,angle,speed,life,speedOffX,speedOffY) { const instance = this._pool.pop() || this._new(); instance.visible = true; instance.heavy = false; instance.x = x; instance.y = y; instance.prevX = x; instance.prevY = y; instance.color = color; instance.speedX = Math.sin(angle) * speed + (speedOffX || 0); instance.speedY = Math.cos(angle) * speed + (speedOffY || 0); instance.life = life; instance.fullLife = life; instance.spinAngle = Math.random() * PI_2; instance.spinSpeed = 0.8; instance.spinRadius = 0; instance.sparkFreq = 0; instance.sparkSpeed = 1; instance.sparkTimer = 0; instance.sparkColor = color; instance.sparkLife = 750; instance.sparkLifeVariation = 0.25; instance.strobe = false; this.active[color].push(instance); return instance; }, returnInstance(instance) { instance.onDeath && instance.onDeath(instance); instance.onDeath = null; instance.secondColor = null; instance.transitionTime = 0; instance.colorChanged = false; this._pool.push(instance); } };
         const Spark = { drawWidth: 0, airDrag: 0.9, active: createParticleCollection(), _pool: [], _new() { return {}; }, add(x,y,color,angle,speed,life) { const instance = this._pool.pop() || this._new(); instance.x = x; instance.y = y; instance.prevX = x; instance.prevY = y; instance.color = color; instance.speedX = Math.sin(angle) * speed; instance.speedY = Math.cos(angle) * speed; instance.life = life; this.active[color].push(instance); return instance; }, returnInstance(instance) { this._pool.push(instance); } };
-        const soundManager = { baseURL: 'https://s3-us-west-2.amazonaws.com/s.cdpn.io/329180/', ctx: new (window.AudioContext || window.webkitAudioContext), sources: { lift: { volume:1, playbackRateMin:0.85, playbackRateMax:0.95, fileNames:['lift1.mp3','lift2.mp3','lift3.mp3'] }, burst: { volume:1, playbackRateMin:0.8, playbackRateMax:0.9, fileNames:['burst1.mp3','burst2.mp3'] }, burstSmall: { volume:0.25, playbackRateMin:0.8, playbackRateMax:1, fileNames:['burst-sm-1.mp3','burst-sm-2.mp3'] }, crackle: { volume:0.2, playbackRateMin:1, playbackRateMax:1, fileNames:['crackle1.mp3'] }, crackleSmall: { volume:0.3, playbackRateMin:1, playbackRateMax:1, fileNames:['crackle-sm-1.mp3'] } }, preload() { const allFilePromises = []; function checkStatus(response) { if (response.status >=200 && response.status<300) return response; const error = new Error(response.statusText); error.response = response; throw error; } Object.keys(this.sources).forEach(type => { const source = this.sources[type]; const filePromises = source.fileNames.map(fileName => fetch(this.baseURL+fileName).then(checkStatus).then(res => res.arrayBuffer()).then(data => new Promise(resolve => { this.ctx.decodeAudioData(data, resolve); }))); Promise.all(filePromises).then(buffers => { source.buffers = buffers; }); allFilePromises.push(...filePromises); }); return Promise.all(allFilePromises); }, pauseAll() { this.ctx.suspend(); }, resumeAll() { this.playSound('lift',0); setTimeout(() => { this.ctx.resume(); },250); }, _lastSmallBurstTime:0, playSound(type, scale=1) { scale = MyMath.clamp(scale,0,1); if (!canPlaySoundSelector() || simSpeed < 0.95) return; if (type === 'burstSmall') { const now = Date.now(); if (now - this._lastSmallBurstTime < 20) return; this._lastSmallBurstTime = now; } const source = this.sources[type]; if (!source) throw new Error(`Sound type "${type}" not found.`); const initialVolume = source.volume; const initialPlaybackRate = MyMath.random(source.playbackRateMin, source.playbackRateMax); const scaledVolume = initialVolume * scale; const scaledPlaybackRate = initialPlaybackRate * (2 - scale); const gainNode = this.ctx.createGain(); gainNode.gain.value = scaledVolume; const buffer = MyMath.randomChoice(source.buffers); const bufferSource = this.ctx.createBufferSource(); bufferSource.playbackRate.value = scaledPlaybackRate; bufferSource.buffer = buffer; bufferSource.connect(gainNode); gainNode.connect(this.ctx.destination); bufferSource.start(0); } };
-        function setLoadingStatus(status) { document.querySelector('.loading-init__status').textContent = status; }
-        if (IS_HEADER) { init(); } else { setLoadingStatus('点燃引信'); setTimeout(() => { soundManager.preload().then(init, reason => { init(); return Promise.reject(reason); }); }, 0); }
+        const soundManager = { baseURL: 'fireworks/', ctx: new (window.AudioContext || window.webkitAudioContext), sources: { lift: { volume:1, playbackRateMin:0.85, playbackRateMax:0.95, fileNames:['lift1.mp3','lift2.mp3','lift3.mp3'] }, burst: { volume:1, playbackRateMin:0.8, playbackRateMax:0.9, fileNames:['burst1.mp3','burst2.mp3'] }, burstSmall: { volume:0.25, playbackRateMin:0.8, playbackRateMax:1, fileNames:['burst-sm-1.mp3','burst-sm-2.mp3'] }, crackle: { volume:0.2, playbackRateMin:1, playbackRateMax:1, fileNames:['crackle1.mp3'] }, crackleSmall: { volume:0.3, playbackRateMin:1, playbackRateMax:1, fileNames:['crackle-sm-1.mp3'] } }, preload() { const embedded = window.FIREWORK_SOUNDS; if (embedded) { const jobs=[]; Object.keys(this.sources).forEach(type=>{ const source=this.sources[type]; const ps=source.fileNames.map(fn=>{ const b64=embedded[fn]; if(!b64) return Promise.resolve(null); const bin=atob(b64); const buf=new ArrayBuffer(bin.length); const view=new Uint8Array(buf); for(let i=0;i<bin.length;i++) view[i]=bin.charCodeAt(i); return new Promise(res=>{ try{ this.ctx.decodeAudioData(buf,res,()=>res(null)); }catch(e){ res(null); } }); }); jobs.push(Promise.all(ps).then(buffers=>{ source.buffers=buffers.filter(Boolean); })); }); return Promise.all(jobs); } const allFilePromises = []; function checkStatus(response) { if (response.status >=200 && response.status<300) return response; const error = new Error(response.statusText); error.response = response; throw error; } Object.keys(this.sources).forEach(type => { const source = this.sources[type]; const filePromises = source.fileNames.map(fileName => fetch(this.baseURL+fileName).then(checkStatus).then(res => res.arrayBuffer()).then(data => new Promise(resolve => { this.ctx.decodeAudioData(data, resolve); }))); Promise.all(filePromises).then(buffers => { source.buffers = buffers; }); allFilePromises.push(...filePromises); }); return Promise.all(allFilePromises); }, pauseAll() { this.ctx.suspend(); }, resumeAll() { this.playSound('lift',0); setTimeout(() => { this.ctx.resume(); },250); }, _lastSmallBurstTime:0, playSound(type, scale=1) { scale = MyMath.clamp(scale,0,1); if (!canPlaySoundSelector() || simSpeed < 0.95) return; if (type === 'burstSmall') { const now = Date.now(); if (now - this._lastSmallBurstTime < 20) return; this._lastSmallBurstTime = now; } const source = this.sources[type]; if (!source) throw new Error(`Sound type "${type}" not found.`); const initialVolume = source.volume; const initialPlaybackRate = MyMath.random(source.playbackRateMin, source.playbackRateMax); const scaledVolume = initialVolume * scale; const scaledPlaybackRate = initialPlaybackRate * (2 - scale); const gainNode = this.ctx.createGain(); gainNode.gain.value = scaledVolume; if (!source.buffers || !source.buffers.length) return; const buffer = MyMath.randomChoice(source.buffers); const bufferSource = this.ctx.createBufferSource(); bufferSource.playbackRate.value = scaledPlaybackRate; bufferSource.buffer = buffer; bufferSource.connect(gainNode); gainNode.connect(this.ctx.destination); bufferSource.start(0); } };
+        function setLoadingStatus(status) { const el=document.querySelector('.loading-init__status'); if(el) el.textContent=status; }
+        let _fwBooted=false; function bootOnce(){ if(_fwBooted) return; _fwBooted=true; init(); } if (IS_HEADER) { bootOnce(); } else { setLoadingStatus('点燃引信'); setTimeout(() => { Promise.race([soundManager.preload(), new Promise(res=>setTimeout(res,4000))]).then(bootOnce, bootOnce); }, 0); setTimeout(bootOnce, 6000); }
     </script>
 </body>
 </html>
