@@ -656,6 +656,73 @@
         @media (orientation:landscape) and (min-width:481px){
             .panel-scroll-wrap{padding-left:calc(24px + env(safe-area-inset-left));padding-right:calc(24px + env(safe-area-inset-right))}
         }
+
+        /* 面板紧凑化（删段回滚） */
+        .panel-scroll-wrap{padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+        .input-group{margin-bottom:8px}
+        #text-input{min-height:42px;padding:8px 12px;border-radius:9px}
+        .tip-text{font-size:10px;margin-top:3px}
+        .chip-label{font-size:10.5px;margin:7px 0 4px}
+        .chip-row{gap:5px}
+        .chip{min-height:34px;padding:5px 10px;font-size:11.5px}
+        .chip-clear{min-height:28px;padding:3px 6px;font-size:10.5px}
+        .grid-row{gap:8px;margin-bottom:8px}
+        .setting-item{gap:3px}
+        .setting-item label{font-size:10.5px;line-height:1.25}
+        .color-picker-wrap{height:36px;border-radius:8px}
+        .setting-item input[type="range"]{height:22px}
+        .select-header,.select-option{min-height:36px;padding:6px 9px;font-size:11.5px;border-radius:8px}
+        .select-header{padding-right:24px}
+        .switch-row{gap:6px;margin-bottom:8px}
+        .switch-item{min-height:36px;min-width:62px;gap:4px;font-size:10.5px}
+        .switch-item input[type="checkbox"]{width:17px;height:17px}
+        details.advanced{margin:2px 0 8px;padding:6px 10px 0;border-radius:10px}
+        details.advanced summary{min-height:34px;padding:2px 0 6px;font-size:11.5px}
+        .btn-row{gap:6px;margin-bottom:6px}
+        .btn{min-height:38px;padding:7px 6px;font-size:12.5px;border-radius:9px}
+        .share-card{width:min(300px,92vw);padding:16px;border-radius:16px}
+        .share-card h3{font-size:15px}
+        .share-card p{font-size:11px;margin-bottom:10px}
+        #share-qr{padding:8px;border-radius:10px}
+        #share-qr canvas{width:190px;height:190px}
+        #share-link{margin-top:10px;padding:8px;font-size:11px}
+        .share-btns{gap:8px;margin-top:9px}
+        @media (max-width:480px){
+            #control-panel{height:70dvh;max-height:70dvh;min-height:70dvh;border-radius:16px 16px 0 0}
+            .panel-scroll-wrap{padding:11px 11px calc(18px + env(safe-area-inset-bottom))}
+            .grid-row{gap:7px}
+            .chip{min-height:33px}
+            .btn{min-height:37px}
+            .share-card{width:min(300px,92vw);padding:14px}
+            #share-qr canvas{width:min(190px,62vw);height:auto;aspect-ratio:1}
+        }
+        @media (min-width:481px) and (max-width:1024px){
+            html{font-size:14px}
+            #control-panel{height:62dvh;max-height:62dvh;min-height:62dvh;width:min(680px,94vw);border-radius:16px 16px 0 0}
+            .panel-scroll-wrap{padding:15px 17px calc(18px + env(safe-area-inset-bottom))}
+            .grid-row{gap:9px}
+            .setting-item label,.chip-label{font-size:11px}
+            .chip{font-size:12px;padding:6px 11px;min-height:35px}
+            .btn{font-size:13px;min-height:39px}
+            .share-card{width:min(320px,92vw)}
+        }
+        @media (min-width:1025px){
+            html{font-size:14px}
+            #control-panel{height:min(60dvh,600px);max-height:min(60dvh,600px);min-height:min(60dvh,600px);width:min(720px,90vw);border-radius:16px 16px 0 0}
+            .panel-scroll-wrap{padding:16px 19px calc(18px + env(safe-area-inset-bottom))}
+            .grid-row{gap:10px}
+            .setting-item label,.chip-label{font-size:11px}
+            .chip{font-size:12px;padding:6px 11px;min-height:35px}
+            .btn{font-size:13px;min-height:39px}
+            .share-card{width:320px}
+        }
+        @media (orientation:landscape) and (max-height:500px){
+            #control-panel{height:88dvh;max-height:88dvh;min-height:88dvh}
+            .panel-scroll-wrap{padding-top:8px}
+        }
+        @media (orientation:landscape) and (min-width:481px){
+            .panel-scroll-wrap{padding-left:calc(17px + env(safe-area-inset-left));padding-right:calc(17px + env(safe-area-inset-right))}
+        }
     </style>
 </head>
 <body>
