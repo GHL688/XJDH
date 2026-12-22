@@ -571,6 +571,27 @@
                 grid-template-columns: repeat(2, 1fr);
             }
         }
+
+        /* 手持弹幕毛玻璃统一（删段回滚） */
+        #control-panel{background:linear-gradient(180deg,rgba(34,37,52,.72),rgba(16,18,28,.82));backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.14);border-bottom:none;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+        #text-input,.select-header{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:10px}
+        #text-input:focus,.select-header:hover{background:rgba(255,255,255,.13)}
+        .select-dropdown{background:linear-gradient(180deg,rgba(40,43,60,.92),rgba(22,24,36,.94));backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.13);border-radius:10px}
+        .select-option.selected{background:rgba(255,92,60,.85)}
+        .btn{border-radius:10px;border:1px solid rgba(255,255,255,.12)}
+        .btn-primary{background:linear-gradient(180deg,rgba(255,105,70,.92),rgba(255,62,32,.92))}
+        .btn-secondary{background:rgba(255,255,255,.09)}
+        .btn-lock{background:rgba(255,170,0,.75)}
+        .chip-label{color:rgba(255,255,255,.72);font-size:11px;margin:10px 0 6px;display:flex;justify-content:space-between;align-items:center}
+        .chip-row{display:flex;flex-wrap:wrap;gap:6px}
+        .chip{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:12px;cursor:pointer;font-family:inherit;min-height:32px}
+        .chip:active{transform:scale(.96);background:rgba(255,92,60,.8)}
+        .chip-clear{background:none;border:none;color:rgba(255,255,255,.55);font-size:11px;cursor:pointer;padding:2px 4px}
+        details.advanced{margin:4px 0 12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px 2px;background:rgba(255,255,255,.04)}
+        details.advanced summary{color:rgba(255,255,255,.85);font-size:12px;cursor:pointer;padding:2px 0 10px;list-style:none}
+        details.advanced summary::-webkit-details-marker{display:none}
+        details.advanced summary::after{content:'▾';float:right;color:rgba(255,255,255,.5)}
+        details.advanced[open] summary::after{content:'▴'}
     </style>
 </head>
 <body>
@@ -584,7 +605,13 @@
         <div class="panel-scroll-wrap">
             <div class="input-group">
                 <input type="text" id="text-input" placeholder="输入弹幕内容，支持emoji" value="">
-                <p class="tip-text">温馨提示：全屏时切换应用后需重新刷新页面</p>
+                <p class="tip-text">设置与内容会自动保存在本机，下次打开接着用</p>
+            </div>
+            <div class="chip-label"><span>常用语 · 点一下上屏</span></div>
+            <div class="chip-row" id="preset-row"></div>
+            <div id="history-wrap" style="display:none">
+                <div class="chip-label"><span>最近用过</span><button class="chip-clear" id="history-clear" type="button">清空</button></div>
+                <div class="chip-row" id="history-row"></div>
             </div>
             
             <!-- 基础颜色设置 -->
@@ -601,36 +628,6 @@
                     <div class="color-picker-wrap">
                         <div class="color-preview" id="bg-color-preview"></div>
                         <input type="color" id="bg-color-input" value="#000000">
-                    </div>
-                </div>
-            </div>
-
-            <!-- 功能开关 -->
-            <div class="switch-row">
-                <div class="switch-item">
-                    <input type="checkbox" id="gradient-input">
-                    <label>开启渐变文字</label>
-                </div>
-                <div class="switch-item">
-                    <input type="checkbox" id="pixel-mode-input" checked>
-                    <label>整像素无抖动</label>
-                </div>
-            </div>
-
-            <!-- 渐变颜色设置 -->
-            <div class="grid-row gradient-setting" id="gradient-setting">
-                <div class="setting-item">
-                    <label>渐变起始色</label>
-                    <div class="color-picker-wrap">
-                        <div class="color-preview" id="gradient-start-preview"></div>
-                        <input type="color" id="gradient-start-input" value="#ff0000">
-                    </div>
-                </div>
-                <div class="setting-item">
-                    <label>渐变结束色</label>
-                    <div class="color-picker-wrap">
-                        <div class="color-preview" id="gradient-end-preview"></div>
-                        <input type="color" id="gradient-end-input" value="#ffff00">
                     </div>
                 </div>
             </div>
@@ -702,6 +699,43 @@
                 </div>
             </div>
 
+            <!-- 按钮组 -->
+            <div class="btn-row">
+                <button class="btn btn-primary" id="send-btn">应用弹幕</button>
+                <button class="btn btn-secondary" id="clear-btn">清空弹幕</button>
+            </div>
+            <details class="advanced" id="advanced-settings">
+                <summary>高级设置（渐变 / 镜像 / 动画 / 开关）</summary>
+            <!-- 功能开关 -->
+            <div class="switch-row">
+                <div class="switch-item">
+                    <input type="checkbox" id="gradient-input">
+                    <label>开启渐变文字</label>
+                </div>
+                <div class="switch-item">
+                    <input type="checkbox" id="pixel-mode-input" checked>
+                    <label>整像素无抖动</label>
+                </div>
+            </div>
+
+            <!-- 渐变颜色设置 -->
+            <div class="grid-row gradient-setting" id="gradient-setting">
+                <div class="setting-item">
+                    <label>渐变起始色</label>
+                    <div class="color-picker-wrap">
+                        <div class="color-preview" id="gradient-start-preview"></div>
+                        <input type="color" id="gradient-start-input" value="#ff0000">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label>渐变结束色</label>
+                    <div class="color-picker-wrap">
+                        <div class="color-preview" id="gradient-end-preview"></div>
+                        <input type="color" id="gradient-end-input" value="#ffff00">
+                    </div>
+                </div>
+            </div>
+
             <div class="grid-row grid-row-2">
                 <div class="setting-item">
                     <label>镜像模式</label>
@@ -747,11 +781,7 @@
                 </div>
             </div>
 
-            <!-- 按钮组 -->
-            <div class="btn-row">
-                <button class="btn btn-primary" id="send-btn">应用弹幕</button>
-                <button class="btn btn-secondary" id="clear-btn">清空弹幕</button>
-            </div>
+            </details>
             <div class="btn-row btn-row-2">
                 <button class="btn btn-lock" id="lock-btn">锁定防误触</button>
                 <button class="btn btn-secondary" id="hide-panel-btn">收起面板</button>
@@ -983,6 +1013,7 @@
                 header.textContent = text;
                 closeDropdown(dropdown);
                 if (onChange) onChange(value, text);
+                if (typeof saveSettings === 'function') saveSettings();
             }
 
             header.addEventListener('click', toggleDropdown);
@@ -1289,9 +1320,109 @@
             renderBarrage();
         });
 
+
+        // ========== 本地保存 / 常用语 / 历史 ==========
+        const STORE_KEY = 'xjdh_handheld_barrage_v1';
+        const PRESETS = ['加油！','生日快乐🎂','新年快乐🎆','我爱你❤️','全场最棒✨','谢谢大家🙏','晚安🌙','冲冲冲🚀'];
+        let historyList = [];
+        function collectSettings() {
+            return {
+                text: textInput.value, color: colorInput.value, bg: bgColorInput.value,
+                gradient: gradientInput.checked, gradientStart: gradientStartInput.value, gradientEnd: gradientEndInput.value,
+                pixel: pixelModeInput.checked, fontSize: fontSizeInput.value, letterSpacing: letterSpacingInput.value,
+                opacity: opacityInput.value, speed: speedInput.value, position: positionInput.value,
+                loop: loopInput.checked, bold: boldInput.checked, wake: wakeLockInput.checked,
+                mode: modeSelect.getValue(), direction: directionSelect.getValue(), glow: glowSelect.getValue(),
+                mirror: mirrorSelect.getValue(), animation: animationSelect.getValue()
+            };
+        }
+        let saveTimer = null;
+        function saveSettings() {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                try { localStorage.setItem(STORE_KEY, JSON.stringify({ settings: collectSettings(), history: historyList })); } catch (e) {}
+            }, 150);
+        }
+        function syncValueLabels() {
+            fontSizeValue.textContent = fontSizeInput.value;
+            letterSpacingValue.textContent = letterSpacingInput.value;
+            opacityValue.textContent = opacityInput.value;
+            speedValue.textContent = speedInput.value;
+            positionValue.textContent = positionInput.value;
+            colorPreview.style.background = colorInput.value;
+            bgColorPreview.style.background = bgColorInput.value;
+            gradientStartPreview.style.background = gradientStartInput.value;
+            gradientEndPreview.style.background = gradientEndInput.value;
+            gradientSetting.classList.toggle('show', gradientInput.checked);
+            document.body.style.background = bgColorInput.value;
+        }
+        function restoreSettings() {
+            let data = null;
+            try { data = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
+            if (!data) return;
+            const st = data.settings || {};
+            if (Array.isArray(data.history)) historyList = data.history.filter(t => typeof t === 'string').slice(0, 12);
+            const set = (el, v) => { if (v !== undefined && v !== null) el.value = v; };
+            const setChk = (el, v) => { if (typeof v === 'boolean') el.checked = v; };
+            set(textInput, st.text); set(colorInput, st.color); set(bgColorInput, st.bg);
+            set(gradientStartInput, st.gradientStart); set(gradientEndInput, st.gradientEnd);
+            set(fontSizeInput, st.fontSize); set(letterSpacingInput, st.letterSpacing);
+            set(opacityInput, st.opacity); set(speedInput, st.speed); set(positionInput, st.position);
+            setChk(gradientInput, st.gradient); setChk(pixelModeInput, st.pixel);
+            setChk(loopInput, st.loop); setChk(boldInput, st.bold); setChk(wakeLockInput, st.wake);
+            // 下拉恢复（setValue 会触发渲染，此时文本已就绪）
+            if (st.mode) modeSelect.setValue(st.mode);
+            if (st.direction) directionSelect.setValue(st.direction);
+            if (st.glow !== undefined) glowSelect.setValue(String(st.glow));
+            if (st.mirror) mirrorSelect.setValue(st.mirror);
+            if (st.animation) animationSelect.setValue(st.animation);
+            syncValueLabels();
+        }
+        function renderHistory() {
+            const wrap = document.getElementById('history-wrap');
+            const row = document.getElementById('history-row');
+            row.innerHTML = '';
+            wrap.style.display = historyList.length ? '' : 'none';
+            historyList.forEach(t => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'chip'; b.textContent = t;
+                b.addEventListener('click', () => applyText(t));
+                row.appendChild(b);
+            });
+        }
+        function pushHistory(t) {
+            t = (t || '').trim();
+            if (!t) return;
+            historyList = [t, ...historyList.filter(x => x !== t)].slice(0, 12);
+            renderHistory(); saveSettings();
+        }
+        function applyText(t) {
+            textInput.value = t;
+            renderBarrage(); pushHistory(t); saveSettings();
+            controlPanel.classList.add('hidden');
+            showToast('已上屏，点击屏幕呼出面板');
+        }
+        function initPresets() {
+            const row = document.getElementById('preset-row');
+            PRESETS.forEach(t => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'chip'; b.textContent = t;
+                b.addEventListener('click', () => applyText(t));
+                row.appendChild(b);
+            });
+            document.getElementById('history-clear').addEventListener('click', () => {
+                historyList = []; renderHistory(); saveSettings(); showToast('历史已清空');
+            });
+        }
+        panelScrollWrap.addEventListener('input', saveSettings);
+        panelScrollWrap.addEventListener('change', saveSettings);
+        initPresets();
+        restoreSettings();
+        renderHistory();
+
         // 按钮事件
-        sendBtn.addEventListener('click', renderBarrage);
-        textInput.addEventListener('keydown', (e) => e.key === 'Enter' && renderBarrage());
+        sendBtn.addEventListener('click', () => { renderBarrage(); pushHistory(textInput.value); saveSettings(); });
+        textInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { renderBarrage(); pushHistory(textInput.value); saveSettings(); } });
         
         clearBtn.addEventListener('click', () => {
             stopAnimation();
