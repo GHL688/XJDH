@@ -723,6 +723,33 @@
             #wheelContainer{width:min(58vmin,420px)}
             .modal{max-height:94dvh}
         }
+        /* 简约美观覆盖段：统一字体层级/卡片/按钮，红色只作点缀（删段可回滚） */
+        body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#faf9f7,#f3f1ee) !important;color:#2b2b2e}
+        .main-title{color:#2b2b2e;font-weight:650;letter-spacing:.04em;text-shadow:none}
+        .sub-title{color:#8a8782}
+        .select-input,#countInput,.prize-item input,.wheel-save-row input,#batchInput{border:1px solid #e7e3dd;border-radius:12px;background:#fff}
+        .select-input{padding:11px 16px;font-size:14px}
+        .select-dropdown{border:1px solid #eee9e2;border-radius:14px;box-shadow:0 14px 36px rgba(60,50,40,.12)}
+        .select-option{padding:10px 16px;font-size:14px}
+        .count-group,.unique-group{background:rgba(255,255,255,.72);border:1px solid #eee9e2;border-radius:14px;padding:10px 14px;font-size:13px;color:#55524e;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+        #countInput{padding:8px 12px}
+        #saveCount{border-radius:999px;padding:8px 16px;font-size:13px}
+        .switch-btn{width:42px;height:24px;border-radius:999px;background:#ddd8d0}
+        .switch-circle{width:20px;height:20px}
+        .switch-btn.active .switch-circle{transform:translateX(18px)}
+        #resetUnique{border-color:#e7e3dd;color:#77736c;border-radius:999px;padding:5px 12px;font-size:12px}
+        #wheel{border:6px solid #fff;box-shadow:0 18px 44px rgba(80,65,50,.16)}
+        #pickButton{box-shadow:0 10px 24px rgba(230,57,70,.28);letter-spacing:.06em}
+        #settingButton,#shareButton{border:1px solid #e7e3dd;color:#55524e;background:#fff;box-shadow:0 4px 14px rgba(80,65,50,.07)}
+        #settingButton:hover,#shareButton:hover{background:#faf8f5}
+        .record-group{border:1px solid #eee9e2;border-radius:16px;box-shadow:0 8px 24px rgba(80,65,50,.06);padding:16px}
+        .record-title{font-size:14px;color:#3a3835}
+        .modal{border:1px solid #eee9e2;border-radius:18px;box-shadow:0 22px 54px rgba(60,50,40,.18)}
+        .modal h3{font-size:16px;color:#2b2b2e}
+        #prizeListContainer{border-color:#eee9e2;border-radius:12px}
+        .batch-box{border-color:#e7e3dd;background:#fbfaf8;border-radius:12px}
+        button:active{transform:scale(.98)}
+        @media (prefers-reduced-motion:reduce){*{transition:none !important}}
     </style>
     <script src="confetti.min.js"></script>
 </head>
