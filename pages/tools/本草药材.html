@@ -406,6 +406,7 @@ button,input,select,textarea{font-family:inherit}
                     <span class="section-label">附方</span>
                     <div class="section-content" id="bencaoFufangContent"></div>
                 </div>
+                <div id="bencaoExtra"></div>
             </div>
         </div>
 
@@ -424,6 +425,7 @@ button,input,select,textarea{font-family:inherit}
             <div id="zhongcaoLoading" class="status-tip loading-tip hidden">正在查询药材信息，请稍候...</div>
             <div id="zhongcaoError" class="status-tip error-tip hidden"></div>
 
+            <div id="zhongcaoList" class="hidden" style="margin-bottom:12px"></div>
             <div id="zhongcaoResult" class="result-card hidden">
                 <div class="drug-name" id="zhongcaoDrugName">
                     <span id="zhongcaoCnName"></span>
@@ -632,6 +634,15 @@ button,input,select,textarea{font-family:inherit}
                 bencaoFufang.classList.add('hidden');
             }
 
+            // 接口原文其余段落（集解/发明/修治等）一并展示，数据来自接口
+            var extra=document.getElementById('bencaoExtra');extra.textContent='';
+            ['集解','发明','修治','正误','附录'].forEach(function(label){
+              var m=rawContent.match(new RegExp(label+'：([\\s\\S]*?)(?=(释名|气味|主治|附方|集解|发明|修治|正误|附录)：|$)'));
+              if(m&&m[1].trim()){var sec=document.createElement('div');sec.className='section';
+                var lab=document.createElement('span');lab.className='section-label';lab.textContent=label;
+                var con=document.createElement('div');con.className='section-content';con.textContent=m[1].trim();
+                sec.appendChild(lab);sec.appendChild(con);extra.appendChild(sec);}
+            });
             // 显示结果卡片
             bencaoResult.classList.remove('hidden');
         }
@@ -698,6 +709,17 @@ button,input,select,textarea{font-family:inherit}
                 // 处理接口返回
                 if (!data || data.length === 0) throw new Error('未查询到该药材的相关信息');
                 const drugData = data[0];
+                // 接口返回多条时全部列出可切换
+                var listEl=document.getElementById('zhongcaoList');listEl.textContent='';
+                if(data.length>1){listEl.classList.remove('hidden');
+                  var tip=document.createElement('div');tip.style.cssText='font-size:12px;color:var(--text-secondary);margin-bottom:6px';
+                  tip.textContent='接口返回 '+data.length+' 条，点击切换：';listEl.appendChild(tip);
+                  data.forEach(function(item,i){var b=document.createElement('button');b.type='button';
+                    b.textContent=item.Name||('结果'+(i+1));
+                    b.style.cssText='margin:0 6px 6px 0;padding:6px 12px;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-main);font-size:13px;cursor:pointer';
+                    b.addEventListener('click',function(){renderZhongcaoResult(item);});
+                    listEl.appendChild(b);});
+                }else{listEl.classList.add('hidden');}
 
                 // 渲染结果 完全对齐本草目渲染逻辑
                 renderZhongcaoResult(drugData);
@@ -785,6 +807,103 @@ button,input,select,textarea{font-family:inherit}
             bencaoInput.focus();
         });
     </script>
+
+
+<!-- 本草药材丰富功能（API数据，独立段可回滚） -->
+<style id="bencao-plus-style">
+body{padding-top:6px!important;padding-bottom:20px!important}
+header{margin-bottom:10px!important}
+header p{font-size:12.5px!important;margin-top:2px}
+.tabs-wrap{margin-bottom:12px!important}
+.tab-item{padding:8px 0!important;font-size:14px!important}
+.search-wrap{flex-direction:row!important;gap:8px!important;margin-bottom:12px!important}
+.search-input{padding:10px 14px!important;min-width:0}
+.search-btn{width:auto!important;padding:10px 18px!important;font-size:14px!important}
+.result-card{padding:18px!important}
+.drug-name{font-size:21px!important;padding-bottom:10px!important;margin-bottom:14px!important}
+.section{margin-bottom:14px!important}
+.bc-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
+.bc-chips .bc-lab{font-size:12px;color:var(--text-secondary)}
+.bc-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-main);font-size:13px;cursor:pointer;min-height:34px}
+.bc-chip:active{background:var(--primary-light)}
+.bc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-color)}
+.bc-act{padding:8px 14px;border-radius:999px;border:1px solid var(--primary);background:transparent;color:var(--primary);font-size:13px;cursor:pointer;min-height:36px}
+.bc-note{font-size:12px;color:var(--text-weak);text-align:center;margin-top:14px;line-height:1.6}
+@media(max-width:640px){body{padding-top:4px!important}.container{padding-left:4px!important;padding-right:4px!important}}
+</style>
+<script id="bencao-plus">
+(function(){
+  var HOT=['人参','当归','甘草','黄芪','黄连','金银花','枸杞子','茯苓','陈皮','山楂'];
+  function activeTab(){return document.querySelector('.tab-item.active').dataset.tab;}
+  function query(name){
+    var tab=activeTab();
+    var input=document.getElementById(tab==='bencao'?'bencaoInput':'zhongcaoInput');
+    var btn=document.getElementById(tab==='bencao'?'bencaoBtn':'zhongcaoBtn');
+    input.value=name;btn.click();saveHist(name);
+  }
+  function loadHist(){try{return JSON.parse(localStorage.getItem('starlink_bencao_hist')||'[]');}catch(e){return[];}}
+  function saveHist(name){
+    var h=loadHist().filter(function(x){return x!==name;});h.unshift(name);h=h.slice(0,12);
+    try{localStorage.setItem('starlink_bencao_hist',JSON.stringify(h));}catch(e){}
+    renderHist();
+  }
+  var tabs=document.querySelector('.tabs-wrap');
+  var bar=document.createElement('div');bar.className='bc-chips';
+  bar.innerHTML='<span class="bc-lab">热门药材</span>';
+  HOT.forEach(function(name){
+    var b=document.createElement('button');b.type='button';b.className='bc-chip';b.textContent=name;
+    b.addEventListener('click',function(){query(name);});bar.appendChild(b);
+  });
+  var rnd=document.createElement('button');rnd.type='button';rnd.className='bc-chip';rnd.textContent='🎲 随机一味';
+  rnd.addEventListener('click',function(){query(HOT[Math.floor(Math.random()*HOT.length)]);});
+  bar.appendChild(rnd);
+  tabs.parentNode.insertBefore(bar,tabs.nextSibling);
+  var histBar=document.createElement('div');histBar.className='bc-chips';
+  bar.parentNode.insertBefore(histBar,bar.nextSibling);
+  function renderHist(){
+    var h=loadHist();histBar.textContent='';
+    if(!h.length){histBar.style.display='none';return;}
+    histBar.style.display='flex';
+    var lab=document.createElement('span');lab.className='bc-lab';lab.textContent='最近查询';histBar.appendChild(lab);
+    h.forEach(function(name){
+      var b=document.createElement('button');b.type='button';b.className='bc-chip';b.textContent=name;
+      b.addEventListener('click',function(){query(name);});histBar.appendChild(b);
+    });
+    var clr=document.createElement('button');clr.type='button';clr.className='bc-chip';clr.textContent='清空';
+    clr.addEventListener('click',function(){try{localStorage.removeItem('starlink_bencao_hist');}catch(e){}renderHist();});
+    histBar.appendChild(clr);
+  }
+  renderHist();
+  // 手动查询也记历史
+  [['bencaoBtn','bencaoInput'],['zhongcaoBtn','zhongcaoInput']].forEach(function(pair){
+    document.getElementById(pair[0]).addEventListener('click',function(){
+      var v=document.getElementById(pair[1]).value.trim();if(v)saveHist(v);
+    });
+  });
+  // 结果卡片操作：双源对照 + 复制（内容均为接口返回）
+  function addActions(cardId,otherTab,otherLabel,inputId){
+    var card=document.getElementById(cardId);
+    var row=document.createElement('div');row.className='bc-actions';
+    var cross=document.createElement('button');cross.type='button';cross.className='bc-act';cross.textContent=otherLabel;
+    cross.addEventListener('click',function(){
+      var name=document.getElementById(inputId).value.trim();if(!name)return;
+      document.querySelector('.tab-item[data-tab="'+otherTab+'"]').click();
+      query(name);
+    });
+    var copy=document.createElement('button');copy.type='button';copy.className='bc-act';copy.textContent='复制结果';
+    copy.addEventListener('click',function(){
+      var text=card.innerText.replace(/双源对照[^\n]*|复制结果/g,'').trim();
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){copy.textContent='已复制 ✓';setTimeout(function(){copy.textContent='复制结果';},1600);});}
+    });
+    row.appendChild(cross);row.appendChild(copy);card.appendChild(row);
+  }
+  addActions('bencaoResult','zhongcao','双源对照：看中草药详情','bencaoInput');
+  addActions('zhongcaoResult','bencao','双源对照：看本草纲目原文','zhongcaoInput');
+  var note=document.createElement('div');note.className='bc-note';
+  note.textContent='数据由第三方接口实时返回，仅供学习查阅，不构成用药建议；用药请遵医嘱。';
+  document.querySelector('.container').appendChild(note);
+})();
+</script>
 
 <!-- xjdh-title-row: 返回与标题同一行 -->
 <style id="xjdh-title-row-style">
