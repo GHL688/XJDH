@@ -843,11 +843,14 @@ section:has(>#wordTab){margin-bottom:10px!important}
         currentAudio = null;
       }
       // 创建新音频对象并播放
-      currentAudio = new Audio(audioUrl);
-      currentAudio.play().catch(err => {
-        console.error('音频播放失败:', err);
-        __xjdhToast('发音资源加载失败，无法播放');
-      });
+      const urls = Array.isArray(audioUrl) ? audioUrl.filter(Boolean) : [audioUrl];
+      const tryPlay = (i) => {
+        if (i >= urls.length) { __xjdhToast('发音资源加载失败，无法播放'); return; }
+        currentAudio = new Audio(urls[i]);
+        currentAudio.addEventListener('error', () => tryPlay(i + 1), { once: true });
+        currentAudio.play().catch(() => tryPlay(i + 1));
+      };
+      tryPlay(0);
     }
     // ========== Tab切换核心逻辑 ==========
     // 切换到单词详解功能
@@ -1101,10 +1104,14 @@ section:has(>#wordTab){margin-bottom:10px!important}
         if (audio || phonetic) {
           const row = document.createElement('div');
           if (phonetic) { const sp = document.createElement('span'); sp.textContent = phonetic + '  '; sp.style.color = '#64748b'; row.appendChild(sp); }
-          if (audio) {
+          {
             const btn = document.createElement('button');
             btn.type = 'button'; btn.className = 'xjdh-audio-chip'; btn.textContent = '▶ 真人发音';
-            btn.addEventListener('click', () => playAudio(audio));
+            btn.addEventListener('click', () => playAudio([
+              `https://dict.youdao.com/dictvoice?audio=${w}&type=2`,
+              `https://dict.youdao.com/dictvoice?audio=${w}&type=1`,
+              audio
+            ]));
             row.appendChild(btn);
           }
           frag.appendChild(row); has = true;
