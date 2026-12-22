@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>烟花模拟器 - 星聚导航</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#000000">
@@ -413,6 +413,20 @@
         .tap-hint{position:fixed;left:50%;bottom:calc(72px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;color:rgba(255,255,255,.75);font-size:15px;letter-spacing:.18em;white-space:nowrap;pointer-events:none;opacity:0;animation:hintFade 6s ease forwards}
         @keyframes hintFade{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
         @media (prefers-reduced-motion:reduce){.tap-hint{animation:none;opacity:.8}}
+
+        /* 性能批：安全区 + 菜单毛玻璃（主站同款） */
+        .controls{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+        .close-menu-btn{top:env(safe-area-inset-top);right:env(safe-area-inset-right)}
+        .menu{background:linear-gradient(180deg,rgba(10,12,20,.38),rgba(10,12,20,.55));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+        .menu__inner-wrap{top:calc(12px + env(safe-area-inset-top));bottom:calc(12px + env(safe-area-inset-bottom));left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));max-width:440px;margin:0 auto;background:linear-gradient(180deg,rgba(28,31,44,.62),rgba(18,20,30,.58));backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(255,255,255,.16);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:8px 14px}
+        .menu__header{font-weight:500;letter-spacing:.08em;color:rgba(255,255,255,.92)}
+        .menu__subheader{color:rgba(255,255,255,.6)}
+        .menu .form-option label{color:rgba(255,255,255,.78)}
+        .custom-select-trigger{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+        .custom-select-trigger:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35)}
+        .custom-select-dropdown{background:linear-gradient(180deg,rgba(32,35,50,.82),rgba(20,22,34,.82));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.16);border-radius:12px}
+        .help-modal__dialog{background:linear-gradient(180deg,rgba(28,31,44,.66),rgba(18,20,30,.62));backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(255,255,255,.16);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+        .help-modal__close-btn{border-radius:999px;background:rgba(255,255,255,.12)}
     </style>
 </head>
 <body>
@@ -753,6 +767,36 @@
         mainStage.addEventListener('pointerstart', handlePointerStart); window.addEventListener('pointerdown',()=>{const h=document.querySelector('.tap-hint'); if(h) h.style.display='none';},{once:true}); mainStage.addEventListener('pointerend', handlePointerEnd); mainStage.addEventListener('pointermove', handlePointerMove); window.addEventListener('keydown', handleKeydown);
         function handleResize() { const w = window.innerWidth, h = window.innerHeight; const containerW = Math.min(w, MAX_WIDTH); const containerH = w <= 420 ? h : Math.min(h, MAX_HEIGHT); appNodes.stageContainer.style.width = containerW + 'px'; appNodes.stageContainer.style.height = containerH + 'px'; stages.forEach(stage => stage.resize(containerW, containerH)); const scaleFactor = scaleFactorSelector(); stageW = containerW / scaleFactor; stageH = containerH / scaleFactor; }
         handleResize(); window.addEventListener('resize', handleResize);
+        // 性能批：DPR上限 + 帧率自动降画质 + 切后台暂停
+        (function(){
+            var DPR_CAP=2, dprLevel=2;
+            function applyDpr(){ stages.forEach(function(st){ st.dpr=Math.min(window.devicePixelRatio||1,dprLevel); }); handleResize(); }
+            applyDpr();
+            var wasRunning=false;
+            document.addEventListener('visibilitychange',function(){
+                if(document.hidden){ wasRunning=!store.state.paused; if(wasRunning) togglePause(true); }
+                else if(wasRunning){ wasRunning=false; togglePause(false); }
+            });
+            var frames=0, winStart=performance.now(), lowWins=0, degraded=0;
+            function degrade(){
+                var q=+store.state.config.quality;
+                if(q>QUALITY_LOW){ store.state.config.quality=String(q-1); configDidUpdate(); renderApp(store.state); degraded++; return; }
+                if(dprLevel>1){ dprLevel=dprLevel>1.5?1.5:1; applyDpr(); degraded++; }
+            }
+            function fpsLoop(now){
+                requestAnimationFrame(fpsLoop);
+                if(document.hidden||!isRunning()){ frames=0; winStart=now; return; }
+                frames++;
+                if(now-winStart>=2000){
+                    var fps=frames*1000/(now-winStart);
+                    frames=0; winStart=now;
+                    if(fps<45){ if(++lowWins>=2){ lowWins=0; degrade(); } }
+                    else lowWins=0;
+                }
+            }
+            requestAnimationFrame(fpsLoop);
+        })();
+
         let currentFrame = 0, speedBarOpacity = 0, autoLaunchTime = 0;
         function updateSpeedFromEvent(event) { if (isUpdatingSpeed || event.y >= mainStage.height - 44) { const edge = 16; const newSpeed = (event.x - edge) / (mainStage.width - edge * 2); simSpeed = Math.min(Math.max(newSpeed, 0), 1); speedBarOpacity = 1; return true; } return false; }
         function updateGlobals(timeStep, lag) { currentFrame++; if (!isUpdatingSpeed) { speedBarOpacity -= lag / 30; if (speedBarOpacity < 0) speedBarOpacity = 0; } if (store.state.config.autoLaunch) { autoLaunchTime -= timeStep; if (autoLaunchTime <= 0) autoLaunchTime = startSequence() * 1.25; } }
