@@ -1,7 +1,7 @@
 /* sidebar.js */
 (function() {
     const CATEGORIES_DATA = [
-        { name: '常用工具', icon: 'fas fa-tools', expanded: true, items: [
+        { name: '常用工具', icon: 'fas fa-tools', expanded: false, items: [
             { icon: 'fas fa-mobile-alt', label: '手机软件', link: './pages/chl/手机软件.html' },
             { icon: 'fas fa-desktop', label: '电脑软件', link: './pages/chl/电脑软件.html' },
             { icon: 'fas fa-film', label: '电影大全', link: './pages/chl/影视推荐.html' },
@@ -60,7 +60,6 @@
             this._wallpaperCache = null;
             this._profileEscHandler = null;
             
-            this.loadExpandedState();
             this.init();
             
             if (window.Starlink) window.Starlink.sidebar = this;
@@ -687,6 +686,12 @@
 
         show() {
             if (this.isOpen) return;
+            this.categories.forEach(cat => { cat.expanded = false; });
+            this.sidebarEl.querySelectorAll('.category-group.expanded').forEach(group => {
+                group.classList.remove('expanded');
+                const itemsEl = group.querySelector('.category-items');
+                if (itemsEl) itemsEl.style.height = '';
+            });
             this._savedScrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
             this.closeOtherModals();
             this.renderRecent();
