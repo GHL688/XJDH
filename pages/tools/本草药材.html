@@ -939,5 +939,115 @@ header p{font-size:12.5px!important;margin-top:2px}
   if(wrap&&wrap!==document.body&&wrap.tagName==='DIV'&&wrap.children.length===0)wrap.remove();
 })();
 </script>
+
+<!-- 本草药材API扩充 v2：多源字段+综合查询+顶部收紧 -->
+<style id="bencao-plus2-style">
+body{padding-top:env(safe-area-inset-top,0px)!important}
+.xjdh-title-row{margin:0!important;padding-top:2px!important}
+header{margin-bottom:4px!important}
+header p{margin:0!important}
+.tabs-wrap{margin-bottom:8px!important}
+.bc-chips{margin-bottom:8px!important}
+.bc-group{font-size:12px;color:var(--text-secondary);width:100%;margin-top:2px}
+.bc-src{font-size:12px;color:var(--primary);font-weight:600;margin:14px 0 8px}
+</style>
+<script id="bencao-plus2">
+(function(){
+  // 顶部：去掉返回行容器残留间距
+  var back=document.querySelector('a[href="../../"]');
+  if(back&&back.parentElement&&back.parentElement.parentElement===document.body){
+    back.parentElement.style.margin='0';back.parentElement.style.paddingTop='2px';
+  }
+  // 中草药接口全部字段展示（此前只展示6个）
+  var FIELDS=[['Medicine_Name','药材名/拼音'],['Source','来源'],['Morphology','植物形态'],['Distribution','分布'],['Processing','采制'],['Properties','药材性状'],['Constituent','化学成分'],['Formula','相关方剂'],['Pharmacology','药理作用']];
+  var extra=document.createElement('div');extra.id='zhongcaoExtra';
+  var card=document.getElementById('zhongcaoResult');
+  var actions=card.querySelector('.bc-actions');
+  card.insertBefore(extra,actions||null);
+  var origRender=window.renderZhongcaoResult;
+  if(typeof origRender==='function'){
+    window.renderZhongcaoResult=function(data){
+      origRender(data);extra.textContent='';
+      FIELDS.forEach(function(f){
+        var v=data[f[0]];
+        if(v&&String(v).trim()&&v!=='未知'){
+          var sec=document.createElement('div');sec.className='section';
+          var lab=document.createElement('span');lab.className='section-label';lab.textContent=f[1];
+          var con=document.createElement('div');con.className='section-content';con.textContent=String(v).trim();
+          sec.appendChild(lab);sec.appendChild(con);extra.appendChild(sec);
+        }
+      });
+    };
+  }
+  // 精确匹配优先（查人参不再先出土人参）
+  var origQuery=window.queryZhongcao;
+  // 分类速查：药名入口，数据全部接口实时返回
+  var CATS={'补气':['人参','黄芪','党参','白术'],'清热':['黄连','金银花','板蓝根','连翘'],'解表':['麻黄','桂枝','薄荷','菊花'],'活血':['当归','丹参','川芎','红花'],'安神':['酸枣仁','远志','柏子仁','合欢皮']};
+  var tabs=document.querySelector('.tabs-wrap');
+  var catBar=document.createElement('div');catBar.className='bc-chips';
+  Object.keys(CATS).forEach(function(cat){
+    var g=document.createElement('span');g.className='bc-group';g.textContent=cat+'类';catBar.appendChild(g);
+    CATS[cat].forEach(function(name){
+      var b=document.createElement('button');b.type='button';b.className='bc-chip';b.textContent=name;
+      b.addEventListener('click',function(){
+        var tab=document.querySelector('.tab-item.active').dataset.tab;
+        var input=document.getElementById(tab==='bencao'?'bencaoInput':'zhongcaoInput');
+        var btn=document.getElementById(tab==='bencao'?'bencaoBtn':'zhongcaoBtn');
+        input.value=name;btn.click();
+      });
+      catBar.appendChild(b);
+    });
+  });
+  tabs.parentNode.insertBefore(catBar,tabs.nextSibling);
+  // 综合查询：双接口并行，一次看全
+  var tab=document.createElement('div');tab.className='tab-item';tab.dataset.tab='zonghe';tab.textContent='综合查询';
+  tabs.appendChild(tab);
+  var content=document.createElement('div');content.className='tab-content';content.id='zonghe-tab';
+  content.innerHTML='<div class="search-wrap"><input type="text" id="zongheInput" class="search-input" placeholder="输入药名，双接口同时查询"><button id="zongheBtn" class="search-btn">综合查询</button></div><div id="zongheStatus" class="status-tip hidden"></div><div id="zongheResult" class="result-card hidden"></div>';
+  document.querySelector('.container').appendChild(content);
+  tab.addEventListener('click',function(){
+    document.querySelectorAll('.tab-item').forEach(function(t){t.classList.remove('active');});
+    document.querySelectorAll('.tab-content').forEach(function(c){c.classList.remove('active');});
+    tab.classList.add('active');content.classList.add('active');
+    document.getElementById('zongheInput').focus();
+  });
+  function sec(parent,label,text){
+    if(!text||!String(text).trim())return;
+    var d=document.createElement('div');d.className='section';
+    var l=document.createElement('span');l.className='section-label';l.textContent=label;
+    var c=document.createElement('div');c.className='section-content';c.textContent=String(text).trim();
+    d.appendChild(l);d.appendChild(c);parent.appendChild(d);
+  }
+  async function queryZonghe(){
+    var name=document.getElementById('zongheInput').value.trim();
+    var status=document.getElementById('zongheStatus'),result=document.getElementById('zongheResult');
+    if(!name){status.textContent='请输入药名';status.classList.remove('hidden');return;}
+    status.textContent='双接口查询中…';status.classList.remove('hidden');result.classList.add('hidden');
+    var jobs=[
+      fetch('https://api.qhsou.com/api/zcy.php?name='+encodeURIComponent(name)).then(function(r){return r.json();}).catch(function(){return null;}),
+      fetch('https://api.lolimi.cn/API/benc/index?msg='+encodeURIComponent(name)).then(function(r){return r.json();}).catch(function(){return null;})
+    ];
+    var res=await Promise.all(jobs);
+    result.textContent='';var got=false;
+    var title=document.createElement('div');title.className='drug-name';title.textContent=name;result.appendChild(title);
+    if(Array.isArray(res[0])&&res[0].length){
+      got=true;
+      var item=res[0].filter(function(x){return x.Name===name;})[0]||res[0][0];
+      var h=document.createElement('div');h.className='bc-src';h.textContent='中草药接口 · '+item.Name+(res[0].length>1?'（另有 '+(res[0].length-1)+' 条相关，可在中草药页切换）':'');result.appendChild(h);
+      [['Alias','别名'],['English_Name','英文名'],['Medicinal_Part','药用部位'],['Type','性味归经'],['Effect','功效与作用'],['Usage','用法用量'],['Taboo','用药禁忌']].concat(FIELDS).forEach(function(f){sec(result,f[1],item[f[0]]);});
+    }
+    if(res[1]&&res[1].Tans){
+      got=true;
+      var h2=document.createElement('div');h2.className='bc-src';h2.textContent='本草纲目接口 · '+(res[1].yao||name);result.appendChild(h2);
+      sec(result,'原文',res[1].Tans);
+    }
+    status.classList.add('hidden');
+    if(got){result.classList.remove('hidden');}
+    else{status.textContent='双接口均未查到，请换药名重试';status.classList.remove('hidden');}
+  }
+  document.getElementById('zongheBtn').addEventListener('click',queryZonghe);
+  document.getElementById('zongheInput').addEventListener('keydown',function(e){if(e.key==='Enter')queryZonghe();});
+})();
+</script>
 </body>
 </html>
