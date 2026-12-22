@@ -82,7 +82,7 @@ h1{font-size:19px;text-align:center;font-weight:700}
    次元图库 = t.alcy.cc（横屏/竖屏/风景/二次元/原神/初音）
    风景壁纸 = 壁纸5 api.suyanw.cn/api/scenery.php
    动漫视频 = 机器人「动漫视频」t.alcy.cc/acg（302 直出 mp4 横屏短循环，单条较大：
-   网格只预载元数据、可见才静音播放、滚走/切源暂停，点开弹窗带声音） */
+   网格只预载元数据显示首帧、默认不播放，点开弹窗带声音播放） */
 var SOURCES=[
  {name:"分类壁纸",portrait:false,
   cats:["风景","动漫","爱情","清新","明星","萌宠","游戏","汽车","时尚","美女","日历","影视","军事","体育","萌娃","格言"],
@@ -107,9 +107,7 @@ var tabs=document.getElementById("tabs"),chips=document.getElementById("chips"),
     tip=document.getElementById("tip"),modal=document.getElementById("modal"),
     big=document.getElementById("big"),bigv=document.getElementById("bigv"),
     open=document.getElementById("open");
-var vObserver=null;
 function stopVideos(){
-  if(vObserver){vObserver.disconnect();vObserver=null;}
   Array.prototype.forEach.call(grid.querySelectorAll("video"),function(v){
     v.pause();v.removeAttribute("src");v.load();
   });
@@ -164,21 +162,11 @@ function load(){
   })(i);
 }
 function loadVideos(my,base){
-  tip.textContent="动漫视频 · 静音预览，点视频带声音播放";
+  tip.textContent="动漫视频 · 点视频播放";
   var saveData=!!(navigator.connection&&navigator.connection.saveData);
   var ok=0,fail=0,N=6;
-  if("IntersectionObserver" in window&&!saveData){
-    vObserver=new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        var v=en.target;
-        if(en.isIntersecting&&!modal.classList.contains("show")){
-          var p=v.play();if(p&&p.catch)p.catch(function(){});
-        }else v.pause();
-      });
-    },{threshold:0.35});
-  }
   for(var i=0;i<N;i++)(function(i){
-    var cell=el("div","cell"),ph=el("div","ph","加载中…"),v=el("video"),snd=el("span","snd","点开有声");
+    var cell=el("div","cell"),ph=el("div","ph","加载中…"),v=el("video"),snd=el("span","snd","▶ 点开播放");
     v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");
     v.preload=saveData?"none":"metadata";v.disableRemotePlayback=true;
     cell.appendChild(ph);cell.appendChild(v);cell.appendChild(snd);grid.appendChild(cell);
@@ -186,12 +174,10 @@ function loadVideos(my,base){
     function setSrc(){v.src=base+"?r="+Date.now()+"-"+i+"-"+tries;}
     v.addEventListener("loadedmetadata",function(){
       if(my!==seq)return;v.classList.add("ok");ph.remove();ok++;
-      if(vObserver)vObserver.observe(v);
     });
     v.addEventListener("error",function(){
       if(my!==seq)return;
       if(tries<1){tries++;setSrc();return;}
-      if(vObserver)vObserver.unobserve(v);
       cell.remove();fail++;
       if(ok===0&&fail>=N){
         state.appendChild(el("div","state err","视频接口暂时无响应，点「换一批」重试。"));
@@ -216,10 +202,6 @@ document.addEventListener("visibilitychange",function(){
 function hide(){
   modal.classList.remove("show");document.body.style.overflow="";
   big.removeAttribute("src");bigv.pause();bigv.removeAttribute("src");bigv.load();
-  Array.prototype.forEach.call(grid.querySelectorAll("video.ok"),function(v){
-    var r=v.getBoundingClientRect();
-    if(r.bottom>0&&r.top<window.innerHeight){var p=v.play();if(p&&p.catch)p.catch(function(){});}
-  });
 }
 document.getElementById("close").addEventListener("click",hide);
 modal.addEventListener("click",function(e){if(e.target===modal)hide();});
