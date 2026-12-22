@@ -28,7 +28,9 @@ textarea{width:100%;min-height:64px;resize:vertical;padding:9px 11px;font-size:1
 textarea:focus{border-color:var(--blue)}
 .row{display:flex;gap:8px;margin-top:9px}
 .row>div{flex:1;min-width:0}
-select{width:100%;height:38px;padding:0 9px;font-size:14px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);outline:none}
+.sizes{display:flex;gap:7px}
+.sizes button{flex:1;height:34px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:13.5px;cursor:pointer}
+.sizes button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
 .qrbox{text-align:center;margin:13px 0 4px;min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
 .qrbox img{width:min(220px,72vw);height:auto;background:#fff;border-radius:10px;padding:6px}
 .btn{width:100%;height:40px;margin-top:10px;border:0;border-radius:11px;background:var(--blue);color:#fff;font-size:14.5px;font-weight:600;cursor:pointer}
@@ -52,7 +54,7 @@ img.preview{max-width:min(220px,72vw);border-radius:10px;display:block;margin:11
 <label>内容（网址 / 文本）</label>
 <textarea id="qrText" placeholder="https://xjdh688.ccwu.cc">https://xjdh688.ccwu.cc</textarea>
 <div class="row">
-<div><label>尺寸</label><select id="qrSize"><option>256</option><option selected>512</option><option>1024</option></select></div>
+<div><label>尺寸</label><div class="sizes" id="qrSizes"><button data-size="256">256</button><button class="on" data-size="512">512</button><button data-size="1024">1024</button></div></div>
 </div>
 <div class="qrbox" id="qrBox">生成中…</div>
 <button class="btn" id="qrDown">下载 PNG</button>
@@ -82,7 +84,8 @@ var qrUrl='',qrTimer=null,qrSeq=0;
 function genUrls(text,size){var e=encodeURIComponent(text);
 return ['https://api.zxki.cn/api/qr?text='+e+'&size='+size,
 'https://api.qrserver.com/v1/create-qr-code/?size='+size+'x'+size+'&margin=8&data='+e];}
-function makeQr(){var text=$('qrText').value.trim(),size=$('qrSize').value,box=$('qrBox');
+var qrSizeVal='512';
+function makeQr(){var text=$('qrText').value.trim(),size=qrSizeVal,box=$('qrBox');
 if(!text){qrUrl='';box.textContent='输入内容后自动生成';return;}
 var seq=++qrSeq,urls=genUrls(text,size);
 box.textContent='生成中…';
@@ -92,7 +95,9 @@ img.onload=function(){if(seq!==qrSeq)return;qrUrl=urls[i];box.textContent='';img
 img.onerror=function(){tryUrl(i+1);};
 img.src=urls[i];})(0);}
 $('qrText').addEventListener('input',function(){clearTimeout(qrTimer);qrTimer=setTimeout(makeQr,450);});
-$('qrSize').addEventListener('change',makeQr);
+document.querySelectorAll('#qrSizes button').forEach(function(b){b.onclick=function(){
+document.querySelectorAll('#qrSizes button').forEach(function(x){x.classList.toggle('on',x===b)});
+qrSizeVal=b.dataset.size;makeQr();};});
 makeQr();
 $('qrDown').onclick=function(){if(!qrUrl)return toast('先输入内容');
 timeoutFetch(qrUrl).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
