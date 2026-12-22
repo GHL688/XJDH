@@ -241,7 +241,7 @@
             width: 100%;
             height: 100%;
             border: 4px solid #fff;
-            transform: translateZ(0);
+            transform: rotate(0deg);
             backface-visibility: hidden;
             perspective: 1000px;
         }
@@ -1328,6 +1328,10 @@
         document.addEventListener("DOMContentLoaded", () => {
             drawRecord = getRecordFromLocal();
             renderRecordList();
+            wheel.style.transition = "none";
+            wheel.style.transform = "rotate(0deg)";
+            void wheel.offsetWidth;
+            wheel.style.transition = "";
             initSelectOptions();
             countInput.value = currentCount === Infinity ? "∞" : currentCount;
             updateUniqueStat();
