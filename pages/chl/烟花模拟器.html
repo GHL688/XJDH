@@ -847,8 +847,8 @@ document.getElementById('fwLaunch').addEventListener('click',function(){textFire
 input.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('fwLaunch').click();});
 // 跨年倒计时
 var cdBtn=document.getElementById('fwCdBtn'),countEl=document.getElementById('fwCount'),countN=document.getElementById('fwCountN'),big=document.getElementById('fwBig');
-var cdTimer=null,lastSec=-1,finaleTimer=null;
-function target(){var q=new URLSearchParams(location.search).get('cd');if(q)return Date.now()+ (+q)*1000;return new Date(2027,0,1,0,0,0).getTime();}
+var cdTimer=null,lastSec=-1,finaleTimer=null,cdTarget=0;
+function target(){if(cdTarget)return cdTarget;var q=new URLSearchParams(location.search).get('cd');cdTarget=q?Date.now()+(+q)*1000:new Date(2027,0,1,0,0,0).getTime();return cdTarget;}
 function pad(n){return (n<10?'0':'')+n;}
 function finale(){textFireworks('2027新年快乐');
   var end=Date.now()+30000;
@@ -860,7 +860,7 @@ function tick(){var diff=target()-Date.now();
   countN.textContent=(d>0?d+' 天 ':'')+pad(h)+':'+pad(m)+':'+pad(sec);
   if(s<=10&&s!==lastSec){lastSec=s;big.textContent=s;big.style.display='flex';burst(W/2,H*0.35,60);}
   if(s>10)big.style.display='none';}
-function stopCd(){if(cdTimer)clearInterval(cdTimer);cdTimer=null;countEl.style.display='none';cdBtn.classList.remove('on');cdBtn.textContent='跨年倒计时';}
+function stopCd(){if(cdTimer)clearInterval(cdTimer);cdTimer=null;cdTarget=0;countEl.style.display='none';cdBtn.classList.remove('on');cdBtn.textContent='跨年倒计时';}
 cdBtn.addEventListener('click',function(e){e.stopPropagation();
   if(cdTimer){stopCd();big.style.display='none';return;}
   countEl.style.display='block';cdBtn.classList.add('on');cdBtn.textContent='关闭倒计时';lastSec=-1;tick();cdTimer=setInterval(tick,250);});
