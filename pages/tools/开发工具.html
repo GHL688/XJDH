@@ -22,7 +22,7 @@ img.preview{max-width:100%;border-radius:10px;display:block;margin:10px auto}
 @media(prefers-color-scheme:dark){body{background:#17181a;color:#eee}.card{background:rgba(36,37,40,.9)}button,input,select,textarea{background:#242528;color:#eee}.out{background:#1d1e20}label{color:#bbb}}
 @media(max-width:480px){button{min-height:44px}.card{padding:12px}}</style></head>
 <body><div class="wrap">
-<a class="back" href="../../">‹ 返回主页</a>
+<a class="back" href="../../">‹ 返回</a>
 <h1>开发工具</h1><p class="sub">JSON · Base64 · 时间戳 · 密码 · 颜色</p>
 <div class="tabs"><button class="on" data-tab="json">JSON</button><button data-tab="b64">Base64</button><button data-tab="ts">时间戳</button><button data-tab="rand">密码/UUID</button><button data-tab="color">颜色</button><button data-tab="url">URL编解码</button></div>
 <div class="card" data-panel="json"><textarea id="jIn" placeholder='{"a":1}'></textarea>
@@ -75,4 +75,39 @@ document.getElementById('cPick').addEventListener('input',function(){document.ge
 document.getElementById('cHex').addEventListener('input',function(){showColor(this.value);});showColor('#e5484d');
 document.getElementById('urlEnc').onclick=function(){document.getElementById('urlOut').textContent=encodeURIComponent(document.getElementById('urlIn').value);};
 document.getElementById('urlDec').onclick=function(){try{document.getElementById('urlOut').textContent=decodeURIComponent(document.getElementById('urlIn').value);}catch(e){document.getElementById('urlOut').textContent='解码失败';}};
-bindCopy('urlCopy','urlOut');</script></body></html>
+bindCopy('urlCopy','urlOut');</script>
+<!-- xjdh-title-row: 返回与标题同一行 -->
+<style id="xjdh-title-row-style">
+.xjdh-title-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;box-sizing:border-box;margin:2px 0 8px;padding-top:env(safe-area-inset-top)}
+.xjdh-title-left{justify-self:start;min-width:0}
+.xjdh-title-mid{justify-self:center;text-align:center;min-width:0;max-width:62vw}
+.xjdh-title-mid h1{margin:0!important;text-align:center}
+.xjdh-back-btn{white-space:nowrap}
+@media(max-width:480px){.xjdh-title-mid{max-width:56vw}}
+</style>
+<script id="xjdh-title-row">
+(function(){
+  var a=document.querySelector('a[href="../../"]');
+  if(!a||a.dataset.xjdhRow)return;
+  a.dataset.xjdhRow='1';
+  var wrap=a.parentElement;
+  var t=document.querySelector('h1');
+  if(!t){
+    t=document.createElement('h1');
+    t.textContent=(document.title||'').split(' - ')[0]||'工具';
+    t.style.cssText='font-size:19px;font-weight:700;margin:0';
+    document.body.insertBefore(t,document.body.firstChild);
+  }
+  var row=document.createElement('div');row.className='xjdh-title-row';
+  var left=document.createElement('div');left.className='xjdh-title-left';
+  var mid=document.createElement('div');mid.className='xjdh-title-mid';
+  var right=document.createElement('div');
+  t.parentNode.insertBefore(row,t);
+  a.textContent='\u2039 \u8fd4\u56de';
+  a.classList.add('xjdh-back-btn');
+  left.appendChild(a);mid.appendChild(t);
+  row.appendChild(left);row.appendChild(mid);row.appendChild(right);
+  if(wrap&&wrap!==document.body&&wrap.tagName==='DIV'&&wrap.children.length===0)wrap.remove();
+})();
+</script>
+</body></html>

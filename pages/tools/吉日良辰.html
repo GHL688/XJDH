@@ -603,15 +603,13 @@ input,select{border-radius:10px!important;min-height:42px}
 }
 </style></head>
 <body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-sans min-h-screen py-4 md:py-6 lg:py-8">
-<!-- xjdh-back-home -->
-<div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回主页</a></div>
 
 <!-- 核心容器：全端响应式宽度与内边距 -->
 <div class="max-w-full sm:max-w-xl md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto px-3 md:px-4 lg:px-6">
   <!-- 页面顶部栏：标题居中+副标题，主题按钮居右 -->
   <div class="flex justify-between items-center mb-4 md:mb-6">
     <!-- 左侧占位，保证标题居中平衡 -->
-    <div class="w-8 md:w-10"></div>
+    <a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4;white-space:nowrap">‹ 返回</a>
     <!-- 中间标题+副标题 -->
     <div class="text-center">
       <h1 class="text-lg md:text-xl lg:text-2xl font-bold text-primary">吉日良辰</h1>
@@ -1305,14 +1303,36 @@ async function fetchHistoryEvents() {
     DOM.historyError.classList.add('hidden');
     DOM.historyContainer.innerHTML = '';
     
-    const response = await fetch('https://api.suol.cc/v1/lssdjt.php');
-    if (!response.ok) throw new Error('网络响应不正常');
-    
-    const result = await response.json();
-    if (result.code === 200 && result.data) {
-      renderHistoryEvents(result.data);
+    // 接口盒子历史上的今天：单次随机返回一条，多次调用去重成列表
+    const nowD = new Date();
+    const mm = String(nowD.getMonth() + 1).padStart(2, '0');
+    const dd = String(nowD.getDate()).padStart(2, '0');
+    const apiUrl = `https://cn.apihz.cn/api/zici/today.php?id=10014221&key=4a7768de1cf2e0f41fc0a4005240c837&m=${mm}&d=${dd}`;
+    const seen = new Set();
+    const events = [];
+    let lastErr = null;
+    for (let i = 0; i < 12 && events.length < 10; i++) {
+      try {
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error('网络响应不正常');
+        const result = await response.json();
+        if (result.code === 200 && result.title) {
+          const key = `${result.y}-${result.title}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            events.push({ year: result.y, title: result.title, url: result.url || '' });
+          }
+        } else {
+          lastErr = new Error(result.msg || '数据格式不正确');
+          break;
+        }
+      } catch (e) { lastErr = e; break; }
+    }
+    if (events.length) {
+      events.sort((a, b) => String(a.year).localeCompare(String(b.year)));
+      renderHistoryEvents(events);
     } else {
-      throw new Error(result.msg || '数据格式不正确');
+      throw lastErr || new Error('数据格式不正确');
     }
   } catch (error) {
     console.error('获取历史事件数据失败:', error);
@@ -1338,9 +1358,8 @@ function renderHistoryEvents(events) {
   historyContainer.innerHTML = '';
   
   events.forEach((event, index) => {
-    // 拆分年份和事件内容
-    const [yearPart, ...eventParts] = event.split(' ');
-    const eventContent = eventParts.join(' ');
+    const yearPart = typeof event === 'string' ? event.split(' ')[0] : (event.year ? event.year + '年' : '');
+    const eventContent = typeof event === 'string' ? event.split(' ').slice(1).join(' ') : (event.title || '');
     
     const eventCard = document.createElement('div');
     eventCard.className = 'holiday-card';
@@ -1348,12 +1367,14 @@ function renderHistoryEvents(events) {
     
     eventCard.innerHTML = `
       <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-start">
-        <h3 class="text-base font-bold text-primary">${yearPart}</h3>
+        <h3 class="text-base font-bold text-primary"></h3>
       </div>
       <div class="p-4">
-        <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">${eventContent}</p>
+        <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed"></p>
       </div>
     `;
+    eventCard.querySelector('h3').textContent = yearPart;
+    eventCard.querySelector('p').textContent = eventContent;
     
     historyContainer.appendChild(eventCard);
   });

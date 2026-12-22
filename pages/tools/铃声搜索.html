@@ -260,7 +260,7 @@ button,input,select,textarea{font-family:inherit}
 </style></head>
 <body class="bg-white dark:bg-gray-900 text-textPrimary dark:text-darkTextPrimary min-h-screen flex flex-col transition-colors duration-300 text-sm">
 <!-- xjdh-back-home -->
-<div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回主页</a></div>
+<div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回</a></div>
 
     <!-- 头部导航 -->
     <header class="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-neutral dark:border-darkNeutral backdrop-blur-sm bg-white/90 dark:bg-gray-900/90 transition-colors duration-300">
@@ -851,6 +851,41 @@ button,input,select,textarea{font-family:inherit}
 <!-- xjdh-toast -->
 <script>
 window.__xjdhToast=function(msg){var t=document.getElementById("__xjdh_toast");if(!t){t=document.createElement("div");t.id="__xjdh_toast";t.style.cssText="position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:min(88vw,420px);padding:10px 18px;border-radius:999px;background:rgba(30,30,34,.88);color:#fff;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99999";document.body.appendChild(t);}t.textContent=msg;t.style.opacity="1";t.style.transform="translate(-50%,0)";clearTimeout(t.__h);t.__h=setTimeout(function(){t.style.opacity="0";t.style.transform="translate(-50%,16px)";},2600);};
+</script>
+
+<!-- xjdh-title-row: 返回与标题同一行 -->
+<style id="xjdh-title-row-style">
+.xjdh-title-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;box-sizing:border-box;margin:2px 0 8px;padding-top:env(safe-area-inset-top)}
+.xjdh-title-left{justify-self:start;min-width:0}
+.xjdh-title-mid{justify-self:center;text-align:center;min-width:0;max-width:62vw}
+.xjdh-title-mid h1{margin:0!important;text-align:center}
+.xjdh-back-btn{white-space:nowrap}
+@media(max-width:480px){.xjdh-title-mid{max-width:56vw}}
+</style>
+<script id="xjdh-title-row">
+(function(){
+  var a=document.querySelector('a[href="../../"]');
+  if(!a||a.dataset.xjdhRow)return;
+  a.dataset.xjdhRow='1';
+  var wrap=a.parentElement;
+  var t=document.querySelector('h1');
+  if(!t){
+    t=document.createElement('h1');
+    t.textContent=(document.title||'').split(' - ')[0]||'工具';
+    t.style.cssText='font-size:19px;font-weight:700;margin:0';
+    document.body.insertBefore(t,document.body.firstChild);
+  }
+  var row=document.createElement('div');row.className='xjdh-title-row';
+  var left=document.createElement('div');left.className='xjdh-title-left';
+  var mid=document.createElement('div');mid.className='xjdh-title-mid';
+  var right=document.createElement('div');
+  t.parentNode.insertBefore(row,t);
+  a.textContent='\u2039 \u8fd4\u56de';
+  a.classList.add('xjdh-back-btn');
+  left.appendChild(a);mid.appendChild(t);
+  row.appendChild(left);row.appendChild(mid);row.appendChild(right);
+  if(wrap&&wrap!==document.body&&wrap.tagName==='DIV'&&wrap.children.length===0)wrap.remove();
+})();
 </script>
 </body>
 </html>
