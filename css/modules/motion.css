@@ -248,69 +248,6 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     box-shadow: 0 6px 20px rgba(0,0,0,0.35);
 }
 
-/* 搜索弹窗透化：降低白色不透明度 + 加强毛玻璃（单段可回滚） */
-.search-modal .modal-content {
-    background: linear-gradient(to bottom, rgba(255,255,255,0.58), rgba(255,255,255,0.44));
-    backdrop-filter: blur(28px) saturate(1.6);
-    -webkit-backdrop-filter: blur(28px) saturate(1.6);
-    border: 1px solid rgba(255,255,255,0.55);
-    box-shadow: 0 18px 48px rgba(12,14,22,0.20);
-}
-.search-modal .search-bar {
-    background: transparent;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    border: none;
-    box-shadow: none;
-}
-.search-modal .engine-trigger-btn,
-.search-modal .search-input {
-    background: rgba(255,255,255,0.48);
-    border: 1px solid rgba(12,14,22,0.10);
-    color: #14161f;
-}
-.search-modal .search-input::placeholder { color: rgba(20,22,31,0.55); }
-.search-modal .history-panel {
-    background: rgba(255,255,255,0.34);
-    border: 1px solid rgba(255,255,255,0.35);
-}
-.search-modal .history-title { color: rgba(20,22,31,0.72); }
-.search-modal .history-empty { color: rgba(20,22,31,0.60); }
-.search-modal .history-item { color: #14161f; }
-.search-modal .history-item:hover { background: rgba(255,255,255,0.45); }
-.search-modal .suggestions,
-.search-modal .engine-dropdown {
-    background: rgba(255,255,255,0.62);
-    backdrop-filter: blur(24px) saturate(1.5);
-    -webkit-backdrop-filter: blur(24px) saturate(1.5);
-    border: 1px solid rgba(255,255,255,0.45);
-}
-.dark-mode .search-modal .modal-content {
-    background: linear-gradient(to bottom, rgba(18,20,28,0.58), rgba(18,20,28,0.44));
-    border-color: rgba(255,255,255,0.14);
-    box-shadow: 0 18px 48px rgba(0,0,0,0.45);
-}
-.dark-mode .search-modal .engine-trigger-btn,
-.dark-mode .search-modal .search-input {
-    background: rgba(255,255,255,0.10);
-    border-color: rgba(255,255,255,0.14);
-    color: #f2f3f7;
-}
-.dark-mode .search-modal .search-input::placeholder { color: rgba(242,243,247,0.55); }
-.dark-mode .search-modal .history-panel {
-    background: rgba(255,255,255,0.08);
-    border-color: rgba(255,255,255,0.10);
-}
-.dark-mode .search-modal .history-title { color: rgba(242,243,247,0.72); }
-.dark-mode .search-modal .history-empty { color: rgba(242,243,247,0.60); }
-.dark-mode .search-modal .history-item { color: #f2f3f7; }
-.dark-mode .search-modal .history-item:hover { background: rgba(255,255,255,0.12); }
-.dark-mode .search-modal .suggestions,
-.dark-mode .search-modal .engine-dropdown {
-    background: rgba(18,20,28,0.62);
-    border-color: rgba(255,255,255,0.12);
-}
-
 /* 搜索三件套一体化：间隙不再露白（单段可回滚） */
 .search-modal .search-bar {
     gap: 0;
