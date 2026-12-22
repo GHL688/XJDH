@@ -1048,5 +1048,19 @@ header p{margin:0!important}
   document.getElementById('zongheInput').addEventListener('keydown',function(e){if(e.key==='Enter')queryZonghe();});
 })();
 </script>
+
+<!-- 顶部与吉日良辰一致 -->
+<style id="bencao-top-jiri">
+body{padding-top:8px!important}
+.xjdh-title-row{margin:0 0 2px!important;padding-top:calc(6px + env(safe-area-inset-top))!important}
+.xjdh-back-btn{min-height:34px!important;padding:5px 12px!important;font-size:12.5px!important;display:inline-flex;align-items:center}
+.xjdh-title-mid h1{font-size:19px!important;line-height:1.25;letter-spacing:.02em}
+header{margin-bottom:8px!important}
+header p{font-size:11.5px!important;margin-top:2px!important;text-align:center}
+.tabs-wrap{display:flex;gap:2px;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.12);border-radius:12px;padding:3px;margin-bottom:12px!important}
+.tab-item{flex:1 1 0;min-width:0;padding:8px 1px!important;font-size:12.5px!important;line-height:1.3;border-radius:9px;white-space:nowrap;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center}
+.tab-item.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+@media(max-width:640px){.tab-item{font-size:11.5px!important;padding:8px 0!important}}
+</style>
 </body>
 </html>
