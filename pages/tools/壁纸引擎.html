@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>壁纸引擎 - 星聚导航</title>
+<link rel="preconnect" href="https://api.zxki.cn"><link rel="preconnect" href="https://www.98qy.com"><link rel="preconnect" href="https://t.alcy.cc"><link rel="preconnect" href="https://api.suyanw.cn"><link rel="dns-prefetch" href="https://p2.qhimg.com">
 <meta name="description" content="壁纸引擎：分类高清壁纸、随机壁纸、次元图库，点击查看大图并下载。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -120,10 +121,10 @@ function load(){
   grid.className="grid"+(PORTRAIT[cat]?" portrait":"");
   grid.textContent="";state.textContent="";
   tip.textContent=src.name+" · "+cat+"，点图片看大图";
-  var ok=0,fail=0,N=12;
+  var ok=0,fail=0,N=8;
   for(var i=0;i<N;i++)(function(i){
     var cell=el("div","cell"),ph=el("div","ph","加载中…"),img=el("img");
-    img.alt=cat+"壁纸";img.loading="lazy";img.referrerPolicy="no-referrer";
+    img.alt=cat+"壁纸";img.loading=i<4?"eager":"lazy";img.fetchPriority=i<4?"high":"low";img.decoding="async";img.referrerPolicy="no-referrer";
     cell.appendChild(ph);cell.appendChild(img);grid.appendChild(cell);
     var tries=0;
     function setSrc(){img.src=base+(base.indexOf("?")>=0?"&":"?")+"r="+Date.now()+"-"+i+"-"+tries;}
