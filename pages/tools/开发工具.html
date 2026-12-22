@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>开发工具 - 星聚导航</title><style>*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;line-height:1.5;color:#1f2328;background:#f6f4ef;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.wrap{max-width:920px;margin:0 auto}@media(min-width:1025px){.wrap{max-width:1080px}}
+.back{display:inline-flex;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(255,255,255,.6);backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px}
+h1{font-size:19px;text-align:center;margin:14px 0 4px}.sub{text-align:center;color:#6b7280;margin:0 0 14px}
+.card{background:rgba(255,255,255,.82);border:1px solid rgba(127,127,127,.18);border-radius:14px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.05);margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1;min-width:90px}
+button{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid rgba(127,127,127,.3);background:#fff;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button.on{background:#e5484d;border-color:#e5484d;color:#fff}
+button.primary{background:#e5484d;border-color:#e5484d;color:#fff;width:100%}
+input,select,textarea{font:inherit;font-size:max(16px,1em);padding:9px 11px;border:1px solid rgba(127,127,127,.35);border-radius:10px;background:#fff;color:inherit;width:100%;min-width:0}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
+label{display:block;margin:10px 0 5px;color:#555}
+.out{white-space:pre-wrap;word-break:break-all;background:#faf9f6;border:1px solid rgba(127,127,127,.18);border-radius:10px;padding:12px;min-height:44px;margin-top:10px}
+.hidden{display:none!important}.hint{color:#6b7280;font-size:12px;margin-top:8px;text-align:center}
+img.preview{max-width:100%;border-radius:10px;display:block;margin:10px auto}
+@media(prefers-color-scheme:dark){body{background:#17181a;color:#eee}.card{background:rgba(36,37,40,.9)}button,input,select,textarea{background:#242528;color:#eee}.out{background:#1d1e20}label{color:#bbb}}
+@media(max-width:480px){button{min-height:44px}.card{padding:12px}}</style></head>
+<body><div class="wrap">
+<a class="back" href="../../">‹ 返回主页</a>
+<h1>开发工具</h1><p class="sub">JSON · Base64 · 时间戳 · 密码 · 颜色</p>
+<div class="tabs"><button class="on" data-tab="json">JSON</button><button data-tab="b64">Base64</button><button data-tab="ts">时间戳</button><button data-tab="rand">密码/UUID</button><button data-tab="color">颜色</button><button data-tab="url">URL编解码</button></div>
+<div class="card" data-panel="json"><textarea id="jIn" placeholder='{"a":1}'></textarea>
+<div class="row" style="margin-top:8px"><button id="jFmt">格式化</button><button id="jMin">压缩</button><button id="jCopy">复制结果</button></div>
+<div class="out" id="jOut"></div></div>
+<div class="card hidden" data-panel="b64"><textarea id="bIn" placeholder="输入文本或 Base64"></textarea>
+<div class="row" style="margin-top:8px"><button id="bEnc">编码</button><button id="bDec">解码</button><button id="bCopy">复制结果</button></div>
+<div class="out" id="bOut"></div></div>
+<div class="card hidden" data-panel="ts"><div class="out" id="tsNow"></div>
+<label>时间戳（秒或毫秒）</label><input id="tsIn" type="number"><div class="out" id="tsOut"></div>
+<label>日期时间</label><input id="tsDate" type="datetime-local"><div class="out" id="tsOut2"></div></div>
+<div class="card hidden" data-panel="rand"><div class="row"><div><label>密码长度</label><input type="number" id="pLen" value="16" min="6" max="64"></div></div>
+<div class="row" style="margin-top:8px"><button id="pGen">生成密码</button><button id="uGen">生成 UUID</button><button id="rCopy">复制结果</button></div>
+<div class="out" id="rOut"></div></div>
+<div class="card hidden" data-panel="color"><div class="row"><div><label>取色</label><input type="color" id="cPick" value="#e5484d" style="height:44px"></div>
+<div><label>HEX</label><input id="cHex" value="#e5484d"></div></div><div class="out" id="cOut"></div></div>
+<div class="card hidden" data-panel="url"><textarea id="urlIn" placeholder="输入网址或编码串"></textarea>
+<div class="row" style="margin-top:8px"><button id="urlEnc">编码</button><button id="urlDec">解码</button><button id="urlCopy">复制结果</button></div>
+<div class="out" id="urlOut"></div></div>
+<p class="hint">纯本地处理，数据不出浏览器，断网也能用</p>
+</div><script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==b.dataset.tab));});
+function toast(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:10px 18px;border-radius:999px;z-index:99999';document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('已复制'));}
+
+function bindCopy(btn,out){document.getElementById(btn).onclick=()=>copyText(document.getElementById(out).textContent);}
+document.getElementById('jFmt').onclick=function(){try{document.getElementById('jOut').textContent=JSON.stringify(JSON.parse(document.getElementById('jIn').value),null,2);}catch(e){document.getElementById('jOut').textContent='JSON 格式错误：'+e.message;}};
+document.getElementById('jMin').onclick=function(){try{document.getElementById('jOut').textContent=JSON.stringify(JSON.parse(document.getElementById('jIn').value));}catch(e){document.getElementById('jOut').textContent='JSON 格式错误：'+e.message;}};
+bindCopy('jCopy','jOut');
+document.getElementById('bEnc').onclick=function(){var b=new TextEncoder().encode(document.getElementById('bIn').value);var s='';b.forEach(x=>s+=String.fromCharCode(x));document.getElementById('bOut').textContent=btoa(s);};
+document.getElementById('bDec').onclick=function(){try{var s=atob(document.getElementById('bIn').value.trim());var b=Uint8Array.from(s,c=>c.charCodeAt(0));document.getElementById('bOut').textContent=new TextDecoder().decode(b);}catch(e){document.getElementById('bOut').textContent='解码失败，不是合法 Base64';}};
+bindCopy('bCopy','bOut');
+function tick(){var n=Date.now();document.getElementById('tsNow').textContent='当前时间戳：'+Math.floor(n/1000)+' 秒 / '+n+' 毫秒\n'+new Date(n).toLocaleString('zh-CN',{hour12:false});}
+tick();setInterval(tick,1000);
+document.getElementById('tsIn').addEventListener('input',function(){var v=+this.value;if(!v)return;var ms=v>1e12?v:v*1000;
+document.getElementById('tsOut').textContent=new Date(ms).toLocaleString('zh-CN',{hour12:false});});
+document.getElementById('tsDate').addEventListener('input',function(){var t=new Date(this.value).getTime();
+document.getElementById('tsOut2').textContent=isNaN(t)?'':'秒：'+Math.floor(t/1000)+'\n毫秒：'+t;});
+document.getElementById('pGen').onclick=function(){var len=Math.min(64,Math.max(6,+document.getElementById('pLen').value||16));
+var chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*';var arr=new Uint32Array(len);crypto.getRandomValues(arr);
+document.getElementById('rOut').textContent=Array.from(arr,x=>chars[x%chars.length]).join('');};
+document.getElementById('uGen').onclick=function(){document.getElementById('rOut').textContent=crypto.randomUUID?crypto.randomUUID():'当前浏览器不支持';};
+bindCopy('rCopy','rOut');
+function showColor(hex){var m=/^#?([0-9a-f]{6})$/i.exec(hex.trim());if(!m)return;
+var n=parseInt(m[1],16),r=n>>16&255,g=n>>8&255,b=n&255;
+var mx=Math.max(r,g,b)/255,mn=Math.min(r,g,b)/255,l=(mx+mn)/2,d=mx-mn;
+var s=d?(l>.5?d/(2-mx-mn):d/(mx+mn)):0,h=0;
+if(d){if(mx===r/255)h=((g-b)/255/d)%6;else if(mx===g/255)h=(b-r)/255/d+2;else h=(r-g)/255/d+4;h*=60;if(h<0)h+=360;}
+document.getElementById('cOut').textContent='HEX #'+m[1].toLowerCase()+'\nRGB rgb('+r+', '+g+', '+b+')\nHSL hsl('+Math.round(h)+', '+Math.round(s*100)+'%, '+Math.round(l*100)+'%)';}
+document.getElementById('cPick').addEventListener('input',function(){document.getElementById('cHex').value=this.value;showColor(this.value);});
+document.getElementById('cHex').addEventListener('input',function(){showColor(this.value);});showColor('#e5484d');
+document.getElementById('urlEnc').onclick=function(){document.getElementById('urlOut').textContent=encodeURIComponent(document.getElementById('urlIn').value);};
+document.getElementById('urlDec').onclick=function(){try{document.getElementById('urlOut').textContent=decodeURIComponent(document.getElementById('urlIn').value);}catch(e){document.getElementById('urlOut').textContent='解码失败';}};
+bindCopy('urlCopy','urlOut');</script></body></html>

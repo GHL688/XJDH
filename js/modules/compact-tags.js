@@ -31,6 +31,10 @@ class CompactTagsModule {
             { name: '找表情包', icon: 'fa-solid fa-face-smile', link: 'pages/tools/找表情包.html' },
             { name: '转换格式', icon: 'fa-solid fa-right-left', link: 'pages/tools/转换格式.html' },
             { name: '图床大全', icon: 'fa-solid fa-images', link: 'pages/tools/图床大全.html' },
+            { name: '二维码工具', icon: 'fa-solid fa-qrcode', link: 'pages/tools/二维码工具.html' },
+            { name: '图片处理', icon: 'fa-solid fa-wand-magic-sparkles', link: 'pages/tools/图片处理.html' },
+            { name: '计算工具', icon: 'fa-solid fa-calculator', link: 'pages/tools/计算工具.html' },
+            { name: '开发工具', icon: 'fa-solid fa-code', link: 'pages/tools/开发工具.html' },
             { name: '助眠声控', icon: 'fa-solid fa-moon', link: 'pages/tools/助眠声控.html' }
         ].sort((a, b) => a.name.localeCompare(b.name, 'zh'));
 

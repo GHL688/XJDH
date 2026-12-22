@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>图片处理 - 星聚导航</title><style>*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;line-height:1.5;color:#1f2328;background:#f6f4ef;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.wrap{max-width:920px;margin:0 auto}@media(min-width:1025px){.wrap{max-width:1080px}}
+.back{display:inline-flex;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(255,255,255,.6);backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px}
+h1{font-size:19px;text-align:center;margin:14px 0 4px}.sub{text-align:center;color:#6b7280;margin:0 0 14px}
+.card{background:rgba(255,255,255,.82);border:1px solid rgba(127,127,127,.18);border-radius:14px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.05);margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1;min-width:90px}
+button{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid rgba(127,127,127,.3);background:#fff;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button.on{background:#e5484d;border-color:#e5484d;color:#fff}
+button.primary{background:#e5484d;border-color:#e5484d;color:#fff;width:100%}
+input,select,textarea{font:inherit;font-size:max(16px,1em);padding:9px 11px;border:1px solid rgba(127,127,127,.35);border-radius:10px;background:#fff;color:inherit;width:100%;min-width:0}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
+label{display:block;margin:10px 0 5px;color:#555}
+.out{white-space:pre-wrap;word-break:break-all;background:#faf9f6;border:1px solid rgba(127,127,127,.18);border-radius:10px;padding:12px;min-height:44px;margin-top:10px}
+.hidden{display:none!important}.hint{color:#6b7280;font-size:12px;margin-top:8px;text-align:center}
+img.preview{max-width:100%;border-radius:10px;display:block;margin:10px auto}
+@media(prefers-color-scheme:dark){body{background:#17181a;color:#eee}.card{background:rgba(36,37,40,.9)}button,input,select,textarea{background:#242528;color:#eee}.out{background:#1d1e20}label{color:#bbb}}
+@media(max-width:480px){button{min-height:44px}.card{padding:12px}}</style></head>
+<body><div class="wrap">
+<a class="back" href="../../">‹ 返回主页</a>
+<h1>图片处理</h1><p class="sub">压缩 · 裁剪 · 格式转换 · 旋转</p>
+<div class="card">
+<label>选择图片</label><input type="file" id="imFile" accept="image/*">
+<img class="preview hidden" id="imPrev" alt=""><div class="hint" id="imInfo"></div>
+<div class="row"><div><label>输出格式</label><select id="imFmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>
+<div><label>质量 <span id="imQv">80</span>%</label><input type="range" id="imQ" min="10" max="100" value="80"></div>
+<div><label>最大宽度（px，0=原图）</label><input type="number" id="imW" value="0" min="0"></div></div>
+<div class="row"><div><label>裁剪比例（居中）</label><select id="imCrop"><option value="0">不裁剪</option><option value="1">1:1</option><option value="1.333">4:3</option><option value="1.778">16:9</option><option value="0.75">3:4</option></select></div>
+<div><label>旋转</label><select id="imRot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div></div>
+<button class="primary" id="imGo" style="margin-top:14px">处理并下载</button>
+<div class="out hidden" id="imOut"></div></div>
+<p class="hint">纯本地处理，数据不出浏览器，断网也能用</p>
+</div><script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==b.dataset.tab));});
+function toast(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:10px 18px;border-radius:999px;z-index:99999';document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('已复制'));}
+
+var bmp=null,origSize=0,origName='image';
+document.getElementById('imQ').oninput=function(){document.getElementById('imQv').textContent=this.value;};
+document.getElementById('imFile').onchange=async function(){var f=this.files[0];if(!f)return;origSize=f.size;origName=f.name.replace(/\.[^.]+$/,'');
+bmp=await createImageBitmap(f);var p=document.getElementById('imPrev');p.src=URL.createObjectURL(f);p.classList.remove('hidden');
+document.getElementById('imInfo').textContent='原图 '+bmp.width+'×'+bmp.height+'，'+(origSize/1024).toFixed(1)+' KB';};
+document.getElementById('imGo').onclick=function(){if(!bmp)return toast('先选择图片');
+var ratio=+document.getElementById('imCrop').value,rot=+document.getElementById('imRot').value;
+var sw=bmp.width,sh=bmp.height,sx=0,sy=0;
+if(ratio){if(sw/sh>ratio){var nw=sh*ratio;sx=(sw-nw)/2;sw=nw;}else{var nh=sw/ratio;sy=(sh-nh)/2;sh=nh;}}
+var maxW=+document.getElementById('imW').value;var scale=maxW&&sw>maxW?maxW/sw:1;
+var dw=Math.round(sw*scale),dh=Math.round(sh*scale);
+var c=document.createElement('canvas');if(rot===90||rot===270){c.width=dh;c.height=dw;}else{c.width=dw;c.height=dh;}
+var x=c.getContext('2d');var fmt=document.getElementById('imFmt').value;
+if(fmt==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);}
+x.translate(c.width/2,c.height/2);x.rotate(rot*Math.PI/180);x.drawImage(bmp,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);
+var q=+document.getElementById('imQ').value/100;
+c.toBlob(function(b){if(!b)return toast('处理失败，浏览器可能不支持该格式');
+var ext=fmt.split('/')[1].replace('jpeg','jpg');var a=document.createElement('a');
+a.download=origName+'-处理.'+ext;a.href=URL.createObjectURL(b);a.click();
+var o=document.getElementById('imOut');o.classList.remove('hidden');
+o.textContent='完成：'+c.width+'×'+c.height+'，'+(b.size/1024).toFixed(1)+' KB（原图 '+(origSize/1024).toFixed(1)+' KB）';},fmt,q);};</script></body></html>

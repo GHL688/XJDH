@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>计算工具 - 星聚导航</title><style>*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;line-height:1.5;color:#1f2328;background:#f6f4ef;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.wrap{max-width:920px;margin:0 auto}@media(min-width:1025px){.wrap{max-width:1080px}}
+.back{display:inline-flex;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(255,255,255,.6);backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px}
+h1{font-size:19px;text-align:center;margin:14px 0 4px}.sub{text-align:center;color:#6b7280;margin:0 0 14px}
+.card{background:rgba(255,255,255,.82);border:1px solid rgba(127,127,127,.18);border-radius:14px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.05);margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1;min-width:90px}
+button{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid rgba(127,127,127,.3);background:#fff;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button.on{background:#e5484d;border-color:#e5484d;color:#fff}
+button.primary{background:#e5484d;border-color:#e5484d;color:#fff;width:100%}
+input,select,textarea{font:inherit;font-size:max(16px,1em);padding:9px 11px;border:1px solid rgba(127,127,127,.35);border-radius:10px;background:#fff;color:inherit;width:100%;min-width:0}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
+label{display:block;margin:10px 0 5px;color:#555}
+.out{white-space:pre-wrap;word-break:break-all;background:#faf9f6;border:1px solid rgba(127,127,127,.18);border-radius:10px;padding:12px;min-height:44px;margin-top:10px}
+.hidden{display:none!important}.hint{color:#6b7280;font-size:12px;margin-top:8px;text-align:center}
+img.preview{max-width:100%;border-radius:10px;display:block;margin:10px auto}
+@media(prefers-color-scheme:dark){body{background:#17181a;color:#eee}.card{background:rgba(36,37,40,.9)}button,input,select,textarea{background:#242528;color:#eee}.out{background:#1d1e20}label{color:#bbb}}
+@media(max-width:480px){button{min-height:44px}.card{padding:12px}}</style></head>
+<body><div class="wrap">
+<a class="back" href="../../">‹ 返回主页</a>
+<h1>计算工具</h1><p class="sub">单位 · 房贷 · 个税 · 日期 · 称呼</p>
+<div class="tabs"><button class="on" data-tab="unit">单位换算</button><button data-tab="loan">房贷</button><button data-tab="tax">个税</button><button data-tab="date">日期</button><button data-tab="kin">亲戚称呼</button></div>
+<div class="card" data-panel="unit"><div class="row"><div><label>数值</label><input type="number" id="uVal" value="1"></div>
+<div><label>从</label><select id="uFrom"></select></div><div><label>到</label><select id="uTo"></select></div></div>
+<label>类别</label><select id="uCat"><option value="len">长度</option><option value="weight">重量</option><option value="temp">温度</option><option value="area">面积</option></select>
+<div class="out" id="uOut"></div></div>
+<div class="card hidden" data-panel="loan"><div class="row"><div><label>贷款金额（万元）</label><input type="number" id="lAmt" value="100"></div>
+<div><label>年利率 %</label><input type="number" id="lRate" value="3.5" step="0.01"></div>
+<div><label>年限</label><input type="number" id="lYears" value="30"></div>
+<div><label>方式</label><select id="lType"><option value="pi">等额本息</option><option value="pp">等额本金</option></select></div></div>
+<div class="out" id="lOut"></div></div>
+<div class="card hidden" data-panel="tax"><div class="row"><div><label>税前月薪（元）</label><input type="number" id="tSal" value="15000"></div>
+<div><label>五险一金（元/月）</label><input type="number" id="tIns" value="2000"></div>
+<div><label>专项附加扣除（元/月）</label><input type="number" id="tDed" value="1000"></div></div>
+<div class="out" id="tOut"></div><p class="hint">按全年累计预扣法估算，仅供参考</p></div>
+<div class="card hidden" data-panel="date"><div class="row"><div><label>开始日期</label><input type="date" id="dFrom"></div>
+<div><label>结束日期</label><input type="date" id="dTo"></div>
+<div><label>加减天数</label><input type="number" id="dAdd" value="100"></div></div>
+<div class="out" id="dOut"></div></div>
+<div class="card hidden" data-panel="kin"><label>关系（如：爸爸的哥哥、妈妈的姐姐的儿子）</label>
+<input id="kIn" placeholder="爸爸的哥哥"><div class="out" id="kOut">常见称呼速查，输入后自动匹配</div></div>
+<p class="hint">纯本地处理，数据不出浏览器，断网也能用</p>
+</div><script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==b.dataset.tab));});
+function toast(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:10px 18px;border-radius:999px;z-index:99999';document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('已复制'));}
+
+var UNITS={len:{'米':1,'千米':1000,'厘米':0.01,'毫米':0.001,'英里':1609.344,'英尺':0.3048,'英寸':0.0254,'里':500,'丈':3.3333,'尺':0.3333,'寸':0.03333},
+weight:{'千克':1,'克':0.001,'吨':1000,'斤':0.5,'两':0.05,'磅':0.453592},
+area:{'平方米':1,'平方千米':1e6,'亩':666.667,'公顷':10000,'平方英尺':0.092903}};
+function fillUnits(){var cat=document.getElementById('uCat').value;
+var names=cat==='temp'?['摄氏度','华氏度','开尔文']:Object.keys(UNITS[cat]);
+['uFrom','uTo'].forEach(function(id,i){var s=document.getElementById(id);s.textContent='';
+names.forEach(function(n){var o=document.createElement('option');o.textContent=n;s.appendChild(o);});s.selectedIndex=i?1:0;});calcUnit();}
+function calcUnit(){var cat=document.getElementById('uCat').value,v=+document.getElementById('uVal').value;
+var f=document.getElementById('uFrom').value,t=document.getElementById('uTo').value,r;
+if(cat==='temp'){var c=f==='摄氏度'?v:f==='华氏度'?(v-32)*5/9:v-273.15;r=t==='摄氏度'?c:t==='华氏度'?c*9/5+32:c+273.15;}
+else r=v*UNITS[cat][f]/UNITS[cat][t];
+document.getElementById('uOut').textContent=v+' '+f+' = '+parseFloat(r.toPrecision(10))+' '+t;}
+['uCat'].forEach(id=>document.getElementById(id).onchange=fillUnits);
+['uVal','uFrom','uTo'].forEach(id=>document.getElementById(id).addEventListener('input',calcUnit));fillUnits();
+function calcLoan(){var P=+document.getElementById('lAmt').value*10000,r=+document.getElementById('lRate').value/100/12,n=+document.getElementById('lYears').value*12;
+if(!P||!n)return;var out=document.getElementById('lOut');
+if(document.getElementById('lType').value==='pi'){var m=r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n;
+out.textContent='每月还款 '+m.toFixed(2)+' 元\n总利息 '+(m*n-P).toFixed(2)+' 元\n还款总额 '+(m*n).toFixed(2)+' 元';}
+else{var first=P/n+P*r,last=P/n+P/n*r,interest=0,bal=P;for(var i=0;i<n;i++){interest+=bal*r;bal-=P/n;}
+out.textContent='首月还款 '+first.toFixed(2)+' 元，每月递减 '+(P/n*r).toFixed(2)+' 元\n末月还款 '+last.toFixed(2)+' 元\n总利息 '+interest.toFixed(2)+' 元\n还款总额 '+(P+interest).toFixed(2)+' 元';}}
+['lAmt','lRate','lYears','lType'].forEach(id=>document.getElementById(id).addEventListener('input',calcLoan));calcLoan();
+function calcTax(){var sal=+document.getElementById('tSal').value,ins=+document.getElementById('tIns').value,ded=+document.getElementById('tDed').value;
+var taxable=Math.max(0,(sal-ins-ded-5000)*12);
+var brackets=[[36000,.03,0],[144000,.10,2520],[300000,.20,16920],[420000,.25,31920],[660000,.30,52920],[960000,.35,85920],[Infinity,.45,181920]];
+var tax=0;for(var i=0;i<brackets.length;i++){if(taxable<=brackets[i][0]){tax=taxable*brackets[i][1]-brackets[i][2];break;}}
+document.getElementById('tOut').textContent='全年应纳税所得额 '+taxable.toFixed(2)+' 元\n全年个税约 '+tax.toFixed(2)+' 元（月均 '+(tax/12).toFixed(2)+' 元）\n税后月薪约 '+(sal-ins-tax/12).toFixed(2)+' 元';}
+['tSal','tIns','tDed'].forEach(id=>document.getElementById(id).addEventListener('input',calcTax));calcTax();
+var today=new Date();document.getElementById('dFrom').value=today.toISOString().slice(0,10);
+document.getElementById('dTo').value=new Date(today.getTime()+30*864e5).toISOString().slice(0,10);
+function calcDate(){var a=new Date(document.getElementById('dFrom').value),b=new Date(document.getElementById('dTo').value);
+var diff=Math.round((b-a)/864e5);var add=new Date(a.getTime()+(+document.getElementById('dAdd').value)*864e5);
+document.getElementById('dOut').textContent='相差 '+diff+' 天（约 '+(diff/7).toFixed(1)+' 周）\n开始日期加减后：'+add.toISOString().slice(0,10)+' 星期'+'日一二三四五六'[add.getDay()];}
+['dFrom','dTo','dAdd'].forEach(id=>document.getElementById(id).addEventListener('input',calcDate));calcDate();
+var KIN={'爸爸的爸爸':'爷爷','爸爸的妈妈':'奶奶','妈妈的爸爸':'外公','妈妈的妈妈':'外婆','爸爸的哥哥':'伯伯','爸爸的弟弟':'叔叔','爸爸的姐姐':'姑妈','爸爸的妹妹':'姑姑','妈妈的哥哥':'舅舅','妈妈的弟弟':'舅舅','妈妈的姐姐':'姨妈','妈妈的妹妹':'小姨','哥哥的妻子':'嫂子','弟弟的妻子':'弟妹','姐姐的丈夫':'姐夫','妹妹的丈夫':'妹夫','儿子的儿子':'孙子','儿子的女儿':'孙女','女儿的儿子':'外孙','女儿的女儿':'外孙女','爸爸的哥哥的儿子':'堂哥/堂弟','爸爸的弟弟的儿子':'堂哥/堂弟','妈妈的姐姐的儿子':'表哥/表弟','妈妈的哥哥的儿子':'表哥/表弟','爸爸的姐姐的儿子':'表哥/表弟','妈妈的妹妹的女儿':'表姐/表妹'};
+document.getElementById('kIn').addEventListener('input',function(){var v=this.value.trim();
+document.getElementById('kOut').textContent=KIN[v]?v+' → '+KIN[v]:(v?'未收录这个关系，试试如「爸爸的哥哥」':'常见称呼速查，输入后自动匹配');});</script></body></html>

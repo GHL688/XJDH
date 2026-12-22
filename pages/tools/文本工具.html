@@ -408,6 +408,7 @@ button,input,select,textarea{font-family:inherit}
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="dedupe">文本去重</button>
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="mgc">敏感词检测</button>
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="summary">文本概括</button>
+            <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="local">本地处理</button>
         </div>
     </section>
 
@@ -892,7 +893,18 @@ button,input,select,textarea{font-family:inherit}
             </div>
         </div>
 
-    </main>
+    <div class="func-panel hidden" data-panel="local">
+<div style="background:rgba(127,127,127,.06);border:1px solid rgba(127,127,127,.18);border-radius:14px;padding:16px">
+<label style="display:block;margin-bottom:6px">待处理文本（纯本地，不上传）</label>
+<textarea id="localInput" placeholder="粘贴文本，点下面按钮处理" style="width:100%;min-height:130px;padding:10px;border-radius:10px;border:1px solid rgba(127,127,127,.35);font-size:16px;box-sizing:border-box;background:transparent;color:inherit"></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+<button data-local="upper">转大写</button><button data-local="lower">转小写</button><button data-local="title">首字母大写</button>
+<button data-local="sortAsc">行排序↑</button><button data-local="sortDesc">行排序↓</button>
+<button data-local="noEmpty">去空行</button><button data-local="trim">去首尾空格</button>
+<button data-local="md">Markdown预览</button><button id="localCopy">复制结果</button></div>
+<div id="localOut" style="white-space:pre-wrap;word-break:break-all;margin-top:12px;padding:12px;border:1px solid rgba(127,127,127,.18);border-radius:10px;min-height:44px"></div>
+</div></div>
+</main>
 
     <script>
         // 核心接口配置
@@ -1638,5 +1650,29 @@ button,input,select,textarea{font-family:inherit}
             initCustomSelects();
         });
     </script>
+<script>/*本地处理:大小写/排序/去空行/Markdown预览*/
+(function(){var inp=document.getElementById('localInput'),out=document.getElementById('localOut');if(!inp)return;
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function md(t){return esc(t).split('\n').map(function(l){
+ if(/^### /.test(l))return '<h4>'+l.slice(4)+'</h4>';
+ if(/^## /.test(l))return '<h3>'+l.slice(3)+'</h3>';
+ if(/^# /.test(l))return '<h2>'+l.slice(2)+'</h2>';
+ if(/^- /.test(l))return '• '+l.slice(2);
+ return l;}).join('<br>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>');}
+document.querySelectorAll('[data-local]').forEach(function(b){b.style.cssText='min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid rgba(127,127,127,.3);background:transparent;color:inherit;cursor:pointer';
+b.onclick=function(){var t=inp.value,lines=t.split('\n'),r='';
+switch(b.dataset.local){
+case 'upper':r=t.toUpperCase();break;
+case 'lower':r=t.toLowerCase();break;
+case 'title':r=t.replace(/\b\w/g,function(c){return c.toUpperCase();});break;
+case 'sortAsc':r=lines.slice().sort(function(a,b){return a.localeCompare(b,'zh');}).join('\n');break;
+case 'sortDesc':r=lines.slice().sort(function(a,b){return b.localeCompare(a,'zh');}).join('\n');break;
+case 'noEmpty':r=lines.filter(function(l){return l.trim();}).join('\n');break;
+case 'trim':r=lines.map(function(l){return l.trim();}).join('\n').trim();break;
+case 'md':out.innerHTML=md(t);return;}
+out.textContent=r;};});
+var cp=document.getElementById('localCopy');cp.style.cssText='min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid rgba(127,127,127,.3);background:transparent;color:inherit;cursor:pointer';
+cp.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(out.textContent);};})();
+</script>
 </body>
 </html>
