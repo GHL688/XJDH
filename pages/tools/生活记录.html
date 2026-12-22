@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>生活记录 - 星聚导航</title><style>*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;line-height:1.5;color:#1f2328;background:#f6f4ef;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.wrap{max-width:920px;margin:0 auto}@media(min-width:1025px){.wrap{max-width:1080px}}
+.back{display:inline-flex;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(255,255,255,.6);backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px}
+h1{font-size:19px;text-align:center;margin:14px 0 4px}.sub{text-align:center;color:#6b7280;margin:0 0 14px}
+.card{background:rgba(255,255,255,.82);border:1px solid rgba(127,127,127,.18);border-radius:14px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.05);margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1;min-width:90px}
+button{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid rgba(127,127,127,.3);background:#fff;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button.on{background:#e5484d;border-color:#e5484d;color:#fff}
+button.primary{background:#e5484d;border-color:#e5484d;color:#fff;width:100%}
+button.small{min-height:34px;padding:4px 10px;font-size:12px;border-radius:8px}
+input,select,textarea{font:inherit;font-size:max(16px,1em);padding:9px 11px;border:1px solid rgba(127,127,127,.35);border-radius:10px;background:#fff;color:inherit;width:100%;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:120px}
+label{display:block;margin:10px 0 5px;color:#555}
+.hidden{display:none!important}.hint{color:#6b7280;font-size:12px;margin-top:8px;text-align:center}
+.item{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid rgba(127,127,127,.14)}
+.item:last-child{border-bottom:none}
+.item .main{flex:1;min-width:0}
+.item .name{font-size:14px;font-weight:600;word-break:break-all}
+.item .meta{color:#6b7280;font-size:12px;margin-top:2px;word-break:break-all}
+.item .big{font-size:17px;font-weight:700;color:#e5484d;white-space:nowrap;text-align:right}
+.item .big small{display:block;font-size:11px;font-weight:400;color:#6b7280}
+.item.done .name{text-decoration:line-through;color:#9ca3af}
+.check{width:24px;height:24px;flex:none;accent-color:#e5484d}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.stat{flex:1;min-width:100px;text-align:center;background:#faf9f6;border:1px solid rgba(127,127,127,.16);border-radius:10px;padding:10px 6px}
+.stat b{display:block;font-size:16px}.stat span{color:#6b7280;font-size:12px}
+.empty{text-align:center;color:#9ca3af;padding:22px 0}
+.filters{display:flex;gap:6px;margin:10px 0}.filters button{flex:1}
+.chk{display:flex;align-items:center;gap:6px;margin-top:10px;color:#555}
+.chk input{width:20px;height:20px;accent-color:#e5484d}
+@media(prefers-color-scheme:dark){body{background:#17181a;color:#eee}.card{background:rgba(36,37,40,.9)}button,input,select,textarea{background:#242528;color:#eee}label,.chk{color:#bbb}.stat{background:#1d1e20}}
+@media(max-width:480px){button{min-height:44px}.card{padding:12px}button.small{min-height:36px}}</style></head>
+<body><div class="wrap">
+<a class="back" href="../../">‹ 返回主页</a>
+<h1>生活记录</h1><p class="sub">纪念日 · 待办 · 人情账本</p>
+<div class="tabs"><button class="on" data-tab="anni">纪念日</button><button data-tab="todo">待办</button><button data-tab="rq">人情账本</button></div>
+
+<div class="card" data-panel="anni">
+<div class="row"><div style="flex:2"><label>名称（如：妈妈生日、结婚纪念日、考试）</label><input id="aName" placeholder="妈妈生日" maxlength="30"></div>
+<div><label>日期</label><input type="date" id="aDate"></div></div>
+<label class="chk"><input type="checkbox" id="aRepeat" checked>每年重复（生日/纪念日）</label>
+<div style="height:10px"></div><button class="primary" id="aAdd">添加纪念日</button>
+<div id="aList"></div>
+</div>
+
+<div class="card hidden" data-panel="todo">
+<div class="row"><div style="flex:3"><label>待办事项</label><input id="tText" placeholder="如：交电费、买火车票" maxlength="80"></div>
+<div><label>截止日期（可选）</label><input type="date" id="tDue"></div></div>
+<div style="height:10px"></div><button class="primary" id="tAdd">添加待办</button>
+<div class="filters"><button class="on" data-filter="all">全部</button><button data-filter="open">未完成</button><button data-filter="done">已完成</button></div>
+<div id="tStats" class="hint" style="text-align:left"></div>
+<div id="tList"></div>
+<div style="height:10px"></div><button id="tClear" style="width:100%">清除已完成</button>
+</div>
+
+<div class="card hidden" data-panel="rq">
+<div class="stats"><div class="stat"><b id="rqOut">¥0</b><span>送出合计</span></div>
+<div class="stat"><b id="rqIn">¥0</b><span>收到合计</span></div>
+<div class="stat"><b id="rqNet">¥0</b><span>净送出</span></div></div>
+<div class="row"><div><label>姓名</label><input id="rName" placeholder="张三" maxlength="20"></div>
+<div><label>类型</label><select id="rDir"><option value="out">送出</option><option value="in">收到</option></select></div>
+<div><label>金额（元）</label><input type="number" id="rAmt" min="0" step="1" placeholder="200"></div></div>
+<div class="row"><div><label>事由（如：结婚、满月、乔迁）</label><input id="rOcc" placeholder="结婚" maxlength="20"></div>
+<div><label>日期</label><input type="date" id="rDate"></div></div>
+<div style="height:10px"></div><button class="primary" id="rAdd">记一笔</button>
+<label>按姓名搜索</label><input id="rSearch" placeholder="输入姓名筛选">
+<div id="rList"></div>
+</div>
+
+<div class="card">
+<div class="row"><button id="exportBtn">导出备份</button><button id="importBtn">导入恢复</button></div>
+<input type="file" id="importFile" accept=".json,application/json" class="hidden">
+<p class="hint">数据只保存在本机浏览器，不上传服务器；换设备或清除浏览器数据会丢失，建议定期导出备份</p>
+</div>
+</div><script>
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});document.querySelectorAll('[data-panel]').forEach(function(p){p.classList.toggle('hidden',p.dataset.panel!==b.dataset.tab);});};});
+function toast(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:10px 18px;border-radius:999px;z-index:99999;max-width:90vw;text-align:center';document.body.appendChild(d);setTimeout(function(){d.remove();},2200);}
+function load(k){try{var v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[];}catch(e){return[];}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('保存失败，浏览器存储可能已满');}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function parseDate(s){var p=(s||'').split('-');if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d)?null:d;}
+function fmtDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function today0(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+function dayDiff(a,b){return Math.round((Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())-Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()))/864e5);}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function delBtn(fn){var b=el('button','small','删除');b.onclick=fn;return b;}
+function emptyBox(t){return el('div','empty',t);}
+
+/* 纪念日 */
+var KA='starlink_anniversaries';
+function anniInfo(it){
+  var d=parseDate(it.date),t=today0();if(!d)return null;
+  if(it.repeat){
+    var next=new Date(t.getFullYear(),d.getMonth(),d.getDate());
+    if(dayDiff(next,t)<0)next=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());
+    var diff=dayDiff(next,t),years=next.getFullYear()-d.getFullYear();
+    return {diff:diff,next:next,years:years,sort:diff};
+  }
+  var diff2=dayDiff(d,t);
+  return {diff:diff2,next:d,years:0,sort:diff2>=0?diff2:100000-diff2};
+}
+function renderAnni(){
+  var list=load(KA),box=document.getElementById('aList');box.textContent='';
+  var rows=list.map(function(it){return {it:it,info:anniInfo(it)};}).filter(function(r){return r.info;});
+  rows.sort(function(a,b){return a.info.sort-b.info.sort;});
+  if(!rows.length){box.appendChild(emptyBox('还没有纪念日，在上面添加第一个吧'));return;}
+  rows.forEach(function(r){
+    var row=el('div','item'),main=el('div','main');
+    main.appendChild(el('div','name',r.it.name));
+    var meta=fmtDate(r.info.next)+' 星期'+'日一二三四五六'[r.info.next.getDay()];
+    if(r.it.repeat&&r.info.years>0)meta+=' · 第 '+r.info.years+' 周年';
+    if(!r.it.repeat)meta+=' · 一次性';
+    main.appendChild(el('div','meta',meta));
+    var big=el('div','big');
+    if(r.info.diff===0){big.textContent='今天';}
+    else if(r.info.diff>0){big.textContent=r.info.diff+' 天';big.appendChild(el('small',null,'后')); }
+    else{big.textContent=(-r.info.diff)+' 天';big.appendChild(el('small',null,'前已过'));}
+    row.appendChild(main);row.appendChild(big);
+    row.appendChild(delBtn(function(){save(KA,load(KA).filter(function(x){return x.id!==r.it.id;}));renderAnni();toast('已删除');}));
+    box.appendChild(row);
+  });
+}
+document.getElementById('aAdd').onclick=function(){
+  var name=document.getElementById('aName').value.trim(),date=document.getElementById('aDate').value;
+  if(!name)return toast('请填写名称');
+  if(!parseDate(date))return toast('请选择日期');
+  var list=load(KA);list.push({id:uid(),name:name,date:date,repeat:document.getElementById('aRepeat').checked});
+  save(KA,list);document.getElementById('aName').value='';renderAnni();toast('已添加');
+};
+renderAnni();
+
+/* 待办 */
+var KT='starlink_todos',tFilter='all';
+function renderTodo(){
+  var list=load(KT),box=document.getElementById('tList');box.textContent='';
+  var open=list.filter(function(x){return !x.done;}).length;
+  document.getElementById('tStats').textContent='共 '+list.length+' 项 · 未完成 '+open+' 项 · 已完成 '+(list.length-open)+' 项';
+  var rows=list.filter(function(x){return tFilter==='all'||(tFilter==='open'?!x.done:x.done);});
+  rows.sort(function(a,b){
+    if(a.done!==b.done)return a.done?1:-1;
+    var da=a.due||'9999-99-99',db=b.due||'9999-99-99';
+    if(da!==db)return da<db?-1:1;
+    return (b.created||0)-(a.created||0);
+  });
+  if(!rows.length){box.appendChild(emptyBox(tFilter==='done'?'还没有已完成的事项':'暂无待办，添加一件吧'));return;}
+  var t=today0();
+  rows.forEach(function(it){
+    var row=el('div','item'+(it.done?' done':''));
+    var chk=document.createElement('input');chk.type='checkbox';chk.className='check';chk.checked=!!it.done;
+    chk.onchange=function(){var l=load(KT);l.forEach(function(x){if(x.id===it.id)x.done=chk.checked;});save(KT,l);renderTodo();};
+    var main=el('div','main');main.appendChild(el('div','name',it.text));
+    if(it.due){
+      var d=parseDate(it.due),meta='截止 '+it.due;
+      if(d&&!it.done){var diff=dayDiff(d,t);meta+=diff<0?' · 已逾期 '+(-diff)+' 天':diff===0?' · 就是今天':' · 还有 '+diff+' 天';}
+      main.appendChild(el('div','meta',meta));
+    }
+    row.appendChild(chk);row.appendChild(main);
+    row.appendChild(delBtn(function(){save(KT,load(KT).filter(function(x){return x.id!==it.id;}));renderTodo();toast('已删除');}));
+    box.appendChild(row);
+  });
+}
+function addTodo(){
+  var text=document.getElementById('tText').value.trim();
+  if(!text)return toast('请填写待办事项');
+  var list=load(KT);list.push({id:uid(),text:text,done:false,due:document.getElementById('tDue').value||'',created:Date.now()});
+  save(KT,list);document.getElementById('tText').value='';renderTodo();toast('已添加');
+}
+document.getElementById('tAdd').onclick=addTodo;
+document.getElementById('tText').addEventListener('keydown',function(e){if(e.key==='Enter')addTodo();});
+document.querySelectorAll('[data-filter]').forEach(function(b){b.onclick=function(){tFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(function(x){x.classList.toggle('on',x===b);});renderTodo();};});
+document.getElementById('tClear').onclick=function(){
+  var list=load(KT),left=list.filter(function(x){return !x.done;});
+  if(left.length===list.length)return toast('没有已完成的事项');
+  save(KT,left);renderTodo();toast('已清除 '+(list.length-left.length)+' 项');
+};
+renderTodo();
+
+/* 人情账本 */
+var KR='starlink_renqing';
+function money(n){return '¥'+(Math.round(n*100)/100).toLocaleString('zh-CN');}
+function renderRq(){
+  var list=load(KR),box=document.getElementById('rList');box.textContent='';
+  var out=0,inn=0;
+  list.forEach(function(x){if(x.dir==='in')inn+=+x.amount||0;else out+=+x.amount||0;});
+  document.getElementById('rqOut').textContent=money(out);
+  document.getElementById('rqIn').textContent=money(inn);
+  document.getElementById('rqNet').textContent=money(out-inn);
+  var kw=document.getElementById('rSearch').value.trim();
+  var rows=list.filter(function(x){return !kw||(x.name||'').indexOf(kw)>-1;});
+  rows.sort(function(a,b){return (b.date||'')<(a.date||'')?-1:1;});
+  if(kw&&rows.length){
+    var so=0,si=0;rows.forEach(function(x){if(x.dir==='in')si+=+x.amount||0;else so+=+x.amount||0;});
+    box.appendChild(el('div','hint','「'+kw+'」送出 '+money(so)+' · 收到 '+money(si)+' · 净送出 '+money(so-si)));
+  }
+  if(!rows.length){box.appendChild(emptyBox(kw?'没有找到这个人的记录':'还没有记录，记下第一笔吧'));return;}
+  rows.forEach(function(it){
+    var row=el('div','item'),main=el('div','main');
+    main.appendChild(el('div','name',it.name+(it.occasion?' · '+it.occasion:'')));
+    main.appendChild(el('div','meta',(it.date||'')+' · '+(it.dir==='in'?'收到':'送出')));
+    var big=el('div','big',(it.dir==='in'?'+':'-')+money(+it.amount||0));
+    if(it.dir==='in')big.style.color='#16a34a';
+    row.appendChild(main);row.appendChild(big);
+    row.appendChild(delBtn(function(){save(KR,load(KR).filter(function(x){return x.id!==it.id;}));renderRq();toast('已删除');}));
+    box.appendChild(row);
+  });
+}
+document.getElementById('rDate').value=fmtDate(new Date());
+document.getElementById('rAdd').onclick=function(){
+  var name=document.getElementById('rName').value.trim(),amt=+document.getElementById('rAmt').value;
+  if(!name)return toast('请填写姓名');
+  if(!amt||amt<=0)return toast('请填写有效金额');
+  var list=load(KR);
+  list.push({id:uid(),name:name,dir:document.getElementById('rDir').value,amount:amt,occasion:document.getElementById('rOcc').value.trim(),date:document.getElementById('rDate').value||fmtDate(new Date())});
+  save(KR,list);document.getElementById('rAmt').value='';renderRq();toast('已记录');
+};
+document.getElementById('rSearch').addEventListener('input',renderRq);
+renderRq();
+
+/* 备份 */
+document.getElementById('exportBtn').onclick=function(){
+  var data={app:'xingju-life-records',version:1,exportedAt:new Date().toISOString(),anniversaries:load(KA),todos:load(KT),renqing:load(KR)};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='生活记录备份-'+fmtDate(new Date())+'.json';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);toast('备份已导出');
+};
+document.getElementById('importBtn').onclick=function(){document.getElementById('importFile').click();};
+document.getElementById('importFile').addEventListener('change',function(){
+  var f=this.files[0];this.value='';if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var d=JSON.parse(reader.result);
+      if(!d||d.app!=='xingju-life-records')return toast('不是生活记录的备份文件');
+      if(!confirm('导入将覆盖当前全部记录，确定继续？'))return;
+      save(KA,Array.isArray(d.anniversaries)?d.anniversaries:[]);
+      save(KT,Array.isArray(d.todos)?d.todos:[]);
+      save(KR,Array.isArray(d.renqing)?d.renqing:[]);
+      renderAnni();renderTodo();renderRq();toast('导入成功');
+    }catch(e){toast('文件读取失败');}
+  };
+  reader.readAsText(f);
+});
+</script></body></html>
