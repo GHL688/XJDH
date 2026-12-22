@@ -438,6 +438,46 @@ button,input,select,textarea{font-family:inherit}
 section:has(>#wordTab){display:grid!important;grid-template-columns:repeat(4,1fr);gap:5px!important;overflow:visible!important}
 section:has(>#wordTab)>button{min-width:0!important;min-height:34px;padding:6px 2px!important;font-size:12.5px!important;line-height:1.3;white-space:nowrap}
 </style>
+<style id="xjdh-word-compact">
+/* 单词详解紧凑规格（独立段可回滚） */
+body{padding-top:8px!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+.max-w-3xl{max-width:820px}
+header.text-center{margin-bottom:10px!important}
+header.text-center p{font-size:11.5px;margin-top:2px}
+section:has(>#wordTab){margin-bottom:10px!important}
+#wordFunctionContainer>section,#abbrFunctionContainer>section,#caseFunctionContainer>section{padding:10px!important;margin-bottom:10px!important}
+#wordFunctionContainer .flex,#abbrFunctionContainer .flex{flex-direction:row!important;gap:8px!important}
+#caseFunctionContainer .flex{gap:8px!important}
+#wordInput,#abbrInput,#caseInput,#caseTypeSelect{height:42px;padding:8px 12px!important;border-radius:10px;min-width:0}
+#searchBtn,#abbrSearchBtn,#caseConvertBtn{height:42px;padding:8px 16px!important;border-radius:10px;white-space:nowrap;flex-shrink:0}
+#resultContainer{gap:10px}
+#resultContainer>section,#abbrResultContainer>section,#caseResultContainer>section{padding:14px!important}
+#resultContainer h2{font-size:26px!important;line-height:1.2}
+#resultContainer h3,#abbrResultContainer h3,#caseResultContainer h3{font-size:15px!important;margin-bottom:8px!important}
+#loading,#abbrLoading,#caseLoading{padding:28px 12px!important}
+.daily-word-card{padding:16px 14px!important;margin-bottom:10px}
+.daily-word-title{font-size:30px}
+.daily-word-header{margin-bottom:10px}
+.daily-phonetic-group{gap:14px;margin-bottom:12px}
+.daily-section{margin-bottom:14px}
+.daily-section-title{font-size:15px;margin-bottom:8px}
+.daily-trans-item{font-size:15px}
+.daily-phrase-item,.daily-sentence-item{padding:9px;margin-bottom:8px}
+.daily-phrase-en,.daily-sentence-en{font-size:14.5px}
+.daily-phrase-cn,.daily-sentence-cn{font-size:13.5px}
+.xjdh-extra-pos{font-size:12px;font-weight:600;color:#165DFF;margin:10px 0 4px}
+.xjdh-extra-def{font-size:14px;color:#1f2937;line-height:1.55}
+.xjdh-extra-ex{font-size:13px;color:#64748b;font-style:italic;margin-top:2px}
+.xjdh-extra-label{font-size:12.5px;font-weight:600;color:#475569;margin:12px 0 6px}
+.xjdh-chip{display:inline-flex;align-items:center;min-height:30px;padding:4px 11px;margin:0 6px 6px 0;border:1px solid #dbeafe;border-radius:999px;background:#eff6ff;color:#165DFF;font-size:13px}
+.xjdh-chip:active{background:#dbeafe}
+.xjdh-audio-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 12px;border:1px solid #bfdbfe;border-radius:999px;background:#eff6ff;color:#165DFF;font-size:13px}
+@media (prefers-color-scheme:dark){
+ .xjdh-extra-def{color:#e5e7eb}.xjdh-extra-ex{color:#9ca3af}
+ .xjdh-chip,.xjdh-audio-chip{background:rgba(22,93,255,.16);border-color:rgba(96,165,250,.4);color:#93c5fd}
+}
+@media(min-width:1025px){.max-w-3xl{max-width:980px}}
+</style>
 </head>
 <body class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
 <!-- xjdh-back-home -->
@@ -447,7 +487,7 @@ section:has(>#wordTab)>button{min-width:0!important;min-height:34px;padding:6px 
     <!-- 页面标题 -->
     <header class="text-center mb-8">
       <h1 class="text-3xl font-bold text-gray-800 mb-2">英语工具合集</h1>
-      <p class="text-gray-500">单词详解、英文缩写查询、每日随机单词学习、大小写转换，一站式满足英语需求</p>
+      <p class="text-gray-500">查单词 · 学例句 · 练发音</p>
     </header>
     <!-- 功能切换Tab栏 - 核心修改：添加滚动、隐藏滚动条、取消自动换行 -->
     <section class="bg-white rounded-lg shadow-sm p-1 mb-6 flex overflow-x-auto scrollbar-hide flex-nowrap">
@@ -519,6 +559,11 @@ section:has(>#wordTab)>button{min-width:0!important;min-height:34px;padding:6px 
             <h3 class="text-lg font-semibold text-gray-800 mb-3">中文释义</h3>
             <ul id="transList" class="space-y-2 text-gray-700"></ul>
           </div>
+        </section>
+        <!-- 英文拓展模块（Free Dictionary + Datamuse） -->
+        <section id="extraSection" class="bg-white rounded-lg shadow-sm p-6 hidden">
+          <h3 class="text-lg font-semibold text-gray-800 mb-3">英文拓展</h3>
+          <div id="extraBody"></div>
         </section>
         <!-- 常用短语模块 -->
         <section id="phrasesSection" class="bg-white rounded-lg shadow-sm p-6 hidden">
@@ -1017,6 +1062,76 @@ section:has(>#wordTab)>button{min-width:0!important;min-height:34px;padding:6px 
       // 显示结果容器
       resultContainer.classList.remove('hidden');
     }
+
+    // 英文拓展：Free Dictionary（释义/例句/发音）+ Datamuse（同义/反义），免 key，失败静默
+    let extraToken = 0;
+    async function fetchJsonQuiet(url) {
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), 8000);
+      try {
+        const r = await fetch(url, { signal: c.signal });
+        if (!r.ok) return null;
+        return await r.json();
+      } catch (e) { return null; } finally { clearTimeout(t); }
+    }
+    function extraChip(word) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'xjdh-chip'; b.textContent = word;
+      b.addEventListener('click', () => { wordInput.value = word; searchWord(); window.scrollTo({top:0,behavior:'smooth'}); });
+      return b;
+    }
+    async function loadWordExtra(word) {
+      const token = ++extraToken;
+      const section = document.getElementById('extraSection');
+      const body = document.getElementById('extraBody');
+      section.classList.add('hidden'); body.textContent = '';
+      const w = encodeURIComponent(word.toLowerCase());
+      const [dict, syn, ant] = await Promise.all([
+        fetchJsonQuiet(`https://api.dictionaryapi.dev/api/v2/entries/en/${w}`),
+        fetchJsonQuiet(`https://api.datamuse.com/words?rel_syn=${w}&max=10`),
+        fetchJsonQuiet(`https://api.datamuse.com/words?rel_ant=${w}&max=8`)
+      ]);
+      if (token !== extraToken) return;
+      const frag = document.createDocumentFragment();
+      let has = false;
+      if (Array.isArray(dict) && dict[0]) {
+        const entry = dict[0];
+        const audio = (entry.phonetics || []).map(x => x.audio).find(a => a && a.startsWith('https://'));
+        const phonetic = entry.phonetic || (entry.phonetics || []).map(x => x.text).find(Boolean);
+        if (audio || phonetic) {
+          const row = document.createElement('div');
+          if (phonetic) { const sp = document.createElement('span'); sp.textContent = phonetic + '  '; sp.style.color = '#64748b'; row.appendChild(sp); }
+          if (audio) {
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'xjdh-audio-chip'; btn.textContent = '▶ 真人发音';
+            btn.addEventListener('click', () => playAudio(audio));
+            row.appendChild(btn);
+          }
+          frag.appendChild(row); has = true;
+        }
+        (entry.meanings || []).slice(0, 3).forEach(m => {
+          const pos = document.createElement('div'); pos.className = 'xjdh-extra-pos'; pos.textContent = m.partOfSpeech || '';
+          frag.appendChild(pos);
+          (m.definitions || []).slice(0, 2).forEach(d => {
+            const def = document.createElement('div'); def.className = 'xjdh-extra-def'; def.textContent = d.definition || '';
+            frag.appendChild(def);
+            if (d.example) { const ex = document.createElement('div'); ex.className = 'xjdh-extra-ex'; ex.textContent = '“' + d.example + '”'; frag.appendChild(ex); }
+          });
+          has = true;
+        });
+      }
+      [['同义词', syn], ['反义词', ant]].forEach(([label, list]) => {
+        const words = Array.isArray(list) ? [...new Set(list.map(x => x.word).filter(Boolean))].slice(0, 10) : [];
+        if (!words.length) return;
+        const lab = document.createElement('div'); lab.className = 'xjdh-extra-label'; lab.textContent = label;
+        frag.appendChild(lab);
+        words.forEach(x => frag.appendChild(extraChip(x)));
+        has = true;
+      });
+      if (!has) return;
+      body.appendChild(frag);
+      section.classList.remove('hidden');
+    }
     // 核心查询单词函数
     async function searchWord() {
       const word = wordInput.value.trim();
@@ -1034,6 +1149,7 @@ section:has(>#wordTab)>button{min-width:0!important;min-height:34px;padding:6px 
         const resData = await response.json();
         if (resData.code === 200 && resData.data) {
           renderWordDetail(resData.data);
+          loadWordExtra(word);
         } else {
           const errorMsg = resData.msg || '查询失败，请检查单词拼写是否正确，或稍后重试';
           showError(errorMsg);
