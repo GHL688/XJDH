@@ -311,8 +311,8 @@
                 <img src="/assets/logo-512.png" alt="星聚导航">
             </div>
             <h1>📋 隐私政策 · 用户协议</h1>
-            <p class="subtitle">星聚导航 · 诚信服务，用心守护您的隐私</p>
-            <span class="effective-date">📅 生效日期：2026年12月01日</span>
+            <p class="subtitle">星聚导航 · 免费开源，用心守护您的隐私</p>
+            <span class="effective-date">📅 生效日期：2026年12月22日</span>
         </div>
 
         <!-- ===== 目录（默认收起，图标控制） ===== -->
@@ -352,7 +352,7 @@
         <!-- ============================================================ -->
         <div class="section" id="intro">
             <h2>1. 引言</h2>
-            <p>欢迎使用星聚导航（以下简称「我们」或「本网站」）。本页面整合了 <strong>隐私政策</strong> 和 <strong>用户协议</strong>，旨在向您清晰、透明地说明我们如何收集、使用、保护您的个人信息，以及您在使用本网站时应遵守的条款。</p>
+            <p>欢迎使用星聚导航（以下简称「我们」或「本网站」）。本站是<strong>免费、开源</strong>的个人网址导航项目，前端代码在 GitHub 公开并采用 MIT 协议，任何人都可以免费使用、学习和自部署；使用本站不收费、不设会员。本页面整合了 <strong>隐私政策</strong> 和 <strong>用户协议</strong>，旨在向您清晰、透明地说明我们如何收集、使用、保护您的个人信息，以及您在使用本网站时应遵守的条款。</p>
             <p><strong>使用本网站即表示您已阅读、理解并同意遵守本页面所载的所有条款。</strong> 如果您不同意任何部分，请勿使用本网站。</p>
         </div>
 
@@ -379,7 +379,7 @@
             <ul>
                 <li><strong>网站投稿</strong> — 网站标题、URL、描述、图标以及您的联系方式（QQ邮箱）。</li>
                 <li><strong>死链报告</strong> — 报告的 URL 和您的 IP 地址。</li>
-                <li><strong>评论内容</strong> — 昵称、邮箱、评论内容（由 Waline 服务处理）。</li>
+                <li><strong>评论内容</strong> — 昵称、邮箱、评论内容（由 Twikoo 评论服务处理）。</li>
             </ul>
         </div>
 
@@ -402,7 +402,7 @@
             <p>在以下情况下，我们可能会共享您的信息：</p>
             <ul>
                 <li><strong>法律要求</strong> — 当法律、法规或司法程序要求时。</li>
-                <li><strong>服务提供商</strong> — 使用第三方服务（如 Cloudflare、Waline）处理数据，这些服务提供商承担数据保护义务。</li>
+                <li><strong>服务提供商</strong> — 使用第三方服务（如 Cloudflare、Twikoo）处理数据，这些服务提供商承担数据保护义务。</li>
                 <li><strong>安全保护</strong> — 为保护本网站、用户或公众的权利、财产或安全。</li>
             </ul>
         </div>
@@ -427,6 +427,7 @@
                 <li>记录您的访问状态和会话信息。</li>
                 <li>统计访问量和用户行为。</li>
                 <li>保存您的个性化设置（如音乐播放器音量、播放模式等）。</li>
+                <li>最近访问与搜索历史<strong>只保存在您自己的浏览器本地</strong>，不上传服务器；清除浏览器数据后即消失，换设备也不会同步。</li>
             </ul>
             <div class="highlight-box info">
                 <p><strong>🍪 Cookie 管理：</strong>您可以通过浏览器设置拒绝或删除 Cookie。但请注意，这可能会影响本网站的部分功能正常使用。</p>
@@ -439,7 +440,9 @@
             <p>本网站使用以下第三方服务，这些服务可能有独立的隐私政策：</p>
             <ul>
                 <li><strong>Cloudflare</strong> — CDN、D1 数据库、Workers、KV 存储。</li>
-                <li><strong>Waline</strong> — 评论系统服务。</li>
+                <li><strong>Twikoo</strong> — 评论系统服务。</li>
+                <li><strong>Umami</strong> — 匿名访问统计，不追踪个人身份。</li>
+                <li><strong>Cloudflare Turnstile</strong> — 投稿与反馈时的人机验证。</li>
                 <li><strong>APIHZ</strong> — 天气、验证码、邮件发送等服务。</li>
                 <li><strong>VirusTotal &amp; Google SafeBrowsing</strong> — 网站安全检测。</li>
                 <li><strong>PearAPI</strong> — 网站信息自动获取。</li>
@@ -485,7 +488,7 @@
                 <li><strong>评论系统</strong> — 用户交流和反馈。</li>
                 <li><strong>实用工具集</strong> — 各类在线小工具。</li>
             </ul>
-            <p>我们保留随时修改、暂停或终止任何服务的权利，恕不另行通知。</p>
+            <p>本站免费提供以上服务，访客投稿需经站长审核后才会上架；我们会每日巡检链接状态，确认失效的站点会标注「已失效」并保留展示，恢复后自动解除标注。作为个人维护的开源项目，我们可能随时调整、暂停或终止部分服务，恕不另行通知。</p>
         </div>
 
         <!-- 3.3 用户行为规范 -->
@@ -509,7 +512,8 @@
         <div class="section" id="copyright">
             <h3>3.4 内容版权与知识产权</h3>
             <ul>
-                <li><strong>网站内容</strong> — 本网站的设计、代码、文字、图标等知识产权归星聚导航所有。</li>
+                <li><strong>开源代码</strong> — 本站前端代码在 GitHub 公开，采用 MIT 协议，欢迎免费使用、学习与自部署，使用时请保留原版权声明。</li>
+                <li><strong>站名与标识</strong> — 「星聚导航」名称、Logo 及本站的收录整理内容归星聚导航所有，自部署时请更换为自己的名称与标识。</li>
                 <li><strong>用户内容</strong> — 您投稿的内容授予本网站非排他性、免版税的展示权。</li>
                 <li><strong>第三方内容</strong> — 导航链接指向的第三方网站，其内容版权归原作者所有。</li>
                 <li><strong>音乐版权</strong> — 歌曲来自公开 API，仅供个人学习欣赏，请勿用于商业用途。</li>
@@ -522,11 +526,14 @@
         <!-- 3.5 免责声明 -->
         <div class="section" id="disclaimer">
             <h3>3.5 免责声明</h3>
+            <p>说在前面：本站是个人维护的免费开源项目，没有收费，也没有专职客服，以下几点请您了解——</p>
             <ul>
-                <li><strong>链接免责</strong> — 导航链接仅供参考，不保证可用性、安全性和准确性。访问第三方网站的风险由您自行承担。</li>
-                <li><strong>服务免责</strong> — 本网站按「现状」提供，不保证服务无中断、无错误或绝对安全。</li>
-                <li><strong>内容免责</strong> — 用户投稿的内容不代表本网站观点，本网站不对用户内容的准确性、合法性负责。</li>
-                <li><strong>技术免责</strong> — 因技术故障、网络中断、数据丢失等造成的损失，我们不承担责任。</li>
+                <li><strong>免费开源，按现状提供</strong> — 本站及开源代码均按「现状」免费提供，不保证无中断、无错误；自部署使用请自行评估与维护。</li>
+                <li><strong>第三方链接不担保</strong> — 收录链接仅做整理推荐，指向的第三方网站由其运营者负责，我们不对其内容、可用性与安全性作担保，访问与交易请自行判断。</li>
+                <li><strong>投稿经审核</strong> — 访客投稿会经站长审核后上架，但审核无法保证每个站点长期合规；投稿内容不代表本站观点，投稿者应对其提交内容负责。</li>
+                <li><strong>失效链接处理</strong> — 我们每日巡检并标注确认失效的站点，您也可以点卡片反馈；标注可能有延迟，恢复的站点会自动解除标注。</li>
+                <li><strong>隐私在本地</strong> — 最近访问、搜索历史与偏好设置只存在您的浏览器本地，不上传；投稿、评论等主动提交的信息按本页隐私政策处理。</li>
+                <li><strong>版权联系删除</strong> — 如收录内容侵犯您的权益，请通过下方邮箱联系我们，核实后会及时删除或更正。</li>
             </ul>
             <div class="highlight-box warning">
                 <p><strong>⚠️ 责任限制：</strong>在法律允许的最大范围内，星聚导航不对任何间接、偶然、特殊或惩罚性损害赔偿承担责任。</p>
@@ -556,8 +563,10 @@
             <ul>
                 <li><strong>📧 邮箱：</strong> <a href="mailto:1595126534@qq.com" style="color:var(--primary-color);">1595126534@qq.com</a></li>
                 <li><strong>🌐 网站：</strong> <a href="https://xjdh688.ccwu.cc" style="color:var(--primary-color);">https://xjdh688.ccwu.cc</a></li>
+                <li><strong>💬 QQ 群：</strong> 187780263（星聚导航）</li>
+                <li><strong>🐙 GitHub：</strong> <a href="https://github.com/GHL688/XJDH" style="color:var(--primary-color);">github.com/GHL688/XJDH</a>（开源仓库，欢迎 Star 与反馈）</li>
             </ul>
-            <p>我们会在 <strong>3 个工作日内</strong> 回复您的请求。</p>
+            <p>个人维护，回复可能稍慢，感谢理解。</p>
         </div>
 
         <!-- ===== 返回首页 ===== -->
@@ -567,13 +576,13 @@
 
         <!-- ===== 页脚 ===== -->
         <div class="footer-text">
-            <p>© 2026 星聚导航 · 诚信服务，用心守护您的隐私</p>
+            <p>© 2026 星聚导航 · 免费开源，用心守护您的隐私</p>
             <p>
                 <a href="/pages/others/privacy-terms.html">隐私政策与用户协议</a> ·
                 <a href="mailto:1595126534@qq.com">联系我们</a>
             </p>
             <p style="font-size:12px;opacity:0.7;margin-top:4px;">
-                本页面最后更新：2026年04月02日
+                本页面最后更新：2026年12月22日
             </p>
         </div>
     </div>

@@ -2,7 +2,8 @@
   <img src="./assets/logo-512.png" alt="星聚导航 Logo" width="100">
   <h1>⭐️ 星聚导航</h1>
   <p>聚散落星光，抵达每一站</p>
-  <p>星聚导航——汇聚 700+ 精选好站，搜索、音乐、天气、壁纸，一页抵达。</p>
+  <p>星聚导航是免费开源的网址导航站，汇聚 700+ 精选好站，集成多引擎搜索、音乐、天气与壁纸，一页抵达想去的地方。</p>
+  <p>星聚导航是一个免费、开源的个人网址导航站，代码在 GitHub 公开（MIT 协议），任何人都可以免费使用、学习和自部署。站内汇聚 700+ 精选网站，按分类整理并每日巡检链接状态，失效站点会明确标注；同时集成多引擎搜索、音乐播放、天气查询、壁纸轮播、实用工具与评论，支持访客投稿推荐、深浅色主题和 PWA 安装到主屏幕。不收费、不设会员，打开就能用。</p>
 
   ![GitHub Repo stars](https://img.shields.io/github/stars/GHL688/XJDH?style=social)
   ![GitHub forks](https://img.shields.io/github/forks/GHL688/XJDH?style=social)
