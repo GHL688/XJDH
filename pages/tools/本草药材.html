@@ -1,1066 +1,232 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>本草药材 - 星聚导航</title>
-    <style>
-        /* 全局变量 以本草纲目样式为基准统一管控 */
-        :root {
-            --primary: #2c7a50;
-            --primary-hover: #236340;
-            --primary-light: rgba(44, 122, 80, 0.1);
-            --bg-page: #f8faf9;
-            --bg-card: #ffffff;
-            --text-title: #1a1a1a;
-            --text-main: #333333;
-            --text-secondary: #666666;
-            --text-weak: #999999;
-            --border-color: #e5e7eb;
-            --radius: 8px;
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
-            --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06);
-            --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.09);
-            --transition: all 0.25s ease;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-            background-color: var(--bg-page);
-            color: var(--text-main);
-            line-height: 1.7;
-            min-height: 100vh;
-            padding: 40px 20px;
-        }
-
-        .container {
-            max-width: 720px;
-            margin: 0 auto;
-        }
-
-        /* 头部样式 */
-        header {
-            text-align: center;
-            margin-bottom: 32px;
-        }
-
-        header h1 {
-            font-size: 32px;
-            font-weight: 600;
-            color: var(--text-title);
-            margin-bottom: 8px;
-            letter-spacing: 0.5px;
-        }
-
-        header p {
-            color: var(--text-secondary);
-            font-size: 15px;
-        }
-
-        /* 标签切换样式 */
-        .tabs-wrap {
-            display: flex;
-            background-color: var(--bg-card);
-            border-radius: var(--radius);
-            padding: 4px;
-            box-shadow: var(--shadow-sm);
-            margin-bottom: 24px;
-            gap: 4px;
-        }
-
-        .tab-item {
-            flex: 1;
-            text-align: center;
-            padding: 10px 0;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 15px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            transition: var(--transition);
-            user-select: none;
-        }
-
-        .tab-item.active {
-            background-color: var(--primary);
-            color: #ffffff;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .tab-item:not(.active):hover {
-            background-color: var(--bg-page);
-            color: var(--text-title);
-        }
-
-        /* 标签内容容器 */
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* 搜索区域样式 全局统一 */
-        .search-wrap {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        .search-input {
-            flex: 1;
-            padding: 14px 18px;
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius);
-            font-size: 15px;
-            color: var(--text-main);
-            background-color: var(--bg-card);
-            outline: none;
-            transition: var(--transition);
-        }
-
-        .search-input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px var(--primary-light);
-        }
-
-        .search-input::placeholder {
-            color: var(--text-weak);
-        }
-
-        .search-btn {
-            padding: 14px 30px;
-            background-color: var(--primary);
-            color: #ffffff;
-            border: none;
-            border-radius: var(--radius);
-            font-size: 15px;
-            font-weight: 500;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: var(--transition);
-        }
-
-        .search-btn:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-1px);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .search-btn:disabled {
-            background-color: var(--text-weak);
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        /* 状态提示样式 全局统一 */
-        .status-tip {
-            padding: 16px;
-            border-radius: var(--radius);
-            text-align: center;
-            font-size: 14px;
-            margin-bottom: 24px;
-        }
-
-        .loading-tip {
-            background-color: var(--bg-card);
-            color: var(--text-secondary);
-            border: 1px solid var(--border-color);
-        }
-
-        .error-tip {
-            background-color: #fef2f2;
-            color: #dc2626;
-            border: 1px solid #fee2e2;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        /* 结果卡片样式 全局统一 */
-        .result-card {
-            background-color: var(--bg-card);
-            border-radius: var(--radius);
-            padding: 32px;
-            box-shadow: var(--shadow-card);
-            transition: var(--transition);
-        }
-
-        .result-card:hover {
-            box-shadow: var(--shadow-hover);
-        }
-
-        /* 药材标题样式 完全沿用本草纲目样式 两个模块100%统一 */
-        .drug-name {
-            font-size: 26px;
-            font-weight: 600;
-            color: var(--text-title);
-            padding-bottom: 16px;
-            margin-bottom: 24px;
-            border-bottom: 1px solid var(--border-color);
-            line-height: 1.3;
-        }
-
-        .drug-subtitle {
-            font-size: 14px;
-            color: var(--text-secondary);
-            font-weight: 400;
-            margin-top: 4px;
-        }
-
-        /* 核心内容块样式 完全沿用本草纲目样式 两个模块100%复用 */
-        .section {
-            margin-bottom: 24px;
-        }
-
-        .section:last-child {
-            margin-bottom: 0;
-        }
-
-        .section-label {
-            display: inline-block;
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--primary);
-            margin-bottom: 10px;
-        }
-
-        .section-content {
-            font-size: 15px;
-            color: var(--text-main);
-            line-height: 1.8;
-            white-space: pre-line;
-        }
-
-        /* 主治列表样式 本草纲目原生样式 统一复用 */
-        .indication-list {
-            padding-left: 20px;
-        }
-
-        .indication-list li {
-            margin-bottom: 10px;
-        }
-
-        .indication-list li:last-child {
-            margin-bottom: 0;
-        }
-
-        /* 移动端响应式 全局统一 */
-        @media (max-width: 640px) {
-            body {
-                padding: 24px 16px;
-            }
-
-            header h1 {
-                font-size: 26px;
-            }
-
-            header p {
-                font-size: 14px;
-            }
-
-            .search-wrap {
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            .search-btn {
-                width: 100%;
-            }
-
-            .result-card {
-                padding: 20px;
-            }
-
-            .drug-name {
-                font-size: 22px;
-                margin-bottom: 20px;
-            }
-        }
-    </style>
-<script>/*接口兜底:超时与失败提示*/
-(function(){if(window.__apiGuard)return;window.__apiGuard=1;var last=0;
-function toast(){var n=Date.now();if(n-last<8000)return;last=n;var d=document.getElementById('api-guard-toast');if(!d){d=document.createElement('div');d.id='api-guard-toast';d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99999;pointer-events:none;opacity:0;transition:opacity .3s;max-width:90vw;text-align:center';document.body.appendChild(d);}d.textContent='接口暂时无响应，请稍后重试';d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0'},2600);}
-var of=window.fetch;window.fetch=function(u,o){o=o||{};if(o.signal)return of(u,o);var c=new AbortController();var t=setTimeout(function(){c.abort()},20000);o.signal=c.signal;return of(u,o).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);if(e&&e.name==='AbortError')toast();throw e;});};
-window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&&(r.name==='AbortError'||r.name==='TypeError'))toast();});})();
-</script>
-<script>/* xss-guard: sanitize innerHTML (allowlist) */
-(function(){var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!d||!d.set)return;
-var bad={SCRIPT:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,BASE:1,TITLE:1};
-var okClick=/^(event\.stopPropagation\(\);)?(openImgModal|copyText|switchTab)\('[^']*'\)$/;
-var okErr=/^this\.style\.display\s*=\s*'none'$/;
-function clean(html){var t=document.createElement('template');d.set.call(t,html);
- t.content.querySelectorAll('*').forEach(function(el){
-  if(bad[el.tagName]){el.remove();return;}
-  Array.from(el.attributes).forEach(function(a){var n=a.name.toLowerCase(),v=a.value.trim();
-   if(n.indexOf('on')===0){if(!((n==='onclick'&&okClick.test(v))||(n==='onerror'&&okErr.test(v))))el.removeAttribute(a.name);}
-   else if((n==='href'||n==='src'||n==='action'||n==='xlink:href')&&/^(javascript|vbscript|data\s*:\s*text\/html)/i.test(v))el.removeAttribute(a.name);
-   else if(n==='srcdoc')el.removeAttribute(a.name);});
-  if(el.tagName==='IMG'){if(!el.hasAttribute('loading'))el.setAttribute('loading','lazy');el.setAttribute('decoding','async');}
- });return d.get.call(t);}
-Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,typeof v==='string'?clean(v):v);}});
-})();</script>
-<style id="xjdh-responsive5">
-/* 第五批三端适配+体验统一（独立段可回滚） */
-html{overflow-x:clip}
-body{min-height:100vh;min-height:100dvh;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-button,a,[role="button"],input,select,textarea{touch-action:manipulation}
-button,[role="button"]{min-height:40px}
-input,select,textarea{font-size:max(16px,1em)}
-img,video,canvas{max-width:100%}
-@media (max-width:640px){
- body{font-size:14px}
- h1{font-size:clamp(18px,5.5vw,22px)!important;line-height:1.3}
- h2{font-size:clamp(16px,4.8vw,19px)!important}
- button,[role="button"]{min-height:44px}
- .container,.wrap,.wrapper,main{max-width:100%!important;padding-left:12px!important;padding-right:12px!important}
-}
-@media (min-width:641px) and (max-width:1024px){
- .container,.wrap,.wrapper,main{max-width:min(920px,96vw)!important;margin-left:auto!important;margin-right:auto!important}
-}
-@media (min-width:1025px){
- .container,.wrap,.wrapper,main{max-width:min(1080px,94vw)!important;margin-left:auto!important;margin-right:auto!important}
- button:hover{filter:brightness(1.04)}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
-</style><style>
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important;font-size:13px;line-height:1.5}
-button,input,select,textarea{font-family:inherit}
-@media (min-width:1025px){body{font-size:13px}}
-</style></head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>本草药材 - 星聚导航</title>
+<meta name="description" content="本草药材查询：性味归经、功效主治、用法禁忌与本草纲目原文，数据由接口实时返回。">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f4f6f4;--card:#fff;--text:#1d2b22;--muted:#6b7a6f;--line:#e2eae3;--green:#2e7d52;--green-d:#256b45;--soft:#eaf3ed;--warn:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#121714;--card:#1b221d;--text:#e6efe8;--muted:#9db3a4;--line:#2a352d;--soft:#223028}}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);padding:8px 14px calc(28px + env(safe-area-inset-bottom));min-height:100dvh}
+.wrap{max-width:760px;margin:0 auto}
+.top{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;margin:2px 0 4px}
+.back{justify-self:start;display:inline-flex;align-items:center;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);text-decoration:none;font-size:14px}
+h1{font-size:19px;text-align:center;font-weight:700}
+.sub{text-align:center;color:var(--muted);font-size:11.5px;margin:2px 0 14px}
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;height:48px;padding:0 16px;font-size:16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);outline:none}
+.search input:focus{border-color:var(--green)}
+.search button{height:48px;padding:0 22px;border:0;border-radius:14px;background:var(--green);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.search button:active{background:var(--green-d)}
+.search button:disabled{opacity:.55}
+.hot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.hot span{font-size:12px;color:var(--muted)}
+.chip{height:34px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font-size:14px;cursor:pointer}
+.chip:active{background:var(--soft)}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+details.cats{margin:10px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+details.cats summary{height:44px;display:flex;align-items:center;font-size:14px;cursor:pointer;list-style:none}
+details.cats summary::-webkit-details-marker{display:none}
+details.cats summary::after{content:"›";margin-left:auto;color:var(--muted);transition:transform .2s}
+details.cats[open] summary::after{transform:rotate(90deg)}
+.catrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.catrow b{font-size:13px;color:var(--green);min-width:44px}
+.state{text-align:center;color:var(--muted);padding:36px 10px;font-size:14px;line-height:1.7}
+.state.err{color:var(--warn)}
+.spin{width:26px;height:26px;margin:0 auto 10px;border:3px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.results{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.card{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px}
+.name{font-size:26px;font-weight:700}
+.pinyin{color:var(--muted);font-size:13px;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.tag{background:var(--soft);color:var(--green-d);border-radius:999px;padding:5px 12px;font-size:13px}
+@media(prefers-color-scheme:dark){.tag{color:#a8d5ba}}
+.effect{margin-top:14px;background:var(--soft);border-radius:14px;padding:14px 16px}
+.effect b{display:block;color:var(--green);font-size:13px;margin-bottom:6px}
+.effect p{font-size:16px;line-height:1.75}
+.sec{padding:14px 0 2px;border-top:1px solid var(--line);margin-top:14px}
+.sec b{display:block;font-size:13px;color:var(--green);margin-bottom:6px}
+.sec p{font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.sec.warn b{color:var(--warn)}
+details.more{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+details.more summary{height:40px;display:flex;align-items:center;font-size:14px;color:var(--muted);cursor:pointer;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"›";margin-left:auto;transition:transform .2s}
+details.more[open] summary::after{transform:rotate(90deg)}
+.actions{display:flex;gap:8px;margin-top:16px}
+.actions button{height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font-size:14px;cursor:pointer}
+.foot{margin-top:18px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+@media(min-width:641px){.wrap{max-width:820px}}
+@media(min-width:1025px){.wrap{max-width:860px}.chip:hover,.back:hover{border-color:var(--green)}}
+</style>
+</head>
 <body>
-<!-- xjdh-back-home -->
-<div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回</a></div>
+<div class="wrap">
+  <div class="top"><a class="back" href="/">‹ 返回</a><h1>本草药材</h1><span></span></div>
+  <p class="sub">性味归经 · 功效主治 · 本草纲目原文</p>
 
-    <div class="container">
-        <header>
-            <h1>本草药材查询工具</h1>
-            <p>一站式查询本草纲目典籍信息与中草药专业药用知识</p>
-        </header>
+  <form class="search" id="form">
+    <input id="kw" type="search" placeholder="输入药名，如 人参、当归、甘草" autocomplete="off" enterkeyhint="search">
+    <button id="btn" type="submit">查询</button>
+  </form>
 
-        <!-- 标签切换栏 -->
-        <div class="tabs-wrap">
-            <div class="tab-item active" data-tab="bencao">本草纲目</div>
-            <div class="tab-item" data-tab="zhongcao">中草药</div>
-        </div>
+  <div class="hot" id="hot"><span>常用</span></div>
+  <div class="hot" id="recent" hidden><span>最近</span></div>
 
-        <!-- 本草纲目标签内容 原生结构完全保留 -->
-        <div class="tab-content active" id="bencao-tab">
-            <div class="search-wrap">
-                <input 
-                    type="text" 
-                    id="bencaoInput" 
-                    class="search-input" 
-                    placeholder="请输入药名，例如：丁香、人参、当归、甘草"
-                />
-                <button id="bencaoBtn" class="search-btn">立即查询</button>
-            </div>
+  <details class="cats" id="cats">
+    <summary>按功效找药</summary>
+    <div id="catBody"></div>
+  </details>
 
-            <div id="bencaoLoading" class="status-tip loading-tip hidden">正在查询药材信息，请稍候...</div>
-            <div id="bencaoError" class="status-tip error-tip hidden"></div>
+  <div id="out"><div class="state">输入药名查询，或点上方常用药材。<br>一次查全：中草药详情 +《本草纲目》原文。</div></div>
 
-            <div id="bencaoResult" class="result-card hidden">
-                <div class="drug-name" id="bencaoDrugName"></div>
-                
-                <div class="section" id="bencaoShiming">
-                    <span class="section-label">释名</span>
-                    <div class="section-content" id="bencaoShimingContent"></div>
-                </div>
+  <p class="foot">数据由第三方接口实时返回，仅供学习查阅，不构成用药建议；用药请遵医嘱。</p>
+</div>
 
-                <div class="section" id="bencaoQiwei">
-                    <span class="section-label">气味</span>
-                    <div class="section-content" id="bencaoQiweiContent"></div>
-                </div>
-
-                <div class="section" id="bencaoZhuzhi">
-                    <span class="section-label">主治</span>
-                    <div class="section-content" id="bencaoZhuzhiContent"></div>
-                </div>
-
-                <div class="section" id="bencaoFufang">
-                    <span class="section-label">附方</span>
-                    <div class="section-content" id="bencaoFufangContent"></div>
-                </div>
-                <div id="bencaoExtra"></div>
-            </div>
-        </div>
-
-        <!-- 中草药标签内容 完全复刻本草纲目结构与样式 -->
-        <div class="tab-content" id="zhongcao-tab">
-            <div class="search-wrap">
-                <input 
-                    type="text" 
-                    id="zhongcaoInput" 
-                    class="search-input" 
-                    placeholder="请输入中草药名，例如：黄连、黄芪、金银花、板蓝根"
-                />
-                <button id="zhongcaoBtn" class="search-btn">立即查询</button>
-            </div>
-
-            <div id="zhongcaoLoading" class="status-tip loading-tip hidden">正在查询药材信息，请稍候...</div>
-            <div id="zhongcaoError" class="status-tip error-tip hidden"></div>
-
-            <div id="zhongcaoList" class="hidden" style="margin-bottom:12px"></div>
-            <div id="zhongcaoResult" class="result-card hidden">
-                <div class="drug-name" id="zhongcaoDrugName">
-                    <span id="zhongcaoCnName"></span>
-                    <div class="drug-subtitle" id="zhongcaoEnName"></div>
-                </div>
-                
-                <div class="section" id="zhongcaoAlias">
-                    <span class="section-label">别名</span>
-                    <div class="section-content" id="zhongcaoAliasContent"></div>
-                </div>
-
-                <div class="section" id="zhongcaoPart">
-                    <span class="section-label">药用部位</span>
-                    <div class="section-content" id="zhongcaoPartContent"></div>
-                </div>
-
-                <div class="section" id="zhongcaoType">
-                    <span class="section-label">性味归经</span>
-                    <div class="section-content" id="zhongcaoTypeContent"></div>
-                </div>
-
-                <div class="section" id="zhongcaoEffect">
-                    <span class="section-label">功效与作用</span>
-                    <div class="section-content" id="zhongcaoEffectContent"></div>
-                </div>
-
-                <div class="section" id="zhongcaoUsage">
-                    <span class="section-label">用法用量</span>
-                    <div class="section-content" id="zhongcaoUsageContent"></div>
-                </div>
-
-                <div class="section" id="zhongcaoTaboo">
-                    <span class="section-label">用药禁忌</span>
-                    <div class="section-content" id="zhongcaoTabooContent"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // 标签切换逻辑
-        const tabItems = document.querySelectorAll('.tab-item');
-        const tabContents = document.querySelectorAll('.tab-content');
-        
-        tabItems.forEach(tab => {
-            tab.addEventListener('click', () => {
-                const targetTab = tab.getAttribute('data-tab');
-                // 切换激活状态
-                tabItems.forEach(t => t.classList.remove('active'));
-                tabContents.forEach(tc => tc.classList.remove('active'));
-                tab.classList.add('active');
-                document.getElementById(`${targetTab}-tab`).classList.add('active');
-                // 自动聚焦当前标签的输入框
-                if (targetTab === 'bencao') {
-                    document.getElementById('bencaoInput').focus();
-                } else {
-                    document.getElementById('zhongcaoInput').focus();
-                }
-            });
-        });
-
-        // ====================== 本草纲目核心逻辑 完全保留 ======================
-        // 元素获取
-        const bencaoInput = document.getElementById('bencaoInput');
-        const bencaoBtn = document.getElementById('bencaoBtn');
-        const bencaoLoading = document.getElementById('bencaoLoading');
-        const bencaoError = document.getElementById('bencaoError');
-        const bencaoResult = document.getElementById('bencaoResult');
-        const bencaoDrugName = document.getElementById('bencaoDrugName');
-        
-        // 本草纲目内容模块
-        const bencaoShiming = document.getElementById('bencaoShiming');
-        const bencaoShimingContent = document.getElementById('bencaoShimingContent');
-        const bencaoQiwei = document.getElementById('bencaoQiwei');
-        const bencaoQiweiContent = document.getElementById('bencaoQiweiContent');
-        const bencaoZhuzhi = document.getElementById('bencaoZhuzhi');
-        const bencaoZhuzhiContent = document.getElementById('bencaoZhuzhiContent');
-        const bencaoFufang = document.getElementById('bencaoFufang');
-        const bencaoFufangContent = document.getElementById('bencaoFufangContent');
-
-        // 接口配置
-        const BENCAO_API = 'https://api.lolimi.cn/API/benc/index';
-
-        // 文本结构化解析函数
-        function parseBencaoContent(rawText) {
-            const result = {
-                shiming: '',
-                qiwei: '',
-                zhuzhi: '',
-                fufang: ''
-            };
-
-            // 提取释名
-            const shimingMatch = rawText.match(/释名：([^。]*。)/);
-            if (shimingMatch) result.shiming = shimingMatch[1].trim();
-
-            // 提取气味
-            const qiweiMatch = rawText.match(/气味：([^。]*。)/);
-            if (qiweiMatch) result.qiwei = qiweiMatch[1].trim();
-
-            // 提取主治和附方
-            const zhuzhiStart = rawText.indexOf('主治：');
-            const fufangStart = rawText.indexOf('附方：');
-
-            if (zhuzhiStart !== -1) {
-                if (fufangStart !== -1) {
-                    result.zhuzhi = rawText.slice(zhuzhiStart + 3, fufangStart).trim();
-                    result.fufang = rawText.slice(fufangStart + 3).trim();
-                } else {
-                    result.zhuzhi = rawText.slice(zhuzhiStart + 3).trim();
-                }
-            }
-
-            return result;
-        }
-
-        // 主治条目拆分为有序列表
-        function renderZhuzhiList(zhuzhiText) {
-            if (!zhuzhiText) return '';
-            const itemReg = /(\d+、[^1-9]+)/g;
-            const items = zhuzhiText.match(itemReg);
-            
-            if (items && items.length > 0) {
-                let listHtml = '<ol class="indication-list">';
-                items.forEach(item => {
-                    listHtml += `<li>${item.replace(/^\d+、/, '')}</li>`;
-                });
-                listHtml += '</ol>';
-                return listHtml;
-            }
-            return zhuzhiText;
-        }
-
-        // 本草纲目核心查询函数
-        async function queryBencao() {
-            const keyword = bencaoInput.value.trim();
-            if (!keyword) {
-                showBencaoError('请输入药名后再进行查询');
-                return;
-            }
-
-            // 切换加载状态
-            bencaoLoading.classList.remove('hidden');
-            bencaoError.classList.add('hidden');
-            bencaoResult.classList.add('hidden');
-            bencaoBtn.disabled = true;
-
-            try {
-                // 发起请求
-                const response = await fetch(`${BENCAO_API}?msg=${encodeURIComponent(keyword)}`);
-                if (!response.ok) throw new Error(`请求失败，状态码：${response.status}`);
-
-                const data = await response.json();
-
-                // 处理接口错误
-                if (data.error) throw new Error(data.error);
-                if (!data.yao || !data.Tans) throw new Error('未查询到该药材的相关信息');
-
-                // 解析并渲染内容
-                renderBencaoResult(data.yao, data.Tans);
-
-            } catch (err) {
-                showBencaoError(err.message || '查询异常，请检查网络后重试');
-            } finally {
-                bencaoLoading.classList.add('hidden');
-                bencaoBtn.disabled = false;
-            }
-        }
-
-        // 本草纲目结果渲染
-        function renderBencaoResult(name, rawContent) {
-            const parsed = parseBencaoContent(rawContent);
-            
-            // 填充药名
-            bencaoDrugName.textContent = name;
-
-            // 填充释名
-            if (parsed.shiming) {
-                bencaoShimingContent.textContent = parsed.shiming;
-                bencaoShiming.classList.remove('hidden');
-            } else {
-                bencaoShiming.classList.add('hidden');
-            }
-
-            // 填充气味
-            if (parsed.qiwei) {
-                bencaoQiweiContent.textContent = parsed.qiwei;
-                bencaoQiwei.classList.remove('hidden');
-            } else {
-                bencaoQiwei.classList.add('hidden');
-            }
-
-            // 填充主治
-            if (parsed.zhuzhi) {
-                bencaoZhuzhiContent.innerHTML = renderZhuzhiList(parsed.zhuzhi);
-                bencaoZhuzhi.classList.remove('hidden');
-            } else {
-                bencaoZhuzhi.classList.add('hidden');
-            }
-
-            // 填充附方
-            if (parsed.fufang) {
-                bencaoFufangContent.textContent = parsed.fufang;
-                bencaoFufang.classList.remove('hidden');
-            } else {
-                bencaoFufang.classList.add('hidden');
-            }
-
-            // 接口原文其余段落（集解/发明/修治等）一并展示，数据来自接口
-            var extra=document.getElementById('bencaoExtra');extra.textContent='';
-            ['集解','发明','修治','正误','附录'].forEach(function(label){
-              var m=rawContent.match(new RegExp(label+'：([\\s\\S]*?)(?=(释名|气味|主治|附方|集解|发明|修治|正误|附录)：|$)'));
-              if(m&&m[1].trim()){var sec=document.createElement('div');sec.className='section';
-                var lab=document.createElement('span');lab.className='section-label';lab.textContent=label;
-                var con=document.createElement('div');con.className='section-content';con.textContent=m[1].trim();
-                sec.appendChild(lab);sec.appendChild(con);extra.appendChild(sec);}
-            });
-            // 显示结果卡片
-            bencaoResult.classList.remove('hidden');
-        }
-
-        // 本草纲目错误提示
-        function showBencaoError(message) {
-            bencaoError.textContent = message;
-            bencaoError.classList.remove('hidden');
-            bencaoResult.classList.add('hidden');
-        }
-
-        // 本草纲目事件绑定
-        bencaoBtn.addEventListener('click', queryBencao);
-        bencaoInput.addEventListener('keydown', (e) => e.key === 'Enter' && queryBencao());
-
-        // ====================== 中草药核心逻辑 完全对齐本草纲目渲染规则 ======================
-        // 元素获取
-        const zhongcaoInput = document.getElementById('zhongcaoInput');
-        const zhongcaoBtn = document.getElementById('zhongcaoBtn');
-        const zhongcaoLoading = document.getElementById('zhongcaoLoading');
-        const zhongcaoError = document.getElementById('zhongcaoError');
-        const zhongcaoResult = document.getElementById('zhongcaoResult');
-        const zhongcaoCnName = document.getElementById('zhongcaoCnName');
-        const zhongcaoEnName = document.getElementById('zhongcaoEnName');
-        
-        // 中草药内容模块 完全对齐本草目的section结构
-        const zhongcaoAlias = document.getElementById('zhongcaoAlias');
-        const zhongcaoAliasContent = document.getElementById('zhongcaoAliasContent');
-        const zhongcaoPart = document.getElementById('zhongcaoPart');
-        const zhongcaoPartContent = document.getElementById('zhongcaoPartContent');
-        const zhongcaoType = document.getElementById('zhongcaoType');
-        const zhongcaoTypeContent = document.getElementById('zhongcaoTypeContent');
-        const zhongcaoEffect = document.getElementById('zhongcaoEffect');
-        const zhongcaoEffectContent = document.getElementById('zhongcaoEffectContent');
-        const zhongcaoUsage = document.getElementById('zhongcaoUsage');
-        const zhongcaoUsageContent = document.getElementById('zhongcaoUsageContent');
-        const zhongcaoTaboo = document.getElementById('zhongcaoTaboo');
-        const zhongcaoTabooContent = document.getElementById('zhongcaoTabooContent');
-
-        // 接口配置
-        const ZHONGCAO_API = 'https://api.qhsou.com/api/zcy.php';
-
-        // 中草药核心查询函数
-        async function queryZhongcao() {
-            const keyword = zhongcaoInput.value.trim();
-            if (!keyword) {
-                showZhongcaoError('请输入药名后再进行查询');
-                return;
-            }
-
-            // 切换加载状态 完全对齐本草目逻辑
-            zhongcaoLoading.classList.remove('hidden');
-            zhongcaoError.classList.add('hidden');
-            zhongcaoResult.classList.add('hidden');
-            zhongcaoBtn.disabled = true;
-
-            try {
-                // 发起请求
-                const response = await fetch(`${ZHONGCAO_API}?name=${encodeURIComponent(keyword)}`);
-                if (!response.ok) throw new Error(`请求失败，状态码：${response.status}`);
-
-                const data = await response.json();
-
-                // 处理接口返回
-                if (!data || data.length === 0) throw new Error('未查询到该药材的相关信息');
-                const drugData = data.find(x=>x.Name===keyword)||data[0];
-                // 接口返回多条时全部列出可切换
-                var listEl=document.getElementById('zhongcaoList');listEl.textContent='';
-                if(data.length>1){listEl.classList.remove('hidden');
-                  var tip=document.createElement('div');tip.style.cssText='font-size:12px;color:var(--text-secondary);margin-bottom:6px';
-                  tip.textContent='接口返回 '+data.length+' 条，点击切换：';listEl.appendChild(tip);
-                  data.forEach(function(item,i){var b=document.createElement('button');b.type='button';
-                    b.textContent=item.Name||('结果'+(i+1));
-                    b.style.cssText='margin:0 6px 6px 0;padding:6px 12px;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-main);font-size:13px;cursor:pointer';
-                    b.addEventListener('click',function(){renderZhongcaoResult(item);});
-                    listEl.appendChild(b);});
-                }else{listEl.classList.add('hidden');}
-
-                // 渲染结果 完全对齐本草目渲染逻辑
-                renderZhongcaoResult(drugData);
-
-            } catch (err) {
-                showZhongcaoError(err.message || '查询异常，请检查网络后重试');
-            } finally {
-                zhongcaoLoading.classList.add('hidden');
-                zhongcaoBtn.disabled = false;
-            }
-        }
-
-        // 中草药结果渲染 完全对齐本草目的显示/隐藏逻辑
-        function renderZhongcaoResult(data) {
-            // 填充药名 完全对齐本草目标题样式
-            zhongcaoCnName.textContent = data.Name || '未知药材';
-            zhongcaoEnName.textContent = data.English_Name || '';
-            zhongcaoEnName.style.display = data.English_Name ? 'block' : 'none';
-
-            // 填充别名 对齐本草目逻辑：有内容显示，无内容隐藏
-            if (data.Alias && data.Alias !== '未知') {
-                zhongcaoAliasContent.textContent = data.Alias;
-                zhongcaoAlias.classList.remove('hidden');
-            } else {
-                zhongcaoAlias.classList.add('hidden');
-            }
-
-            // 填充药用部位
-            if (data.Medicinal_Part && data.Medicinal_Part !== '未知') {
-                zhongcaoPartContent.textContent = data.Medicinal_Part;
-                zhongcaoPart.classList.remove('hidden');
-            } else {
-                zhongcaoPart.classList.add('hidden');
-            }
-
-            // 填充性味归经
-            if (data.Type && data.Type !== '未知') {
-                zhongcaoTypeContent.textContent = data.Type;
-                zhongcaoType.classList.remove('hidden');
-            } else {
-                zhongcaoType.classList.add('hidden');
-            }
-
-            // 填充功效与作用
-            if (data.Effect && data.Effect !== '未知') {
-                zhongcaoEffectContent.textContent = data.Effect;
-                zhongcaoEffect.classList.remove('hidden');
-            } else {
-                zhongcaoEffect.classList.add('hidden');
-            }
-
-            // 填充用法用量
-            if (data.Usage && data.Usage !== '未知') {
-                zhongcaoUsageContent.textContent = data.Usage;
-                zhongcaoUsage.classList.remove('hidden');
-            } else {
-                zhongcaoUsage.classList.add('hidden');
-            }
-
-            // 填充用药禁忌
-            if (data.Taboo && data.Taboo !== '未知') {
-                zhongcaoTabooContent.textContent = data.Taboo;
-                zhongcaoTaboo.classList.remove('hidden');
-            } else {
-                zhongcaoTaboo.classList.add('hidden');
-            }
-
-            // 显示结果卡片
-            zhongcaoResult.classList.remove('hidden');
-        }
-
-        // 中草药错误提示 对齐本草目逻辑
-        function showZhongcaoError(message) {
-            zhongcaoError.textContent = message;
-            zhongcaoError.classList.remove('hidden');
-            zhongcaoResult.classList.add('hidden');
-        }
-
-        // 中草药事件绑定
-        zhongcaoBtn.addEventListener('click', queryZhongcao);
-        zhongcaoInput.addEventListener('keydown', (e) => e.key === 'Enter' && queryZhongcao());
-
-        // 页面加载自动聚焦
-        window.addEventListener('load', () => {
-            bencaoInput.focus();
-        });
-    </script>
-
-
-<!-- 本草药材丰富功能（API数据，独立段可回滚） -->
-<style id="bencao-plus-style">
-body{padding-top:6px!important;padding-bottom:20px!important}
-header{margin-bottom:10px!important}
-header p{font-size:12.5px!important;margin-top:2px}
-.tabs-wrap{margin-bottom:12px!important}
-.tab-item{padding:8px 0!important;font-size:14px!important}
-.search-wrap{flex-direction:row!important;gap:8px!important;margin-bottom:12px!important}
-.search-input{padding:10px 14px!important;min-width:0}
-.search-btn{width:auto!important;padding:10px 18px!important;font-size:14px!important}
-.result-card{padding:18px!important}
-.drug-name{font-size:21px!important;padding-bottom:10px!important;margin-bottom:14px!important}
-.section{margin-bottom:14px!important}
-.bc-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
-.bc-chips .bc-lab{font-size:12px;color:var(--text-secondary)}
-.bc-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-main);font-size:13px;cursor:pointer;min-height:34px}
-.bc-chip:active{background:var(--primary-light)}
-.bc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border-color)}
-.bc-act{padding:8px 14px;border-radius:999px;border:1px solid var(--primary);background:transparent;color:var(--primary);font-size:13px;cursor:pointer;min-height:36px}
-.bc-note{font-size:12px;color:var(--text-weak);text-align:center;margin-top:14px;line-height:1.6}
-@media(max-width:640px){body{padding-top:4px!important}.container{padding-left:4px!important;padding-right:4px!important}}
-</style>
-<script id="bencao-plus">
+<script>
 (function(){
-  var HOT=['人参','当归','甘草','黄芪','黄连','金银花','枸杞子','茯苓','陈皮','山楂'];
-  function activeTab(){return document.querySelector('.tab-item.active').dataset.tab;}
-  function query(name){
-    var tab=activeTab();
-    var input=document.getElementById(tab==='bencao'?'bencaoInput':'zhongcaoInput');
-    var btn=document.getElementById(tab==='bencao'?'bencaoBtn':'zhongcaoBtn');
-    input.value=name;btn.click();saveHist(name);
-  }
-  function loadHist(){try{return JSON.parse(localStorage.getItem('starlink_bencao_hist')||'[]');}catch(e){return[];}}
-  function saveHist(name){
-    var h=loadHist().filter(function(x){return x!==name;});h.unshift(name);h=h.slice(0,12);
-    try{localStorage.setItem('starlink_bencao_hist',JSON.stringify(h));}catch(e){}
-    renderHist();
-  }
-  var tabs=document.querySelector('.tabs-wrap');
-  var bar=document.createElement('div');bar.className='bc-chips';
-  bar.innerHTML='<span class="bc-lab">热门药材</span>';
-  HOT.forEach(function(name){
-    var b=document.createElement('button');b.type='button';b.className='bc-chip';b.textContent=name;
-    b.addEventListener('click',function(){query(name);});bar.appendChild(b);
-  });
-  var rnd=document.createElement('button');rnd.type='button';rnd.className='bc-chip';rnd.textContent='🎲 随机一味';
-  rnd.addEventListener('click',function(){query(HOT[Math.floor(Math.random()*HOT.length)]);});
-  bar.appendChild(rnd);
-  tabs.parentNode.insertBefore(bar,tabs.nextSibling);
-  var histBar=document.createElement('div');histBar.className='bc-chips';
-  bar.parentNode.insertBefore(histBar,bar.nextSibling);
-  function renderHist(){
-    var h=loadHist();histBar.textContent='';
-    if(!h.length){histBar.style.display='none';return;}
-    histBar.style.display='flex';
-    var lab=document.createElement('span');lab.className='bc-lab';lab.textContent='最近查询';histBar.appendChild(lab);
-    h.forEach(function(name){
-      var b=document.createElement('button');b.type='button';b.className='bc-chip';b.textContent=name;
-      b.addEventListener('click',function(){query(name);});histBar.appendChild(b);
-    });
-    var clr=document.createElement('button');clr.type='button';clr.className='bc-chip';clr.textContent='清空';
-    clr.addEventListener('click',function(){try{localStorage.removeItem('starlink_bencao_hist');}catch(e){}renderHist();});
-    histBar.appendChild(clr);
-  }
+"use strict";
+var HOT=["人参","当归","甘草","黄芪","金银花","枸杞子","茯苓","陈皮"];
+var CATS=[["补气",["人参","黄芪","党参","白术"]],["清热",["黄连","金银花","板蓝根","连翘"]],["解表",["麻黄","桂枝","薄荷","菊花"]],["活血",["当归","丹参","川芎","红花"]],["安神",["酸枣仁","远志","柏子仁","合欢皮"]]];
+var kw=document.getElementById("kw"),btn=document.getElementById("btn"),out=document.getElementById("out");
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function chip(name,on){var b=el("button","chip"+(on?" on":""),name);b.type="button";b.addEventListener("click",function(){kw.value=name;search(name);});return b;}
+
+var hot=document.getElementById("hot");
+HOT.forEach(function(n){hot.appendChild(chip(n));});
+var rnd=el("button","chip","🎲 随机一味");rnd.type="button";
+rnd.addEventListener("click",function(){var n=HOT[Math.floor(Math.random()*HOT.length)];kw.value=n;search(n);});
+hot.appendChild(rnd);
+
+var catBody=document.getElementById("catBody");
+CATS.forEach(function(c){
+  var row=el("div","catrow");row.appendChild(el("b",null,c[0]));
+  c[1].forEach(function(n){row.appendChild(chip(n));});
+  catBody.appendChild(row);
+});
+
+function loadHist(){try{return JSON.parse(localStorage.getItem("starlink_bencao_hist")||"[]");}catch(e){return[];}}
+function renderHist(){
+  var h=loadHist(),box=document.getElementById("recent");
+  box.textContent="";box.appendChild(el("span",null,"最近"));
+  h.slice(0,6).forEach(function(n){box.appendChild(chip(n));});
+  box.hidden=!h.length;
+}
+function saveHist(name){
+  var h=loadHist().filter(function(x){return x!==name;});h.unshift(name);
+  try{localStorage.setItem("starlink_bencao_hist",JSON.stringify(h.slice(0,12)));}catch(e){}
   renderHist();
-  // 手动查询也记历史
-  [['bencaoBtn','bencaoInput'],['zhongcaoBtn','zhongcaoInput']].forEach(function(pair){
-    document.getElementById(pair[0]).addEventListener('click',function(){
-      var v=document.getElementById(pair[1]).value.trim();if(v)saveHist(v);
-    });
-  });
-  // 结果卡片操作：双源对照 + 复制（内容均为接口返回）
-  function addActions(cardId,otherTab,otherLabel,inputId){
-    var card=document.getElementById(cardId);
-    var row=document.createElement('div');row.className='bc-actions';
-    var cross=document.createElement('button');cross.type='button';cross.className='bc-act';cross.textContent=otherLabel;
-    cross.addEventListener('click',function(){
-      var name=document.getElementById(inputId).value.trim();if(!name)return;
-      document.querySelector('.tab-item[data-tab="'+otherTab+'"]').click();
-      query(name);
-    });
-    var copy=document.createElement('button');copy.type='button';copy.className='bc-act';copy.textContent='复制结果';
-    copy.addEventListener('click',function(){
-      var text=card.innerText.replace(/双源对照[^\n]*|复制结果/g,'').trim();
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){copy.textContent='已复制 ✓';setTimeout(function(){copy.textContent='复制结果';},1600);});}
-    });
-    row.appendChild(cross);row.appendChild(copy);card.appendChild(row);
-  }
-  addActions('bencaoResult','zhongcao','双源对照：看中草药详情','bencaoInput');
-  addActions('zhongcaoResult','bencao','双源对照：看本草纲目原文','zhongcaoInput');
-  var note=document.createElement('div');note.className='bc-note';
-  note.textContent='数据由第三方接口实时返回，仅供学习查阅，不构成用药建议；用药请遵医嘱。';
-  document.querySelector('.container').appendChild(note);
-})();
-</script>
+}
+renderHist();
 
-<!-- xjdh-title-row: 返回与标题同一行 -->
-<style id="xjdh-title-row-style">
-.xjdh-title-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;box-sizing:border-box;margin:2px 0 8px;padding-top:env(safe-area-inset-top)}
-.xjdh-title-left{justify-self:start;min-width:0}
-.xjdh-title-mid{justify-self:center;text-align:center;min-width:0;max-width:62vw}
-.xjdh-title-mid h1{margin:0!important;text-align:center}
-.xjdh-back-btn{white-space:nowrap}
-@media(max-width:480px){.xjdh-title-mid{max-width:56vw}}
-</style>
-<script id="xjdh-title-row">
-(function(){
-  var a=document.querySelector('a[href="../../"]');
-  if(!a||a.dataset.xjdhRow)return;
-  a.dataset.xjdhRow='1';
-  var wrap=a.parentElement;
-  var t=document.querySelector('h1');
-  if(!t){
-    t=document.createElement('h1');
-    t.textContent=(document.title||'').split(' - ')[0]||'工具';
-    t.style.cssText='font-size:19px;font-weight:700;margin:0';
-    document.body.insertBefore(t,document.body.firstChild);
-  }
-  var row=document.createElement('div');row.className='xjdh-title-row';
-  var left=document.createElement('div');left.className='xjdh-title-left';
-  var mid=document.createElement('div');mid.className='xjdh-title-mid';
-  var right=document.createElement('div');
-  t.parentNode.insertBefore(row,t);
-  a.textContent='\u2039 \u8fd4\u56de';
-  a.classList.add('xjdh-back-btn');
-  left.appendChild(a);mid.appendChild(t);
-  row.appendChild(left);row.appendChild(mid);row.appendChild(right);
-  if(wrap&&wrap!==document.body&&wrap.tagName==='DIV'&&wrap.children.length===0)wrap.remove();
-})();
-</script>
+function fetchJSON(url){
+  var c=new AbortController(),t=setTimeout(function(){c.abort();},20000);
+  return fetch(url,{signal:c.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json();},
+    function(e){clearTimeout(t);throw e;});
+}
 
-<!-- 本草药材API扩充 v2：多源字段+综合查询+顶部收紧 -->
-<style id="bencao-plus2-style">
-body{padding-top:env(safe-area-inset-top,0px)!important}
-.xjdh-title-row{margin:0!important;padding-top:2px!important}
-header{margin-bottom:4px!important}
-header p{margin:0!important}
-.tabs-wrap{margin-bottom:8px!important}
-.bc-chips{margin-bottom:8px!important}
-.bc-group{font-size:12px;color:var(--text-secondary);width:100%;margin-top:2px}
-.bc-src{font-size:12px;color:var(--primary);font-weight:600;margin:14px 0 8px}
-</style>
-<script id="bencao-plus2">
-(function(){
-  // 顶部：去掉返回行容器残留间距
-  var back=document.querySelector('a[href="../../"]');
-  if(back&&back.parentElement&&back.parentElement.parentElement===document.body){
-    back.parentElement.style.margin='0';back.parentElement.style.paddingTop='2px';
-  }
-  // 中草药接口全部字段展示（此前只展示6个）
-  var FIELDS=[['Medicine_Name','药材名/拼音'],['Source','来源'],['Morphology','植物形态'],['Distribution','分布'],['Processing','采制'],['Properties','药材性状'],['Constituent','化学成分'],['Formula','相关方剂'],['Pharmacology','药理作用']];
-  var extra=document.createElement('div');extra.id='zhongcaoExtra';
-  var card=document.getElementById('zhongcaoResult');
-  var actions=card.querySelector('.bc-actions');
-  card.insertBefore(extra,actions||null);
-  var origRender=window.renderZhongcaoResult;
-  if(typeof origRender==='function'){
-    window.renderZhongcaoResult=function(data){
-      origRender(data);extra.textContent='';
-      FIELDS.forEach(function(f){
-        var v=data[f[0]];
-        if(v&&String(v).trim()&&v!=='未知'){
-          var sec=document.createElement('div');sec.className='section';
-          var lab=document.createElement('span');lab.className='section-label';lab.textContent=f[1];
-          var con=document.createElement('div');con.className='section-content';con.textContent=String(v).trim();
-          sec.appendChild(lab);sec.appendChild(con);extra.appendChild(sec);
-        }
-      });
-    };
-  }
-  // 精确匹配优先（查人参不再先出土人参）
-  // 分类速查：药名入口，数据全部接口实时返回
-  var CATS={'补气':['人参','黄芪','党参','白术'],'清热':['黄连','金银花','板蓝根','连翘'],'解表':['麻黄','桂枝','薄荷','菊花'],'活血':['当归','丹参','川芎','红花'],'安神':['酸枣仁','远志','柏子仁','合欢皮']};
-  var tabs=document.querySelector('.tabs-wrap');
-  var catBar=document.createElement('div');catBar.className='bc-chips';
-  Object.keys(CATS).forEach(function(cat){
-    var g=document.createElement('span');g.className='bc-group';g.textContent=cat+'类';catBar.appendChild(g);
-    CATS[cat].forEach(function(name){
-      var b=document.createElement('button');b.type='button';b.className='bc-chip';b.textContent=name;
-      b.addEventListener('click',function(){
-        var tab=document.querySelector('.tab-item.active').dataset.tab;
-        var input=document.getElementById(tab==='bencao'?'bencaoInput':'zhongcaoInput');
-        var btn=document.getElementById(tab==='bencao'?'bencaoBtn':'zhongcaoBtn');
-        input.value=name;btn.click();
-      });
-      catBar.appendChild(b);
-    });
-  });
-  tabs.parentNode.insertBefore(catBar,tabs.nextSibling);
-  // 综合查询：双接口并行，一次看全
-  var tab=document.createElement('div');tab.className='tab-item';tab.dataset.tab='zonghe';tab.textContent='综合查询';
-  tabs.appendChild(tab);
-  var content=document.createElement('div');content.className='tab-content';content.id='zonghe-tab';
-  content.innerHTML='<div class="search-wrap"><input type="text" id="zongheInput" class="search-input" placeholder="输入药名，双接口同时查询"><button id="zongheBtn" class="search-btn">综合查询</button></div><div id="zongheStatus" class="status-tip hidden"></div><div id="zongheResult" class="result-card hidden"></div>';
-  document.querySelector('.container').appendChild(content);
-  tab.addEventListener('click',function(){
-    document.querySelectorAll('.tab-item').forEach(function(t){t.classList.remove('active');});
-    document.querySelectorAll('.tab-content').forEach(function(c){c.classList.remove('active');});
-    tab.classList.add('active');content.classList.add('active');
-    document.getElementById('zongheInput').focus();
-  });
-  function sec(parent,label,text){
-    if(!text||!String(text).trim())return;
-    var d=document.createElement('div');d.className='section';
-    var l=document.createElement('span');l.className='section-label';l.textContent=label;
-    var c=document.createElement('div');c.className='section-content';c.textContent=String(text).trim();
-    d.appendChild(l);d.appendChild(c);parent.appendChild(d);
-  }
-  async function queryZonghe(){
-    var name=document.getElementById('zongheInput').value.trim();
-    var status=document.getElementById('zongheStatus'),result=document.getElementById('zongheResult');
-    if(!name){status.textContent='请输入药名';status.classList.remove('hidden');return;}
-    status.textContent='双接口查询中…';status.classList.remove('hidden');result.classList.add('hidden');
-    var jobs=[
-      fetch('https://api.qhsou.com/api/zcy.php?name='+encodeURIComponent(name)).then(function(r){return r.json();}).catch(function(){return null;}),
-      fetch('https://api.lolimi.cn/API/benc/index?msg='+encodeURIComponent(name)).then(function(r){return r.json();}).catch(function(){return null;})
-    ];
-    var res=await Promise.all(jobs);
-    result.textContent='';var got=false;
-    var title=document.createElement('div');title.className='drug-name';title.textContent=name;result.appendChild(title);
-    if(Array.isArray(res[0])&&res[0].length){
-      got=true;
-      var item=res[0].filter(function(x){return x.Name===name;})[0]||res[0][0];
-      var h=document.createElement('div');h.className='bc-src';h.textContent='中草药接口 · '+item.Name+(res[0].length>1?'（另有 '+(res[0].length-1)+' 条相关，可在中草药页切换）':'');result.appendChild(h);
-      [['Alias','别名'],['English_Name','英文名'],['Medicinal_Part','药用部位'],['Type','性味归经'],['Effect','功效与作用'],['Usage','用法用量'],['Taboo','用药禁忌']].concat(FIELDS).forEach(function(f){sec(result,f[1],item[f[0]]);});
+var seq=0;
+function search(name){
+  name=(name||"").trim();
+  if(!name){out.textContent="";out.appendChild(el("div","state err","请输入药名后再查询"));return;}
+  document.getElementById("cats").open=false;
+  var my=++seq;btn.disabled=true;
+  out.textContent="";
+  var st=el("div","state");st.appendChild(el("div","spin"));st.appendChild(el("div",null,"正在查询「"+name+"」…"));out.appendChild(st);
+  Promise.all([
+    fetchJSON("https://api.qhsou.com/api/zcy.php?name="+encodeURIComponent(name)).catch(function(){return null;}),
+    fetchJSON("https://api.lolimi.cn/API/benc/index?msg="+encodeURIComponent(name)).catch(function(){return null;})
+  ]).then(function(res){
+    if(my!==seq)return;btn.disabled=false;
+    var list=Array.isArray(res[0])?res[0]:[],classic=res[1];
+    if(!list.length&&!(classic&&classic.Tans)){
+      out.textContent="";out.appendChild(el("div","state err","未查到「"+name+"」，换个药名试试（接口可能暂时无响应）"));return;
     }
-    if(res[1]&&res[1].Tans){
-      got=true;
-      var h2=document.createElement('div');h2.className='bc-src';h2.textContent='本草纲目接口 · '+(res[1].yao||name);result.appendChild(h2);
-      sec(result,'原文',res[1].Tans);
-    }
-    status.classList.add('hidden');
-    if(got){result.classList.remove('hidden');}
-    else{status.textContent='双接口均未查到，请换药名重试';status.classList.remove('hidden');}
+    saveHist(name);render(name,list,classic);
+  });
+}
+
+function sec(parent,label,text,warn){
+  if(!text||text==="未知")return;
+  var s=el("div","sec"+(warn?" warn":""));s.appendChild(el("b",null,label));s.appendChild(el("p",null,text));parent.appendChild(s);
+}
+
+function render(name,list,classic){
+  out.textContent="";
+  var idx=list.findIndex(function(x){return x.Name===name;});if(idx<0)idx=0;
+  if(list.length>1){
+    var bar=el("div","results");
+    list.forEach(function(item,i){
+      var b=el("button","chip"+(i===idx?" on":""),item.Name||("结果"+(i+1)));b.type="button";
+      b.addEventListener("click",function(){
+        bar.querySelectorAll(".chip").forEach(function(x){x.classList.remove("on");});b.classList.add("on");
+        var old=out.querySelector(".card");if(old)old.replaceWith(card(item,classic));
+      });
+      bar.appendChild(b);
+    });
+    out.appendChild(bar);
   }
-  document.getElementById('zongheBtn').addEventListener('click',queryZonghe);
-  document.getElementById('zongheInput').addEventListener('keydown',function(e){if(e.key==='Enter')queryZonghe();});
+  out.appendChild(card(list[idx]||null,classic));
+}
+
+function card(d,classic){
+  var c=el("article","card");
+  var title=(d&&d.Name)||(classic&&classic.yao)||"";
+  c.appendChild(el("div","name",title));
+  if(d&&d.Medicine_Name){
+    var py=d.Medicine_Name.replace(title,"").trim();
+    if(py)c.appendChild(el("div","pinyin",py+(d.English_Name?" · "+d.English_Name.replace(/。$/,""):"")));
+  }
+  if(d){
+    if(d.Type&&d.Type!=="未知"){
+      var tags=el("div","tags");
+      d.Type.replace(/。$/,"").split(/[，、；]/).map(function(s){return s.trim();}).filter(Boolean)
+        .forEach(function(s){tags.appendChild(el("span","tag",s));});
+      c.appendChild(tags);
+    }
+    if(d.Effect&&d.Effect!=="未知"){
+      var ef=el("div","effect");ef.appendChild(el("b",null,"功效"));ef.appendChild(el("p",null,d.Effect));c.appendChild(ef);
+    }
+    sec(c,"别名",d.Alias);
+    sec(c,"药用部位",d.Medicinal_Part);
+    sec(c,"用法用量",d.Usage);
+    sec(c,"用药禁忌",d.Taboo,true);
+    var more=[["来源",d.Source],["植物形态",d.Morphology],["分布",d.Distribution],["采制",d.Processing],
+      ["药材性状",d.Properties],["化学成分",d.Constituent],["相关方剂",d.Formula],["药理作用",d.Pharmacology]]
+      .filter(function(x){return x[1]&&x[1]!=="未知";});
+    if(more.length){
+      var det=el("details","more");det.appendChild(el("summary",null,"更多资料（形态 · 分布 · 成分 · 方剂）"));
+      more.forEach(function(x){sec(det,x[0],x[1]);});
+      c.appendChild(det);
+    }
+  }
+  if(classic&&classic.Tans){
+    var det2=el("details","more");det2.appendChild(el("summary",null,"《本草纲目》原文"));
+    var raw=String(classic.Tans);
+    ["释名","气味","主治","附方","集解","发明","修治","正误","附录"].forEach(function(label){
+      var m=raw.match(new RegExp(label+"：([\\s\\S]*?)(?=(释名|气味|主治|附方|集解|发明|修治|正误|附录)：|$)"));
+      if(m&&m[1].trim())sec(det2,label,m[1].trim());
+    });
+    if(det2.children.length===1)sec(det2,"原文",raw);
+    c.appendChild(det2);
+  }
+  var act=el("div","actions");
+  var cp=el("button",null,"复制结果");cp.type="button";
+  cp.addEventListener("click",function(){
+    var text=c.innerText.replace(/\n{3,}/g,"\n\n");
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){cp.textContent="已复制";setTimeout(function(){cp.textContent="复制结果";},1500);});
+    }
+  });
+  act.appendChild(cp);c.appendChild(act);
+  return c;
+}
+
+document.getElementById("form").addEventListener("submit",function(e){e.preventDefault();search(kw.value);});
 })();
 </script>
-
-<!-- 顶部与吉日良辰一致 -->
-<style id="bencao-top-jiri">
-body{padding-top:8px!important}
-.xjdh-title-row{margin:0 0 2px!important;padding-top:calc(6px + env(safe-area-inset-top))!important}
-.xjdh-back-btn{min-height:34px!important;padding:5px 12px!important;font-size:12.5px!important;display:inline-flex;align-items:center}
-.xjdh-title-mid h1{font-size:19px!important;line-height:1.25;letter-spacing:.02em}
-header{margin-bottom:8px!important}
-header p{font-size:11.5px!important;margin-top:2px!important;text-align:center}
-.tabs-wrap{display:flex;gap:2px;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.12);border-radius:12px;padding:3px;margin-bottom:12px!important}
-.tab-item{flex:1 1 0;min-width:0;padding:8px 1px!important;font-size:12.5px!important;line-height:1.3;border-radius:9px;white-space:nowrap;min-height:40px;display:flex;align-items:center;justify-content:center;text-align:center}
-.tab-item.active{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-@media(max-width:640px){.tab-item{font-size:11.5px!important;padding:8px 0!important}}
-</style>
 </body>
 </html>
