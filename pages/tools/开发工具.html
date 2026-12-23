@@ -1,113 +1,173 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>开发工具 - 星聚导航</title><style>*{box-sizing:border-box}html{overflow-x:clip}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;line-height:1.5;color:#1f2328;background:#f6f4ef;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
-.wrap{max-width:920px;margin:0 auto}@media(min-width:1025px){.wrap{max-width:1080px}}
-.back{display:inline-flex;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(255,255,255,.6);backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px}
-h1{font-size:19px;text-align:center;margin:14px 0 4px}.sub{text-align:center;color:#6b7280;margin:0 0 14px}
-.card{background:rgba(255,255,255,.82);border:1px solid rgba(127,127,127,.18);border-radius:14px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,.05);margin-bottom:12px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.tabs button{flex:1;min-width:90px}
-button{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid rgba(127,127,127,.3);background:#fff;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
-button.on{background:#e5484d;border-color:#e5484d;color:#fff}
-button.primary{background:#e5484d;border-color:#e5484d;color:#fff;width:100%}
-input,select,textarea{font:inherit;font-size:max(16px,1em);padding:9px 11px;border:1px solid rgba(127,127,127,.35);border-radius:10px;background:#fff;color:inherit;width:100%;min-width:0}
-textarea{min-height:110px;resize:vertical}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:120px}
-label{display:block;margin:10px 0 5px;color:#555}
-.out{white-space:pre-wrap;word-break:break-all;background:#faf9f6;border:1px solid rgba(127,127,127,.18);border-radius:10px;padding:12px;min-height:44px;margin-top:10px}
-.hidden{display:none!important}.hint{color:#6b7280;font-size:12px;margin-top:8px;text-align:center}
-img.preview{max-width:100%;border-radius:10px;display:block;margin:10px auto}
-@media(prefers-color-scheme:dark){body{background:#17181a;color:#eee}.card{background:rgba(36,37,40,.9)}button,input,select,textarea{background:#242528;color:#eee}.out{background:#1d1e20}label{color:#bbb}}
-@media(max-width:480px){button{min-height:44px}.card{padding:12px}}</style></head>
+<title>开发工具 - 星聚导航</title>
+<meta name="description" content="JSON、Base64、哈希、时间戳、UUID、颜色、IP、DNS、Cron 在线接口工具">
+<style>
+*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;line-height:1.5;color:#1f2328;background:#f6f4ef;min-height:100dvh;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.wrap{max-width:820px;margin:0 auto}@media(min-width:1025px){.wrap{max-width:980px}}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:2px 0 6px}
+.back{justify-self:start;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(255,255,255,.6);color:inherit;text-decoration:none;font-size:13px;white-space:nowrap}
+h1{font-size:19px;text-align:center;margin:0}.sub{text-align:center;color:#6b7280;margin:0 0 10px;font-size:11.5px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+@media(min-width:700px){.tabs{grid-template-columns:repeat(6,1fr)}}
+.tabs button{min-height:34px;padding:6px 2px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:#fff;color:inherit;font:inherit;font-size:12.5px;cursor:pointer;touch-action:manipulation}
+.tabs button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.card{background:rgba(255,255,255,.85);border:1px solid rgba(127,127,127,.18);border-radius:14px;padding:12px;box-shadow:0 4px 20px rgba(0,0,0,.05)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+label{display:block;margin:8px 0 4px;color:#555;font-size:12px}
+input,textarea{font:inherit;font-size:max(16px,1em);padding:8px 10px;border:1px solid rgba(127,127,127,.35);border-radius:10px;background:#fff;color:inherit;width:100%;min-width:0;min-height:40px}
+textarea{min-height:96px;resize:vertical;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.chips button{min-height:30px;padding:4px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:#fff;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+.chips button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.go{width:100%;min-height:40px;margin-top:10px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:inherit;font-size:14px;cursor:pointer}
+.go:disabled{opacity:.55}
+.btns{display:flex;gap:8px;margin-top:10px}.btns .go{margin-top:0}
+.out{white-space:pre-wrap;word-break:break-all;background:#faf9f6;border:1px solid rgba(127,127,127,.18);border-radius:10px;padding:10px;min-height:40px;margin-top:10px;font-size:13.5px}
+.swatches{display:flex;gap:6px;margin-top:10px}.swatches div{flex:1;height:38px;border-radius:8px;border:1px solid rgba(127,127,127,.25)}
+.hint{color:#6b7280;font-size:11.5px;margin-top:8px;text-align:center}
+@media(prefers-color-scheme:dark){body{background:#17181a;color:#eee}.card{background:rgba(36,37,40,.9)}.tabs button,.chips button,input,textarea{background:#242528;color:#eee}.out{background:#1d1e20}label{color:#bbb}.back{background:rgba(36,37,40,.7)}}
+</style></head>
 <body><div class="wrap">
-<a class="back" href="../../">‹ 返回</a>
-<h1>开发工具</h1><p class="sub">JSON · Base64 · 时间戳 · 密码 · 颜色</p>
-<div class="tabs"><button class="on" data-tab="json">JSON</button><button data-tab="b64">Base64</button><button data-tab="ts">时间戳</button><button data-tab="rand">密码/UUID</button><button data-tab="color">颜色</button><button data-tab="url">URL编解码</button></div>
-<div class="card" data-panel="json"><textarea id="jIn" placeholder='{"a":1}'></textarea>
-<div class="row" style="margin-top:8px"><button id="jFmt">格式化</button><button id="jMin">压缩</button><button id="jCopy">复制结果</button></div>
-<div class="out" id="jOut"></div></div>
-<div class="card hidden" data-panel="b64"><textarea id="bIn" placeholder="输入文本或 Base64"></textarea>
-<div class="row" style="margin-top:8px"><button id="bEnc">编码</button><button id="bDec">解码</button><button id="bCopy">复制结果</button></div>
-<div class="out" id="bOut"></div></div>
-<div class="card hidden" data-panel="ts"><div class="out" id="tsNow"></div>
-<label>时间戳（秒或毫秒）</label><input id="tsIn" type="number"><div class="out" id="tsOut"></div>
-<label>日期时间</label><input id="tsDate" type="datetime-local"><div class="out" id="tsOut2"></div></div>
-<div class="card hidden" data-panel="rand"><div class="row"><div><label>密码长度</label><input type="number" id="pLen" value="16" min="6" max="64"></div></div>
-<div class="row" style="margin-top:8px"><button id="pGen">生成密码</button><button id="uGen">生成 UUID</button><button id="rCopy">复制结果</button></div>
-<div class="out" id="rOut"></div></div>
-<div class="card hidden" data-panel="color"><div class="row"><div><label>取色</label><input type="color" id="cPick" value="#e5484d" style="height:44px"></div>
-<div><label>HEX</label><input id="cHex" value="#e5484d"></div></div><div class="out" id="cOut"></div></div>
-<div class="card hidden" data-panel="url"><textarea id="urlIn" placeholder="输入网址或编码串"></textarea>
-<div class="row" style="margin-top:8px"><button id="urlEnc">编码</button><button id="urlDec">解码</button><button id="urlCopy">复制结果</button></div>
-<div class="out" id="urlOut"></div></div>
-<p class="hint">纯本地处理，数据不出浏览器，断网也能用</p>
-</div><script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==b.dataset.tab));});
-function toast(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:10px 18px;border-radius:999px;z-index:99999';document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
-function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast('已复制'));}
+<div class="top"><a class="back" href="../../">‹ 返回</a><h1>开发工具</h1><span></span></div>
+<p class="sub">编码 · 哈希 · 时间戳 · 网络查询</p>
+<div class="tabs" id="tabs"></div>
+<div class="card" id="panel"></div>
+<p class="hint">结果由在线接口返回，敏感内容请勿提交</p>
+</div>
+<script>
+var AI='https://aisenseapi.com/services/v1/';
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function toast(m){var d=el('div','',m);d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:9px 16px;border-radius:999px;z-index:99999;font-size:13px';document.body.appendChild(d);setTimeout(function(){d.remove()},2200)}
+async function req(url,opt){var c=new AbortController(),t=setTimeout(function(){c.abort()},20000);
+ try{var r=await fetch(url,Object.assign({signal:c.signal},opt||{}));if(!r.ok)throw new Error(r.status);return r}finally{clearTimeout(t)}}
+async function getJSON(url){return (await req(url)).json()}
+async function postJSON(path,body){return (await req(AI+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json()}
+async function postText(path,data){return (await req(AI+path,{method:'POST',headers:{'Content-Type':'application/json','Accept':'text/plain'},body:JSON.stringify({data:data})})).text()}
+function field(label,id,val,type){var d=el('div');d.appendChild(el('label','',label));var i=el('input');i.id=id;i.value=val||'';if(type)i.type=type;d.appendChild(i);return d}
+function area(label,id,val){var d=el('div');d.appendChild(el('label','',label));var i=el('textarea');i.id=id;i.value=val||'';d.appendChild(i);return d}
+function chips(id,items){var d=el('div','chips');d.id=id;items.forEach(function(it,i){var b=el('button',i===0?'on':'',it[0]);b.dataset.v=it[1];b.onclick=function(){d.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)})};d.appendChild(b)});return d}
+function chipVal(id){var b=$(id).querySelector('button.on');return b?b.dataset.v:''}
+function goBtn(text,fn){var b=el('button','go',text);b.onclick=async function(){b.disabled=true;var o=b.textContent;b.textContent='处理中…';try{await fn()}catch(e){toast('接口请求失败，请重试')}b.disabled=false;b.textContent=o};return b}
+function outBox(id,tip){var d=el('div','out');d.id=id;d.textContent=tip||'点按钮查看结果';return d}
+function copyBtn(outId){return goBtn('复制结果',async function(){var t=$(outId).textContent;if(navigator.clipboard)await navigator.clipboard.writeText(t);toast('已复制')})}
+function btnRow(){var d=el('div','btns');for(var i=0;i<arguments.length;i++)d.appendChild(arguments[i]);return d}
 
-function bindCopy(btn,out){document.getElementById(btn).onclick=()=>copyText(document.getElementById(out).textContent);}
-document.getElementById('jFmt').onclick=function(){try{document.getElementById('jOut').textContent=JSON.stringify(JSON.parse(document.getElementById('jIn').value),null,2);}catch(e){document.getElementById('jOut').textContent='JSON 格式错误：'+e.message;}};
-document.getElementById('jMin').onclick=function(){try{document.getElementById('jOut').textContent=JSON.stringify(JSON.parse(document.getElementById('jIn').value));}catch(e){document.getElementById('jOut').textContent='JSON 格式错误：'+e.message;}};
-bindCopy('jCopy','jOut');
-document.getElementById('bEnc').onclick=function(){var b=new TextEncoder().encode(document.getElementById('bIn').value);var s='';b.forEach(x=>s+=String.fromCharCode(x));document.getElementById('bOut').textContent=btoa(s);};
-document.getElementById('bDec').onclick=function(){try{var s=atob(document.getElementById('bIn').value.trim());var b=Uint8Array.from(s,c=>c.charCodeAt(0));document.getElementById('bOut').textContent=new TextDecoder().decode(b);}catch(e){document.getElementById('bOut').textContent='解码失败，不是合法 Base64';}};
-bindCopy('bCopy','bOut');
-function tick(){var n=Date.now();document.getElementById('tsNow').textContent='当前时间戳：'+Math.floor(n/1000)+' 秒 / '+n+' 毫秒\n'+new Date(n).toLocaleString('zh-CN',{hour12:false});}
-tick();setInterval(tick,1000);
-document.getElementById('tsIn').addEventListener('input',function(){var v=+this.value;if(!v)return;var ms=v>1e12?v:v*1000;
-document.getElementById('tsOut').textContent=new Date(ms).toLocaleString('zh-CN',{hour12:false});});
-document.getElementById('tsDate').addEventListener('input',function(){var t=new Date(this.value).getTime();
-document.getElementById('tsOut2').textContent=isNaN(t)?'':'秒：'+Math.floor(t/1000)+'\n毫秒：'+t;});
-document.getElementById('pGen').onclick=function(){var len=Math.min(64,Math.max(6,+document.getElementById('pLen').value||16));
-var chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*';var arr=new Uint32Array(len);crypto.getRandomValues(arr);
-document.getElementById('rOut').textContent=Array.from(arr,x=>chars[x%chars.length]).join('');};
-document.getElementById('uGen').onclick=function(){document.getElementById('rOut').textContent=crypto.randomUUID?crypto.randomUUID():'当前浏览器不支持';};
-bindCopy('rCopy','rOut');
-function showColor(hex){var m=/^#?([0-9a-f]{6})$/i.exec(hex.trim());if(!m)return;
-var n=parseInt(m[1],16),r=n>>16&255,g=n>>8&255,b=n&255;
-var mx=Math.max(r,g,b)/255,mn=Math.min(r,g,b)/255,l=(mx+mn)/2,d=mx-mn;
-var s=d?(l>.5?d/(2-mx-mn):d/(mx+mn)):0,h=0;
-if(d){if(mx===r/255)h=((g-b)/255/d)%6;else if(mx===g/255)h=(b-r)/255/d+2;else h=(r-g)/255/d+4;h*=60;if(h<0)h+=360;}
-document.getElementById('cOut').textContent='HEX #'+m[1].toLowerCase()+'\nRGB rgb('+r+', '+g+', '+b+')\nHSL hsl('+Math.round(h)+', '+Math.round(s*100)+'%, '+Math.round(l*100)+'%)';}
-document.getElementById('cPick').addEventListener('input',function(){document.getElementById('cHex').value=this.value;showColor(this.value);});
-document.getElementById('cHex').addEventListener('input',function(){showColor(this.value);});showColor('#e5484d');
-document.getElementById('urlEnc').onclick=function(){document.getElementById('urlOut').textContent=encodeURIComponent(document.getElementById('urlIn').value);};
-document.getElementById('urlDec').onclick=function(){try{document.getElementById('urlOut').textContent=decodeURIComponent(document.getElementById('urlIn').value);}catch(e){document.getElementById('urlOut').textContent='解码失败';}};
-bindCopy('urlCopy','urlOut');</script>
-<!-- xjdh-title-row: 返回与标题同一行 -->
-<style id="xjdh-title-row-style">
-.xjdh-title-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;box-sizing:border-box;margin:2px 0 8px;padding-top:env(safe-area-inset-top)}
-.xjdh-title-left{justify-self:start;min-width:0}
-.xjdh-title-mid{justify-self:center;text-align:center;min-width:0;max-width:62vw}
-.xjdh-title-mid h1{margin:0!important;text-align:center}
-.xjdh-back-btn{white-space:nowrap}
-@media(max-width:480px){.xjdh-title-mid{max-width:56vw}}
-</style>
-<script id="xjdh-title-row">
-(function(){
-  var a=document.querySelector('a[href="../../"]');
-  if(!a||a.dataset.xjdhRow)return;
-  a.dataset.xjdhRow='1';
-  var wrap=a.parentElement;
-  var t=document.querySelector('h1');
-  if(!t){
-    t=document.createElement('h1');
-    t.textContent=(document.title||'').split(' - ')[0]||'工具';
-    t.style.cssText='font-size:19px;font-weight:700;margin:0';
-    document.body.insertBefore(t,document.body.firstChild);
-  }
-  var row=document.createElement('div');row.className='xjdh-title-row';
-  var left=document.createElement('div');left.className='xjdh-title-left';
-  var mid=document.createElement('div');mid.className='xjdh-title-mid';
-  var right=document.createElement('div');
-  t.parentNode.insertBefore(row,t);
-  a.textContent='\u2039 \u8fd4\u56de';
-  a.classList.add('xjdh-back-btn');
-  left.appendChild(a);mid.appendChild(t);
-  row.appendChild(left);row.appendChild(mid);row.appendChild(right);
-  if(wrap&&wrap!==document.body&&wrap.tagName==='DIV'&&wrap.children.length===0)wrap.remove();
-})();
+var TOOLS=[
+['JSON',function(p){
+ p.appendChild(area('JSON 文本','in','{"name":"星聚导航","tags":["工具","导航"]}'));
+ p.appendChild(btnRow(
+  goBtn('格式化',async function(){var r=await postJSON('json_format',{data:$('in').value,mode:'pretty'});$('out').textContent=await (await req(r.storage_url)).text()}),
+  goBtn('压缩',async function(){var r=await postJSON('json_format',{data:$('in').value,mode:'compact'});$('out').textContent=await (await req(r.storage_url)).text()}),
+  goBtn('校验',async function(){var r=await postJSON('json_validate',{data:$('in').value});$('out').textContent=r.valid?'✓ JSON 格式正确':'✗ JSON 格式错误'})));
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['Base64',function(p){
+ p.appendChild(area('文本或 Base64','in','hello 世界'));
+ p.appendChild(btnRow(
+  goBtn('编码',async function(){var r=await postJSON('base64_encode',{data:$('in').value});$('out').textContent=r.base64_encoded_data}),
+  goBtn('解码',async function(){$('out').textContent=await postText('base64_decode',$('in').value.trim())})));
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['编解码',function(p){
+ p.appendChild(el('label','','类型'));
+ p.appendChild(chips('kind',[['URL','url'],['Hex','hex'],['HTML','html'],['摩斯','morse']]));
+ p.appendChild(area('输入','in','a b&c=中文'));
+ p.appendChild(btnRow(
+  goBtn('编码',async function(){var k=chipVal('kind');var r=await postJSON(k+'_encode',{data:$('in').value});$('out').textContent=r[k+'_encoded_data']}),
+  goBtn('解码',async function(){var k=chipVal('kind');
+   if(k==='url'||k==='html'||k==='morse'){var r=await postJSON(k+'_decode',{data:$('in').value});$('out').textContent=r[k+'_decoded_data']}
+   else $('out').textContent=await postText(k+'_decode',$('in').value.trim())})));
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['哈希',function(p){
+ p.appendChild(area('输入文本','in','hello'));
+ p.appendChild(btnRow(goBtn('计算哈希',async function(){
+  var v=$('in').value,algos=[['MD5','md5_hash'],['SHA1','sha1_hash'],['SHA256','sha256_hash'],['SHA512','sha512_hash'],['CRC32','crc32_checksum']];
+  var rs=await Promise.all(algos.map(function(a){return postJSON(a[1],{data:v})}));
+  $('out').textContent=algos.map(function(a,i){return a[0]+'  '+rs[i][a[1]]}).join('\n')})));
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['时间戳',function(p){
+ p.appendChild(outBox('now','点「刷新当前时间」获取'));
+ p.appendChild(btnRow(goBtn('刷新当前时间',async function(){var r=await getJSON(AI+'datetime/asia/shanghai');
+  $('now').textContent='北京时间 '+r.datetime.replace('T',' ').slice(0,19)+'\n秒级时间戳 '+r.unixtime+'\n毫秒级时间戳 '+(r.unixtime*1000)})));
+ p.appendChild(field('时间戳（秒/毫秒）或日期时间','in','1700000000'));
+ p.appendChild(btnRow(goBtn('转换',async function(){var r=await postJSON('timestamp_convert',{data:$('in').value.trim(),offset:'+0800'});
+  $('out').textContent='北京时间 '+r.datetime.replace('T',' ').slice(0,19)+'\n秒级时间戳 '+r.timestamp+'\nUTC '+r.utc_datetime.replace('T',' ').slice(0,19)})));
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['密码/UUID',function(p){
+ p.appendChild(el('label','','密码长度'));
+ p.appendChild(chips('len',[['12','12'],['16','16'],['20','20'],['32','32']]));
+ p.appendChild(btnRow(
+  goBtn('生成密码',async function(){var r=await getJSON(AI+'password/'+chipVal('len'));$('out').textContent=r.password}),
+  goBtn('易记口令',async function(){var r=await getJSON(AI+'passphrase/4');$('out').textContent=r.passphrase+'\n强度约 '+Math.round(r.entropy_bits)+' bits'})));
+ p.appendChild(btnRow(
+  goBtn('生成 UUID',async function(){var r=await getJSON(AI+'uuid');$('out').textContent=r.uuid}),
+  goBtn('生成 ULID',async function(){var r=await getJSON(AI+'ulid');$('out').textContent=r.ulid})));
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['颜色',function(p){
+ var row=el('div','row');
+ var d1=el('div');d1.appendChild(el('label','','取色'));var pick=el('input');pick.type='color';pick.id='pick';pick.value='#2563eb';pick.style.height='40px';pick.style.padding='2px';d1.appendChild(pick);
+ var d2=field('HEX','hex','#2563eb');
+ row.appendChild(d1);row.appendChild(d2);p.appendChild(row);
+ pick.oninput=function(){$('hex').value=pick.value};
+ p.appendChild(btnRow(
+  goBtn('查询颜色',async function(){var h=$('hex').value.replace('#','').trim();
+   var r=await getJSON('https://www.thecolorapi.com/id?hex='+encodeURIComponent(h));
+   $('out').textContent='名称 '+r.name.value+'\nHEX '+r.hex.value+'\nRGB '+r.rgb.value+'\nHSL '+r.hsl.value+'\nHSV '+r.hsv.value;
+   var s=await getJSON('https://www.thecolorapi.com/scheme?hex='+encodeURIComponent(h)+'&mode=analogic&count=5');
+   var sw=$('sw');sw.innerHTML='';s.colors.forEach(function(c){var d=el('div');d.style.background=c.hex.value;d.title=c.hex.value;sw.appendChild(d)})}),
+  goBtn('随机颜色',async function(){var r=await getJSON(AI+'random_color');$('hex').value=r.random_color;$('pick').value=r.random_color;$('out').textContent='随机颜色 '+r.random_color})));
+ var sw=el('div','swatches');sw.id='sw';p.appendChild(sw);
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['IP查询',function(p){
+ p.appendChild(field('IP 或域名（留空查本机）','in',''));
+ p.appendChild(btnRow(goBtn('查询',async function(){var v=$('in').value.trim();
+  if(!v){var c=await getJSON(AI+'client_ip');v=c.ip}
+  else if(/[a-zA-Z]/.test(v)&&!/^[0-9a-fA-F:]+$/.test(v)){var d=await getJSON(AI+'domain_ip_lookup/'+encodeURIComponent(v));v=d.ip}
+  var r=await getJSON('https://ipwho.is/'+encodeURIComponent(v));
+  if(!r.success)throw new Error('lookup');
+  $('out').textContent='IP '+r.ip+'（'+r.type+'）\n位置 '+[r.country,r.region,r.city].filter(Boolean).join(' · ')+'\n运营商 '+((r.connection&&r.connection.isp)||'-')+'\n时区 '+((r.timezone&&r.timezone.id)||'-')})));
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['DNS',function(p){
+ p.appendChild(field('域名','in','example.com'));
+ p.appendChild(el('label','','记录类型'));
+ p.appendChild(chips('type',[['A','A'],['AAAA','AAAA'],['CNAME','CNAME'],['MX','MX'],['TXT','TXT'],['NS','NS']]));
+ p.appendChild(btnRow(goBtn('查询',async function(){var r=await getJSON('https://dns.google/resolve?name='+encodeURIComponent($('in').value.trim())+'&type='+chipVal('type'));
+  $('out').textContent=(r.Answer&&r.Answer.length)?r.Answer.map(function(a){return a.data+'  （TTL '+a.TTL+'）'}).join('\n'):'无此类型记录'})));
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['Cron',function(p){
+ p.appendChild(field('Cron 表达式（分 时 日 月 周）','in','0 9 * * 1-5'));
+ p.appendChild(btnRow(goBtn('看下次执行',async function(){var r=await postJSON('cron',{expression:$('in').value.trim(),count:5,zone:'Asia/Shanghai'});
+  $('out').textContent=r.next.map(function(n){return n.datetime.replace('T',' ').slice(0,19)+' '+n.weekday}).join('\n')})));
+ p.appendChild(outBox('out','如 0 9 * * 1-5 = 工作日 9 点'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['邮箱验证',function(p){
+ p.appendChild(field('邮箱地址','in','test@gmail.com','email'));
+ p.appendChild(btnRow(goBtn('验证',async function(){var r=await postJSON('email_validate',{data:$('in').value.trim()});
+  var route={mx:'可收信（有 MX 记录）',implicit_mx:'可收信（无 MX，走域名地址）',no_mail:'不可收信（域名拒绝邮件）',unknown:'暂时查不清，请重试',invalid_syntax:'格式不正确'}[r.mail_route]||r.mail_route;
+  $('out').textContent='格式 '+(r.valid_syntax?'正确':'不正确')+'\n收信 '+route+((r.mx_hosts&&r.mx_hosts.length)?'\nMX '+r.mx_hosts.join('\nMX '):'')})));
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}],
+['随机',function(p){
+ var row=el('div','row');row.appendChild(field('最小值','from','1','number'));row.appendChild(field('最大值','to','100','number'));p.appendChild(row);
+ p.appendChild(btnRow(
+  goBtn('随机数',async function(){var r=await getJSON(AI+'random_number/'+encodeURIComponent($('from').value||1)+'/'+encodeURIComponent($('to').value||100));$('out').textContent=String(r.random_number)}),
+  goBtn('随机颜色',async function(){var r=await getJSON(AI+'random_color');$('out').textContent=r.random_color})));
+ p.appendChild(outBox('out'));p.appendChild(btnRow(copyBtn('out')));
+}]
+];
+var tabs=$('tabs'),panel=$('panel');
+TOOLS.forEach(function(t,i){var b=el('button',i===0?'on':'',t[0]);b.onclick=function(){tabs.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});panel.innerHTML='';t[1](panel)};tabs.appendChild(b)});
+TOOLS[0][1](panel);
 </script>
 </body></html>
