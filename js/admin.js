@@ -987,7 +987,7 @@
                     if (item.last_kind === 'firewall') {
                         if (d.includes('region')) return '地区拦截（巡检出口被拦）';
                         if (d.includes('rate_limit')) return '频率限制拦截（429）';
-                        if (d.includes('cf_origin')) return '疑似源站防火墙拦截（CF 源站不可达）';
+                        if (d.includes('cf_origin') || /http_52[025]/.test(d)) return '疑似源站防火墙拦截（CF 源站不可达）';
                         if (d.includes('waf')) return 'WAF/防火墙拦截';
                         return '防火墙拦截（403）';
                     }
