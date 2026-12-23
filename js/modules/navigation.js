@@ -3,6 +3,7 @@ class OptimizedNavigation {
         if (window.Starlink && window.Starlink.navigation) return window.Starlink.navigation;
 
         this.apiBase = Utils.getApiBase();
+        this._dataVersion = localStorage.getItem('nav_refresh_required') || '173';
         this.categoryCache = {};
         this.currentLevel1 = null;
         this.currentLevel2 = null;
@@ -44,6 +45,41 @@ class OptimizedNavigation {
 
         if (window.Starlink) window.Starlink.navigation = this;
         window.optimizedNavigation = this;
+    }
+
+    _freshUrl(path) {
+        const sep = path.includes('?') ? '&' : '?';
+        return `${this.apiBase}${path}${sep}_r=${encodeURIComponent(this._dataVersion)}`;
+    }
+
+    async refreshAll() {
+        this._dataVersion = localStorage.getItem('nav_refresh_required') || String(Date.now());
+        this.siteCache.clear();
+        this.categoryCache = {};
+        this.subCounts = {};
+        try {
+            const keys = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('starlink_nav_data_')) keys.push(key);
+            }
+            keys.forEach(key => localStorage.removeItem(key));
+        } catch (e) {}
+        const resp = await Utils.safeFetch(this._freshUrl('/navigation/structure'), { timeout: 15000, cache: 'no-store' });
+        const structure = await resp.json();
+        const categories = Object.keys(structure);
+        if (!categories.length) return;
+        const keepLevel1 = categories.includes(this.currentLevel1) ? this.currentLevel1 : categories[0];
+        const keepLevel2 = this.currentLevel2;
+        this.level1Nav.innerHTML = categories.map(cat =>
+            `<button class="level1-btn ${cat === keepLevel1 ? 'active' : ''}" data-level1="${cat}">${this._escapeHtml(cat)}</button>`
+        ).join('');
+        this.currentLevel1 = null;
+        await this.selectLevel1(keepLevel1, true);
+        if (keepLevel2 && (this.categoryCache[keepLevel1] || []).some(sub => sub.id === keepLevel2)) {
+            await this.selectLevel2(keepLevel2, true);
+        }
+        await this.updateStats();
     }
 
     loadIconCache() {
@@ -597,7 +633,7 @@ class OptimizedNavigation {
     }
 
     async loadSubcategorySites(subId, page) {
-        const url = `${this.apiBase}/navigation/sites?subcategory_id=${subId}&page=${page}&limit=${this.pageSize}`;
+        const url = this._freshUrl(`/navigation/sites?subcategory_id=${subId}&page=${page}&limit=${this.pageSize}`);
         const response = await Utils.safeFetch(url, { timeout: 10000 });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return await response.json();
@@ -648,7 +684,8 @@ class OptimizedNavigation {
         const cached = Storage.get(cacheKey);
         const now = Date.now();
 
-        if (!forceRefresh && cached && cached.data && cached.timestamp) {
+        const versionTime = parseInt(this._dataVersion, 10) || 0;
+        if (!forceRefresh && cached && cached.data && cached.timestamp && cached.timestamp >= versionTime) {
             if (now - cached.timestamp < 30 * 60 * 1000) return cached.data;
         }
 
@@ -657,7 +694,7 @@ class OptimizedNavigation {
         for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
             try {
                 const response = await Utils.safeFetch(
-                    `${this.apiBase}/navigation/category-sites?category=${encodeURIComponent(categoryName)}`,
+                    this._freshUrl(`/navigation/category-sites?category=${encodeURIComponent(categoryName)}`),
                     { timeout: 15000 }
                 );
                 if (response.status === 503 && attempt < MAX_RETRIES - 1) {
@@ -717,7 +754,7 @@ class OptimizedNavigation {
     async fetchSubcategoryCounts(subIds) {
         if (!subIds || !subIds.length) return {};
         try {
-            const response = await Utils.safeFetch(`${this.apiBase}/subcategory/counts?ids=${subIds.join(',')}`, { timeout: 5000 });
+            const response = await Utils.safeFetch(this._freshUrl(`/subcategory/counts?ids=${subIds.join(',')}`), { timeout: 5000 });
             return await response.json();
         } catch (e) { return {}; }
     }
@@ -916,7 +953,7 @@ class OptimizedNavigation {
 
     async fetchTotalSitesCount() {
         try {
-            const response = await Utils.safeFetch(`${this.apiBase}/total-sites-count`, { timeout: 5000 });
+            const response = await Utils.safeFetch(this._freshUrl('/total-sites-count'), { timeout: 5000 });
             const data = await response.json();
             if (data.total !== undefined) {
                 this.totalSites = data.total;
@@ -935,7 +972,7 @@ class OptimizedNavigation {
 
         for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
             try {
-                const resp = await Utils.safeFetch(`${this.apiBase}/navigation/structure`, { timeout: 15000 });
+                const resp = await Utils.safeFetch(this._freshUrl('/navigation/structure'), { timeout: 15000 });
                 if (resp.status === 503 && attempt < MAX_RETRIES - 1) {
                     await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
                     continue;
@@ -1021,7 +1058,7 @@ class OptimizedNavigation {
 
     async preloadAllCategories() {
         try {
-            const resp = await Utils.safeFetch(`${this.apiBase}/navigation/structure`, { timeout: 5000 });
+            const resp = await Utils.safeFetch(this._freshUrl('/navigation/structure'), { timeout: 5000 });
             const structure = await resp.json();
             const categories = Object.keys(structure);
             await Promise.all(categories.map(cat => this.loadCategoryData(cat, false).catch(() => null)));

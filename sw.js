@@ -1,5 +1,5 @@
 /* sw.js - 工业级缓存与离线支持 */
-const CACHE_VERSION = 'v1.0.172';
+const CACHE_VERSION = 'v1.0.173';
 const STATIC_CACHE = `starlink-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `starlink-dynamic-${CACHE_VERSION}`;
 
@@ -56,7 +56,7 @@ self.addEventListener('install', (event) => {
         caches.open(STATIC_CACHE).then((cache) => {
             return Promise.allSettled(
                 ASSETS_TO_CACHE.map(url => {
-                    return cache.add(url).catch(err => {
+                    return cache.add(new Request(url, { cache: 'reload' })).catch(err => {
                         console.warn('[SW] 预缓存失败:', url, err);
                     });
                 })

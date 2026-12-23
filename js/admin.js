@@ -1870,7 +1870,7 @@
                 const keysToRemove = [];
                 for (let i = 0; i < localStorage.length; i++) {
                     const key = localStorage.key(i);
-                    if (key && (key.startsWith('starlink_nav_data_') || key.startsWith('starlink_nav_icon_'))) keysToRemove.push(key);
+                    if (key && (key.startsWith('starlink_nav_data_') || key === 'nav_icon_cache')) keysToRemove.push(key);
                 }
                 keysToRemove.forEach(key => localStorage.removeItem(key));
                 localStorage.removeItem('nav_cache_version');

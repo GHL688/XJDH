@@ -168,8 +168,8 @@ class App {
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.addEventListener('message', (event) => {
                 if (event.data && event.data.type === 'NAV_UPDATED') {
-                    if (window.optimizedNavigation && typeof window.optimizedNavigation.refreshCurrentSubcategory === 'function') {
-                        window.optimizedNavigation.refreshCurrentSubcategory();
+                    if (window.optimizedNavigation && typeof (window.optimizedNavigation.refreshAll || window.optimizedNavigation.refreshCurrentSubcategory) === 'function') {
+                        (window.optimizedNavigation.refreshAll ? window.optimizedNavigation.refreshAll() : window.optimizedNavigation.refreshCurrentSubcategory());
                     } else {
                         setTimeout(() => { if (!document.hidden) window.location.reload(); }, 3000);
                     }
@@ -231,12 +231,12 @@ class App {
     }
 
     refreshNavigationIfReady() {
-        if (window.optimizedNavigation && typeof window.optimizedNavigation.refreshCurrentSubcategory === 'function') {
-            window.optimizedNavigation.refreshCurrentSubcategory().catch(err => { console.warn('[App] 刷新导航失败:', err); });
+        if (window.optimizedNavigation && typeof (window.optimizedNavigation.refreshAll || window.optimizedNavigation.refreshCurrentSubcategory) === 'function') {
+            (window.optimizedNavigation.refreshAll ? window.optimizedNavigation.refreshAll() : window.optimizedNavigation.refreshCurrentSubcategory()).catch(err => { console.warn('[App] 刷新导航失败:', err); });
         } else {
             setTimeout(() => {
-                if (window.optimizedNavigation && typeof window.optimizedNavigation.refreshCurrentSubcategory === 'function') {
-                    window.optimizedNavigation.refreshCurrentSubcategory().catch(err => { console.warn('[App] 延迟刷新导航失败:', err); });
+                if (window.optimizedNavigation && typeof (window.optimizedNavigation.refreshAll || window.optimizedNavigation.refreshCurrentSubcategory) === 'function') {
+                    (window.optimizedNavigation.refreshAll ? window.optimizedNavigation.refreshAll() : window.optimizedNavigation.refreshCurrentSubcategory()).catch(err => { console.warn('[App] 延迟刷新导航失败:', err); });
                 } else {
                     if (!document.hidden) window.location.reload();
                 }
