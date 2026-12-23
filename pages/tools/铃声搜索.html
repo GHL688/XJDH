@@ -1,212 +1,49 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="light">
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>铃声搜索 - 星聚导航</title>
-    <!-- Tailwind CSS -->
-    
-    <!-- Font Awesome 图标 -->
-    
-    <!-- 配置Tailwind -->
-    
-    <style>
-        @layer utilities {
-            .content-auto {
-                content-visibility: auto;
-            }
-            .card-shadow {
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            }
-            .dark .card-shadow {
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-            }
-            .search-focus {
-                box-shadow: 0 0 0 3px rgba(66, 99, 235, 0.1);
-            }
-            .dark .search-focus {
-                box-shadow: 0 0 0 3px rgba(66, 99, 235, 0.2);
-            }
-            .progress-fill {
-                transition: width 0.3s ease;
-            }
-            .btn-active {
-                background-color: #4263EB !important;
-                color: white !important;
-            }
-            .circle-btn {
-                width: 32px;
-                height: 32px;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: all 0.2s ease;
-            }
-            .circle-btn-lg {
-                width: 40px;
-                height: 40px;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                transition: all 0.2s ease;
-            }
-        }
-    </style>
-<style>/* xjdh-local-css: Tailwind/FontAwesome 外链已本地化 */
-*,::before,::after{box-sizing:border-box;border:0 solid #e5e7eb}
-html{line-height:1.5;-webkit-text-size-adjust:100%;font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
-body{margin:0;line-height:inherit}
-h1,h2,h3,h4,h5,h6,p,figure,blockquote,dl,dd{margin:0}
-ul,ol{list-style:none;margin:0;padding:0}
-a{color:inherit;text-decoration:inherit}
-button,input,select,textarea{font:inherit;color:inherit;margin:0;padding:0;background:transparent}
-button{cursor:pointer}
-img,video{max-width:100%;height:auto;display:block}
-table{border-collapse:collapse}
-textarea{resize:vertical}
-::placeholder{color:#9ca3af;opacity:1}
-
-.-translate-y-1\/2{--tw-ty:-50%;transform:translate(var(--tw-tx,0),var(--tw-ty,0)) rotate(var(--tw-r,0)) scale(var(--tw-sx,1),var(--tw-sy,1))}
-.absolute{position:absolute}
-.animate-spin{animation:tw-spin 1s linear infinite}
-.backdrop-blur-sm{backdrop-filter:blur(4px)}
-.bg-neutral{background-color:#E5E7EB}
-.bg-primary{background-color:#4263EB}
-.bg-secondary{background-color:#F5F7FA}
-.bg-white{background-color:#ffffff}
-.bg-white\/90{background-color:rgb(255 255 255/0.9)}
-.border{border-width:1px}
-.border-3{border-width:3px}
-.border-b{border-bottom-width:1px}
-.border-neutral{border-color:#E5E7EB}
-.border-primary{border-color:#4263EB}
-.border-t{border-top-width:1px}
-.border-t-primary{border-top-color:#4263EB}
-.bottom-0{bottom:0px}
-.container{width:100%}
-.dark .dark\:bg-darkNeutral{background-color:#3D3D3D}
-.dark .dark\:bg-darkSecondary{background-color:#2D2D2D}
-.dark .dark\:bg-gray-800{background-color:#1f2937}
-.dark .dark\:bg-gray-900{background-color:#111827}
-.dark .dark\:bg-gray-900\/90{background-color:rgb(17 24 39/0.9)}
-.dark .dark\:border-darkNeutral{border-color:#3D3D3D}
-.dark .dark\:hidden{display:none}
-.dark .dark\:inline-block{display:inline-block}
-.dark .dark\:text-darkNeutral{color:#3D3D3D}
-.dark .dark\:text-darkTextPrimary{color:#E0E0E0}
-.dark .dark\:text-darkTextSecondary{color:#A0A0A0}
-.dark .dark\:text-darkTextSecondary\/80{color:rgb(160 160 160/0.8)}
-.duration-300{transition-duration:300ms}
-.fixed{position:fixed}
-.flex{display:flex}
-.flex-1{flex:1 1 0%}
-.flex-col{flex-direction:column}
-.flex-grow{flex-grow:1}
-.flex-shrink-0{flex-shrink:0}
-.focus\:border-primary:focus{border-color:#4263EB}
-.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
-.focus\:search-focus:focus{box-shadow:0 0 0 3px rgba(66,99,235,.1)}
-.font-bold{font-weight:700}
-.font-medium{font-weight:500}
-.font-semibold{font-weight:600}
-.gap-1\.5{gap:0.375rem}
-.gap-2{gap:0.5rem}
-.gap-2\.5{gap:0.625rem}
-.grid{display:grid}
-.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
-.h-1{height:0.25rem}
-.h-10{height:2.5rem}
-.h-8{height:2rem}
-.h-full{height:100%}
-.hidden{display:none}
-.hover\:bg-primary:hover{background-color:#4263EB}
-.hover\:bg-primary\/90:hover{background-color:rgb(66 99 235/0.9)}
-.hover\:text-white:hover{color:#ffffff}
-.hover\:underline:hover{text-decoration-line:underline}
-.items-center{align-items:center}
-.justify-between{justify-content:space-between}
-.justify-center{justify-content:center}
-.left-0{left:0px}
-.left-2\.5{left:0.625rem}
-.max-w-2xl{max-width:42rem}
-.mb-1\.5{margin-bottom:0.375rem}
-.mb-2{margin-bottom:0.5rem}
-.mb-3{margin-bottom:0.75rem}
-.mb-6{margin-bottom:1.5rem}
-.min-h-screen{min-height:100vh}
-.min-w-0{min-width:0}
-.ml-2{margin-left:0.5rem}
-.mr-1\.5{margin-right:0.375rem}
-.mr-2{margin-right:0.5rem}
-.mt-0\.5{margin-top:0.125rem}
-.mt-1{margin-top:0.25rem}
-.mt-2{margin-top:0.5rem}
-.mt-3{margin-top:0.75rem}
-.mx-1{margin-left:0.25rem;margin-right:0.25rem}
-.mx-auto{margin-left:auto;margin-right:auto}
-.overflow-hidden{overflow:hidden}
-.pl-8{padding-left:2rem}
-.pr-10{padding-right:2.5rem}
-.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
-.px-3{padding-left:0.75rem;padding-right:0.75rem}
-.px-4{padding-left:1rem;padding-right:1rem}
-.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
-.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
-.py-12{padding-top:3rem;padding-bottom:3rem}
-.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
-.py-4{padding-top:1rem;padding-bottom:1rem}
-.relative{position:relative}
-.right-0{right:0px}
-.right-2\.5{right:0.625rem}
-.rounded-full{border-radius:9999px}
-.rounded-lg{border-radius:0.5rem}
-.rounded-md{border-radius:0.375rem}
-.sticky{position:sticky}
-.text-3xl{font-size:1.875rem;line-height:2.25rem}
-.text-base{font-size:1rem;line-height:1.5rem}
-.text-center{text-align:center}
-.text-neutral{color:#E5E7EB}
-.text-primary{color:#4263EB}
-.text-red-500{color:#ef4444}
-.text-right{text-align:right}
-.text-sm{font-size:0.875rem;line-height:1.25rem}
-.text-textPrimary{color:#374151}
-.text-textSecondary{color:#6B7280}
-.text-textSecondary\/80{color:rgb(107 114 128/0.8)}
-.text-white{color:#ffffff}
-.text-xs{font-size:0.75rem;line-height:1rem}
-.top-0{top:0px}
-.top-1\/2{top:50%}
-.transition-all{transition-property:all;transition-duration:150ms;transition-timing-function:cubic-bezier(.4,0,.2,1)}
-.transition-colors{transition-property:color,background-color,border-color;transition-duration:150ms;transition-timing-function:cubic-bezier(.4,0,.2,1)}
-.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.w-0{width:0px}
-.w-10{width:2.5rem}
-.w-8{width:2rem}
-.w-full{width:100%}
-.z-40{z-index:40}
-.z-50{z-index:50}
-@media(min-width:640px){.container{max-width:640px}}@media(min-width:768px){.container{max-width:768px}}@media(min-width:1024px){.container{max-width:1024px}}@media(min-width:1280px){.container{max-width:1280px}}
-.fa,.fas,.far,.fab,.fa-solid,.fa-regular,.fa-brands{display:inline-block;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto;-webkit-font-smoothing:antialiased}
-.fa-spin{animation:tw-spin 1s linear infinite}
-@keyframes tw-spin{to{transform:rotate(360deg)}}
-@keyframes tw-pulse{50%{opacity:.5}}
-@keyframes tw-bounce{0%,100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,.2,1)}}
-@keyframes tw-ping{75%,100%{transform:scale(2);opacity:0}}@keyframes tw-fade{from{opacity:0}to{opacity:1}}@keyframes tw-slide-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.fa-check::before{content:"✓"}
-.fa-download::before{content:"⬇"}
-.fa-exclamation-circle::before{content:"⚠"}
-.fa-moon-o::before{content:"🌙"}
-.fa-music::before{content:"♪"}
-.fa-pause::before{content:"⏸"}
-.fa-play::before{content:"▶"}
-.fa-search::before{content:"🔍"}
-.fa-spinner::before{content:"◌"}
-.fa-step-backward::before{content:"⏮"}
-.fa-step-forward::before{content:"⏭"}
-.fa-sun-o::before{content:"☀"}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>铃声搜索 - 星聚导航</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+:root{--bg:#f3f4f6;--card:#fff;--text:#111827;--sub:#6b7280;--line:#e5e7eb;--blue:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#111827;--card:#1f2937;--text:#f3f4f6;--sub:#9ca3af;--line:#374151}}
+body{background:var(--bg);color:var(--text);min-height:100dvh;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));font-size:13px}
+.wrap{max-width:640px;margin:0 auto}
+@media(min-width:768px){.wrap{max-width:820px}}
+@media(min-width:1025px){.wrap{max-width:980px}}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:2px}
+.back{justify-self:start;display:inline-flex;padding:5px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;font-size:13px}
+h1{font-size:19px;font-weight:700;text-align:center}
+.sub{text-align:center;color:var(--sub);font-size:11px;margin-bottom:10px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.bar input{flex:1;min-width:0;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font-size:14px;outline:none}
+.bar input:focus{border-color:var(--blue)}
+.btn{height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-size:13px;cursor:pointer;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font-size:12px;cursor:pointer}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.meta{color:var(--sub);font-size:11.5px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+.card{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:9px 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card.playing{outline:1.5px solid var(--blue)}
+.card img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:var(--line)}
+.info{flex:1;min-width:0}
+.title{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist{color:var(--sub);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ops{display:flex;gap:6px;flex:none}
+.op{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.op.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.state{text-align:center;color:var(--sub);padding:36px 0;font-size:13px}
+.more{display:none;margin:12px auto 0;height:36px;padding:0 22px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);font-size:13px;cursor:pointer}
+.note{color:var(--sub);font-size:11px;text-align:center;margin-top:12px;line-height:1.6}
+.player{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));display:none;z-index:40}
+.player .inner{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+@media(min-width:768px){.player .inner{max-width:820px}}
+.player img{width:38px;height:38px;border-radius:8px;object-fit:cover;flex:none}
+.prog{height:3px;background:var(--line);border-radius:99px;margin-top:5px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blue)}
 </style>
 <script>/*接口兜底:超时与失败提示*/
 (function(){if(window.__apiGuard)return;window.__apiGuard=1;var last=0;
@@ -214,664 +51,155 @@ function toast(){var n=Date.now();if(n-last<8000)return;last=n;var d=document.ge
 var of=window.fetch;window.fetch=function(u,o){o=o||{};if(o.signal)return of(u,o);var c=new AbortController();var t=setTimeout(function(){c.abort()},20000);o.signal=c.signal;return of(u,o).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);if(e&&e.name==='AbortError')toast();throw e;});};
 window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&&(r.name==='AbortError'||r.name==='TypeError'))toast();});})();
 </script>
-<script>/* xss-guard: sanitize innerHTML (allowlist) */
-(function(){var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!d||!d.set)return;
-var bad={SCRIPT:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,BASE:1,TITLE:1};
-var okClick=/^(event\.stopPropagation\(\);)?(openImgModal|copyText|switchTab)\('[^']*'\)$/;
-var okErr=/^this\.style\.display\s*=\s*'none'$/;
-function clean(html){var t=document.createElement('template');d.set.call(t,html);
- t.content.querySelectorAll('*').forEach(function(el){
-  if(bad[el.tagName]){el.remove();return;}
-  Array.from(el.attributes).forEach(function(a){var n=a.name.toLowerCase(),v=a.value.trim();
-   if(n.indexOf('on')===0){if(!((n==='onclick'&&okClick.test(v))||(n==='onerror'&&okErr.test(v))))el.removeAttribute(a.name);}
-   else if((n==='href'||n==='src'||n==='action'||n==='xlink:href')&&/^(javascript|vbscript|data\s*:\s*text\/html)/i.test(v))el.removeAttribute(a.name);
-   else if(n==='srcdoc')el.removeAttribute(a.name);});
-  if(el.tagName==='IMG'){if(!el.hasAttribute('loading'))el.setAttribute('loading','lazy');el.setAttribute('decoding','async');}
- });return d.get.call(t);}
-Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,typeof v==='string'?clean(v):v);}});
-})();</script>
-<style id="xjdh-responsive5">
-/* 第五批三端适配+体验统一（独立段可回滚） */
-html{overflow-x:clip}
-body{min-height:100vh;min-height:100dvh;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-button,a,[role="button"],input,select,textarea{touch-action:manipulation}
-button,[role="button"]{min-height:40px}
-input,select,textarea{font-size:max(16px,1em)}
-img,video,canvas{max-width:100%}
-@media (max-width:640px){
- body{font-size:14px}
- h1{font-size:clamp(18px,5.5vw,22px)!important;line-height:1.3}
- h2{font-size:clamp(16px,4.8vw,19px)!important}
- button,[role="button"]{min-height:44px}
- .container,.wrap,.wrapper,main{max-width:100%!important;padding-left:12px!important;padding-right:12px!important}
-}
-@media (min-width:641px) and (max-width:1024px){
- .container,.wrap,.wrapper,main{max-width:min(920px,96vw)!important;margin-left:auto!important;margin-right:auto!important}
-}
-@media (min-width:1025px){
- .container,.wrap,.wrapper,main{max-width:min(1080px,94vw)!important;margin-left:auto!important;margin-right:auto!important}
- button:hover{filter:brightness(1.04)}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
-</style><style>
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important;font-size:13px;line-height:1.5}
-button,input,select,textarea{font-family:inherit}
-@media (min-width:1025px){body{font-size:13px}}
-</style></head>
-<body class="bg-white dark:bg-gray-900 text-textPrimary dark:text-darkTextPrimary min-h-screen flex flex-col transition-colors duration-300 text-sm">
-<!-- xjdh-back-home -->
-<div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回</a></div>
-
-    <!-- 头部导航 -->
-    <header class="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-neutral dark:border-darkNeutral backdrop-blur-sm bg-white/90 dark:bg-gray-900/90 transition-colors duration-300">
-        <div class="container mx-auto px-4 py-2 flex items-center justify-between">
-            <h1 class="text-base font-bold text-primary flex items-center">
-                <i class="fa fa-music mr-1.5"></i>铃声搜索
-            </h1>
-            <div class="flex items-center gap-2">
-            </div>
-        </div>
-    </header>
-
-    <!-- 主内容区 -->
-    <main class="flex-grow container mx-auto px-4 py-4">
-        <!-- 搜索区域 -->
-        <section class="mb-6">
-            <div class="relative max-w-2xl mx-auto">
-                <input 
-                    type="text" 
-                    id="searchInput" 
-                    placeholder="输入关键词搜索铃声（如：晚风）"
-                    class="w-full px-3 py-2 pl-8 pr-10 rounded-lg border border-neutral dark:border-darkNeutral bg-white dark:bg-gray-800 focus:border-primary focus:outline-none focus:search-focus transition-all text-sm"
-                >
-                <i class="fa fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-textSecondary dark:text-darkTextSecondary text-xs"></i>
-                <button id="searchBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 bg-primary text-white px-2.5 py-0.5 rounded-md hover:bg-primary/90 transition-colors text-xs">
-                    搜索
-                </button>
-            </div>
-            <div class="mt-2 text-center text-xs text-textSecondary dark:text-darkTextSecondary">
-                热门搜索：<a href="javascript:search('晚风')" class="text-primary hover:underline mx-1">晚风</a>
-                <a href="javascript:search('错位时空')" class="text-primary hover:underline mx-1">错位时空</a>
-                <a href="javascript:search('落日')" class="text-primary hover:underline mx-1">落日</a>
-            </div>
-        </section>
-
-        <!-- 加载状态 -->
-        <section id="loadingSection" class="hidden flex-col items-center justify-center py-12">
-            <div class="w-10 h-10 border-3 border-neutral dark:border-darkNeutral border-t-primary rounded-full animate-spin mb-3"></div>
-            <p class="text-textSecondary dark:text-darkTextSecondary text-xs">正在搜索铃声...</p>
-        </section>
-
-        <!-- 错误提示 -->
-        <section id="errorSection" class="hidden flex-col items-center justify-center py-12">
-            <i class="fa fa-exclamation-circle text-3xl text-red-500 mb-3"></i>
-            <p class="text-textSecondary dark:text-darkTextSecondary mb-2 text-xs" id="errorMessage">搜索失败，请稍后重试</p>
-            <button id="retryBtn" class="mt-3 px-3 py-1.5 border border-primary text-primary rounded-md hover:bg-primary hover:text-white transition-colors text-xs">
-                重新搜索
-            </button>
-        </section>
-
-        <!-- 结果为空 -->
-        <section id="emptySection" class="hidden flex-col items-center justify-center py-12">
-            <i class="fa fa-music text-3xl text-neutral dark:text-darkNeutral mb-3"></i>
-            <p class="text-textSecondary dark:text-darkTextSecondary text-xs">未找到相关铃声</p>
-            <p class="text-textSecondary/80 dark:text-darkTextSecondary/80 text-xs mt-1">请尝试其他关键词</p>
-        </section>
-
-        <!-- 搜索结果 -->
-        <section id="resultsSection" class="hidden">
-            <div class="flex justify-between items-center mb-3">
-                <h2 class="text-base font-semibold" id="resultsCount">找到 0 首铃声</h2>
-            </div>
-            <div class="grid grid-cols-1 gap-2.5" id="resultsList">
-                <!-- 结果项将通过JS动态生成 -->
-            </div>
-        </section>
-    </main>
-
-    <!-- 底部播放器（固定在底部） -->
-    <footer id="playerFooter" class="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-neutral dark:border-darkNeutral py-2 px-3 hidden z-40 transition-colors duration-300">
-        <div class="container mx-auto flex flex-col">
-            <!-- 播放信息 -->
-            <div class="flex items-center mb-1.5">
-                <div class="w-8 h-8 bg-secondary dark:bg-darkSecondary rounded-md flex items-center justify-center mr-2 flex-shrink-0">
-                    <i class="fa fa-music text-primary text-xs"></i>
-                </div>
-                <div class="flex-1 min-w-0 mr-2">
-                    <h3 class="font-medium truncate text-sm" id="playingTitle">未播放歌曲</h3>
-                    <p class="text-xs text-textSecondary dark:text-darkTextSecondary truncate" id="playingSinger">未知歌手</p>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="prevBtn" class="circle-btn bg-secondary dark:bg-darkSecondary hover:bg-primary hover:text-white transition-colors" disabled>
-                        <i class="fa fa-step-backward text-xs"></i>
-                    </button>
-                    <button id="playPauseBtn" class="circle-btn-lg bg-primary text-white hover:bg-primary/90 transition-colors">
-                        <i class="fa fa-play text-sm" id="playPauseIcon"></i>
-                    </button>
-                    <button id="nextBtn" class="circle-btn bg-secondary dark:bg-darkSecondary hover:bg-primary hover:text-white transition-colors" disabled>
-                        <i class="fa fa-step-forward text-xs"></i>
-                    </button>
-                </div>
-            </div>
-            <!-- 进度条和时间 -->
-            <div class="flex items-center gap-1.5">
-                <span class="text-xs text-textSecondary dark:text-darkTextSecondary w-8 text-right" id="currentTime">00:00</span>
-                <div class="flex-1 h-1 bg-neutral dark:bg-darkNeutral rounded-full overflow-hidden">
-                    <div id="progressBar" class="progress-fill h-full bg-primary w-0"></div>
-                </div>
-                <span class="text-xs text-textSecondary dark:text-darkTextSecondary w-8" id="totalTime">00:00</span>
-            </div>
-        </div>
-    </footer>
-
-    <!-- 音频播放器（全局单例） -->
-    <audio id="audioPlayer" preload="metadata">
-
-    <script>
-        // 全局变量
-        const API_URL = 'https://api.andeer.top/API/private_ring_kg.php';
-        let currentAudioIndex = -1; // 当前播放的索引
-        let ringList = []; // 铃声列表
-        let searchHistory = [];
-        let downloadTasks = new Map(); // 下载任务映射
-
-        // DOM 元素
-        const searchInput = document.getElementById('searchInput');
-        const searchBtn = document.getElementById('searchBtn');
-        const resultsSection = document.getElementById('resultsSection');
-        const resultsList = document.getElementById('resultsList');
-        const resultsCount = document.getElementById('resultsCount');
-        const loadingSection = document.getElementById('loadingSection');
-        const errorSection = document.getElementById('errorSection');
-        const emptySection = document.getElementById('emptySection');
-        const errorMessage = document.getElementById('errorMessage');
-        const retryBtn = document.getElementById('retryBtn');
-        const audioPlayer = document.getElementById('audioPlayer');
-        const playerFooter = document.getElementById('playerFooter');
-        const playingTitle = document.getElementById('playingTitle');
-        const playingSinger = document.getElementById('playingSinger');
-        const playPauseBtn = document.getElementById('playPauseBtn');
-        const playPauseIcon = document.getElementById('playPauseIcon');
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const progressBar = document.getElementById('progressBar');
-        const currentTime = document.getElementById('currentTime');
-        const totalTime = document.getElementById('totalTime');
-
-        // 初始化
-        document.addEventListener('DOMContentLoaded', () => {
-            // 加载用户主题偏好
-            loadThemePreference();
-            
-            // 绑定事件
-            searchBtn.addEventListener('click', handleSearch);
-            searchInput.addEventListener('keypress', (e) => e.key === 'Enter' && handleSearch());
-            retryBtn.addEventListener('click', handleSearch);
-            playPauseBtn.addEventListener('click', togglePlayPause);
-            prevBtn.addEventListener('click', playPrevious);
-            nextBtn.addEventListener('click', playNext);
-            audioPlayer.addEventListener('timeupdate', updateProgress);
-            audioPlayer.addEventListener('loadedmetadata', updateTotalTime);
-            audioPlayer.addEventListener('ended', playNext);
-            audioPlayer.addEventListener('error', handleAudioError);
-
-            // 初始化进度条点击事件
-            document.querySelector('.h-1.bg-neutral').addEventListener('click', handleProgressClick);
-
-            // 默认搜索热门关键词
-            search('晚风');
-        });
-
-        // 加载主题偏好
-        function loadThemePreference() {
-            const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            
-            if (isDarkMode) {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-        }
-
-        // 搜索处理
-        function handleSearch() {
-            const keyword = searchInput.value.trim() || '晚风';
-            search(keyword);
-        }
-
-        // 执行搜索
-        function search(keyword) {
-            // 更新搜索框
-            searchInput.value = keyword;
-            
-            // 显示加载状态
-            toggleSections('loading');
-            
-            // 记录搜索历史
-            if (!searchHistory.includes(keyword)) {
-                searchHistory.unshift(keyword);
-                if (searchHistory.length > 10) searchHistory.pop();
-            }
-
-            // 发送请求
-            fetch(`${API_URL}?msg=${encodeURIComponent(keyword)}`)
-                .then(response => {
-                    if (!response.ok) throw new Error('网络请求失败');
-                    return response.json();
-                })
-                .then(data => {
-                    if (data.success && data.code === 200 && data.data.length > 0) {
-                        // 过滤无效URL的铃声
-                        ringList = data.data.filter(ring => 
-                            ring.url && ring.url.trim() && !ring.url.endsWith('/')
-                        );
-                        
-                        if (ringList.length > 0) {
-                            renderResults(ringList);
-                            toggleSections('results');
-                            // 更新上一曲/下一曲按钮状态
-                            updateNavButtons();
-                        } else {
-                            toggleSections('empty');
-                            ringList = [];
-                            currentAudioIndex = -1;
-                            updateNavButtons();
-                            hidePlayer();
-                        }
-                    } else {
-                        errorMessage.textContent = data.msg || '未找到相关铃声';
-                        toggleSections('error');
-                        ringList = [];
-                        currentAudioIndex = -1;
-                        updateNavButtons();
-                        hidePlayer();
-                    }
-                })
-                .catch(error => {
-                    console.error('搜索错误:', error);
-                    errorMessage.textContent = '网络异常，请检查网络连接后重试';
-                    toggleSections('error');
-                    ringList = [];
-                    currentAudioIndex = -1;
-                    updateNavButtons();
-                    hidePlayer();
-                });
-        }
-
-        // 渲染搜索结果
-        function renderResults(rings) {
-            // 更新结果计数
-            resultsCount.textContent = `找到 ${rings.length} 首铃声`;
-            
-            // 清空结果列表
-            resultsList.innerHTML = '';
-            
-            // 生成结果项
-            rings.forEach((ring, index) => {
-                const ringItem = document.createElement('div');
-                ringItem.className = `bg-white dark:bg-gray-800 rounded-lg p-2.5 border border-neutral dark:border-darkNeutral card-shadow hover:border-primary/30 transition-all ${currentAudioIndex === index ? 'border-primary/50 bg-primary/5 dark:bg-primary/10' : ''}`;
-                ringItem.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <div class="flex-1 min-w-0">
-                            <h3 class="font-medium truncate text-sm" title="${ring.songname || '未知歌曲'}">
-                                ${ring.songname || '未知歌曲'}
-                            </h3>
-                            <p class="text-xs text-textSecondary dark:text-darkTextSecondary mt-0.5 truncate" title="${ring.singer || '未知歌手'}">
-                                ${ring.singer || '未知歌手'}
-                            </p>
-                        </div>
-                        <div class="flex items-center gap-1.5 ml-2">
-                            <button class="play-btn circle-btn bg-secondary dark:bg-darkSecondary hover:bg-primary hover:text-white transition-colors ${currentAudioIndex === index && !audioPlayer.paused ? 'btn-active' : ''}" 
-                                    data-index="${index}" 
-                                    data-url="${ring.url}" 
-                                    data-title="${ring.songname || '未知歌曲'}"
-                                    data-singer="${ring.singer || '未知歌手'}"
-                                    title="${currentAudioIndex === index && !audioPlayer.paused ? '暂停' : '播放'}">
-                                <i class="fa ${currentAudioIndex === index && !audioPlayer.paused ? 'fa-pause' : 'fa-play'} text-xs"></i>
-                            </button>
-                            <button class="download-btn circle-btn bg-secondary dark:bg-darkSecondary hover:bg-primary hover:text-white transition-colors"
-                                    data-url="${ring.url}"
-                                    data-title="${ring.songname || '未知歌曲'}"
-                                    data-singer="${ring.singer || '未知歌手'}"
-                                    title="下载">
-                                <i class="fa fa-download text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-                
-                // 绑定播放按钮事件
-                const playBtn = ringItem.querySelector('.play-btn');
-                playBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    const index = parseInt(playBtn.dataset.index);
-                    playAudioByIndex(index);
-                });
-                
-                // 绑定下载按钮事件
-                const downloadBtn = ringItem.querySelector('.download-btn');
-                downloadBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    const url = downloadBtn.dataset.url;
-                    const title = downloadBtn.dataset.title;
-                    const singer = downloadBtn.dataset.singer;
-                    downloadRing(url, title, singer, downloadBtn);
-                });
-                
-                resultsList.appendChild(ringItem);
-            });
-        }
-
-        // 按索引播放音频
-        function playAudioByIndex(index) {
-            if (index < 0 || index >= ringList.length) return;
-            
-            const ring = ringList[index];
-            const url = ring.url;
-            const title = ring.songname || '未知歌曲';
-            const singer = ring.singer || '未知歌手';
-            
-            // 更新当前播放索引
-            currentAudioIndex = index;
-            
-            // 更新播放器信息
-            playingTitle.textContent = title;
-            playingSinger.textContent = singer;
-            audioPlayer.src = url;
-            
-            // 播放音频
-            audioPlayer.play().then(() => {
-                showPlayer();
-                updatePlayPauseIcon(true);
-                updatePlayButtonsUI();
-                updateNavButtons();
-            }).catch(error => {
-                console.error('播放失败:', error);
-                __xjdhToast('播放失败，请尝试下载后收听');
-                updatePlayPauseIcon(false);
-            });
-        }
-
-        // 切换播放/暂停
-        function togglePlayPause() {
-            if (currentAudioIndex === -1 || ringList.length === 0) return;
-            
-            if (audioPlayer.paused) {
-                audioPlayer.play().then(() => {
-                    updatePlayPauseIcon(true);
-                    updatePlayButtonsUI();
-                }).catch(error => {
-                    console.error('播放失败:', error);
-                    __xjdhToast('播放失败，请尝试下载后收听');
-                });
-            } else {
-                audioPlayer.pause();
-                updatePlayPauseIcon(false);
-                updatePlayButtonsUI();
-            }
-        }
-
-        // 播放上一曲
-        function playPrevious() {
-            if (ringList.length <= 1) return;
-            
-            let newIndex = currentAudioIndex - 1;
-            if (newIndex < 0) newIndex = ringList.length - 1;
-            
-            playAudioByIndex(newIndex);
-        }
-
-        // 播放下一曲
-        function playNext() {
-            if (ringList.length === 0) return;
-            
-            let newIndex = currentAudioIndex + 1;
-            if (newIndex >= ringList.length) newIndex = 0;
-            
-            playAudioByIndex(newIndex);
-        }
-
-        // 更新播放/暂停图标
-        function updatePlayPauseIcon(isPlaying) {
-            if (isPlaying) {
-                playPauseIcon.classList.replace('fa-play', 'fa-pause');
-            } else {
-                playPauseIcon.classList.replace('fa-pause', 'fa-play');
-            }
-        }
-
-        // 更新所有播放按钮UI
-        function updatePlayButtonsUI() {
-            const playButtons = document.querySelectorAll('.play-btn');
-            playButtons.forEach(btn => {
-                const index = parseInt(btn.dataset.index);
-                const icon = btn.querySelector('i');
-                
-                if (index === currentAudioIndex) {
-                    if (!audioPlayer.paused) {
-                        btn.classList.add('btn-active');
-                        icon.classList.replace('fa-play', 'fa-pause');
-                        btn.title = '暂停';
-                    } else {
-                        btn.classList.remove('btn-active');
-                        icon.classList.replace('fa-pause', 'fa-play');
-                        btn.title = '播放';
-                    }
-                } else {
-                    btn.classList.remove('btn-active');
-                    icon.classList.replace('fa-pause', 'fa-play');
-                    btn.title = '播放';
-                }
-            });
-            
-            // 更新列表项边框样式
-            const listItems = document.querySelectorAll('#resultsList > div');
-            listItems.forEach((item, index) => {
-                if (index === currentAudioIndex) {
-                    item.classList.add('border-primary/50', 'bg-primary/5', 'dark:bg-primary/10');
-                } else {
-                    item.classList.remove('border-primary/50', 'bg-primary/5', 'dark:bg-primary/10');
-                }
-            });
-        }
-
-        // 更新导航按钮状态
-        function updateNavButtons() {
-            if (ringList.length <= 1) {
-                prevBtn.disabled = true;
-                nextBtn.disabled = true;
-                prevBtn.classList.add('opacity-50', 'cursor-not-allowed');
-                nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
-            } else {
-                prevBtn.disabled = false;
-                nextBtn.disabled = false;
-                prevBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-            }
-        }
-
-        // 更新进度条
-        function updateProgress() {
-            if (!audioPlayer.duration) return;
-            
-            const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
-            progressBar.style.width = `${progress}%`;
-            
-            // 更新当前时间
-            currentTime.textContent = formatTime(audioPlayer.currentTime);
-        }
-
-        // 更新总时长
-        function updateTotalTime() {
-            totalTime.textContent = formatTime(audioPlayer.duration);
-        }
-
-        // 处理进度条点击
-        function handleProgressClick(e) {
-            const progressContainer = e.currentTarget;
-            const clickPosition = (e.clientX - progressContainer.getBoundingClientRect().left) / progressContainer.offsetWidth;
-            const newTime = clickPosition * audioPlayer.duration;
-            
-            if (!isNaN(newTime)) {
-                audioPlayer.currentTime = newTime;
-                updateProgress();
-            }
-        }
-
-        // 格式化时间（秒转分:秒）
-        function formatTime(seconds) {
-            if (isNaN(seconds)) return '00:00';
-            
-            const mins = Math.floor(seconds / 60);
-            const secs = Math.floor(seconds % 60);
-            
-            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-        }
-
-        // 显示播放器
-        function showPlayer() {
-            playerFooter.classList.remove('hidden');
-            // 给主内容区添加底部内边距，避免被播放器遮挡
-            document.querySelector('main').style.paddingBottom = '60px';
-        }
-
-        // 隐藏播放器
-        function hidePlayer() {
-            playerFooter.classList.add('hidden');
-            document.querySelector('main').style.paddingBottom = '0';
-        }
-
-        // 处理音频错误
-        function handleAudioError() {
-            __xjdhToast('音频播放失败，请尝试下载后收听');
-            updatePlayPauseIcon(false);
-            updatePlayButtonsUI();
-        }
-
-        // 下载铃声
-        function downloadRing(url, title, singer, btnElement) {
-            // 检查是否正在下载
-            if (downloadTasks.has(url)) {
-                __xjdhToast('正在下载中，请稍候');
-                return;
-            }
-            
-            const fileName = `${title}-${singer}.mp3`.replace(/[\\/:*?"<>|]/g, '-');
-            const icon = btnElement.querySelector('i');
-            const originalIcon = icon.className;
-            
-            // 更新按钮状态
-            btnElement.disabled = true;
-            btnElement.classList.add('btn-active');
-            icon.className = 'fa fa-spinner fa-spin text-xs';
-            btnElement.title = '下载中...';
-            
-            // 记录下载任务
-            downloadTasks.set(url, true);
-            
-            // 创建下载链接
-            fetch(url)
-                .then(response => {
-                    if (!response.ok) throw new Error('下载失败');
-                    return response.blob();
-                })
-                .then(blob => {
-                    const downloadUrl = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = downloadUrl;
-                    a.download = fileName;
-                    document.body.appendChild(a);
-                    a.click();
-                    
-                    // 清理
-                    setTimeout(() => {
-                        URL.revokeObjectURL(downloadUrl);
-                        document.body.removeChild(a);
-                    }, 100);
-                    
-                    // 更新按钮状态
-                    icon.className = 'fa fa-check text-xs';
-                    btnElement.title = '下载完成';
-                    
-                    // 3秒后恢复原始状态
-                    setTimeout(() => {
-                        btnElement.classList.remove('btn-active');
-                        icon.className = originalIcon;
-                        btnElement.title = '下载';
-                        btnElement.disabled = false;
-                    }, 3000);
-                })
-                .catch(error => {
-                    console.error('下载错误:', error);
-                    icon.className = 'fa fa-exclamation-circle text-xs';
-                    btnElement.title = '下载失败';
-                    
-                    // 3秒后恢复原始状态
-                    setTimeout(() => {
-                        btnElement.classList.remove('btn-active');
-                        icon.className = originalIcon;
-                        btnElement.title = '下载';
-                        btnElement.disabled = false;
-                    }, 3000);
-                    
-                    __xjdhToast('下载失败，请稍后重试');
-                })
-                .finally(() => {
-                    downloadTasks.delete(url);
-                });
-        }
-
-        // 切换显示区域
-        function toggleSections(showSection) {
-            const sections = ['results', 'loading', 'error', 'empty'];
-            sections.forEach(section => {
-                const element = document.getElementById(`${section}Section`);
-                element.classList.add('hidden');
-            });
-            document.getElementById(`${showSection}Section`).classList.remove('hidden');
-        }
-
-        // 暴露搜索函数到全局，供热门搜索使用
-        window.search = search;
-    </script>
-<!-- xjdh-toast -->
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="../../">‹ 返回</a><h1>铃声搜索</h1><span></span></div>
+<div class="sub">搜歌曲 · 试听 30 秒 · 下载做铃声</div>
+<div class="bar"><input id="q" type="search" placeholder="输入歌名或歌手，如：晚风" autocomplete="off"><button class="btn" id="go">搜索</button></div>
+<div class="chips" id="chips"></div>
+<div class="meta" id="meta"></div>
+<div class="state" id="state">正在加载…</div>
+<div class="grid" id="list"></div>
+<button class="more" id="more">加载更多</button>
+<div class="note">试听片段来自 Apple Music 公开接口，约 30 秒，正适合设为来电铃声；下载为 m4a 格式。</div>
+</div>
+<div class="player" id="player"><div class="inner">
+<img id="pImg" alt="">
+<div class="info"><div class="title" id="pTitle"></div><div class="artist" id="pArtist"></div><div class="prog"><i id="pBar"></i></div></div>
+<div class="ops">
+<button class="op" id="prev" title="上一首">⏮</button>
+<button class="op main" id="toggle" title="播放/暂停">⏸</button>
+<button class="op" id="next" title="下一首">⏭</button>
+</div>
+</div></div>
+<audio id="audio" preload="metadata"></audio>
 <script>
-window.__xjdhToast=function(msg){var t=document.getElementById("__xjdh_toast");if(!t){t=document.createElement("div");t.id="__xjdh_toast";t.style.cssText="position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:min(88vw,420px);padding:10px 18px;border-radius:999px;background:rgba(30,30,34,.88);color:#fff;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99999";document.body.appendChild(t);}t.textContent=msg;t.style.opacity="1";t.style.transform="translate(-50%,0)";clearTimeout(t.__h);t.__h=setTimeout(function(){t.style.opacity="0";t.style.transform="translate(-50%,16px)";},2600);};
-</script>
-
-<!-- xjdh-title-row: 返回与标题同一行 -->
-<style id="xjdh-title-row-style">
-.xjdh-title-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;box-sizing:border-box;margin:2px 0 8px;padding-top:env(safe-area-inset-top)}
-.xjdh-title-left{justify-self:start;min-width:0}
-.xjdh-title-mid{justify-self:center;text-align:center;min-width:0;max-width:62vw}
-.xjdh-title-mid h1{margin:0!important;text-align:center}
-.xjdh-back-btn{white-space:nowrap}
-@media(max-width:480px){.xjdh-title-mid{max-width:56vw}}
-</style>
-<script id="xjdh-title-row">
-(function(){
-  var a=document.querySelector('a[href="../../"]');
-  if(!a||a.dataset.xjdhRow)return;
-  a.dataset.xjdhRow='1';
-  var wrap=a.parentElement;
-  var t=document.querySelector('h1');
-  if(!t){
-    t=document.createElement('h1');
-    t.textContent=(document.title||'').split(' - ')[0]||'工具';
-    t.style.cssText='font-size:19px;font-weight:700;margin:0';
-    document.body.insertBefore(t,document.body.firstChild);
+var CATS=[['热门','抖音热门'],['华语','周杰伦'],['古风','古风'],['纯音乐','纯音乐'],['儿歌','儿歌'],['英文','英文歌曲'],['晚风','晚风'],['落日','落日飞车']];
+var list=[],cur=-1,limit=24,keyword='抖音热门',token=0;
+var audio=document.getElementById('audio');
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function toast(m){if(window.__xjdhToast)window.__xjdhToast(m);}
+var chips=document.getElementById('chips');
+CATS.forEach(function(c){
+  var b=el('button','chip',c[0]);b.dataset.kw=c[1];
+  b.onclick=function(){document.getElementById('q').value=c[1]==='抖音热门'?'':c[1];search(c[1]);};
+  chips.appendChild(b);
+});
+function markChips(){
+  Array.prototype.forEach.call(chips.children,function(b){b.classList.toggle('on',b.dataset.kw===keyword);});
+}
+async function fetchStore(term,country){
+  var u='https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&entity=song&limit='+limit+'&country='+country;
+  var r=await fetch(u);if(!r.ok)throw new Error(r.status);
+  var j=await r.json();return j.results||[];
+}
+async function search(kw){
+  keyword=kw;markChips();
+  var my=++token;
+  var state=document.getElementById('state');
+  state.style.display='block';state.textContent='正在搜索「'+kw+'」…';
+  document.getElementById('list').textContent='';
+  document.getElementById('more').style.display='none';
+  try{
+    var both=await Promise.allSettled([fetchStore(kw,'TW'),fetchStore(kw,'US')]);
+    if(my!==token)return;
+    var seen={},out=[];
+    both.forEach(function(p){
+      if(p.status!=='fulfilled')return;
+      p.value.forEach(function(s){
+        if(!s.previewUrl||seen[s.trackId])return;
+        seen[s.trackId]=1;out.push(s);
+      });
+    });
+    list=out;cur=-1;
+    if(!out.length){state.textContent='没找到相关歌曲，换个关键词试试';document.getElementById('meta').textContent='';return;}
+    state.style.display='none';
+    document.getElementById('meta').textContent='找到 '+out.length+' 首 · 点 ▶ 试听，点 ⬇ 下载铃声片段';
+    document.getElementById('more').style.display=limit<60?'block':'none';
+    render();
+  }catch(e){
+    if(my!==token)return;
+    state.textContent='接口暂时无响应，请稍后重试';
   }
-  var row=document.createElement('div');row.className='xjdh-title-row';
-  var left=document.createElement('div');left.className='xjdh-title-left';
-  var mid=document.createElement('div');mid.className='xjdh-title-mid';
-  var right=document.createElement('div');
-  t.parentNode.insertBefore(row,t);
-  a.textContent='\u2039 \u8fd4\u56de';
-  a.classList.add('xjdh-back-btn');
-  left.appendChild(a);mid.appendChild(t);
-  row.appendChild(left);row.appendChild(mid);row.appendChild(right);
-  if(wrap&&wrap!==document.body&&wrap.tagName==='DIV'&&wrap.children.length===0)wrap.remove();
-})();
+}
+function render(){
+  var box=document.getElementById('list');box.textContent='';
+  list.forEach(function(s,i){
+    var card=el('div','card'+(i===cur?' playing':''));
+    var img=el('img');img.src=s.artworkUrl100||'';img.alt='';img.loading='lazy';
+    card.appendChild(img);
+    var info=el('div','info');
+    info.appendChild(el('div','title',s.trackName||'未知歌曲'));
+    info.appendChild(el('div','artist',(s.artistName||'未知歌手')+(s.collectionName?' · '+s.collectionName:'')));
+    card.appendChild(info);
+    var ops=el('div','ops');
+    var play=el('button','op main',(i===cur&&!audio.paused)?'⏸':'▶');play.title='试听';
+    play.onclick=function(){i===cur?togglePlay():playAt(i);};
+    var down=el('button','op','⬇');down.title='下载铃声';
+    down.onclick=function(){download(s,down);};
+    ops.appendChild(play);ops.appendChild(down);
+    card.appendChild(ops);
+    box.appendChild(card);
+  });
+}
+function playAt(i){
+  if(i<0||i>=list.length)return;
+  cur=i;var s=list[i];
+  audio.src=s.previewUrl;
+  document.getElementById('player').style.display='block';
+  document.getElementById('pImg').src=s.artworkUrl100||'';
+  document.getElementById('pTitle').textContent=s.trackName||'';
+  document.getElementById('pArtist').textContent=s.artistName||'';
+  audio.play().then(syncUI).catch(function(){toast('播放失败，请换一首试试');syncUI();});
+  render();
+}
+function togglePlay(){
+  if(cur<0)return;
+  if(audio.paused)audio.play().catch(function(){toast('播放失败');});else audio.pause();
+  setTimeout(syncUI,60);
+}
+function syncUI(){
+  document.getElementById('toggle').textContent=audio.paused?'▶':'⏸';
+  render();
+}
+async function download(s,btn){
+  btn.textContent='…';btn.disabled=true;
+  try{
+    var r=await fetch(s.previewUrl);if(!r.ok)throw new Error(r.status);
+    var blob=await r.blob();
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=((s.trackName||'铃声')+'-'+(s.artistName||'')).replace(/[\\/:*?"<>|]/g,'-')+'.m4a';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    btn.textContent='✓';
+  }catch(e){
+    window.open(s.previewUrl,'_blank','noopener');
+    btn.textContent='⬇';
+  }
+  btn.disabled=false;
+  setTimeout(function(){btn.textContent='⬇';},2500);
+}
+document.getElementById('go').onclick=function(){
+  var v=document.getElementById('q').value.trim();
+  limit=24;search(v||'抖音热门');
+};
+document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('go').click();});
+document.getElementById('more').onclick=function(){limit=Math.min(60,limit+24);search(keyword);};
+document.getElementById('toggle').onclick=togglePlay;
+document.getElementById('prev').onclick=function(){playAt((cur-1+list.length)%list.length);};
+document.getElementById('next').onclick=function(){playAt((cur+1)%list.length);};
+audio.addEventListener('timeupdate',function(){
+  if(audio.duration)document.getElementById('pBar').style.width=(audio.currentTime/audio.duration*100)+'%';
+});
+audio.addEventListener('ended',function(){if(cur+1<list.length)playAt(cur+1);else syncUI();});
+audio.addEventListener('pause',syncUI);
+audio.addEventListener('play',syncUI);
+search('抖音热门');
+</script>
+<script>
+window.__xjdhToast=function(msg){var t=document.getElementById("__xjdh_toast");if(!t){t=document.createElement("div");t.id="__xjdh_toast";t.style.cssText="position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);max-width:min(88vw,420px);padding:10px 18px;border-radius:999px;background:rgba(30,30,34,.88);color:#fff;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99999";document.body.appendChild(t);}t.textContent=msg;t.style.opacity="1";t.style.transform="translate(-50%,0)";clearTimeout(t.__h);t.__h=setTimeout(function(){t.style.opacity="0";t.style.transform="translate(-50%,16px)";},2600);};
 </script>
 </body>
 </html>
