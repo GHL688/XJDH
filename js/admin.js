@@ -936,7 +936,7 @@
                 // 顶部数字为全部无效链接（含用户反馈区），自检标题数字为本区条数
                 if (statInvalid) statInvalid.textContent = inv.total_invalid ?? (inv.sites || []).length;
                 const note = document.getElementById('invalidNote');
-                if (note) note.textContent = `每日 04:30 自动巡检，连续硬失败 2 次标记失效；需过验证、证书问题但能打开的不标失效，在下方单独提醒。用户反馈过的站点只在上方显示，不在此重复。${inv.checked_at ? `最近巡检：${new Date(inv.checked_at).toLocaleString()}` : ''}`;
+                if (note) note.textContent = `每日 04:30 自动巡检，连续硬失败 2 次标记失效；需过验证、防火墙/WAF/地区拦截、证书问题但能打开的不标失效，在下方单独提醒。用户反馈过的站点只在上方显示，不在此重复。${inv.checked_at ? `最近巡检：${new Date(inv.checked_at).toLocaleString()}` : ''}`;
                 if (!invSites.length) {
                     invalidList.innerHTML = '<div class="empty">暂无自检无效链接 🎉</div>';
                 } else {
@@ -972,7 +972,7 @@
                 invalidList.innerHTML = '<div class="empty">自检报告加载失败</div>';
             }
         }
-        // 下下：自检提醒 · 需验证 / 证书问题（站点活着，不标失效）
+        // 下下：自检提醒 · 需验证 / 防火墙拦截 / 证书问题（站点活着，不标失效）
         if (warningList) {
             if (invRes.status === 'fulfilled') {
                 const inv = invRes.value || {};
@@ -984,6 +984,13 @@
                 const reasonText = (item) => {
                     const d = item.last_detail || '';
                     if (item.last_kind === 'challenge') return '需过验证（人机/验证码）';
+                    if (item.last_kind === 'firewall') {
+                        if (d.includes('region')) return '地区拦截（巡检出口被拦）';
+                        if (d.includes('rate_limit')) return '频率限制拦截（429）';
+                        if (d.includes('cf_origin')) return '疑似源站防火墙拦截（CF 源站不可达）';
+                        if (d.includes('waf')) return 'WAF/防火墙拦截';
+                        return '防火墙拦截（403）';
+                    }
                     if (d.includes('CERT_HAS_EXPIRED')) return '证书已过期，但能打开';
                     if (d.includes('CERT_NOT_YET_VALID')) return '证书未生效，但能打开';
                     if (d.includes('ALTNAME')) return '证书域名不符，但能打开';
@@ -992,7 +999,7 @@
                     return '证书问题，但能打开';
                 };
                 if (!warnSites.length) {
-                    warningList.innerHTML = '<div class="empty">暂无验证/证书提醒 🎉</div>';
+                    warningList.innerHTML = '<div class="empty">暂无验证/防火墙/证书提醒 🎉</div>';
                 } else {
                     warningList.innerHTML = warnSites.map(item => {
                         const cat = [item.category_name, item.subcategory_name].filter(Boolean).join(' / ');
@@ -1003,7 +1010,7 @@
                         return `
                         <div class="link-item invalid-item">
                             <div class="link-info">
-                                <strong>${escapeHtml(item.title||'无标题')}</strong><span class="invalid-badge">${item.last_kind === 'challenge' ? '需过验证' : '证书提醒'}</span>
+                                <strong>${escapeHtml(item.title||'无标题')}</strong><span class="invalid-badge">${item.last_kind === 'challenge' ? '需过验证' : (item.last_kind === 'firewall' ? '防火墙拦截' : '证书提醒')}</span>
                                 <div><a class="invalid-url" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.url||'')}</a></div>
                                 ${meta ? `<div class="invalid-meta">${escapeHtml(meta)}</div>` : ''}
                             </div>
