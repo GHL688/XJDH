@@ -1,612 +1,92 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>历史人物 - 星聚导航</title>
-  
-  <!-- 极简主题配置：统一字号、克制配色、现代圆角 -->
-  
-  <!-- 极简工具类：仅保留核心样式 -->
-  <style>
-    @layer utilities {
-      .card-base {
-        background-color:#ffffff;border-radius:0.5rem;border-width:1px;border-color:#e2e8f0;
-      }
-      .timeline-line {
-        position:absolute;left:7px;top:0px;bottom:0px;width:1px;background-color:#e2e8f0;@media(min-width:768px){&{left:50%}} @media(min-width:768px){&{margin-left:-0.5px}}
-      }
-      .timeline-dot {
-        position:absolute;left:0px;top:0.375rem;width:0.875rem;height:0.875rem;border-radius:9999px;background-color:#ffffff;border-width:2px;border-color:#2563eb;z-index:10;@media(min-width:768px){&{left:50%}} @media(min-width:768px){&{margin-left:-7px}}
-      }
-      .tab-active {
-        border-bottom-width:2px;border-color:#2563eb;color:#2563eb;font-weight:500;
-      }
-      .poet-avatar {
-        width:5rem;height:5rem;border-radius:0.5rem;object-fit:cover;border-width:2px;border-color:#e2e8f0;
-      }
-    }
-  </style>
-<style>/* xjdh-local-css: Tailwind/FontAwesome 外链已本地化 */
-*,::before,::after{box-sizing:border-box;border:0 solid #e5e7eb}
-html{line-height:1.5;-webkit-text-size-adjust:100%;font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
-body{margin:0;line-height:inherit}
-h1,h2,h3,h4,h5,h6,p,figure,blockquote,dl,dd{margin:0}
-ul,ol{list-style:none;margin:0;padding:0}
-a{color:inherit;text-decoration:inherit}
-button,input,select,textarea{font:inherit;color:inherit;margin:0;padding:0;background:transparent}
-button{cursor:pointer}
-img,video{max-width:100%;height:auto;display:block}
-table{border-collapse:collapse}
-textarea{resize:vertical}
-::placeholder{color:#9ca3af;opacity:1}
-
-.absolute{position:absolute}
-.active\:scale-98:active{--tw-sx:0.98;--tw-sy:0.98;transform:translate(var(--tw-tx,0),var(--tw-ty,0)) rotate(var(--tw-r,0)) scale(var(--tw-sx,1),var(--tw-sy,1))}
-.animate-spin{animation:tw-spin 1s linear infinite}
-.bg-neutral-200{background-color:#e2e8f0}
-.bg-neutral-50{background-color:#f8fafc}
-.bg-primary{background-color:#2563eb}
-.bg-primary\/10{background-color:rgb(37 99 235/0.1)}
-.bg-red-50{background-color:#fef2f2}
-.bg-white{background-color:#ffffff}
-.block{display:block}
-.border{border-width:1px}
-.border-2{border-width:2px}
-.border-b{border-bottom-width:1px}
-.border-b-2{border-bottom-width:2px}
-.border-neutral-200{border-color:#e2e8f0}
-.border-neutral-300{border-color:#cbd5e1}
-.border-primary{border-color:#2563eb}
-.border-red-100{border-color:#fee2e2}
-.border-secondary{border-color:#10b981}
-.border-t-primary{border-top-color:#2563eb}
-.bottom-0{bottom:0px}
-.col-span-full{grid-column:1/-1}
-.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}
-.disabled\:opacity-70:disabled{opacity:0.7}
-.flex{display:flex}
-.flex-1{flex:1 1 0%}
-.flex-col{flex-direction:column}
-.flex-wrap{flex-wrap:wrap}
-.focus\:border-primary:focus{border-color:#2563eb}
-.focus\:ring-1:focus{box-shadow:0 0 0 1px var(--tw-ring,rgba(59,130,246,.5))}
-.focus\:ring-primary\/20:focus{--tw-ring:rgb(37 99 235/0.2)}
-.font-medium{font-weight:500}
-.font-sans{font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
-.font-semibold{font-weight:600}
-.gap-1{gap:0.25rem}
-.gap-3{gap:0.75rem}
-.gap-4{gap:1rem}
-.gap-8{gap:2rem}
-.gap-x-3{column-gap:0.75rem}
-.gap-x-4{column-gap:1rem}
-.gap-y-1{row-gap:0.25rem}
-.gap-y-2{row-gap:0.5rem}
-.grid{display:grid}
-.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
-.h-20{height:5rem}
-.h-3\.5{height:0.875rem}
-.h-5{height:1.25rem}
-.hidden{display:none}
-.hover\:bg-primary\/90:hover{background-color:rgb(37 99 235/0.9)}
-.inline-block{display:inline-block}
-.items-center{align-items:center}
-.items-start{align-items:flex-start}
-.justify-center{justify-content:center}
-.leading-relaxed{line-height:1.625}
-.left-0{left:0px}
-.left-\[7px\]{left:7px}
-@media(min-width:1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1024px){.lg\:px-8{padding-left:2rem;padding-right:2rem}}
-.max-w-3xl{max-width:48rem}
-.mb-0\.5{margin-bottom:0.125rem}
-.mb-1{margin-bottom:0.25rem}
-.mb-2{margin-bottom:0.5rem}
-.mb-3{margin-bottom:0.75rem}
-.mb-4{margin-bottom:1rem}
-.mb-5{margin-bottom:1.25rem}
-.mb-6{margin-bottom:1.5rem}
-@media(min-width:768px){.md\:-ml-\[0\.5px\]{margin-left:-0.5px}}
-@media(min-width:768px){.md\:-ml-\[7px\]{margin-left:-7px}}
-@media(min-width:768px){.md\:flex{display:flex}}
-@media(min-width:768px){.md\:items-start{align-items:flex-start}}
-@media(min-width:768px){.md\:left-1\/2{left:50%}}
-@media(min-width:768px){.md\:mb-0{margin-bottom:0px}}
-@media(min-width:768px){.md\:ml-auto{margin-left:auto}}
-@media(min-width:768px){.md\:py-12{padding-top:3rem;padding-bottom:3rem}}
-@media(min-width:768px){.md\:text-right{text-align:right}}
-@media(min-width:768px){.md\:w-\[48\%\]{width:48%}}
-.min-h-screen{min-height:100vh}
-.mx-auto{margin-left:auto;margin-right:auto}
-.object-cover{object-fit:cover}
-.outline-none{outline:2px solid transparent;outline-offset:2px}
-.p-3{padding:0.75rem}
-.p-4{padding:1rem}
-.px-1{padding-left:0.25rem;padding-right:0.25rem}
-.px-2{padding-left:0.5rem;padding-right:0.5rem}
-.px-3{padding-left:0.75rem;padding-right:0.75rem}
-.px-4{padding-left:1rem;padding-right:1rem}
-.px-5{padding-left:1.25rem;padding-right:1.25rem}
-.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
-.py-10{padding-top:2.5rem;padding-bottom:2.5rem}
-.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
-.py-8{padding-top:2rem;padding-bottom:2rem}
-.relative{position:relative}
-.rounded-full{border-radius:9999px}
-.rounded-lg{border-radius:0.5rem}
-.rounded-md{border-radius:0.375rem}
-@media(min-width:640px){.sm\:flex-row{flex-direction:row}}
-@media(min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:640px){.sm\:items-center{align-items:center}}
-@media(min-width:640px){.sm\:pt-\[14px\]{padding-top:14px}}
-@media(min-width:640px){.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}
-@media(min-width:640px){.sm\:w-auto{width:auto}}
-.space-y-5>:not([hidden])~:not([hidden]){margin-top:1.25rem}
-.text-base{font-size:1rem;line-height:1.5rem}
-.text-center{text-align:center}
-.text-lg{font-size:1.125rem;line-height:1.75rem}
-.text-neutral-500{color:#737373}
-.text-neutral-600{color:#475569}
-.text-neutral-700{color:#334155}
-.text-neutral-800{color:#1e293b}
-.text-neutral-900{color:#0f172a}
-.text-primary{color:#2563eb}
-.text-red-600{color:#dc2626}
-.text-secondary{color:#10b981}
-.text-sm{font-size:0.875rem;line-height:1.25rem}
-.text-white{color:#ffffff}
-.text-xl{font-size:1.25rem;line-height:1.75rem}
-.text-xs{font-size:0.75rem;line-height:1rem}
-.top-0{top:0px}
-.top-1\.5{top:0.375rem}
-.transition{transition-property:color,background-color,border-color,opacity,box-shadow,transform;transition-duration:150ms;transition-timing-function:cubic-bezier(.4,0,.2,1)}
-.transition-all{transition-property:all;transition-duration:150ms;transition-timing-function:cubic-bezier(.4,0,.2,1)}
-.w-20{width:5rem}
-.w-3\.5{width:0.875rem}
-.w-5{width:1.25rem}
-.w-\[1px\]{width:1px}
-.w-full{width:100%}
-.z-10{z-index:10}
-@keyframes tw-spin{to{transform:rotate(360deg)}}@keyframes tw-pulse{50%{opacity:.5}}@keyframes tw-bounce{0%,100%{transform:translateY(-25%)}50%{transform:none}}@keyframes tw-ping{75%,100%{transform:scale(2);opacity:0}}@keyframes tw-fade{from{opacity:0}to{opacity:1}}@keyframes tw-slide-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-</style>
-<script>/*接口兜底:超时与失败提示*/
-(function(){if(window.__apiGuard)return;window.__apiGuard=1;var last=0;
-function toast(){var n=Date.now();if(n-last<8000)return;last=n;var d=document.getElementById('api-guard-toast');if(!d){d=document.createElement('div');d.id='api-guard-toast';d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99999;pointer-events:none;opacity:0;transition:opacity .3s;max-width:90vw;text-align:center';document.body.appendChild(d);}d.textContent='接口暂时无响应，请稍后重试';d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0'},2600);}
-var of=window.fetch;window.fetch=function(u,o){o=o||{};if(o.signal)return of(u,o);var c=new AbortController();var t=setTimeout(function(){c.abort()},20000);o.signal=c.signal;return of(u,o).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);if(e&&e.name==='AbortError')toast();throw e;});};
-window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&&(r.name==='AbortError'||r.name==='TypeError'))toast();});})();
-</script>
-<script>/* xss-guard: sanitize innerHTML (allowlist) */
-(function(){var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!d||!d.set)return;
-var bad={SCRIPT:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,BASE:1,TITLE:1};
-var okClick=/^(event\.stopPropagation\(\);)?(openImgModal|copyText|switchTab)\('[^']*'\)$/;
-var okErr=/^this\.style\.display\s*=\s*'none'$/;
-function clean(html){var t=document.createElement('template');d.set.call(t,html);
- t.content.querySelectorAll('*').forEach(function(el){
-  if(bad[el.tagName]){el.remove();return;}
-  Array.from(el.attributes).forEach(function(a){var n=a.name.toLowerCase(),v=a.value.trim();
-   if(n.indexOf('on')===0){if(!((n==='onclick'&&okClick.test(v))||(n==='onerror'&&okErr.test(v))))el.removeAttribute(a.name);}
-   else if((n==='href'||n==='src'||n==='action'||n==='xlink:href')&&/^(javascript|vbscript|data\s*:\s*text\/html)/i.test(v))el.removeAttribute(a.name);
-   else if(n==='srcdoc')el.removeAttribute(a.name);});
-  if(el.tagName==='IMG'){if(!el.hasAttribute('loading'))el.setAttribute('loading','lazy');el.setAttribute('decoding','async');}
- });return d.get.call(t);}
-Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,typeof v==='string'?clean(v):v);}});
-})();</script>
-<style id="xjdh-responsive5">
-/* 第五批三端适配+体验统一（独立段可回滚） */
-html{overflow-x:clip}
-body{min-height:100vh;min-height:100dvh;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-button,a,[role="button"],input,select,textarea{touch-action:manipulation}
-button,[role="button"]{min-height:40px}
-input,select,textarea{font-size:max(16px,1em)}
-img,video,canvas{max-width:100%}
-@media (max-width:640px){
- body{font-size:14px}
- h1{font-size:clamp(18px,5.5vw,22px)!important;line-height:1.3}
- h2{font-size:clamp(16px,4.8vw,19px)!important}
- button,[role="button"]{min-height:44px}
- .container,.wrap,.wrapper,main{max-width:100%!important;padding-left:12px!important;padding-right:12px!important}
-}
-@media (min-width:641px) and (max-width:1024px){
- .container,.wrap,.wrapper,main{max-width:min(920px,96vw)!important;margin-left:auto!important;margin-right:auto!important}
-}
-@media (min-width:1025px){
- .container,.wrap,.wrapper,main{max-width:min(1080px,94vw)!important;margin-left:auto!important;margin-right:auto!important}
- button:hover{filter:brightness(1.04)}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
-</style><style>
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important;font-size:13px;line-height:1.5}
-button,input,select,textarea{font-family:inherit}
-@media (min-width:1025px){body{font-size:13px}}
-</style></head>
-<body class="bg-neutral-50 min-h-screen font-sans text-neutral-800">
-<!-- xjdh-back-home -->
-<div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回</a></div>
-
-  <div class="max-w-3xl mx-auto px-4 py-8 sm:px-6 md:py-12 lg:px-8">
-    <!-- 页面头部：极简紧凑 -->
-    <header class="text-center mb-6">
-      <h1 class="text-xl font-semibold text-neutral-900 mb-3">历史人物&诗人年轮查询</h1>
-      <!-- 功能切换标签 -->
-      <div class="flex justify-center gap-8 mb-1 border-b border-neutral-200">
-        <button id="personTab" class="tab-active py-2 px-1 text-sm">历史人物</button>
-        <button id="poetTab" class="py-2 px-1 text-sm text-neutral-600">诗人查询</button>
-      </div>
-    </header>
-
-    <!-- 搜索区域：统一高度、紧凑排版 -->
-    <div class="card-base p-4 mb-5">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div class="flex-1">
-          <label for="searchInput" class="block text-xs text-neutral-600 mb-1" id="searchLabel">人物姓名</label>
-          <input 
-            type="text" 
-            id="searchInput" 
-            class="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none transition"
-            placeholder="如：曹操、李白、李世民"
-            id="searchPlaceholder"
-          >
-        </div>
-        <div class="sm:pt-[14px]">
-          <button 
-            id="searchBtn" 
-            class="w-full bg-primary hover:bg-primary/90 text-white font-medium rounded-md px-5 py-2 text-sm transition-all active:scale-98 disabled:opacity-70 disabled:cursor-not-allowed sm:w-auto"
-          >
-            立即查询
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 加载状态：极简 -->
-    <div id="loading" class="hidden text-center py-10">
-      <div class="inline-block animate-spin rounded-full h-5 w-5 border-2 border-neutral-200 border-t-primary mb-2"></div>
-      <p class="text-sm text-neutral-600">查询中...</p>
-    </div>
-
-    <!-- 错误提示：温和样式 -->
-    <div id="error" class="hidden bg-red-50 border border-red-100 rounded-md p-3 mb-5">
-      <p id="errorText" class="text-sm text-red-600"></p>
-    </div>
-
-    <!-- 历史人物结果展示区域：严格对齐、层级清晰 -->
-    <div id="personResult" class="hidden space-y-5">
-      <!-- 人物基本信息：紧凑规整 -->
-      <div id="baseInfo" class="card-base p-4">
-        <h2 id="personName" class="text-lg font-semibold text-neutral-900 mb-1"></h2>
-        <div class="flex flex-wrap gap-x-4 gap-y-1 items-center">
-          <p id="personDynasty" class="text-sm text-neutral-600"></p>
-          <p id="personDesc" class="text-sm text-neutral-600"></p>
-        </div>
-      </div>
-      <!-- 人物详情：网格对齐、无冗余装饰 -->
-      <div id="infoSection" class="card-base p-4">
-        <h3 class="text-base font-medium text-neutral-900 mb-3">人物详情</h3>
-        <div id="infoList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2"></div>
-      </div>
-      <!-- 历史事件时间线：极简样式、全端适配对齐 -->
-      <div id="eventSection" class="card-base p-4">
-        <h3 class="text-base font-medium text-neutral-900 mb-4">历史年轮事件</h3>
-        <div id="eventTimeline" class="relative"></div>
-      </div>
-    </div>
-
-    <!-- 诗人结果展示区域：适配诗人接口返回字段 -->
-    <div id="poetResult" class="hidden space-y-5">
-      <!-- 诗人基本信息：含头像、称号、朝代 -->
-      <div id="poetBaseInfo" class="card-base p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-        <img id="poetAvatar" class="poet-avatar" src="" alt="诗人头像">
-        <div>
-          <h2 id="poetName" class="text-lg font-semibold text-neutral-900 mb-1"></h2>
-          <div class="flex flex-wrap gap-x-3 gap-y-1 items-center mb-2">
-            <p id="poetTag" class="text-sm bg-primary/10 text-primary px-2 py-0.5 rounded-full"></p>
-            <p id="poetDynasty" class="text-sm text-neutral-600"></p>
-            <p id="poetDesignation" class="text-sm text-neutral-600"></p>
-          </div>
-          <p id="poetTags" class="text-xs text-neutral-500 flex flex-wrap gap-1"><span>标签：</span></p>
-        </div>
-      </div>
-      <!-- 诗人核心介绍 -->
-      <div id="poetIntro" class="card-base p-4">
-        <h3 class="text-base font-medium text-neutral-900 mb-3">诗人介绍</h3>
-        <div id="poetContent" class="text-sm text-neutral-700 leading-relaxed"></div>
-      </div>
-      <!-- 诗人详情标签页：生平、成就、轶事、家族、纪念 -->
-      <div class="card-base p-4">
-        <div class="flex flex-wrap gap-4 border-b border-neutral-200 mb-3">
-          <button class="poet-detail-tab active py-2 px-1 text-sm border-b-2 border-secondary text-secondary" data-tab="life">人物生平</button>
-          <button class="poet-detail-tab py-2 px-1 text-sm text-neutral-600" data-tab="achievement">主要成就</button>
-          <button class="poet-detail-tab py-2 px-1 text-sm text-neutral-600" data-tab="story">轶事典故</button>
-          <button class="poet-detail-tab py-2 px-1 text-sm text-neutral-600" data-tab="family">家庭成员</button>
-          <button class="poet-detail-tab py-2 px-1 text-sm text-neutral-600" data-tab="memorial">后世纪念</button>
-        </div>
-        <div class="poet-detail-content" id="lifeContent" class="text-sm text-neutral-700 leading-relaxed"></div>
-        <div class="poet-detail-content hidden" id="achievementContent" class="text-sm text-neutral-700 leading-relaxed"></div>
-        <div class="poet-detail-content hidden" id="storyContent" class="text-sm text-neutral-700 leading-relaxed"></div>
-        <div class="poet-detail-content hidden" id="familyContent" class="text-sm text-neutral-700 leading-relaxed"></div>
-        <div class="poet-detail-content hidden" id="memorialContent" class="text-sm text-neutral-700 leading-relaxed"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // 接口配置
-    const PERSON_API_URL = 'https://api.pearktrue.cn/api/yearsmap/';
-    const POET_API_URL = 'https://cn.apihz.cn/api/zici/poet.php';
-    // 诗人接口固定参数（需替换为实际有效id和key）
-    const POET_PARAMS = {
-      id: '10014221',
-      key: '4a7768de1cf2e0f41fc0a4005240c837',
-      page: 1
-    };
-
-    // DOM元素
-    // 功能切换
-    const personTab = document.getElementById('personTab');
-    const poetTab = document.getElementById('poetTab');
-    const searchLabel = document.getElementById('searchLabel');
-    const searchInput = document.getElementById('searchInput');
-    // 通用
-    const searchBtn = document.getElementById('searchBtn');
-    const loadingEl = document.getElementById('loading');
-    const errorEl = document.getElementById('error');
-    const errorTextEl = document.getElementById('errorText');
-    // 历史人物结果
-    const personResultEl = document.getElementById('personResult');
-    const personNameEl = document.getElementById('personName');
-    const personDynastyEl = document.getElementById('personDynasty');
-    const personDescEl = document.getElementById('personDesc');
-    const infoListEl = document.getElementById('infoList');
-    const eventTimelineEl = document.getElementById('eventTimeline');
-    // 诗人结果
-    const poetResultEl = document.getElementById('poetResult');
-    const poetAvatarEl = document.getElementById('poetAvatar');
-    const poetNameEl = document.getElementById('poetName');
-    const poetTagEl = document.getElementById('poetTag');
-    const poetDynastyEl = document.getElementById('poetDynasty');
-    const poetDesignationEl = document.getElementById('poetDesignation');
-    const poetTagsEl = document.getElementById('poetTags');
-    const poetContentEl = document.getElementById('poetContent');
-    const poetDetailTabs = document.querySelectorAll('.poet-detail-tab');
-    const poetDetailContents = document.querySelectorAll('.poet-detail-content');
-    const lifeContentEl = document.getElementById('lifeContent');
-    const achievementContentEl = document.getElementById('achievementContent');
-    const storyContentEl = document.getElementById('storyContent');
-    const familyContentEl = document.getElementById('familyContent');
-    const memorialContentEl = document.getElementById('memorialContent');
-
-    // 全局状态：标记当前查询类型（person/poet）
-    let currentType = 'person';
-
-    // 功能切换标签事件
-    personTab.addEventListener('click', () => {
-      currentType = 'person';
-      personTab.classList.add('tab-active');
-      poetTab.classList.remove('tab-active');
-      searchLabel.textContent = '人物姓名';
-      searchInput.placeholder = '如：曹操、李白、李世民';
-      hideAllResult();
-    });
-    poetTab.addEventListener('click', () => {
-      currentType = 'poet';
-      poetTab.classList.add('tab-active');
-      personTab.classList.remove('tab-active');
-      searchLabel.textContent = '诗人姓名';
-      searchInput.placeholder = '如：李白、杜甫、白居易';
-      hideAllResult();
-    });
-
-    // 诗人详情子标签切换
-    poetDetailTabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        // 移除所有激活状态
-        poetDetailTabs.forEach(t => {
-          t.classList.remove('active', 'border-b-2', 'border-secondary', 'text-secondary');
-          t.classList.add('text-neutral-600');
-        });
-        // 添加当前激活状态
-        tab.classList.add('active', 'border-b-2', 'border-secondary', 'text-secondary');
-        tab.classList.remove('text-neutral-600');
-        // 隐藏所有内容
-        poetDetailContents.forEach(c => c.classList.add('hidden'));
-        // 显示当前内容
-        const tabId = tab.dataset.tab;
-        document.getElementById(`${tabId}Content`).classList.remove('hidden');
-      });
-    });
-
-    // 核心搜索函数
-    async function search() {
-      const keyword = searchInput.value.trim();
-      // 输入校验
-      if (!keyword) {
-        showError(`请输入${currentType === 'person' ? '历史人物' : '诗人'}姓名`);
-        return;
-      }
-      // 重置状态
-      resetState();
-      showLoading();
-      searchBtn.disabled = true;
-      searchBtn.textContent = '查询中';
-
-      try {
-        if (currentType === 'person') {
-          // 历史人物查询
-          const response = await fetch(`${PERSON_API_URL}?name=${encodeURIComponent(keyword)}`);
-          const data = await response.json();
-          if (data.code === 200 && data.data?.length > 0) {
-            renderPersonData(data.data[0]);
-            showPersonResult();
-          } else {
-            showError(data.msg || '未查询到该历史人物相关信息');
-          }
-        } else {
-          // 诗人查询：拼接参数
-          const params = new URLSearchParams({
-            ...POET_PARAMS,
-            name: encodeURIComponent(keyword)
-          });
-          const response = await fetch(`${POET_API_URL}?${params}`);
-          const data = await response.json();
-          if (data.code === 200 && data.data?.length > 0) {
-            renderPoetData(data.data[0]);
-            showPoetResult();
-          } else {
-            showError(data.msg || '未查询到该诗人相关信息');
-          }
-        }
-      } catch (err) {
-        console.error('请求失败：', err);
-        showError('网络请求失败，请检查网络后重试');
-      } finally {
-        hideLoading();
-        searchBtn.disabled = false;
-        searchBtn.textContent = '立即查询';
-      }
-    }
-
-    // 渲染历史人物数据（原有逻辑保留）
-    function renderPersonData(data) {
-      // 基本信息
-      personNameEl.textContent = data.name || '';
-      personDynastyEl.textContent = data.dynasty || '';
-      personDescEl.textContent = data.desc || '';
-      // 人物详情列表
-      infoListEl.innerHTML = '';
-      if (data.info?.length > 0) {
-        data.info.forEach(item => {
-          const div = document.createElement('div');
-          div.className = 'text-sm text-neutral-700 break-all';
-          div.textContent = item;
-          infoListEl.appendChild(div);
-        });
-      } else {
-        infoListEl.innerHTML = '<p class="text-sm text-neutral-500 col-span-full">暂无详情信息</p>';
-      }
-      // 时间线渲染
-      eventTimelineEl.innerHTML = '';
-      if (data.event?.length > 0) {
-        // 时间线中轴线
-        const line = document.createElement('div');
-        line.className = 'timeline-line';
-        eventTimelineEl.appendChild(line);
-        // 事件项
-        data.event.forEach(eventItem => {
-          const [year, ...contentArr] = eventItem.split(' ----> ');
-          const eventYear = year.trim();
-          const eventContent = contentArr.join(' ----> ').trim();
-          const item = document.createElement('div');
-          item.className = 'relative pl-6 mb-4 last:mb-0 md:pl-0 md:mb-6';
-          item.innerHTML = `
-            <div class="timeline-dot"></div>
-            <div class="md:flex md:items-start">
-              <div class="md:w-[48%] md:text-right mb-0.5 md:mb-0">
-                <span class="text-sm font-medium text-primary">${eventYear}</span>
-              </div>
-              <div class="md:w-[48%] md:ml-auto">
-                <p class="text-sm text-neutral-700 leading-relaxed">${eventContent}</p>
-              </div>
-            </div>
-          `;
-          eventTimelineEl.appendChild(item);
-        });
-      } else {
-        eventTimelineEl.innerHTML = '<p class="text-sm text-neutral-500">暂无事件信息</p>';
-      }
-    }
-
-    // 渲染诗人数据（适配接口返回字段）
-    function renderPoetData(data) {
-      // 基本信息
-      poetNameEl.textContent = data.name || '';
-      poetTagEl.textContent = data.tag || '暂无称号';
-      poetDynastyEl.textContent = data.dynasty || '暂无朝代';
-      poetDesignationEl.textContent = data.designation || '暂无组合';
-      // 诗人头像（默认图兜底）
-      poetAvatarEl.src = data.image || '/assets/logo-512.webp';
-      poetAvatarEl.alt = `${data.name || '诗人'}头像`;
-      // 诗人标签（分割为标签组）
-      poetTagsEl.innerHTML = '<span>标签：</span>';
-      if (data.tags) {
-        const tags = data.tags.split(',');
-        tags.forEach(tag => {
-          const span = document.createElement('span');
-          span.className = 'bg-neutral-100 px-1.5 py-0.5 rounded';
-          span.textContent = tag;
-          poetTagsEl.appendChild(span);
-        });
-      } else {
-        poetTagsEl.innerHTML += '<span class="text-neutral-500">暂无标签</span>';
-      }
-      // 核心介绍（保留HTML，适配接口）
-      poetContentEl.innerHTML = data.content || '<p class="text-neutral-500">暂无介绍</p>';
-      // 详情内容（保留HTML，适配接口）
-      lifeContentEl.innerHTML = data.rwsp || '<p class="text-neutral-500">暂无生平信息</p>';
-      achievementContentEl.innerHTML = data.zycj || '<p class="text-neutral-500">暂无成就信息</p>';
-      storyContentEl.innerHTML = data.ysdg || '<p class="text-neutral-500">暂无轶事典故</p>';
-      familyContentEl.innerHTML = data.jtcy || '<p class="text-neutral-500">暂无家庭成员信息</p>';
-      memorialContentEl.innerHTML = data.hsjn || '<p class="text-neutral-500">暂无后世纪念信息</p>';
-    }
-
-    // 状态辅助函数
-    function resetState() {
-      hideError();
-      hideAllResult();
-    }
-    function showLoading() { loadingEl.classList.remove('hidden'); }
-    function hideLoading() { loadingEl.classList.add('hidden'); }
-    function showError(msg) {
-      errorTextEl.textContent = msg;
-      errorEl.classList.remove('hidden');
-    }
-    function hideError() { errorEl.classList.add('hidden'); }
-    // 结果显示/隐藏
-    function showPersonResult() { personResultEl.classList.remove('hidden'); }
-    function showPoetResult() { poetResultEl.classList.remove('hidden'); }
-    function hideAllResult() {
-      personResultEl.classList.add('hidden');
-      poetResultEl.classList.add('hidden');
-    }
-
-    // 事件绑定
-    searchBtn.addEventListener('click', search);
-    searchInput.addEventListener('keydown', (e) => e.key === 'Enter' && search());
-  </script>
-
-<!-- xjdh-title-row: 返回与标题同一行 -->
-<style id="xjdh-title-row-style">
-.xjdh-title-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;box-sizing:border-box;margin:2px 0 8px;padding-top:env(safe-area-inset-top)}
-.xjdh-title-left{justify-self:start;min-width:0}
-.xjdh-title-mid{justify-self:center;text-align:center;min-width:0;max-width:62vw}
-.xjdh-title-mid h1{margin:0!important;text-align:center}
-.xjdh-back-btn{white-space:nowrap}
-@media(max-width:480px){.xjdh-title-mid{max-width:56vw}}
-</style>
-<script id="xjdh-title-row">
-(function(){
-  var a=document.querySelector('a[href="../../"]');
-  if(!a||a.dataset.xjdhRow)return;
-  a.dataset.xjdhRow='1';
-  var wrap=a.parentElement;
-  var t=document.querySelector('h1');
-  if(!t){
-    t=document.createElement('h1');
-    t.textContent=(document.title||'').split(' - ')[0]||'工具';
-    t.style.cssText='font-size:19px;font-weight:700;margin:0';
-    document.body.insertBefore(t,document.body.firstChild);
-  }
-  var row=document.createElement('div');row.className='xjdh-title-row';
-  var left=document.createElement('div');left.className='xjdh-title-left';
-  var mid=document.createElement('div');mid.className='xjdh-title-mid';
-  var right=document.createElement('div');
-  t.parentNode.insertBefore(row,t);
-  a.textContent='\u2039 \u8fd4\u56de';
-  a.classList.add('xjdh-back-btn');
-  left.appendChild(a);mid.appendChild(t);
-  row.appendChild(left);row.appendChild(mid);row.appendChild(right);
-  if(wrap&&wrap!==document.body&&wrap.tagName==='DIV'&&wrap.children.length===0)wrap.remove();
-})();
-</script>
-</body>
-</html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>历史人物 - 星聚导航</title>
+<meta name="description" content="历史人物年轮、诗人、历史上的今天、诗词名句接口查询">
+<style>
+*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px;line-height:1.55;color:#1f2328;background:#f6f4ef;min-height:100dvh;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.wrap{max-width:820px;margin:0 auto}@media(min-width:1025px){.wrap{max-width:980px}}
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:2px 0 4px}
+.back{justify-self:start;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(255,255,255,.6);color:inherit;text-decoration:none;font-size:13px;white-space:nowrap}
+h1{font-size:19px;text-align:center;margin:0}.sub{text-align:center;color:#6b7280;margin:0 0 10px;font-size:11.5px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tabs button,.chips button{min-height:34px;padding:6px 2px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:#fff;color:inherit;font:inherit;font-size:12.5px;cursor:pointer;touch-action:manipulation}
+.tabs button.on,.chips button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{min-height:30px;padding:4px 12px}
+.card{background:rgba(255,255,255,.88);border:1px solid rgba(127,127,127,.18);border-radius:14px;padding:12px;box-shadow:0 4px 20px rgba(0,0,0,.05);margin-bottom:10px}
+.searchrow{display:flex;gap:8px}input{font:inherit;font-size:max(16px,1em);padding:8px 10px;border:1px solid rgba(127,127,127,.35);border-radius:10px;background:#fff;color:inherit;width:100%;min-width:0;min-height:40px}
+.go{min-height:40px;padding:0 18px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}.go:disabled{opacity:.55}
+h2{font-size:17px;margin:0 0 4px}h3{font-size:14px;margin:0 0 8px}.muted{color:#6b7280;font-size:12px}
+.tag{display:inline-block;background:rgba(37,99,235,.1);color:#2563eb;border-radius:999px;padding:1px 9px;font-size:11.5px;margin:2px 4px 2px 0}
+.grid{display:grid;grid-template-columns:1fr;gap:6px}@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+.info{background:#faf9f6;border:1px solid rgba(127,127,127,.15);border-radius:10px;padding:8px 10px;word-break:break-all}
+.tl{border-left:2px solid rgba(37,99,235,.25);margin-left:6px;padding-left:14px}
+.tl div{position:relative;padding:5px 0}.tl div::before{content:'';position:absolute;left:-20px;top:12px;width:8px;height:8px;border-radius:50%;background:#2563eb}
+.tl b{color:#2563eb;margin-right:8px}
+.poethead{display:flex;gap:12px;align-items:center}.poethead img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.body{white-space:pre-wrap;word-break:break-word}
+.quote{font-size:16px;line-height:1.8;text-align:center;padding:14px 6px}
+.err{color:#dc2626}.hidden{display:none}
+@media(prefers-color-scheme:dark){body{background:#16181d;color:#e6e8eb}.card,.tabs button,.chips button,input{background:#1f2229;color:#e6e8eb}.back{background:rgba(255,255,255,.08)}.info{background:#262a33}.sub,.muted{color:#9aa3af}}
+</style></head><body><div class="wrap">
+<div class="top"><a class="back" href="../../">‹ 返回</a><h1>历史人物</h1><span></span></div>
+<p class="sub">人物年轮 · 诗人 · 历史上的今天 · 诗词名句</p>
+<div class="tabs" id="tabs">
+<button data-t="person" class="on">历史人物</button><button data-t="poet">诗人查询</button><button data-t="today">历史上的今天</button><button data-t="quote">诗词名句</button>
+</div>
+<div class="card" id="searchCard"><div class="searchrow">
+<input id="q" placeholder="如：曹操、李白、李世民"><button class="go" id="go">查询</button>
+</div><div class="chips" id="hot"></div></div>
+<div id="out"></div>
+</div>
+<script>
+var API_ID='10014221',API_KEY='4a7768de1cf2e0f41fc0a4005240c837',type='person',poetData=null;
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function strip(s){var d=document.createElement('div');d.innerHTML=String(s||'');return (d.textContent||'').trim()}
+function toast(m){$('out').innerHTML='<div class="card err">'+esc(m)+'</div>'}
+function loading(){$('out').innerHTML='<div class="card muted">查询中…</div>'}
+function fetchJ(u){var c=new AbortController();var t=setTimeout(function(){c.abort()},20000);return fetch(u,{signal:c.signal}).then(function(r){clearTimeout(t);return r.json()})}
+var HOT={person:['曹操','李世民','秦始皇','武则天','苏轼'],poet:['李白','杜甫','白居易','李清照','辛弃疾'],today:[],quote:[]};
+function renderHot(){$('hot').innerHTML=HOT[type].map(function(n){return '<button data-n="'+esc(n)+'">'+esc(n)+'</button>'}).join('');
+ Array.prototype.forEach.call($('hot').children,function(b){b.onclick=function(){$('q').value=b.dataset.n;search()}})}
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){
+ document.querySelectorAll('#tabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');type=b.dataset.t;
+ $('searchCard').classList.toggle('hidden',type==='today'||type==='quote');
+ $('q').placeholder=type==='poet'?'如：李白、杜甫、白居易':'如：曹操、李白、李世民';renderHot();$('out').innerHTML='';
+ if(type==='today')loadToday();if(type==='quote')loadQuote();}});
+function search(){var kw=$('q').value.trim();if(!kw){toast('请输入姓名');return}loading();$('go').disabled=true;
+ var done=function(){$('go').disabled=false};
+ if(type==='person'){fetchJ('https://api.pearktrue.cn/api/yearsmap/?name='+encodeURIComponent(kw)).then(function(d){
+   if(d.code===200&&d.data&&d.data.length)renderPerson(d.data[0]);else toast(d.msg||'未查询到该历史人物');done();
+  }).catch(function(){toast('接口暂时无响应，请稍后重试');done()});}
+ else{fetchJ('https://cn.apihz.cn/api/zici/poet.php?id='+API_ID+'&key='+API_KEY+'&page=1&name='+encodeURIComponent(kw)).then(function(d){
+   if(d.code===200&&d.data&&d.data.length)renderPoet(d.data[0]);else toast(d.msg||'未查询到该诗人');done();
+  }).catch(function(){toast('接口暂时无响应，请稍后重试');done()});}}
+$('go').onclick=search;$('q').addEventListener('keydown',function(e){if(e.key==='Enter')search()});
+function renderPerson(d){var h='<div class="card"><h2>'+esc(d.name)+'</h2><div class="muted">'+esc(d.dynasty||'')+(d.desc?' · '+esc(d.desc):'')+'</div></div>';
+ if(d.info&&d.info.length)h+='<div class="card"><h3>人物详情</h3><div class="grid">'+d.info.map(function(i){return '<div class="info">'+esc(i)+'</div>'}).join('')+'</div></div>';
+ if(d.event&&d.event.length)h+='<div class="card"><h3>历史年轮</h3><div class="tl">'+d.event.map(function(e){var p=String(e).split(' ----> ');return '<div><b>'+esc(p[0])+'</b>'+esc(p.slice(1).join(' ----> '))+'</div>'}).join('')+'</div></div>';
+ $('out').innerHTML=h}
+var POET_SECTIONS=[['介绍','content'],['生平','rwsp'],['成就','zycj'],['轶事','ysdg'],['家族','jtcy'],['纪念','hsjn']];
+function renderPoet(d){poetData=d;
+ var tags=(d.tags||'').split(',').filter(Boolean).slice(0,12).map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('');
+ var h='<div class="card"><div class="poethead">'+(d.image?'<img src="'+esc(d.image)+'" alt="">':'')+'<div><h2>'+esc(d.name)+'</h2><div class="muted">'+esc(d.tag||'')+' · '+esc(d.dynasty||'')+(d.designation?' · '+esc(d.designation):'')+'</div><div>'+tags+'</div></div></div>';
+ h+='<div class="chips" id="poetTabs">'+POET_SECTIONS.map(function(s,i){return '<button data-k="'+s[1]+'" class="'+(i===0?'on':'')+'">'+s[0]+'</button>'}).join('')+'</div>';
+ h+='<div class="body" id="poetBody"></div></div>';$('out').innerHTML=h;
+ var show=function(k){$('poetBody').textContent=strip(poetData[k])||'暂无内容'};
+ show('content');
+ document.querySelectorAll('#poetTabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#poetTabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');show(b.dataset.k)}})}
+function loadToday(){loading();var now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Shanghai'}));
+ var m=now.getMonth()+1,day=now.getDate(),seen={},items=[],jobs=[];
+ for(var i=0;i<12;i++)jobs.push(fetchJ('https://cn.apihz.cn/api/zici/today.php?id='+API_ID+'&key='+API_KEY+'&month='+m+'&day='+day).then(function(d){
+   if(d&&d.title&&!seen[d.title]){seen[d.title]=1;items.push(d)}}).catch(function(){}));
+ Promise.all(jobs).then(function(){items.sort(function(a,b){return (+a.y||0)-(+b.y||0)});
+  if(!items.length){toast('历史上的今天接口暂时无响应');return}
+  $('out').innerHTML='<div class="card"><h3>'+m+'月'+day+'日 · 历史上的今天</h3><div class="tl">'+items.slice(0,10).map(function(d){return '<div><b>'+esc(d.y)+'年</b>'+esc(d.title)+'</div>'}).join('')+'</div></div>'})}
+function loadQuote(){loading();fetchJ('https://v1.hitokoto.cn/?c=i&encode=json').then(function(d){
+ $('out').innerHTML='<div class="card"><div class="quote">'+esc(d.hitokoto)+'</div><p class="muted" style="text-align:center">'+esc(d.from_who||'')+(d.from?'《'+esc(d.from)+'》':'')+'</p><div style="text-align:center;margin-top:8px"><button class="go" id="again">换一句</button></div></div>';
+ $('again').onclick=loadQuote;}).catch(function(){toast('接口暂时无响应，请稍后重试')})}
+renderHot();
+</script></body></html>
