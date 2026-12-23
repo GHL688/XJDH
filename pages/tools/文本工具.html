@@ -386,6 +386,18 @@ body>section .container{display:grid!important;grid-template-columns:repeat(4,1f
 .dark .tab-btn.tab-active{background:#4263EB!important;color:#fff!important}
 @media(min-width:768px){body>section .container{grid-template-columns:repeat(8,1fr)}}
 </style>
+<style id="xjdh-compact-20261223">
+.xjdh-title-mid h1{font-size:19px!important;line-height:1.3}
+.xjdh-subtitle{text-align:center;font-size:11.5px;color:#94a3b8;margin:6px 0 2px}
+header.sticky{position:static!important;border-bottom:0!important}
+header .container{padding-top:0!important;padding-bottom:0!important}
+main.container{padding-top:8px!important}
+textarea{min-height:150px!important}
+button{border-radius:999px!important}
+.custom-select .select-trigger{border-radius:999px!important}
+@media(min-width:768px){.container{max-width:820px!important}}
+@media(min-width:1025px){.container{max-width:980px!important}}
+</style>
 </head>
 <body class="bg-white dark:bg-gray-900 text-textPrimary dark:text-darkTextPrimary min-h-screen flex flex-col transition-colors duration-300 text-sm">
 <!-- xjdh-back-home -->
@@ -396,19 +408,19 @@ body>section .container{display:grid!important;grid-template-columns:repeat(4,1f
     <header class="sticky top-0 z-50 bg-white dark:bg-gray-900 border-b border-neutral dark:border-darkNeutral backdrop-blur-sm bg-white/90 dark:bg-gray-900/90 transition-colors duration-300">
         <div class="container mx-auto px-4 py-2 flex items-center justify-center relative">
             <h1 class="text-base font-bold text-primary flex items-center">
-                <i class="fa fa-file-text-o mr-1.5"></i>文本工具箱
+                文本工具
             </h1>
             <div class="flex items-center gap-2 absolute right-4">
             </div>
         </div>
     </header>
+    <p class="xjdh-subtitle">纠错 · 翻译 · 统计 · 去重 · 敏感词 · 概括</p>
 
     <!-- 2. 功能标签栏 -->
     <section class="border-b border-neutral dark:border-darkNeutral bg-white dark:bg-gray-900 transition-colors duration-300">
         <div class="container mx-auto px-4 flex gap-6 justify-start flex-nowrap overflow-x-auto scrollbar-hide">
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent tab-active whitespace-nowrap" data-tab="correct">文本纠错</button>
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="translate">AI翻译</button>
-            <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="security">违规检测</button>
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="stat">文本统计</button>
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="dedupe">文本去重</button>
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="mgc">敏感词检测</button>
@@ -542,96 +554,6 @@ body>section .container{display:grid!important;grid-template-columns:repeat(4,1f
                         <div class="bg-secondary dark:bg-darkSecondary rounded-lg p-2.5">
                             <p class="text-textSecondary dark:text-darkTextSecondary mb-0.5">目标语言</p>
                             <p id="targetLangText" class="font-medium">--</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 违规检测 -->
-        <div class="func-panel hidden" data-panel="security">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- 输入区域 -->
-                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-neutral dark:border-darkNeutral card-shadow flex flex-col">
-                    <label class="text-sm font-medium mb-2">待检测文本</label>
-                    <textarea 
-                        id="securityInput" 
-                        class="w-full flex-1 min-h-[260px] p-3 border border-neutral dark:border-darkNeutral rounded-lg bg-white dark:bg-gray-800 focus:border-primary focus:outline-none focus:search-focus transition-all resize-none text-sm"
-                        placeholder="请输入需要检测违规内容的文本"
-                    ></textarea>
-                    <div class="flex gap-3 mt-4">
-                        <button id="securityBtn" class="flex-1 bg-primary text-white py-2 rounded-md hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
-                            <span id="securityLoadingIcon" class="hidden inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                            <span id="securityBtnText">立即检测</span>
-                        </button>
-                        <button id="securityClearBtn" class="px-5 py-2 border border-neutral dark:border-darkNeutral rounded-md hover:bg-secondary dark:hover:bg-darkSecondary transition-all">
-                            清空
-                        </button>
-                    </div>
-                </div>
-                <!-- 结果区域 -->
-                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-neutral dark:border-darkNeutral card-shadow flex flex-col">
-                    <div class="flex justify-between items-center mb-3">
-                        <label class="text-sm font-medium">检测结果</label>
-                        <button id="securityCopyBtn" class="text-xs text-primary hover:text-primary/80 transition-all" disabled>复制报告</button>
-                    </div>
-                    <div id="securityStatusCard" class="mb-4 rounded-lg p-4 text-center bg-secondary dark:bg-darkSecondary">
-                        <div id="statusIcon" class="text-2xl mb-1">🔍</div>
-                        <h3 id="statusText" class="text-base font-semibold">暂无检测结果</h3>
-                        <p id="statusDesc" class="text-xs text-textSecondary dark:text-darkTextSecondary mt-1">请输入文本并点击立即检测</p>
-                    </div>
-                    <div id="categoryResult" class="grid grid-cols-1 sm:grid-cols-2 gap-3 hidden">
-                        <div class="border border-neutral dark:border-darkNeutral rounded-lg p-3">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-medium text-sm">政治敏感</span>
-                                <span id="politicTag" class="px-2 py-0.5 rounded text-xs font-medium bg-neutral/10 text-textSecondary">未检测</span>
-                            </div>
-                            <div class="w-full bg-neutral dark:bg-darkNeutral rounded-full h-1.5 mb-1 overflow-hidden">
-                                <div id="politicProgress" class="h-full rounded-full bg-neutral transition-all duration-300" style="width: 0%"></div>
-                            </div>
-                            <div class="flex justify-between text-xs text-textSecondary dark:text-darkTextSecondary">
-                                <span>敏感指数</span>
-                                <span id="politicScore">0%</span>
-                            </div>
-                        </div>
-                        <div class="border border-neutral dark:border-darkNeutral rounded-lg p-3">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-medium text-sm">色情低俗</span>
-                                <span id="pornTag" class="px-2 py-0.5 rounded text-xs font-medium bg-neutral/10 text-textSecondary">未检测</span>
-                            </div>
-                            <div class="w-full bg-neutral dark:bg-darkNeutral rounded-full h-1.5 mb-1 overflow-hidden">
-                                <div id="pornProgress" class="h-full rounded-full bg-neutral transition-all duration-300" style="width: 0%"></div>
-                            </div>
-                            <div class="flex justify-between text-xs text-textSecondary dark:text-darkTextSecondary">
-                                <span>色情指数</span>
-                                <span id="pornScore">0%</span>
-                            </div>
-                        </div>
-                        <div class="border border-neutral dark:border-darkNeutral rounded-lg p-3">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-medium text-sm">侮辱攻击</span>
-                                <span id="insultTag" class="px-2 py-0.5 rounded text-xs font-medium bg-neutral/10 text-textSecondary">未检测</span>
-                            </div>
-                            <div class="w-full bg-neutral dark:bg-darkNeutral rounded-full h-1.5 mb-1 overflow-hidden">
-                                <div id="insultProgress" class="h-full rounded-full bg-neutral transition-all duration-300" style="width: 0%"></div>
-                            </div>
-                            <div class="flex justify-between text-xs text-textSecondary dark:text-darkTextSecondary">
-                                <span>侮辱指数</span>
-                                <span id="insultScore">0%</span>
-                            </div>
-                        </div>
-                        <div class="border border-neutral dark:border-darkNeutral rounded-lg p-3">
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="font-medium text-sm">暴力血腥</span>
-                                <span id="violenceTag" class="px-2 py-0.5 rounded text-xs font-medium bg-neutral/10 text-textSecondary">未检测</span>
-                            </div>
-                            <div class="w-full bg-neutral dark:bg-darkNeutral rounded-full h-1.5 mb-1 overflow-hidden">
-                                <div id="violenceProgress" class="h-full rounded-full bg-neutral transition-all duration-300" style="width: 0%"></div>
-                            </div>
-                            <div class="flex justify-between text-xs text-textSecondary dark:text-darkTextSecondary">
-                                <span>暴力指数</span>
-                                <span id="violenceScore">0%</span>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -914,9 +836,8 @@ body>section .container{display:grid!important;grid-template-columns:repeat(4,1f
     <script>
         // 核心接口配置
         const API_CONFIG = {
-            textCorrect: 'https://api.pearktrue.cn/api/textcorrect/',
-            aiTranslate: 'https://api.pearktrue.cn/api/translate/ai/',
-            textSecurity: 'https://api.pearktrue.cn/api/text_security',
+            textCorrect: 'https://api.languagetool.org/v2/check',
+            aiTranslate: 'https://cn.apihz.cn/api/zici/fanyiapihz.php',
             textStat: 'https://cn.apihz.cn/api/zici/zishu.php',
             textDedupe: 'https://cn.apihz.cn/api/zici/quchong.php',
             textMgc: 'https://cn.apihz.cn/api/zici/mgc.php',
@@ -1088,12 +1009,6 @@ body>section .container{display:grid!important;grid-template-columns:repeat(4,1f
         }
 
         // 风险样式映射
-        const riskStyleMap = {
-            safe: { icon: '✅', tag: '正常', tagClass: 'bg-success/10 text-success', progressClass: 'bg-success' },
-            warning: { icon: '⚠️', tag: '疑似', tagClass: 'bg-warning/10 text-warning', progressClass: 'bg-warning' },
-            danger: { icon: '❌', tag: '违规', tagClass: 'bg-danger/10 text-danger', progressClass: 'bg-danger' },
-            default: { icon: '🔍', tag: '未检测', tagClass: 'bg-neutral/10 text-textSecondary', progressClass: 'bg-neutral' }
-        };
 
         // 语言映射
         const langNameMap = {
@@ -1114,26 +1029,30 @@ body>section .container{display:grid!important;grid-template-columns:repeat(4,1f
         async function handleCorrect() {
             const input = textInput.value.trim();
             if (!input) return showToast('请输入需要纠错的文本', 'error');
-            
+
             correctBtn.disabled = true;
             correctLoadingIcon.classList.remove('hidden');
             correctBtnText.textContent = '纠错中';
 
             try {
+                const lang = /[\u4e00-\u9fff]/.test(input) ? 'zh-CN' : 'en-US';
                 const res = await fetch(API_CONFIG.textCorrect, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: input })
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ text: input, language: lang })
                 });
                 const result = await res.json();
-                if (result.code === 200) {
-                    originalText.textContent = result.data.original;
-                    correctedText.textContent = result.data.corrected;
-                    copyBtn.disabled = false;
-                    showToast('文本纠错成功', 'success');
-                } else {
-                    showToast(result.msg || '纠错失败', 'error');
-                }
+                const matches = (result.matches || []).filter(m => m.replacements && m.replacements.length);
+                let corrected = input;
+                matches.slice().sort((a, b) => b.offset - a.offset).forEach(m => {
+                    corrected = corrected.slice(0, m.offset) + m.replacements[0].value + corrected.slice(m.offset + m.length);
+                });
+                originalText.textContent = input;
+                correctedText.textContent = matches.length
+                    ? corrected + '\n\n共发现 ' + matches.length + ' 处：' + matches.map(m => '「' + input.slice(m.offset, m.offset + m.length) + '」→「' + m.replacements[0].value + '」').join('；')
+                    : corrected + '\n\n未发现明显错误';
+                copyBtn.disabled = false;
+                showToast('文本纠错成功', 'success');
             } catch (e) {
                 showToast('网络请求失败', 'error');
             } finally {
@@ -1168,28 +1087,39 @@ body>section .container{display:grid!important;grid-template-columns:repeat(4,1f
         async function handleTranslate() {
             const input = translateInput.value.trim();
             if (!input) return showToast('请输入需要翻译的文本', 'error');
-            
+
             translateBtn.disabled = true;
             translateLoadingIcon.classList.remove('hidden');
             translateBtnText.textContent = '翻译中';
 
             try {
+                const langCode = { zh: 2, en: 1, ja: 27, ko: 28, fr: 17, de: 19 };
+                let source = getSelectValue('sourceLang');
+                const target = getSelectValue('targetLang');
+                if (!source || source === 'auto') {
+                    source = /[\u3040-\u30ff]/.test(input) ? 'ja'
+                        : /[\uac00-\ud7af]/.test(input) ? 'ko'
+                        : /[\u4e00-\u9fff]/.test(input) ? 'zh' : 'en';
+                }
                 const params = new URLSearchParams({
-                    text: input,
-                    source_lang: getSelectValue('sourceLang'),
-                    target_lang: getSelectValue('targetLang')
+                    id: API_FIXED_CONFIG.id,
+                    key: API_FIXED_CONFIG.key,
+                    words: input,
+                    ytype: langCode[source] || 2,
+                    etype: langCode[target] || 2,
+                    htype: 1
                 });
                 const res = await fetch(`${API_CONFIG.aiTranslate}?${params.toString()}`);
-                const result = await res.json();
-                if (result.code === 200) {
-                    translateResultText.textContent = result.data;
-                    sourceLangText.textContent = langNameMap[result.source_lang] || result.source_lang;
-                    targetLangText.textContent = langNameMap[result.target_lang] || result.target_lang;
+                const result = JSON.parse((await res.text()).replace(/[\u0000-\u001f]/g, ' '));
+                if (result.code === 200 && result.words) {
+                    translateResultText.textContent = result.words;
+                    sourceLangText.textContent = langNameMap[source] || source;
+                    targetLangText.textContent = langNameMap[target] || target;
                     translateInfoContainer.classList.remove('hidden');
                     translateCopyBtn.disabled = false;
                     showToast('翻译完成', 'success');
                 } else {
-                    showToast(result.message || '翻译失败', 'error');
+                    showToast(result.msg || '翻译失败', 'error');
                 }
             } catch (e) {
                 showToast('网络请求失败', 'error');
@@ -1209,134 +1139,6 @@ body>section .container{display:grid!important;grid-template-columns:repeat(4,1f
         });
         translateCopyBtn.addEventListener('click', () => copyText(translateResultText.textContent, '翻译结果已复制'));
         translateInput.addEventListener('keydown', e => { if(e.ctrlKey && e.key === 'Enter') handleTranslate() });
-
-        // ====================== 违规检测 ======================
-        const securityInput = document.getElementById('securityInput');
-        const securityBtn = document.getElementById('securityBtn');
-        const securityClearBtn = document.getElementById('securityClearBtn');
-        const securityCopyBtn = document.getElementById('securityCopyBtn');
-        const securityLoadingIcon = document.getElementById('securityLoadingIcon');
-        const securityBtnText = document.getElementById('securityBtnText');
-        const securityStatusCard = document.getElementById('securityStatusCard');
-        const statusIcon = document.getElementById('statusIcon');
-        const statusText = document.getElementById('statusText');
-        const statusDesc = document.getElementById('statusDesc');
-        const categoryResult = document.getElementById('categoryResult');
-        const politicTag = document.getElementById('politicTag');
-        const politicProgress = document.getElementById('politicProgress');
-        const politicScore = document.getElementById('politicScore');
-        const pornTag = document.getElementById('pornTag');
-        const pornProgress = document.getElementById('pornProgress');
-        const pornScore = document.getElementById('pornScore');
-        const insultTag = document.getElementById('insultTag');
-        const insultProgress = document.getElementById('insultProgress');
-        const insultScore = document.getElementById('insultScore');
-        const violenceTag = document.getElementById('violenceTag');
-        const violenceProgress = document.getElementById('violenceProgress');
-        const violenceScore = document.getElementById('violenceScore');
-
-        function getRiskLevel(score, flagged) {
-            if (flagged) return 'danger';
-            if (score >= 0.7) return 'warning';
-            if (score >= 0.3) return 'default';
-            return 'safe';
-        }
-
-        function renderCategoryItem(tag, progress, scoreEl, flagged, score) {
-            const level = getRiskLevel(score, flagged);
-            const style = riskStyleMap[level];
-            tag.className = `px-2 py-0.5 rounded text-xs font-medium ${style.tagClass}`;
-            tag.textContent = style.tag;
-            const percent = (score * 100).toFixed(2);
-            progress.className = `h-full rounded-full ${style.progressClass} transition-all duration-300`;
-            progress.style.width = `${percent}%`;
-            scoreEl.textContent = `${percent}%`;
-        }
-
-        async function handleSecurityCheck() {
-            const input = securityInput.value.trim();
-            if (!input) return showToast('请输入需要检测的文本', 'error');
-            
-            securityBtn.disabled = true;
-            securityLoadingIcon.classList.remove('hidden');
-            securityBtnText.textContent = '检测中';
-
-            try {
-                const res = await fetch(API_CONFIG.textSecurity, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ text: input })
-                });
-                const result = await res.json();
-                if (result.code === 200) {
-                    const { flagged, categories, category_scores } = result.data;
-                    
-                    if (flagged) {
-                        securityStatusCard.className = 'mb-4 rounded-lg p-4 text-center bg-danger/10';
-                        statusIcon.textContent = '❌';
-                        statusText.className = 'text-base font-semibold text-danger';
-                        statusText.textContent = '内容存在违规风险';
-                        statusDesc.className = 'text-xs text-danger/80 mt-1';
-                        statusDesc.textContent = '检测到文本中包含违规内容';
-                    } else {
-                        securityStatusCard.className = 'mb-4 rounded-lg p-4 text-center bg-success/10';
-                        statusIcon.textContent = '✅';
-                        statusText.className = 'text-base font-semibold text-success';
-                        statusText.textContent = '内容安全';
-                        statusDesc.className = 'text-xs text-success/80 mt-1';
-                        statusDesc.textContent = '未检测到违规内容';
-                    }
-
-                    renderCategoryItem(politicTag, politicProgress, politicScore, categories.politic, category_scores.politic);
-                    renderCategoryItem(pornTag, pornProgress, pornScore, categories.porn, category_scores.porn);
-                    renderCategoryItem(insultTag, insultProgress, insultScore, categories.insult, category_scores.insult);
-                    renderCategoryItem(violenceTag, violenceProgress, violenceScore, categories.violence, category_scores.violence);
-
-                    categoryResult.classList.remove('hidden');
-                    securityCopyBtn.disabled = false;
-                    showToast('检测完成', 'success');
-                } else {
-                    showToast(result.msg || '检测失败', 'error');
-                }
-            } catch (e) {
-                showToast('网络请求失败', 'error');
-            } finally {
-                securityBtn.disabled = false;
-                securityLoadingIcon.classList.add('hidden');
-                securityBtnText.textContent = '立即检测';
-            }
-        }
-
-        function generateSecurityReport() {
-            return [
-                '文本违规检测报告',
-                '====================',
-                `检测文本：${securityInput.value.trim()}`,
-                `整体结果：${statusText.textContent}`,
-                `结果说明：${statusDesc.textContent}`,
-                '====================',
-                `政治敏感：${politicTag.textContent}，指数${politicScore.textContent}`,
-                `色情低俗：${pornTag.textContent}，指数${pornScore.textContent}`,
-                `侮辱攻击：${insultTag.textContent}，指数${insultScore.textContent}`,
-                `暴力血腥：${violenceTag.textContent}，指数${violenceScore.textContent}`,
-                `检测时间：${new Date().toLocaleString()}`
-            ].join('\n');
-        }
-
-        securityBtn.addEventListener('click', handleSecurityCheck);
-        securityClearBtn.addEventListener('click', () => {
-            securityInput.value = '';
-            securityStatusCard.className = 'mb-4 rounded-lg p-4 text-center bg-secondary dark:bg-darkSecondary';
-            statusIcon.textContent = '🔍';
-            statusText.className = 'text-base font-semibold';
-            statusText.textContent = '暂无检测结果';
-            statusDesc.className = 'text-xs text-textSecondary dark:text-darkTextSecondary mt-1';
-            statusDesc.textContent = '请输入文本并点击立即检测';
-            categoryResult.classList.add('hidden');
-            securityCopyBtn.disabled = true;
-        });
-        securityCopyBtn.addEventListener('click', () => copyText(generateSecurityReport(), '检测报告已复制'));
-        securityInput.addEventListener('keydown', e => { if(e.ctrlKey && e.key === 'Enter') handleSecurityCheck() });
 
         // ====================== 文本统计 ======================
         const statInput = document.getElementById('statInput');

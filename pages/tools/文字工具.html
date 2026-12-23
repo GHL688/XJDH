@@ -189,8 +189,29 @@ button,input,select,textarea{font-family:inherit}
 @media (min-width:1025px){body{font-size:13px}}
 </style><style id="xjdh-tab-wrap">
 /* 标签换行网格（独立段可回滚）：全部可见不横滑不截断 */
-div:has(>#tabPinyin){display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px!important;overflow:visible!important}
+div:has(>#tabPinyin){display:grid!important;grid-template-columns:repeat(4,1fr);gap:5px!important;overflow:visible!important}
 div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1px!important;font-size:12.5px!important;line-height:1.3;white-space:nowrap}
+</style>
+<style id="xjdh-compact-20261223">
+.xjdh-title-mid h1{font-size:19px!important;line-height:1.3}
+.xjdh-subtitle{text-align:center;font-size:11.5px;color:#94a3b8;margin:2px 0 10px}
+body{padding:10px!important}
+.max-w-2xl{padding:14px!important;border-radius:14px!important}
+textarea#textInput{height:72px!important}
+#convertBtn{border-radius:999px!important;min-height:40px}
+@media(min-width:768px){.max-w-2xl{max-width:820px!important}}
+@media(min-width:1025px){.max-w-2xl{max-width:980px!important}}
+@media(prefers-color-scheme:dark){
+ body{background:#111827!important;color:#e5e7eb!important}
+ .max-w-2xl{background:#1f2937!important}
+ .text-gray-800,.text-gray-700{color:#e5e7eb!important}
+ .text-gray-600,.text-gray-500{color:#9ca3af!important}
+ .bg-gray-50{background:#111827!important}
+ .bg-white{background:#1f2937!important}
+ .bg-blue-50{background:#1e3a5f!important}
+ textarea{background:#111827!important;color:#e5e7eb!important;border-color:#374151!important}
+ .border-gray-200{border-color:#374151!important}
+}
 </style>
 </head>
 <body class="bg-gray-50 min-h-screen p-3 md:p-6 text-gray-700">
@@ -198,7 +219,8 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
 <div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回</a></div>
 
   <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-sm p-5 md:p-6">
-    <h1 class="text-[clamp(1.2rem,3vw,1.4rem)] font-bold text-center text-gray-800 mb-4">多功能文字工具</h1>
+    <h1 class="font-bold text-center text-gray-800">文字工具</h1>
+    <p class="xjdh-subtitle">拼音 · 汉字 · 词语 · 成语 · 简繁</p>
     
     <!-- 可滚动的功能选择Tab - 新增：简繁互转 -->
     <div class="flex flex-nowrap gap-1 overflow-x-auto scrollbar-hide rounded-lg bg-gray-50 p-1 mb-4">
@@ -206,18 +228,10 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
       <button id="tabJinfan" class="flex-shrink-0 min-w-[75px] py-1.5 px-3 rounded-md font-medium text-sm text-gray-600 hover:bg-gray-100 transition">近反义词</button>
       <button id="tabHanzi" class="flex-shrink-0 min-w-[75px] py-1.5 px-3 rounded-md font-medium text-sm text-gray-600 hover:bg-gray-100 transition">汉字查询</button>
       <button id="tabFenci" class="flex-shrink-0 min-w-[75px] py-1.5 px-3 rounded-md font-medium text-sm text-gray-600 hover:bg-gray-100 transition">中文分词</button>
-      <button id="tabMeansearch" class="flex-shrink-0 min-w-[75px] py-1.5 px-3 rounded-md font-medium text-sm text-gray-600 hover:bg-gray-100 transition">据意查句</button>
       <button id="tabSzsy" class="flex-shrink-0 min-w-[75px] py-1.5 px-3 rounded-md font-medium text-sm text-gray-600 hover:bg-gray-100 transition">三字俗语</button>
       <button id="tabCiyu" class="flex-shrink-0 min-w-[75px] py-1.5 px-3 rounded-md font-medium text-sm text-gray-600 hover:bg-gray-100 transition">词语字典</button>
-      <button id="tabCyjl" class="flex-shrink-0 min-w-[75px] py-1.5 px-3 rounded-md font-medium text-sm text-gray-600 hover:bg-gray-100 transition">成语接龙</button>
       <button id="tabChacy" class="flex-shrink-0 min-w-[75px] py-1.5 px-3 rounded-md font-medium text-sm text-gray-600 hover:bg-gray-100 transition">成语字典</button>
       <button id="tabJfzh" class="flex-shrink-0 min-w-[75px] py-1.5 px-3 rounded-md font-medium text-sm text-gray-600 hover:bg-gray-100 transition">简繁互转</button>
-    </div>
-
-    <!-- 据意查句模式选择器 -->
-    <div id="meansearchMode" class="hidden flex justify-center mb-3 gap-2">
-      <button class="meanModeBtn active py-1 px-3 rounded-md bg-blue-600 text-white text-xs" data-type="现代文">现代文</button>
-      <button class="meanModeBtn py-1 px-3 rounded-md bg-gray-100 text-gray-600 text-xs" data-type="古诗文">古诗文</button>
     </div>
 
     <!-- 新增：简繁互转模式选择器 -->
@@ -294,60 +308,7 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
           <span class="ciyu-item-content" id="ciyuWljs">暂无网络解释</span>
         </div>
       </div>
-
-      <!-- 成语接龙结果容器 - 沿用统一Flex对齐样式 -->
-      <div id="cyjlResult" class="p-3 bg-gray-50 rounded-lg space-y-2.5 text-sm hidden">
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">成语：</span>
-          <span class="ciyu-item-content" id="cyjlWords">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">首字：</span>
-          <span class="ciyu-item-content" id="cyjlShouzi">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">部首：</span>
-          <span class="ciyu-item-content" id="cyjlBushou">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">拼音：</span>
-          <span class="ciyu-item-content" id="cyjlPingyin">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">解释：</span>
-          <span class="ciyu-item-content" id="cyjlJieshi">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">出处：</span>
-          <span class="ciyu-item-content" id="cyjlChuchu">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">近义词：</span>
-          <span class="ciyu-item-content" id="cyjlTongyi">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">反义词：</span>
-          <span class="ciyu-item-content" id="cyjlFanyi">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">例句：</span>
-          <span class="ciyu-item-content" id="cyjlLiju">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">印证：</span>
-          <span class="ciyu-item-content" id="cyjlYinzheng">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">语法：</span>
-          <span class="ciyu-item-content" id="cyjlYufa">暂无</span>
-        </div>
-        <div class="ciyu-item">
-          <span class="ciyu-item-title">英译：</span>
-          <span class="ciyu-item-content" id="cyjlEn">暂无</span>
-        </div>
-      </div>
-
-      <!-- 成语字典结果容器 - 与成语接龙结构一致，对齐统一 -->
+      <!-- 成语字典结果容器 - 对齐统一 -->
       <div id="chacyResult" class="p-3 bg-gray-50 rounded-lg space-y-2.5 text-sm hidden">
         <div class="ciyu-item">
           <span class="ciyu-item-title">成语：</span>
@@ -418,7 +379,7 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
             <p class="font-medium" id="hanziStrokes"></p>
           </div>
           <div class="bg-white p-2 rounded-lg text-center">
-            <p class="text-xs text-gray-500 mb-0.5">结构</p>
+            <p class="text-xs text-gray-500 mb-0.5">五笔</p>
             <p class="font-medium" id="hanziStructure"></p>
           </div>
         </div>
@@ -436,12 +397,6 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
       <!-- 中文分词结果 -->
       <div id="fenciResult" class="p-3 bg-gray-50 rounded-lg text-center hidden">
         <div id="fenciTags" class="flex flex-wrap justify-center gap-1.5 mt-1"></div>
-      </div>
-      
-      <!-- 据意查句结果 -->
-      <div id="meansearchResult" class="p-3 bg-gray-50 rounded-lg space-y-2.5 text-sm hidden">
-        <p class="text-center text-gray-600 mb-2 text-xs" id="meansearchType"></p>
-        <div id="meansearchList" class="space-y-2.5"></div>
       </div>
       
       <!-- 三字俗语结果 -->
@@ -480,26 +435,20 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
     const tabJinfan = document.getElementById('tabJinfan')
     const tabHanzi = document.getElementById('tabHanzi')
     const tabFenci = document.getElementById('tabFenci')
-    const tabMeansearch = document.getElementById('tabMeansearch')
     const tabSzsy = document.getElementById('tabSzsy')
     const tabCiyu = document.getElementById('tabCiyu')
-    const tabCyjl = document.getElementById('tabCyjl')
     const tabChacy = document.getElementById('tabChacy')
     const tabJfzh = document.getElementById('tabJfzh')
     // 模式选择器
-    const meansearchMode = document.getElementById('meansearchMode')
     const jfzhMode = document.getElementById('jfzhMode')
-    const meanModeBtns = document.querySelectorAll('.meanModeBtn')
     const jfzhModeBtns = document.querySelectorAll('.jfzhModeBtn')
     // 结果容器 - 新增：jfzhResult
     const pinyinResult = document.getElementById('pinyinResult')
     const jinfanResult = document.getElementById('jinfanResult')
     const ciyuResult = document.getElementById('ciyuResult')
-    const cyjlResult = document.getElementById('cyjlResult')
     const chacyResult = document.getElementById('chacyResult')
     const hanziResult = document.getElementById('hanziResult')
     const fenciResult = document.getElementById('fenciResult')
-    const meansearchResult = document.getElementById('meansearchResult')
     const szsyResult = document.getElementById('szsyResult')
     const jfzhResult = document.getElementById('jfzhResult')
     // 简繁互转子元素
@@ -511,19 +460,6 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
     const ciyuFirstLetter = document.getElementById('ciyuFirstLetter')
     const ciyuContent = document.getElementById('ciyuContent')
     const ciyuWljs = document.getElementById('ciyuWljs')
-    // 成语接龙子元素
-    const cyjlWords = document.getElementById('cyjlWords')
-    const cyjlShouzi = document.getElementById('cyjlShouzi')
-    const cyjlBushou = document.getElementById('cyjlBushou')
-    const cyjlPingyin = document.getElementById('cyjlPingyin')
-    const cyjlJieshi = document.getElementById('cyjlJieshi')
-    const cyjlChuchu = document.getElementById('cyjlChuchu')
-    const cyjlTongyi = document.getElementById('cyjlTongyi')
-    const cyjlFanyi = document.getElementById('cyjlFanyi')
-    const cyjlLiju = document.getElementById('cyjlLiju')
-    const cyjlYinzheng = document.getElementById('cyjlYinzheng')
-    const cyjlYufa = document.getElementById('cyjlYufa')
-    const cyjlEn = document.getElementById('cyjlEn')
     // 成语字典子元素
     const chacyWords = document.getElementById('chacyWords')
     const chacyShouzi = document.getElementById('chacyShouzi')
@@ -553,9 +489,6 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
     const hanziWords = document.getElementById('hanziWords')
     // 分词元素
     const fenciTags = document.getElementById('fenciTags')
-    // 据意查句元素
-    const meansearchType = document.getElementById('meansearchType')
-    const meansearchList = document.getElementById('meansearchList')
     // 三字俗语元素
     const szsyWord = document.getElementById('szsyWord')
     const szsyDefinition = document.getElementById('szsyDefinition')
@@ -563,7 +496,6 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
     
     // 全局变量 - 新增：currentJfzhType(简繁互转模式，1=简转繁 2=繁转简)
     let currentTab = 'pinyin'
-    let currentMeanType = '现代文'
     let currentJfzhType = '1'
     let currentAudio = null
     // 优化版：移除HTML标签+清理空白+规整换行，保证文字整洁
@@ -575,7 +507,7 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
     }
     
     // Tab切换逻辑 - 新增：tabJfzh加入tabList
-    const tabList = [tabPinyin, tabJinfan, tabHanzi, tabFenci, tabMeansearch, tabSzsy, tabCiyu, tabCyjl, tabChacy, tabJfzh]
+    const tabList = [tabPinyin, tabJinfan, tabHanzi, tabFenci, tabSzsy, tabCiyu, tabChacy, tabJfzh]
     tabList.forEach(tab => {
       tab.addEventListener('click', () => {
         const tabType = tab.id.replace('tab', '').toLowerCase()
@@ -597,18 +529,6 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
       })
     })
 
-    // 据意查句模式切换
-    meanModeBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        meanModeBtns.forEach(b => {
-          b.classList.remove('active', 'bg-blue-600', 'text-white')
-          b.classList.add('bg-gray-100', 'text-gray-600')
-        })
-        btn.classList.add('active', 'bg-blue-600', 'text-white')
-        btn.classList.remove('bg-gray-100', 'text-gray-600')
-        currentMeanType = btn.dataset.type
-      })
-    })
 
     // 新增：简繁互转模式切换
     jfzhModeBtns.forEach(btn => {
@@ -630,70 +550,48 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
           convertBtn.textContent = '转换为拼音'
           textInput.placeholder = '例如：你知道我讨厌你吗'
           textInput.disabled = false
-          meansearchMode.classList.add('hidden')
           jfzhMode.classList.add('hidden')
           break
         case 'jinfan':
           convertBtn.textContent = '查询近反义词'
           textInput.placeholder = '例如：害怕'
           textInput.disabled = false
-          meansearchMode.classList.add('hidden')
           jfzhMode.classList.add('hidden')
           break
         case 'hanzi':
           convertBtn.textContent = '查询汉字'
           textInput.placeholder = '例如：慕'
           textInput.disabled = false
-          meansearchMode.classList.add('hidden')
           jfzhMode.classList.add('hidden')
           break
         case 'fenci':
           convertBtn.textContent = '开始分词'
           textInput.placeholder = '例如：今天天气真不错'
           textInput.disabled = false
-          meansearchMode.classList.add('hidden')
-          jfzhMode.classList.add('hidden')
-          break
-        case 'meansearch':
-          convertBtn.textContent = '查询句子'
-          textInput.placeholder = '例如：树立远大志向'
-          textInput.disabled = false
-          meansearchMode.classList.remove('hidden')
           jfzhMode.classList.add('hidden')
           break
         case 'szsy':
           convertBtn.textContent = '随机获取三字俗语'
           textInput.placeholder = '无需输入内容，直接点击查询即可'
           textInput.disabled = true
-          meansearchMode.classList.add('hidden')
           jfzhMode.classList.add('hidden')
           break
         case 'ciyu':
           convertBtn.textContent = '查询词语释义'
           textInput.placeholder = '例如：宇宙'
           textInput.disabled = false
-          meansearchMode.classList.add('hidden')
-          jfzhMode.classList.add('hidden')
-          break
-        case 'cyjl':
-          convertBtn.textContent = '开始成语接龙'
-          textInput.placeholder = '例如：天'
-          textInput.disabled = false
-          meansearchMode.classList.add('hidden')
           jfzhMode.classList.add('hidden')
           break
         case 'chacy':
           convertBtn.textContent = '查询成语详情'
           textInput.placeholder = '例如：天马行空'
           textInput.disabled = false
-          meansearchMode.classList.add('hidden')
           jfzhMode.classList.add('hidden')
           break
         case 'jfzh':
           convertBtn.textContent = '开始简繁互转'
           textInput.placeholder = '例如：两个黄鹂鸣翠柳'
           textInput.disabled = false
-          meansearchMode.classList.add('hidden')
           jfzhMode.classList.remove('hidden')
           break
       }
@@ -713,22 +611,23 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
       showTip('')
       result.classList.add('hidden')
       // 隐藏所有结果容器 - 新增：jfzhResult加入allResult
-      const allResult = [pinyinResult, jinfanResult, ciyuResult, cyjlResult, chacyResult, hanziResult, fenciResult, meansearchResult, szsyResult, jfzhResult]
+      const allResult = [pinyinResult, jinfanResult, ciyuResult, chacyResult, hanziResult, fenciResult, szsyResult, jfzhResult]
       allResult.forEach(item => item.classList.add('hidden'))
       try {
         switch(currentTab) {
-          // 拼音转换
-          case 'pinyin':
-            const pinyinRes = await fetch(`https://api.pearktrue.cn/api/pinyin/?text=${encodeURIComponent(text)}`)
+          // 拼音转换（接口盒子）
+          case 'pinyin': {
+            const pinyinRes = await fetch(`https://cn.apihz.cn/api/zici/pinyin.php?id=10014221&key=4a7768de1cf2e0f41fc0a4005240c837&type=|&words=${encodeURIComponent(text)}`)
             const pinyinData = await pinyinRes.json()
-            if (pinyinData.code === 200 && pinyinData.data?.pinyin) {
-              renderPinyinResult(pinyinData.data.pinyin)
+            if (pinyinData.code === 200 && pinyinData.words) {
+              renderPinyinResult(text, pinyinData.words)
               result.classList.remove('hidden')
               pinyinResult.classList.remove('hidden')
             } else {
-              showTip('转换失败：' + pinyinData.msg)
+              showTip('转换失败：' + (pinyinData.msg || '接口无响应'))
             }
             break
+          }
           // 近反义词查询
           case 'jinfan':
             const jinfanRes = await fetch(`https://cn.apihz.cn/api/zici/jfc.php?id=10014221&key=4a7768de1cf2e0f41fc0a4005240c837&words=${encodeURIComponent(text)}`)
@@ -753,18 +652,6 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
               showTip('查询失败：' + ciyuData.msg)
             }
             break
-          // 成语接龙接口请求
-          case 'cyjl':
-            const cyjlRes = await fetch(`https://cn.apihz.cn/api/zici/cyjl.php?id=10014221&key=4a7768de1cf2e0f41fc0a4005240c837&word=${encodeURIComponent(text)}`)
-            const cyjlData = await cyjlRes.json()
-            if (cyjlData.code === 200) {
-              renderCyjlResult(cyjlData)
-              result.classList.remove('hidden')
-              cyjlResult.classList.remove('hidden')
-            } else {
-              showTip('接龙失败：' + cyjlData.msg)
-            }
-            break
           // 成语字典接口请求
           case 'chacy':
             const chacyRes = await fetch(`https://cn.apihz.cn/api/zici/chacy.php?id=10014221&key=4a7768de1cf2e0f41fc0a4005240c837&words=${encodeURIComponent(text)}`)
@@ -777,42 +664,33 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
               showTip('查询失败：' + chacyData.msg)
             }
             break
-          // 汉字查询
-          case 'hanzi':
-            const hanziRes = await fetch(`https://api.suol.cc/v1/hanzi.php?msg=${encodeURIComponent(text)}`)
+          // 汉字查询（接口盒子查字典）
+          case 'hanzi': {
+            const hanziWord = text.charAt(0)
+            const hanziRes = await fetch(`https://cn.apihz.cn/api/zici/chazd.php?id=10014221&key=4a7768de1cf2e0f41fc0a4005240c837&word=${encodeURIComponent(hanziWord)}`)
             const hanziData = await hanziRes.json()
             if (hanziData.code === 200) {
-              renderHanziResult(hanziData.data, text)
+              renderHanziResult(hanziData, hanziWord)
               result.classList.remove('hidden')
               hanziResult.classList.remove('hidden')
             } else {
-              showTip('查询失败：' + hanziData.msg)
+              showTip('查询失败：' + (hanziData.msg || '未查到该字'))
             }
             break
-          // 中文分词
-          case 'fenci':
-            const fenciRes = await fetch(`https://api.pearktrue.cn/api/fenci/?word=${encodeURIComponent(text)}`)
+          }
+          // 中文分词（接口盒子关键词提取）
+          case 'fenci': {
+            const fenciRes = await fetch(`https://cn.apihz.cn/api/zici/fenci.php?id=10014221&key=4a7768de1cf2e0f41fc0a4005240c837&type=|&words=${encodeURIComponent(text)}`)
             const fenciData = await fenciRes.json()
-            if (fenciData.code === 200) {
-              renderFenciResult(fenciData)
+            if (fenciData.code === 200 && fenciData.msg) {
+              renderFenciResult(fenciData.msg.split('|').filter(Boolean))
               result.classList.remove('hidden')
               fenciResult.classList.remove('hidden')
             } else {
-              showTip('分词失败：' + fenciData.msg)
+              showTip('分词失败：' + (fenciData.msg || '接口无响应'))
             }
             break
-          // 据意查句
-          case 'meansearch':
-            const meanRes = await fetch(`https://api.pearktrue.cn/api/meansearch/?mean=${encodeURIComponent(text)}&type=${encodeURIComponent(currentMeanType)}`)
-            const meanData = await meanRes.json()
-            if (meanData.code === 200) {
-              renderMeansearchResult(meanData)
-              result.classList.remove('hidden')
-              meansearchResult.classList.remove('hidden')
-            } else {
-              showTip('查询失败：' + meanData.msg)
-            }
-            break
+          }
           // 三字俗语
           case 'szsy':
             const szsyRes = await fetch(`https://api.kuleu.com/api/szsy`)
@@ -848,16 +726,26 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
     })
 
     // 渲染拼音结果
-    function renderPinyinResult(pinyinObj) {
+    function renderPinyinResult(text, words) {
       pinyinResult.innerHTML = ''
-      for (const char in pinyinObj) {
-        const div = document.createElement('div')
-        div.className = 'flex items-center gap-3'
-        div.innerHTML = `
-          <span class="font-bold text-base w-5 text-center">${char}</span>
-          <span class="text-blue-600">${pinyinObj[char]}</span>
-        `
-        pinyinResult.appendChild(div)
+      const parts = String(words).split('|')
+      const chars = Array.from(text.replace(/\s+/g, ''))
+      const full = document.createElement('p')
+      full.className = 'text-blue-600 font-medium break-all'
+      full.textContent = parts.join(' ')
+      pinyinResult.appendChild(full)
+      if (chars.length === parts.length) {
+        const row = document.createElement('div')
+        row.className = 'flex flex-wrap gap-x-3 gap-y-1 mt-2'
+        chars.forEach((char, i) => {
+          const span = document.createElement('span')
+          const b = document.createElement('b')
+          b.textContent = char
+          span.appendChild(b)
+          span.appendChild(document.createTextNode(' ' + parts[i].toLowerCase()))
+          row.appendChild(span)
+        })
+        pinyinResult.appendChild(row)
       }
     }
 
@@ -878,21 +766,6 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
       ciyuWljs.textContent = formatText(data.wljs)
     }
 
-    // 渲染成语接龙结果
-    function renderCyjlResult(data) {
-      cyjlWords.textContent = formatText(data.words)
-      cyjlShouzi.textContent = formatText(data.shouzi)
-      cyjlBushou.textContent = formatText(data.bushou)
-      cyjlPingyin.textContent = formatText(data.pingyin)
-      cyjlJieshi.textContent = formatText(data.jieshi)
-      cyjlChuchu.textContent = formatText(data.chuchu)
-      cyjlTongyi.textContent = formatText(data.tongyi)
-      cyjlFanyi.textContent = formatText(data.fanyi)
-      cyjlLiju.textContent = formatText(data.liju)
-      cyjlYinzheng.textContent = formatText(data.yinzheng)
-      cyjlYufa.textContent = formatText(data.yufa)
-      cyjlEn.textContent = formatText(data.en)
-    }
 
     // 渲染成语字典结果
     function renderChacyResult(data) {
@@ -910,92 +783,51 @@ div:has(>#tabPinyin)>button{min-width:0!important;min-height:34px;padding:6px 1p
       chacyEn.textContent = formatText(data.en)
     }
 
-    // 渲染汉字查询结果
+    // 渲染汉字查询结果（接口盒子查字典）
     function renderHanziResult(data, word) {
       hanziTitle.textContent = word
-      hanziPinyinText.textContent = data.拼音 ? data.拼音.join(' ') : ''
-      hanziRadical.textContent = data.部首 ? data.部首.join('、') : '暂无'
-      hanziStrokes.textContent = data.笔画 || '暂无'
-      hanziStructure.textContent = data.结构 || '暂无'
-      
-      // 音频处理
-      if (data.读音 && data.读音.length > 0) {
-        hanziAudioBtn.classList.remove('hidden')
-        hanziAudioBtn.onclick = () => {
-          if (currentAudio) currentAudio.pause()
-          currentAudio = new Audio(data.读音[0])
-          currentAudio.play()
-        }
-      } else {
-        hanziAudioBtn.classList.add('hidden')
+      hanziPinyinText.textContent = data.yindiao || data.pinyin || ''
+      hanziRadical.textContent = data.bushou || '暂无'
+      hanziStrokes.textContent = data.bihua || '暂无'
+      hanziStructure.textContent = data.wubi || '暂无'
+      hanziAudioBtn.classList.remove('hidden')
+      hanziAudioBtn.onclick = () => {
+        if (currentAudio) currentAudio.pause()
+        currentAudio = new Audio('https://dict.youdao.com/dictvoice?audio=' + encodeURIComponent(word) + '&type=2')
+        currentAudio.play().catch(() => showTip('读音播放失败'))
       }
-      // 笔顺GIF
       hanziGif.innerHTML = ''
-      if (data.GIF) {
+      if (data.image) {
         const img = document.createElement('img')
-        img.src = data.GIF
-        img.alt = `${word}书写笔顺`
+        img.src = data.image
+        img.alt = word + '字形'
         img.className = 'mx-auto max-h-32'
+        img.onerror = () => img.remove()
         hanziGif.appendChild(img)
       }
-      // 释义
       hanziMeaning.innerHTML = ''
-      if (data.释义 && Array.isArray(data.释义)) {
-        data.释义.forEach(group => {
-          if (Array.isArray(group)) {
-            group.forEach(item => {
-              const p = document.createElement('p')
-              p.textContent = formatText(item)
-              hanziMeaning.appendChild(p)
-            })
-          }
-        })
-      }
-      // 组词
+      const intro = formatText(data.jianjie || '')
+      intro.split(/[,，;；]/).map(t => t.trim()).filter(Boolean).slice(0, 12).forEach(item => {
+        const p = document.createElement('p')
+        p.textContent = item
+        hanziMeaning.appendChild(p)
+      })
+      if (!hanziMeaning.children.length) hanziMeaning.textContent = '暂无释义'
       hanziWords.innerHTML = ''
-      if (data.组词 && Array.isArray(data.组词)) {
-        data.组词.forEach(group => {
-          if (Array.isArray(group)) {
-            group.forEach(word => {
-              const span = document.createElement('span')
-              span.className = 'bg-white px-2.5 py-0.5 rounded-full text-xs text-blue-600 border border-blue-50'
-              span.textContent = word
-              hanziWords.appendChild(span)
-            })
-          }
-        })
-      }
+      hanziWords.parentElement.classList.add('hidden')
     }
 
     // 渲染分词结果
-    function renderFenciResult(data) {
+    function renderFenciResult(words) {
       fenciTags.innerHTML = ''
-      if (data.data && Array.isArray(data.data)) {
-        data.data.forEach(word => {
-          const span = document.createElement('span')
-          span.className = 'bg-blue-600 text-white px-2.5 py-1 rounded-full text-xs'
-          span.textContent = word
-          fenciTags.appendChild(span)
-        })
-      }
+      words.forEach(word => {
+        const span = document.createElement('span')
+        span.className = 'bg-blue-600 text-white px-2.5 py-1 rounded-full text-xs'
+        span.textContent = word
+        fenciTags.appendChild(span)
+      })
     }
 
-    // 渲染据意查句结果
-    function renderMeansearchResult(data) {
-      meansearchType.textContent = `「${data.mean}」 - ${data.type}结果（共${data.count}条）`
-      meansearchList.innerHTML = ''
-      if (data.data && Array.isArray(data.data)) {
-        data.data.forEach(item => {
-          const div = document.createElement('div')
-          div.className = 'border-l-2 border-blue-600 bg-white p-2.5 rounded-r-lg'
-          div.innerHTML = `
-            <p class="text-gray-800 mb-1.5">${formatText(item.quote)}</p>
-            <p class="text-right text-xs text-gray-500">—— ${formatText(item.source)}</p>
-          `
-          meansearchList.appendChild(div)
-        })
-      }
-    }
 
     // 渲染三字俗语结果
     function renderSzsyResult(data) {
