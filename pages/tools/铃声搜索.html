@@ -163,22 +163,13 @@ function syncUI(){
   document.getElementById('toggle').textContent=audio.paused?'▶':'⏸';
   render();
 }
-async function download(s,btn){
-  btn.textContent='…';btn.disabled=true;
-  try{
-    var r=await fetch(s.previewUrl);if(!r.ok)throw new Error(r.status);
-    var raw=await r.blob();var blob=new Blob([raw],{type:'audio/mp4'});
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download=((s.trackName||'铃声')+'-'+(s.artistName||'')).replace(/[\\/:*?"<>|()（）【】]/g,'').slice(0,40)+'.m4a';
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
-    btn.textContent='✓';
-  }catch(e){
-    window.open(s.previewUrl,'_blank','noopener');
-    btn.textContent='⬇';
-  }
-  btn.disabled=false;
+function download(s,btn){
+  var name=((s.trackName||'铃声')+'-'+(s.artistName||'')).replace(/[\\/:*?"<>|()（）【】]/g,'').slice(0,40)+'.m4a';
+  var a=document.createElement('a');
+  a.href='/api/ringtone-download?url='+encodeURIComponent(s.previewUrl)+'&name='+encodeURIComponent(name);
+  a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  btn.textContent='✓';
   setTimeout(function(){btn.textContent='⬇';},2500);
 }
 document.getElementById('go').onclick=function(){
