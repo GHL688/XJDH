@@ -68,7 +68,7 @@ h1{font-size:19px;font-weight:700;margin:0;text-align:center}
 <body>
 <div class="wrap">
 <div class="trow"><a class="back" href="../../">‹ 返回</a><h1>民间传统</h1><span></span></div>
-<p class="sub">谚语 · 对联 · 百家姓 · 谜语 · 绕口令</p>
+<p class="sub">谚语 · 对联 · 百家姓 · 传统节日 · 民间传说</p>
 <div class="tabs" id="tabs"></div>
 
 <section class="panel" id="p-proverb"><div class="card">
@@ -92,16 +92,20 @@ h1{font-size:19px;font-weight:700;margin:0;text-align:center}
 <div id="sn-body" style="display:none"><div class="sur"><div class="name" id="sn-name"></div><div class="ini" id="sn-ini"></div><img id="sn-img" alt="姓氏图腾"></div><div class="detail" id="sn-detail"></div></div>
 </div></section>
 
-<section class="panel" id="p-riddle"><div class="card">
-<div class="state" id="rd-state">正在出谜…</div>
-<div id="rd-body" style="display:none"><p class="big" id="rd-mian"></p><p class="note" id="rd-hint"></p><p class="answer" id="rd-answer"></p></div>
-<div class="btnrow"><button class="btn ghost" id="rd-reveal">看谜底</button><button class="btn" id="rd-next">换一题</button></div>
+<section class="panel" id="p-festival"><div class="card">
+<div class="search"><input id="fs-input" maxlength="20" placeholder="输入节日，如：春节、端午节"><button class="btn" id="fs-go">查询</button></div>
+<div class="chips" id="fs-chips"></div>
+<div class="state" id="fs-state">点选节日，查看由来与习俗</div>
+<div id="fs-body" style="display:none"><div class="sur"><div class="name" id="fs-name" style="font-size:24px"></div><img id="fs-img" alt="节日图片"></div><div class="detail" id="fs-detail"></div></div>
+<div class="btnrow" id="fs-btns" style="display:none"><button class="btn ghost" id="fs-copy">复制介绍</button><a class="btn ghost" id="fs-link" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">查看原文</a></div>
 </div></section>
 
-<section class="panel" id="p-tongue"><div class="card">
-<div class="state" id="tg-state">正在获取绕口令…</div>
-<div id="tg-body" style="display:none"><p class="big" id="tg-name" style="font-size:16px"></p><p class="note" id="tg-text" style="text-align:left"></p></div>
-<div class="btnrow"><button class="btn" id="tg-next">换一段</button><button class="btn ghost" id="tg-copy">复制</button></div>
+<section class="panel" id="p-legend"><div class="card">
+<div class="search"><input id="lg-input" maxlength="20" placeholder="输入传说，如：嫦娥奔月、白蛇传"><button class="btn" id="lg-go">查询</button><button class="btn ghost" id="lg-rand" style="flex:0 0 auto;padding:0 16px">随机</button></div>
+<div class="chips" id="lg-chips"></div>
+<div class="state" id="lg-state">点选传说，查看故事介绍</div>
+<div id="lg-body" style="display:none"><div class="sur"><div class="name" id="lg-name" style="font-size:24px"></div><img id="lg-img" alt="传说图片"></div><div class="detail" id="lg-detail"></div></div>
+<div class="btnrow" id="lg-btns" style="display:none"><button class="btn ghost" id="lg-copy">复制介绍</button><a class="btn ghost" id="lg-link" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">查看原文</a></div>
 </div></section>
 </div>
 <div class="toast" id="toast"></div>
@@ -115,12 +119,12 @@ function get(name,extra){var c=new AbortController();var tm=setTimeout(function(
  return fetch(API+name+'.php?'+CRED+(extra||''),{signal:c.signal}).then(function(r){clearTimeout(tm);return r.json()})}
 function state(el,txt,err){el.textContent=txt;el.className='state'+(err?' err':'');el.style.display='block'}
 
-var TABS=[['proverb','谚语'],['couplet','对联'],['surname','百家姓'],['riddle','谜语'],['tongue','绕口令']];
+var TABS=[['proverb','谚语'],['couplet','对联'],['surname','百家姓'],['festival','传统节日'],['legend','民间传说']];
 var loaded={};
 TABS.forEach(function(t,i){var b=document.createElement('button');b.className='tab'+(i===0?' on':'');b.textContent=t[1];
  b.onclick=function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
   document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('on')});$('p-'+t[0]).classList.add('on');
-  if(!loaded[t[0]]){loaded[t[0]]=1;if(t[0]==='riddle')loadRiddle();if(t[0]==='tongue')loadTongue();}};
+  if(!loaded[t[0]]){loaded[t[0]]=1;if(t[0]==='festival')fetchWiki('fs','春节');if(t[0]==='legend')fetchWiki('lg','嫦娥奔月');}};
  $('tabs').appendChild(b)});
 $('p-proverb').classList.add('on');
 
@@ -177,25 +181,38 @@ $('sn-go').onclick=function(){var v=$('sn-input').value;if(!v.trim()){state($('s
 $('sn-input').addEventListener('keydown',function(e){if(e.key==='Enter')$('sn-go').onclick()});
 $('sn-rand').onclick=function(){$('sn-input').value='';fetchSurname('')};
 
-/* 谜语 */
-function loadRiddle(){$('rd-next').disabled=true;state($('rd-state'),'正在出谜…');$('rd-body').style.display='none';$('rd-answer').className='answer';
- get('miyu').then(function(d){if(d.code===200&&d.mimian){$('rd-state').style.display='none';$('rd-body').style.display='block';
-  $('rd-mian').textContent=d.mimian;$('rd-hint').textContent=(d.type?d.type+' · ':'')+(d.tishi||'打一事物');
-  $('rd-answer').textContent='谜底：'+(d.midi||'')}
-  else state($('rd-state'),'出谜失败，请稍后重试',1)}).catch(function(){state($('rd-state'),'接口暂时无响应，请稍后重试',1)})
- .then(function(){$('rd-next').disabled=false})}
-$('rd-next').onclick=loadRiddle;
-$('rd-reveal').onclick=function(){$('rd-answer').classList.add('show')};
-
-/* 绕口令 */
-var tgText='';
-function loadTongue(){$('tg-next').disabled=true;state($('tg-state'),'正在获取绕口令…');$('tg-body').style.display='none';
- get('raokouling').then(function(d){if(d.code===200&&d.content){$('tg-state').style.display='none';$('tg-body').style.display='block';
-  tgText=String(d.content).replace(/<[^>]+>/g,'').trim();
-  $('tg-name').textContent=d.name||'绕口令';$('tg-text').textContent=tgText}
-  else state($('tg-state'),'获取失败，请稍后重试',1)}).catch(function(){state($('tg-state'),'接口暂时无响应，请稍后重试',1)})
- .then(function(){$('tg-next').disabled=false})}
-$('tg-next').onclick=loadTongue;$('tg-copy').onclick=function(){copy(tgText)};
+/* 传统节日 / 民间传说（维基百科） */
+var wikiText={};
+function fetchWiki(pre,title){if(!title||!title.trim()){state($(pre+'-state'),'请输入要查询的名称',1);return}
+ title=title.trim();state($(pre+'-state'),'正在获取介绍…');$(pre+'-body').style.display='none';$(pre+'-btns').style.display='none';
+ $(pre+'-go').disabled=true;var rb=$(pre+'-rand');if(rb)rb.disabled=true;
+ var c=new AbortController();var tm=setTimeout(function(){c.abort()},20000);
+ fetch('https://zh.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title),{signal:c.signal,headers:{'Accept-Language':'zh-cn'}})
+ .then(function(r){clearTimeout(tm);if(!r.ok)throw new Error(r.status);return r.json()})
+ .then(function(d){if(d.extract){$(pre+'-state').style.display='none';$(pre+'-body').style.display='block';$(pre+'-btns').style.display='flex';
+   $(pre+'-name').textContent=title;
+   var img=$(pre+'-img'),src=(d.thumbnail&&d.thumbnail.source)||'';
+   if(src){img.style.display='block';img.onerror=function(){img.style.display='none'};img.src=src}else img.style.display='none';
+   var det=$(pre+'-detail');det.innerHTML='';
+   String(d.extract).split(/\n+/).forEach(function(s){s=s.trim();if(!s)return;var el=document.createElement('p');el.textContent=s;det.appendChild(el)});
+   wikiText[pre]=title+'\n'+d.extract;
+   $(pre+'-link').href=(d.content_urls&&d.content_urls.desktop&&d.content_urls.desktop.page)||('https://zh.wikipedia.org/wiki/'+encodeURIComponent(title));
+  }else state($(pre+'-state'),'未查到相关介绍，换个名称试试',1)})
+ .catch(function(e){state($(pre+'-state'),e&&e.message==='404'?'未查到相关介绍，换个名称试试':'接口暂时无响应，请稍后重试',1)})
+ .then(function(){$(pre+'-go').disabled=false;if(rb)rb.disabled=false})}
+var FEST=['春节','元宵节','清明节','端午节','七夕','中秋节','重阳节','腊八节','冬至','除夕','龙抬头'];
+var LEGEND=['嫦娥奔月','牛郎织女','白蛇传','孟姜女','梁山伯与祝英台','哪吒闹海','夸父逐日','精卫填海','愚公移山','女娲补天'];
+FEST.forEach(function(w){var c=document.createElement('button');c.className='chip';c.textContent=w;
+ c.onclick=function(){$('fs-input').value=w;fetchWiki('fs',w)};$('fs-chips').appendChild(c)});
+LEGEND.forEach(function(w){var c=document.createElement('button');c.className='chip';c.textContent=w;
+ c.onclick=function(){$('lg-input').value=w;fetchWiki('lg',w)};$('lg-chips').appendChild(c)});
+$('fs-go').onclick=function(){fetchWiki('fs',$('fs-input').value)};
+$('fs-input').addEventListener('keydown',function(e){if(e.key==='Enter')fetchWiki('fs',this.value)});
+$('fs-copy').onclick=function(){copy(wikiText.fs||'')};
+$('lg-go').onclick=function(){fetchWiki('lg',$('lg-input').value)};
+$('lg-input').addEventListener('keydown',function(e){if(e.key==='Enter')fetchWiki('lg',this.value)});
+$('lg-rand').onclick=function(){var w=LEGEND[Math.floor(Math.random()*LEGEND.length)];$('lg-input').value=w;fetchWiki('lg',w)};
+$('lg-copy').onclick=function(){copy(wikiText.lg||'')};
 
 loadProverb();
 </script>
