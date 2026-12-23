@@ -265,3 +265,15 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary-color); 
     .modal-content { padding: 16px; }
     .modal-footer { padding: 12px 16px; }
 }
+
+.feedback-section { margin-bottom: 18px; }
+.feedback-section-title { font-size: 14px; font-weight: 600; margin: 4px 0 8px; padding-left: 8px; border-left: 3px solid var(--primary-color); }
+.feedback-count { font-size: 12px; color: var(--primary-color); font-weight: 600; }
+.feedback-count.red { color: var(--error-color, #ef4444); }
+.feedback-section-note { font-size: 11px; color: #999; margin-bottom: 8px; }
+.invalid-item .link-info { white-space: normal; }
+.invalid-url { font-size: 11px; color: var(--primary-color); word-break: break-all; text-decoration: none; }
+.invalid-meta { font-size: 11px; color: #999; margin-top: 2px; word-break: break-all; }
+.invalid-badge { font-size: 10px; color: #b91c1c; border: 1px solid #fca5a5; border-radius: 999px; padding: 0 6px; margin-left: 6px; white-space: nowrap; }
+#feedbackTab { overflow-y: auto; }
+#feedbackTab .feedback-list { flex: none; overflow: visible; }

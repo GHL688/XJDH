@@ -872,41 +872,115 @@
 
     async function loadFeedback() {
         const list = document.getElementById('feedbackList');
+        const invalidList = document.getElementById('invalidList');
         list.innerHTML = '<div class="empty">加载中...</div>';
+        if (invalidList) invalidList.innerHTML = '<div class="empty">加载中...</div>';
+        const [fbRes, invRes] = await Promise.allSettled([
+            apiFetch('/admin/dead-link-reports'),
+            apiFetch('/admin/invalid-sites')
+        ]);
+        // 上：用户反馈
+        if (fbRes.status === 'fulfilled') {
+            const data = fbRes.value || [];
+            feedbackData = data;
+            const fc = document.getElementById('feedbackCount');
+            if (fc) fc.textContent = data.length ? `(${data.length})` : '';
+            if (!data.length) {
+                list.innerHTML = '<div class="empty">暂无反馈</div>';
+            } else {
+                const today = new Date(); today.setHours(0,0,0,0);
+                const yesterday = new Date(today); yesterday.setDate(yesterday.getDate()-1);
+                const groups = { today:[], yesterday:[], older:[] };
+                data.forEach(item => {
+                    const d = new Date(item.report_time); d.setHours(0,0,0,0);
+                    if (d.getTime()===today.getTime()) groups.today.push(item);
+                    else if (d.getTime()===yesterday.getTime()) groups.yesterday.push(item);
+                    else groups.older.push(item);
+                });
+                let html = '';
+                const renderItems = (items) => items.map(item => `
+                    <div class="link-item">
+                        <div class="link-info">
+                            <strong>${escapeHtml(item.title||'无标题')}</strong>
+                            <div style="font-size:11px;color:#999">于 ${new Date(item.report_time).toLocaleString()}</div>
+                        </div>
+                        <div class="link-actions">
+                            <button class="sm primary" data-action="replaceLink" data-reportid="${item.id}" data-siteid="${item.site_id||0}" data-url="${escapeHtml(item.url)}" data-title="${escapeHtml(item.title||'')}">更换链接</button>
+                            <button class="sm danger" data-action="ignoreLink" data-reportid="${item.id}" style="margin-left:6px;">忽略</button>
+                        </div>
+                    </div>
+                `).join('');
+                if (groups.today.length) html += `<div class="feedback-date-group"><h4 style="font-size:12px;margin-bottom:6px;">📅 今天</h4>${renderItems(groups.today)}</div>`;
+                if (groups.yesterday.length) html += `<div class="feedback-date-group"><h4 style="font-size:12px;margin-bottom:6px;">📅 昨天</h4>${renderItems(groups.yesterday)}</div>`;
+                if (groups.older.length) html += `<div class="feedback-date-group"><h4 style="font-size:12px;margin-bottom:6px;">📅 更早</h4>${renderItems(groups.older)}</div>`;
+                list.innerHTML = html;
+                list.querySelectorAll('[data-action="replaceLink"]').forEach(btn => btn.onclick = replaceLinkHandler);
+                list.querySelectorAll('[data-action="ignoreLink"]').forEach(btn => btn.onclick = ignoreLinkHandler);
+            }
+        } else {
+            list.innerHTML = '<div class="empty">加载失败</div>';
+        }
+        // 下：自检报告 · 无效链接
+        if (invalidList) {
+            if (invRes.status === 'fulfilled') {
+                const inv = invRes.value || {};
+                const invSites = inv.sites || [];
+                const ic = document.getElementById('invalidCount');
+                if (ic) ic.textContent = invSites.length ? `(${invSites.length})` : '';
+                const statInvalid = document.getElementById('statInvalid');
+                if (statInvalid) statInvalid.textContent = invSites.length;
+                const note = document.getElementById('invalidNote');
+                if (note && inv.checked_at) note.textContent = `每日 04:30 自动巡检，连续硬失败 2 次标记失效；恢复后自动移出。最近巡检：${new Date(inv.checked_at).toLocaleString()}`;
+                if (!invSites.length) {
+                    invalidList.innerHTML = '<div class="empty">暂无无效链接 🎉</div>';
+                } else {
+                    invalidList.innerHTML = invSites.map(item => {
+                        const source = item.last_kind === 'hard' ? '巡检失效' : (item.report_count > 0 ? '用户反馈失效' : '已失效');
+                        const cat = [item.category_name, item.subcategory_name].filter(Boolean).join(' / ');
+                        const meta = [
+                            cat,
+                            item.last_detail ? `原因：${item.last_detail}` : '',
+                            item.consecutive_failures ? `连续失败 ${item.consecutive_failures} 次` : '',
+                            item.last_checked ? `巡检于 ${new Date(item.last_checked).toLocaleString()}` : ''
+                        ].filter(Boolean).join(' · ');
+                        const safeUrl = checkUrl(item.url) ? escapeHtml(item.url) : '#';
+                        return `
+                        <div class="link-item invalid-item">
+                            <div class="link-info">
+                                <strong>${escapeHtml(item.title||'无标题')}</strong><span class="invalid-badge">${source}</span>
+                                <div><a class="invalid-url" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.url||'')}</a></div>
+                                ${meta ? `<div class="invalid-meta">${escapeHtml(meta)}</div>` : ''}
+                            </div>
+                            <div class="link-actions">
+                                <button class="sm primary" data-action="replaceInvalid" data-siteid="${item.id}">更换链接</button>
+                                <button class="sm" data-action="restoreInvalid" data-siteid="${item.id}" style="margin-left:6px;">恢复有效</button>
+                            </div>
+                        </div>`;
+                    }).join('');
+                    invalidList.querySelectorAll('[data-action="replaceInvalid"]').forEach(btn => {
+                        btn.onclick = () => replaceLinkHandler({ currentTarget: { dataset: { reportid: '0', siteid: btn.dataset.siteid } } });
+                    });
+                    invalidList.querySelectorAll('[data-action="restoreInvalid"]').forEach(btn => btn.onclick = restoreInvalidHandler);
+                }
+            } else {
+                invalidList.innerHTML = '<div class="empty">自检报告加载失败</div>';
+            }
+        }
+        updateStats();
+    }
+
+    async function restoreInvalidHandler(e) {
+        const siteId = parseInt(e.currentTarget.dataset.siteid);
+        if (!siteId) return;
+        if (!confirm('确定恢复为有效吗？下次巡检若仍硬失败会再次标记失效。')) return;
         try {
-            const data = await apiFetch('/admin/dead-link-reports');
-            feedbackData = data || [];
-            updateStats();
-            if (!data.length) { list.innerHTML = '<div class="empty">暂无反馈</div>'; return; }
-            const today = new Date(); today.setHours(0,0,0,0);
-            const yesterday = new Date(today); yesterday.setDate(yesterday.getDate()-1);
-            const groups = { today:[], yesterday:[], older:[] };
-            data.forEach(item => {
-                const d = new Date(item.report_time); d.setHours(0,0,0,0);
-                if (d.getTime()===today.getTime()) groups.today.push(item);
-                else if (d.getTime()===yesterday.getTime()) groups.yesterday.push(item);
-                else groups.older.push(item);
-            });
-            let html = '';
-            const renderItems = (items) => items.map(item => `
-                <div class="link-item">
-                    <div class="link-info">
-                        <strong>${escapeHtml(item.title||'无标题')}</strong>
-                        <div style="font-size:11px;color:#999">于 ${new Date(item.report_time).toLocaleString()}</div>
-                    </div>
-                    <div class="link-actions">
-                        <button class="sm primary" data-action="replaceLink" data-reportid="${item.id}" data-siteid="${item.site_id||0}" data-url="${escapeHtml(item.url)}" data-title="${escapeHtml(item.title||'')}">更换链接</button>
-                        <button class="sm danger" data-action="ignoreLink" data-reportid="${item.id}" style="margin-left:6px;">忽略</button>
-                    </div>
-                </div>
-            `).join('');
-            if (groups.today.length) html += `<div class="feedback-date-group"><h4 style="font-size:12px;margin-bottom:6px;">📅 今天</h4>${renderItems(groups.today)}</div>`;
-            if (groups.yesterday.length) html += `<div class="feedback-date-group"><h4 style="font-size:12px;margin-bottom:6px;">📅 昨天</h4>${renderItems(groups.yesterday)}</div>`;
-            if (groups.older.length) html += `<div class="feedback-date-group"><h4 style="font-size:12px;margin-bottom:6px;">📅 更早</h4>${renderItems(groups.older)}</div>`;
-            list.innerHTML = html;
-            list.querySelectorAll('[data-action="replaceLink"]').forEach(btn => btn.onclick = replaceLinkHandler);
-            list.querySelectorAll('[data-action="ignoreLink"]').forEach(btn => btn.onclick = ignoreLinkHandler);
-        } catch { list.innerHTML = '<div class="empty">加载失败</div>'; }
+            await apiFetch('/admin/sites/batch-toggle', { method: 'POST', body: JSON.stringify({ siteIds: [siteId], isValid: true }) });
+            const site = sites.find(s => s.id === siteId);
+            if (site) site.is_valid = 1;
+            showToast('已恢复有效', 'success');
+            await loadFeedback();
+            notifyNavRefresh();
+        } catch (err) { showToast('恢复失败: ' + (err.message || '网络错误'), 'error'); }
     }
 
     async function replaceLinkHandler(e) {

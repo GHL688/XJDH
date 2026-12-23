@@ -88,7 +88,15 @@
 
             <div id="feedbackTab" class="tab-panel hidden">
                 <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;"><button class="primary sm" id="refreshFeedbackBtn">刷新列表</button><button class="secondary sm" id="clearAllFeedbackBtn" style="background:var(--error-color);color:#fff;">清空全部</button></div>
-                <div class="feedback-list" id="feedbackList"></div>
+                <div class="feedback-section">
+                    <h3 class="feedback-section-title">用户反馈 <span class="feedback-count" id="feedbackCount"></span></h3>
+                    <div class="feedback-list" id="feedbackList"></div>
+                </div>
+                <div class="feedback-section">
+                    <h3 class="feedback-section-title">自检报告 · 无效链接 <span class="feedback-count red" id="invalidCount"></span></h3>
+                    <div class="feedback-section-note" id="invalidNote">每日 04:30 自动巡检，连续硬失败 2 次标记失效；恢复后自动移出。</div>
+                    <div class="feedback-list" id="invalidList"></div>
+                </div>
             </div>
 
             <div id="submissionsTab" class="tab-panel hidden">
