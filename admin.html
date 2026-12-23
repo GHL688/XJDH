@@ -145,7 +145,7 @@
                     </div>
 
                     <div style="background:var(--bg-secondary);border-radius:var(--radius);padding:14px;border:1px solid var(--border-color);flex-shrink:0;">
-                        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:10px;">🤝 合作伙伴</div>
+                        <div id="partnerFormTitle" style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:10px;">🤝 合作伙伴</div>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
                             <div style="display:flex;flex-direction:column;gap:6px;">
                                 <label style="font-size:11px;color:var(--text-secondary);">网站链接 *</label>
@@ -161,7 +161,10 @@
                                 <label style="font-size:11px;color:var(--text-secondary);">完整图标</label>
                                 <input type="text" id="partnerIconInput" placeholder="https://example.com/icon.png" style="padding:8px 12px;border-radius:var(--radius);border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-size:13px;width:100%;box-sizing:border-box;" maxlength="500">
                             </div>
-                            <button class="primary sm" id="addPartnerBtn" style="padding:8px 20px;font-size:13px;white-space:nowrap;height:36px;flex-shrink:0;">添加</button>
+                            <div style="display:flex;gap:8px;flex-shrink:0;">
+                                <button class="secondary sm hidden" id="cancelPartnerEditBtn" style="padding:8px 14px;font-size:13px;white-space:nowrap;height:36px;">取消</button>
+                                <button class="primary sm" id="addPartnerBtn" style="padding:8px 20px;font-size:13px;white-space:nowrap;height:36px;">添加</button>
+                            </div>
                         </div>
                     </div>
 

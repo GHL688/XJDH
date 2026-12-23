@@ -24,6 +24,7 @@
 
     let partnersData = [];
     let partnerIntroText = '';
+    let editingPartnerId = null;
 
     function escapeHtml(str) {
         if (str === null || str === undefined) return '';
@@ -1720,12 +1721,18 @@
                 <div class="partner-admin-icon" style="width:32px;height:32px;border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--bg-card);border:1px solid var(--border-color);overflow:hidden;font-size:13px;color:var(--primary-color);">
                     ${p.icon ? `<img src="${escapeHtml(p.icon)}" alt="" style="width:100%;height:100%;object-fit:contain;" data-fallback-icon="1">` : '<i class="fas fa-link"></i>'}
                 </div>
-                <span class="partner-admin-name" style="flex:1;font-size:13px;font-weight:500;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
+                <span class="partner-admin-name" style="flex:1;min-width:0;font-size:13px;font-weight:500;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
+                <button class="secondary sm partner-edit-btn" data-id="${p.id}" style="padding:4px 10px;font-size:11px;flex-shrink:0;">编辑</button>
                 <button class="danger sm partner-delete-btn" data-id="${p.id}" data-name="${escapeHtml(p.name)}" style="padding:4px 10px;font-size:11px;flex-shrink:0;">删除</button>
             </div>
         `).join('');
         list.innerHTML = html;
 
+        list.querySelectorAll('.partner-edit-btn').forEach(btn => {
+            btn.onclick = function() {
+                startEditPartner(parseInt(this.dataset.id));
+            };
+        });
         list.querySelectorAll('.partner-delete-btn').forEach(btn => {
             btn.onclick = function() {
                 deletePartner(parseInt(this.dataset.id), this.dataset.name);
@@ -1733,10 +1740,35 @@
         });
     }
 
+    function startEditPartner(id) {
+        const p = partnersData.find(item => item.id === id);
+        if (!p) return;
+        editingPartnerId = id;
+        document.getElementById('partnerUrlInput').value = p.url || '';
+        document.getElementById('partnerNameInput').value = p.name || '';
+        document.getElementById('partnerIconInput').value = p.icon || '';
+        document.getElementById('partnerFormTitle').textContent = '✏️ 编辑合作伙伴';
+        document.getElementById('addPartnerBtn').textContent = '保存';
+        document.getElementById('cancelPartnerEditBtn').classList.remove('hidden');
+        document.getElementById('partnerNameInput').focus();
+        document.getElementById('partnerFormTitle').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function cancelEditPartner() {
+        editingPartnerId = null;
+        document.getElementById('partnerUrlInput').value = '';
+        document.getElementById('partnerNameInput').value = '';
+        document.getElementById('partnerIconInput').value = '';
+        document.getElementById('partnerFormTitle').textContent = '🤝 合作伙伴';
+        document.getElementById('addPartnerBtn').textContent = '添加';
+        document.getElementById('cancelPartnerEditBtn').classList.add('hidden');
+    }
+
     async function deletePartner(id, name) {
         if (!confirm(`确定要删除合作伙伴「${name}」吗？此操作不可恢复！`)) return;
         try {
             await apiFetch(`/admin/partners/${id}`, { method: 'DELETE' });
+            if (editingPartnerId === id) cancelEditPartner();
             showToast(`已删除「${name}」`, 'success');
             await loadPartnersAdmin();
         } catch (e) {
@@ -1757,25 +1789,23 @@
         }
 
         const btn = document.getElementById('addPartnerBtn');
-        const originalText = btn.textContent;
+        const isEditing = editingPartnerId !== null;
         btn.disabled = true;
-        btn.textContent = '添加中...';
+        btn.textContent = isEditing ? '保存中...' : '添加中...';
 
         try {
-            await apiFetch('/admin/partners', {
-                method: 'POST',
+            await apiFetch(isEditing ? `/admin/partners/${editingPartnerId}` : '/admin/partners', {
+                method: isEditing ? 'PUT' : 'POST',
                 body: JSON.stringify({ name, url, icon })
             });
-            showToast('添加成功', 'success');
-            document.getElementById('partnerUrlInput').value = '';
-            document.getElementById('partnerNameInput').value = '';
-            document.getElementById('partnerIconInput').value = '';
+            showToast(isEditing ? '保存成功' : '添加成功', 'success');
+            cancelEditPartner();
             await loadPartnersAdmin();
         } catch (e) {
-            showToast('添加失败: ' + e.message, 'error');
+            showToast((isEditing ? '保存失败: ' : '添加失败: ') + e.message, 'error');
+            btn.textContent = isEditing ? '保存' : '添加';
         } finally {
             btn.disabled = false;
-            btn.textContent = originalText;
         }
     }
 
@@ -1890,6 +1920,7 @@
 
         document.getElementById('savePartnerIntroBtn')?.addEventListener('click', savePartnerIntro);
         document.getElementById('addPartnerBtn')?.addEventListener('click', addPartner);
+        document.getElementById('cancelPartnerEditBtn')?.addEventListener('click', cancelEditPartner);
 
         document.getElementById('partnerNameInput')?.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
