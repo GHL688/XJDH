@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>旧评论配置导出（临时页）</title>
+<style>
+body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:16px;background:#f6f7f9;color:#222}
+.card{max-width:760px;margin:0 auto;background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+h1{font-size:19px;text-align:center;margin:4px 0 10px}
+p,li{font-size:14px;line-height:1.7}
+.note{background:#fff7e0;border-left:4px solid #e6a817;padding:10px 12px;border-radius:6px}
+#twikoo{margin-top:14px}
+@media(prefers-color-scheme:dark){body{background:#14161a;color:#eee}.card{background:#1e2127}.note{background:#332a12}}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>旧评论配置导出</h1>
+<p class="note">这是临时页，指向旧 Twikoo 后端。导出完成后告诉雨汐删除本页。</p>
+<ol>
+<li>在下方评论区点右上角齿轮图标，用旧管理密码登录。</li>
+<li>进入「导出」，导出配置 JSON 并保存好文件。</li>
+<li>回星聚导航打开网友评论 → 齿轮登录新面板 →「导入」，选择刚导出的 JSON 导入。</li>
+<li>导入后检查配置管理里站长邮箱、极验、图床等是否齐全。</li>
+</ol>
+<div id="twikoo"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/twikoo@2.0.18/dist/twikoo.min.js"></script>
+<script>
+twikoo.init({ envId: 'https://plxt.netlify.app', el: '#twikoo', path: '/twikoo-old-export' });
+</script>
+</body>
+</html>
