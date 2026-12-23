@@ -348,6 +348,18 @@ body{background:var(--hot-bg);color:var(--hot-text)}
 .hot-item.compact-row .hot-value{margin-right:0}
 .loading,.error{padding:28px 16px;font-size:13px}
 .footer{padding:4px 0 8px;font-size:11px;color:var(--hot-sub)}
+
+.platform-btn{width:100%;height:38px;min-height:38px;padding:0 14px;border:1px solid var(--hot-line);border-radius:999px;background:var(--hot-card);color:var(--hot-text);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.platform-btn .select-arrow{position:static;transform:none;transition:transform .2s;color:var(--hot-sub);font-size:12px}
+.platform-btn.open .select-arrow{transform:rotate(180deg)}
+.platform-panel{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:60;background:var(--hot-card);border:1px solid var(--hot-line);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:12px;max-height:min(62dvh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.platform-group-label{font-size:11px;color:var(--hot-sub);margin:2px 2px 8px}
+.platform-group-label:not(:first-child){margin-top:14px}
+.platform-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:380px){.platform-grid{grid-template-columns:repeat(3,1fr)}}
+.platform-chip{height:36px;min-height:36px;padding:0 6px;border:1px solid var(--hot-line);border-radius:999px;background:var(--hot-bg);color:var(--hot-text);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.platform-chip:active{opacity:.8}
+.platform-chip.active{background:var(--hot-blue);border-color:var(--hot-blue);color:#fff;font-weight:600}
 </style>
 </head>
 <body>
@@ -355,13 +367,15 @@ body{background:var(--hot-bg);color:var(--hot-text)}
 <div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回</a></div>
 
     <div class="container">
-        <div class="hot-sub">微博 · 知乎 · 抖音等 16 个平台热榜</div>
+        <div class="hot-sub">微博 · 知乎 · 抖音等 23 个平台热榜</div>
         <div class="platforms-container">
             <div class="platform-bar">
-                <label class="platform-select-wrap">
-                    <select id="platformSelect" aria-label="选择平台"></select>
-                    <span class="select-arrow">▾</span>
-                </label>
+                <div class="platform-select-wrap">
+                    <button class="platform-btn" id="platformBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                        <span id="platformBtnText">微博</span><span class="select-arrow">▾</span>
+                    </button>
+                    <div class="platform-panel hidden" id="platformPanel" role="listbox" aria-label="选择平台"></div>
+                </div>
                 <button class="refresh-btn" id="refreshBtn" type="button">刷新</button>
             </div>
         </div>
@@ -400,15 +414,24 @@ body{background:var(--hot-bg);color:var(--hot-text)}
             { id: 'sspai', name: '少数派', param: '?type=sspai' },
             { id: 'csdn', name: 'CSDN', param: '?type=csdn' },
             { id: 'acfun', name: 'A站', param: '?type=acfun' },
+            { id: 'kuaishou', name: '快手', url: 'https://dailyhot-api.vercel.app/kuaishou' },
+            { id: 'tieba', name: '贴吧', url: 'https://dailyhot-api.vercel.app/tieba' },
+            { id: 'sohu', name: '搜狐', param: '?type=sohu' },
             { id: 'history', name: '历史上的今天', param: '?type=history' },
             { id: 'petnews', name: '宠物新闻', url: 'https://whyta.cn/api/tx/petnews?key=738b541a5f7a&num=50' },
             { id: 'esports', name: '电竞资讯', url: 'https://whyta.cn/api/tx/esports?key=738b541a5f7a&num=50' },
             { id: 'film', name: '影视资讯', url: 'https://whyta.cn/api/tx/film?key=738b541a5f7a&num=50' },
+            { id: 'kr36', name: '36氪', url: 'https://dailyhot-api.vercel.app/36kr' },
+            { id: 'ithome', name: 'IT之家', url: 'https://dailyhot-api.vercel.app/ithome' },
+            { id: 'thepaper', name: '澎湃新闻', url: 'https://dailyhot-api.vercel.app/thepaper' },
+            { id: 'weread', name: '微信读书', url: 'https://dailyhot-api.vercel.app/weread' },
             { id: 'aikx', name: 'AI快讯', url: 'https://api.jkyai.top/API/mraikx.php?type=json' }
         ];
         
         // DOM元素
-        const platformSelectEl = document.getElementById('platformSelect');
+        const platformBtnEl = document.getElementById('platformBtn');
+        const platformBtnTextEl = document.getElementById('platformBtnText');
+        const platformPanelEl = document.getElementById('platformPanel');
         const refreshBtnEl = document.getElementById('refreshBtn');
         const currentPlatformEl = document.getElementById('currentPlatform');
         const updateTimeEl = document.getElementById('updateTime');
@@ -432,31 +455,57 @@ body{background:var(--hot-bg);color:var(--hot-text)}
             loadPlatformData(activePlatform);
         }
         
-        // 渲染平台下拉列表（热榜 / 资讯分组）
+        // 渲染自定义平台下拉（分组胶囊网格，不用原生 select）
         function renderPlatformOptions() {
             const groups = [
-                { label: '热门榜单', ids: platforms.slice(0, 12).map(p => p.id) },
-                { label: '资讯快讯', ids: platforms.slice(12).map(p => p.id) }
+                { label: '热门榜单', ids: platforms.slice(0, 15).map(p => p.id) },
+                { label: '资讯快讯', ids: platforms.slice(15).map(p => p.id) }
             ];
+            platformPanelEl.innerHTML = '';
             groups.forEach(group => {
-                const optgroup = document.createElement('optgroup');
-                optgroup.label = group.label;
+                const label = document.createElement('div');
+                label.className = 'platform-group-label';
+                label.textContent = group.label;
+                platformPanelEl.appendChild(label);
+                const grid = document.createElement('div');
+                grid.className = 'platform-grid';
                 group.ids.forEach(id => {
                     const platform = platforms.find(p => p.id === id);
-                    const option = document.createElement('option');
-                    option.value = platform.id;
-                    option.textContent = platform.name;
-                    optgroup.appendChild(option);
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'platform-chip' + (id === activePlatform ? ' active' : '');
+                    chip.textContent = platform.name;
+                    chip.setAttribute('role', 'option');
+                    chip.setAttribute('aria-selected', id === activePlatform ? 'true' : 'false');
+                    chip.addEventListener('click', () => { closePanel(); switchPlatform(id); });
+                    grid.appendChild(chip);
                 });
-                platformSelectEl.appendChild(optgroup);
+                platformPanelEl.appendChild(grid);
             });
-            platformSelectEl.value = activePlatform;
+            const cur = platforms.find(p => p.id === activePlatform);
+            platformBtnTextEl.textContent = cur ? cur.name : '选择平台';
+        }
+
+        function closePanel() {
+            platformPanelEl.classList.add('hidden');
+            platformBtnEl.classList.remove('open');
+            platformBtnEl.setAttribute('aria-expanded', 'false');
         }
 
         // 设置事件监听
         function setupEventListeners() {
-            platformSelectEl.addEventListener('change', () => {
-                switchPlatform(platformSelectEl.value);
+            platformBtnEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const willOpen = platformPanelEl.classList.contains('hidden');
+                platformPanelEl.classList.toggle('hidden', !willOpen);
+                platformBtnEl.classList.toggle('open', willOpen);
+                platformBtnEl.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
+            document.addEventListener('click', (e) => {
+                if (!platformPanelEl.contains(e.target)) closePanel();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closePanel();
             });
             refreshBtnEl.addEventListener('click', () => {
                 loadPlatformData(activePlatform);
@@ -466,7 +515,7 @@ body{background:var(--hot-bg);color:var(--hot-text)}
         // 切换平台
         function switchPlatform(platformId) {
             activePlatform = platformId;
-            platformSelectEl.value = platformId;
+            renderPlatformOptions();
             try { localStorage.setItem('xjdh-hot-platform', platformId); } catch (e) {}
             loadPlatformData(platformId);
         }
@@ -496,7 +545,9 @@ body{background:var(--hot-bg);color:var(--hot-text)}
                     throw new Error(`网络响应错误: ${response.status}`);
                 }
                 
-                const data = await response.json();
+                const rawText = await response.text();
+                const jsonStart = rawText.indexOf('{');
+                const data = JSON.parse(jsonStart > 0 ? rawText.slice(jsonStart) : rawText);
                 if (seq !== loadSeq) return;
                 
                 // 处理API返回的数据
