@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>二维码工具 - 星聚导航</title>
 <meta name="description" content="二维码工具：输入网址或文本在线生成二维码，上传图片识别二维码内容。">
 <link rel="preconnect" href="https://api.zxki.cn">
@@ -123,4 +123,5 @@ decAisense(f).then(function(t){return t||decQrserver(f);})
 .catch(function(){out.textContent='识别失败，检查网络后换一张图试试';});};
 $('qrCopy').onclick=function(){decText?copyText(decText):toast('暂无结果');};
 </script>
+<style id="xjdh-top-tight">/* 顶部留白统一收紧：安全区只在body计一次 */body{padding-top:calc(4px + env(safe-area-inset-top))!important}.xjdh-title-row{margin-top:0!important;margin-bottom:2px!important;padding-top:0!important}.top,.toprow,.trow{margin-top:0!important;margin-bottom:2px!important}.sub,.subtitle,.xjdh-subtitle,.hot-sub{margin-top:0!important;margin-bottom:8px!important}h1{margin-top:0!important}</style>
 </body></html>

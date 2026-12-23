@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>历史人物 - 星聚导航</title>
 <meta name="description" content="历史人物、古诗词搜索、经典古文、朝代年表接口查询">
 <style>
@@ -136,4 +136,5 @@ function loadDynasty(){token++;
    el.innerHTML='<h3>'+esc(name)+'</h3><div class="body"></div>';el.querySelector('.body').textContent=(pg&&pg.extract)||'暂无简介';
   }).catch(function(){el.innerHTML='<div class="err">简介接口暂时无响应</div>'})}})}
 renderHot();
-</script></body></html>
+</script><style id="xjdh-top-tight">/* 顶部留白统一收紧：安全区只在body计一次 */body{padding-top:calc(4px + env(safe-area-inset-top))!important}.xjdh-title-row{margin-top:0!important;margin-bottom:2px!important;padding-top:0!important}.top,.toprow,.trow{margin-top:0!important;margin-bottom:2px!important}.sub,.subtitle,.xjdh-subtitle,.hot-sub{margin-top:0!important;margin-bottom:8px!important}h1{margin-top:0!important}</style>
+</body></html>
