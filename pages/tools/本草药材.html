@@ -112,7 +112,7 @@ function search(name){
   var st=el("div","state");st.appendChild(el("div","spin"));st.appendChild(el("div",null,"正在查询「"+name+"」…"));out.appendChild(st);
   Promise.all([
     fetchJSON("https://api.qhsou.com/api/zcy.php?name="+encodeURIComponent(name)).catch(function(){return null;}),
-    fetchJSON("https://api.lolimi.cn/API/benc/index?msg="+encodeURIComponent(name)).catch(function(){return null;})
+    fetchJSON("https://v1.apizero.cn/api/bencao?msg="+encodeURIComponent(name)).then(function(d){return d&&d.data&&d.data.detail?{yao:d.data.name||name,Tans:d.data.detail}:null;}).catch(function(){return null;})
   ]).then(function(res){
     if(my!==seq)return;btn.disabled=false;
     var list=Array.isArray(res[0])?res[0]:[],classic=res[1];

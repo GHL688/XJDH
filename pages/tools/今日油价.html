@@ -95,7 +95,7 @@ async function load(){
     try{
       var res=await fetch(SOURCES[i]);if(!res.ok)continue;
       var j=await res.json();
-      var arr=j&&j.data?Object.values(j.data):[];
+      var arr=j&&j.data?Object.values(j.data).filter(function(r){return r&&r.Region&&r.Region!=='地区';}):[];
       if(!arr.length)continue;
       data=arr;
       document.getElementById('meta').textContent='数据更新时间：'+(j.time||'今日')+' · 共 '+arr.length+' 个地区';

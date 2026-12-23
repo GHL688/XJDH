@@ -206,7 +206,8 @@ button,input,select,textarea{font-family:inherit}
 
     <div class="container">
         <header>
-            <h1 id="pageTitle">手机CPU性能排行榜</h1>
+            <h1 id="pageTitle" style="font-size:19px;line-height:1.3;margin:0">性能排行</h1>
+            <p class="xjdh-subtitle" style="font-size:11.5px;color:#94a3b8;text-align:center;margin:2px 0 10px">手机 · 桌面 · 笔记本 CPU / 显卡排行</p>
             <!-- 切换tab -->
             <div class="tab-nav">
                 <button class="tab-btn active" data-type="cpu">手机CPU</button>
@@ -277,7 +278,6 @@ button,input,select,textarea{font-family:inherit}
 
                 // 切换类型并重新加载数据
                 currentType = type;
-                pageTitleEl.textContent = API_CONFIG[currentType].title;
                 loadRankData();
             });
         });

@@ -76,11 +76,11 @@ var SOURCES=[
  {id:'qq',name:'QQ表情',search:true,load:function(kw,page){
    return fetchJson('https://oiapi.net/api/EmoticonPack?keyword='+encodeURIComponent(kw)+'&page='+page+'&limit=24')
     .then(function(d){return ((d.data&&d.data.items)||[]).map(function(i){return i&&i.url}).filter(okUrl);});}},
- {id:'shuitao',name:'水豚噜噜',search:false,load:function(){return Promise.resolve(directUrl('https://api.lolimi.cn/API/stdd/api'));}},
- {id:'feishu',name:'飞鼠',search:false,load:function(){return Promise.resolve(directUrl('https://api.lolimi.cn/API/bqb/fs'));}},
- {id:'chaiq',name:'柴郡',search:false,load:function(){return Promise.resolve(directUrl('https://api.lolimi.cn/API/chaiq/c'));}},
- {id:'xyd',name:'小云朵',search:false,load:function(){return Promise.resolve(directUrl('https://api.lolimi.cn/API/bqb/xyd'));}},
- {id:'longt',name:'龙图',search:false,load:function(){return Promise.resolve(directUrl('https://api.lolimi.cn/API/longt/l'));}},
+ {id:'shuitao',name:'水豚噜噜',search:false,load:function(kw,page){return oiSearch('水豚噜噜',page);}},
+ {id:'feishu',name:'飞鼠',search:false,load:function(kw,page){return oiSearch('飞鼠',page);}},
+ {id:'chaiq',name:'柴郡',search:false,load:function(){return oiFun();}},
+ {id:'xyd',name:'小云朵',search:false,load:function(kw,page){return oiSearch('小云朵',page);}},
+ {id:'longt',name:'龙图',search:false,load:function(){return oiFun();}},
  {id:'random',name:'随机表情',search:false,load:function(){
    var jobs=[];for(var i=0;i<12;i++)jobs.push(fetchJson('https://api.suyanw.cn/api/emoji.php?type=json')
      .then(function(d){return d.text||d.url||''}).catch(function(){return ''}));
@@ -88,6 +88,8 @@ var SOURCES=[
  {id:'lai',name:'七濑胡桃',search:false,load:function(){return Promise.resolve(direct('lai'));}},
  {id:'xhl',name:'小狐狸',search:false,load:function(){return Promise.resolve(direct('xhl'));}}
 ];
+function oiSearch(kw,page){return fetchJson('https://oiapi.net/api/EmoticonPack?keyword='+encodeURIComponent(kw)+'&page='+(page||1)+'&limit=24').then(function(d){return ((d.data&&d.data.items)||[]).map(function(i){return i&&i.url}).filter(okUrl);});}
+function oiFun(){var jobs=[];for(var i=0;i<12;i++)jobs.push(fetchJson('https://oiapi.net/api/FunBoxEmoji').then(function(d){return (d.data&&d.data.url)||''}).catch(function(){return ''}));return Promise.all(jobs).then(function(a){return a.filter(okUrl);});}
 function directUrl(u){var a=[];for(var i=0;i<12;i++)a.push(u+'?r='+Date.now()+'-'+i+'-'+Math.random().toString(36).slice(2,7));return a;}
 function direct(ep){var a=[];for(var i=0;i<12;i++)a.push('https://t.alcy.cc/'+ep+'?r='+Date.now()+'-'+i+'-'+Math.random().toString(36).slice(2,7));return a;}
 var PRESETS=['我同意了','我拒绝了','开心','大笑','猫','熊猫头','冲冲冲','晚安'];

@@ -82,8 +82,8 @@ opt=opt||{};opt.signal=c.signal;return fetch(url,opt).finally(function(){clearTi
 /* 生成：机器人同源 zxki，失败切 qrserver */
 var qrUrl='',qrTimer=null,qrSeq=0;
 function genUrls(text,size){var e=encodeURIComponent(text);
-return ['https://api.zxki.cn/api/qr?text='+e+'&size='+size,
-'https://api.qrserver.com/v1/create-qr-code/?size='+size+'x'+size+'&margin=8&data='+e];}
+return ['https://api.qrserver.com/v1/create-qr-code/?size='+size+'x'+size+'&margin=8&data='+e,
+'https://api.zxki.cn/api/qr?text='+e+'&size='+size];}
 var qrSizeVal='512';
 function makeQr(){var text=$('qrText').value.trim(),size=qrSizeVal,box=$('qrBox');
 if(!text){qrUrl='';box.textContent='输入内容后自动生成';return;}

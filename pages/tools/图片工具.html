@@ -541,11 +541,7 @@ button{border-radius:999px!important}
                                 </div>
                                 <div class="select-dropdown">
                                     <div class="select-list scrollbar-hide">
-                                        <div class="select-option" data-value="256x256">256x256</div>
-                                        <div class="select-option" data-value="512x512">512x512</div>
-                                        <div class="select-option" data-value="768x768">768x768</div>
                                         <div class="select-option" data-value="1024x1024">1024x1024</div>
-                                        <div class="select-option" data-value="1536x1536">1536x1536</div>
                                     </div>
                                 </div>
                             </div>
@@ -1057,12 +1053,12 @@ button{border-radius:999px!important}
             switch (currentFuncMode) {
                 case FUNC_MODE.WATERMARK:
                     const wUrl = $('[data-id="watermark-url"]').value.trim();
-                    result.url = wUrl;
+                    result.url = `${API_MAP[currentFuncMode]}?url=${encodeURIComponent(wUrl)}&type=json&apikey=${API_KEY}`;
                     result.error = wUrl ? '' : '请输入图片链接';
                     break;
                 case FUNC_MODE.LINE:
                     const lUrl = $('[data-id="line-url"]').value.trim();
-                    result.url = lUrl;
+                    result.url = `${API_MAP[currentFuncMode]}?url=${encodeURIComponent(lUrl)}&type=json&apikey=${API_KEY}`;
                     result.error = lUrl ? '' : '请输入图片链接';
                     break;
                 case FUNC_MODE.DRAW:

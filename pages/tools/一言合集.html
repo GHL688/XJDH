@@ -493,7 +493,7 @@ button{border-radius:999px!important}
 
     <div class="header">
         <h1>一言合集</h1>
-        <p>一言 · 名言 · 文案 · 毒鸡汤 · 彩虹屁</p>
+        <p>一言 · 名言 · 文案 · 毒鸡汤 · 趣味日记</p>
     </div>
     
     <div class="tab-container">
@@ -501,7 +501,7 @@ button{border-radius:999px!important}
         <button class="tab-button" data-tab="famous-quote-app">名人名言</button>
         <button class="tab-button" data-tab="copywriting-app">文案馆</button>
         <button class="tab-button" data-tab="soup-app">毒鸡汤</button>
-        <button class="tab-button" data-tab="rainbow-app">彩虹屁</button>
+        <button class="tab-button" data-tab="rainbow-app">趣味日记</button>
     </div>
     
     <div class="content-area">
@@ -513,11 +513,8 @@ button{border-radius:999px!important}
                     <div class="selector-wrapper">
                         <select class="app-select" id="randomQuoteApiSelect">
                             <option value="simple">源一</option>
-                            <option value="detailed">源二</option>
-                            <option value="xiaoy">源三</option>
-                            <option value="tcslw1">源四</option>
-                            <option value="whyta">源五</option>
-                            <option value="whyta2">源六</option>
+                            <option value="hitokoto">源三</option>
+                            <option value="tcslw1">源二</option>
                         </select>
                     </div>
                 </div>
@@ -553,9 +550,6 @@ button{border-radius:999px!important}
                             <option value="qq">QQ签名</option>
                             <option value="lzmy">励志古言</option>
                             <option value="one">每日一句</option>
-                            <option value="everyday">每日英语</option>
-                            <option value="zaoan">早安心语</option>
-                            <option value="wanan">晚安心语</option>
                         </select>
                     </div>
                 </div>
@@ -586,10 +580,7 @@ button{border-radius:999px!important}
                             <option value="pengyouquan">朋友圈文案</option>
                             <option value="wenrou">温柔文案</option>
                             <option value="kfc">KFC文案</option>
-                            <option value="hsjz">失恋分手句子</option>
                             <option value="dialogue">经典台词</option>
-                            <option value="highQuality">高质量文案</option>
-                            <option value="novel">小说文案</option>
                             <option value="wangyiyun">网抑云语录</option>
                             <option value="douyin">抖音热门文案</option>
                             <option value="tuwei">土味情话精选</option>
@@ -625,7 +616,6 @@ button{border-radius:999px!important}
                         <select class="app-select" id="soupApiSelector">
                             <option value="poison">毒鸡汤</option>
                             <option value="soul">心灵鸡汤</option>
-                            <option value="lucky">鸡汤大乐透</option>
                         </select>
                     </div>
                 </div>
@@ -646,14 +636,13 @@ button{border-radius:999px!important}
             </div>
         </div>
         
-        <!-- 彩虹屁模块（包含保安日记和舔狗日记） -->
+        <!-- 趣味日记模块（保安日记和舔狗日记） -->
         <div id="rainbow-app">
             <div class="app-container">
                 <div class="app-header">
-                    <div class="app-title">彩虹屁</div>
+                    <div class="app-title">趣味日记</div>
                     <div class="selector-wrapper">
                         <select class="app-select" id="rainbowApiSelector">
-                            <option value="rainbow">彩虹屁</option>
                             <option value="security">保安日记</option>
                             <option value="dog">舔狗日记</option>
                         </select>
@@ -737,29 +726,13 @@ button{border-radius:999px!important}
                         }
                     }
                 },
-                detailed: {
-                    url: 'https://api.xcvts.cn/api/yiyan?type=json',
+                hitokoto: {
+                    url: 'https://v1.hitokoto.cn/?encode=json',
                     parseData: (data) => {
-                        if (data && data.line) {
-                            return {
-                                content: data.line,
-                                author: ''
-                            };
+                        if (data && data.hitokoto) {
+                            return { content: data.hitokoto, author: data.from || '' };
                         } else {
-                            throw new Error('详细版API返回数据格式异常');
-                        }
-                    }
-                },
-                xiaoy: {
-                    url: 'https://api.xiaoy.asia/api/v1/?name=saying',
-                    parseData: (data) => {
-                        if (data && typeof data === 'string' && data.trim() !== '') {
-                            return {
-                                content: data.trim(),
-                                author: ''
-                            };
-                        } else {
-                            throw new Error('小游API返回数据格式异常');
+                            throw new Error('一言API返回数据格式异常');
                         }
                     }
                 },
@@ -781,33 +754,7 @@ button{border-radius:999px!important}
                         }
                     }
                 },
-                whyta: {
-                    url: 'https://whyta.cn/api/yiyan?key=738b541a5f7a',
-                    parseData: (data) => {
-                        if (data && data.hitokoto) {
-                            return {
-                                content: data.hitokoto,
-                                author: data.from || ''
-                            };
-                        } else {
-                            throw new Error('Whyta API返回数据格式异常');
-                        }
-                    }
-                },
                 // 新增源六配置
-                whyta2: {
-                    url: 'https://whyta.cn/api/yiyan',
-                    parseData: (data) => {
-                        if (data && data.hitokoto) {
-                            return {
-                                content: data.hitokoto,
-                                author: data.from || ''
-                            };
-                        } else {
-                            throw new Error('源六API返回数据格式异常');
-                        }
-                    }
-                }
             };
             
             // 当前API
@@ -844,7 +791,7 @@ button{border-radius:999px!important}
                     
                     // 动态设置请求头
                     let headers = {};
-                    if (currentApi === 'simple' || currentApi === 'detailed' || currentApi === 'whyta' || currentApi === 'whyta2') {
+                    if (currentApi === 'simple' || currentApi === 'hitokoto') {
                         headers['Accept'] = 'application/json';
                     }
                     
@@ -859,7 +806,7 @@ button{border-radius:999px!important}
                     
                     // 根据API类型解析数据
                     let data;
-                    if (currentApi === 'xiaoy' || currentApi === 'tcslw1') {
+                    if (currentApi === 'tcslw1') {
                         data = await response.text();
                     } else {
                         data = await response.json();
@@ -963,31 +910,11 @@ button{border-radius:999px!important}
                         isJson = true;
                         break;
                     case 'lzmy': // 新增励志古言API
-                        apiUrl = 'https://whyta.cn/api/tx/lzmy?key=738b541a5f7a';
-                        isJson = true;
-                        break;
-                    case 'saylove': // 新增土味情话API
-                        apiUrl = 'https://whyta.cn/api/tx/saylove?key=738b541a5f7a';
+                        apiUrl = 'https://v1.hitokoto.cn/?c=i&encode=json';
                         isJson = true;
                         break;
                     case 'one': // 新增每日一句API
-                        apiUrl = 'https://whyta.cn/api/tx/one?key=738b541a5f7a';
-                        isJson = true;
-                        break;
-                    case 'everyday': // 新增每日英语API
-                        apiUrl = 'https://whyta.cn/api/tx/everyday?key=738b541a5f7a';
-                        isJson = true;
-                        break;
-                    case 'zaoan': // 新增早安心语API
-                        apiUrl = 'https://whyta.cn/api/tx/zaoan?key=738b541a5f7a';
-                        isJson = true;
-                        break;
-                    case 'wanan': // 新增晚安心语API
-                        apiUrl = 'https://whyta.cn/api/tx/wanan?key=738b541a5f7a';
-                        isJson = true;
-                        break;
-                    case 'duilian': // 新增经典对联API
-                        apiUrl = 'https://whyta.cn/api/tx/duilian?key=738b541a5f7a';
+                        apiUrl = 'https://v1.hitokoto.cn/?encode=json';
                         isJson = true;
                         break;
                 }
@@ -1026,64 +953,12 @@ button{border-radius:999px!important}
                             content = data.line;
                         } else if (currentType === 'qq') {
                             content = data.line;
-                        } else if (currentType === 'lzmy') {
-                            // 处理励志古言API返回的数据
-                            if (data.code === 200 && data.result) {
-                                content = data.result.saying;
-                                author = data.result.source;
-                                translation = data.result.transl;
+                        } else if (currentType === 'lzmy' || currentType === 'one') {
+                            if (data && data.hitokoto) {
+                                content = data.hitokoto;
+                                author = data.from_who || data.from || '';
                             } else {
-                                throw new Error('励志古言API返回数据格式异常');
-                            }
-                        } else if (currentType === 'saylove') {
-                            // 处理土味情话API返回的数据
-                            if (data.code === 200 && data.result) {
-                                content = data.result.content;
-                            } else {
-                                throw new Error('土味情话API返回数据格式异常');
-                            }
-                        } else if (currentType === 'one') {
-                            // 处理每日一句API返回的数据
-                            if (data.code === 200 && data.result) {
-                                content = data.result.word;
-                                author = data.result.wordfrom;
-                                date = data.result.date;
-                            } else {
-                                throw new Error('每日一句API返回数据格式异常');
-                            }
-                        } else if (currentType === 'everyday') {
-                            // 处理每日英语API返回的数据
-                            if (data.code === 200 && data.result) {
-                                content = data.result.content;
-                                note = data.result.note;
-                                author = data.result.source;
-                                date = data.result.date;
-                            } else {
-                                throw new Error('每日英语API返回数据格式异常');
-                            }
-                        } else if (currentType === 'zaoan') {
-                            // 处理早安心语API返回的数据
-                            if (data.code === 200 && data.result) {
-                                content = data.result.content;
-                                author = "早安心语";
-                            } else {
-                                throw new Error('早安心语API返回数据格式异常');
-                            }
-                        } else if (currentType === 'wanan') {
-                            // 处理晚安心语API返回的数据
-                            if (data.code === 200 && data.result) {
-                                content = data.result.content;
-                                author = "晚安心语";
-                            } else {
-                                throw new Error('晚安心语API返回数据格式异常');
-                            }
-                        } else if (currentType === 'duilian') {
-                            // 处理经典对联API返回的数据
-                            if (data.code === 200 && data.result) {
-                                content = data.result.content;
-                                author = "经典对联";
-                            } else {
-                                throw new Error('经典对联API返回数据格式异常');
+                                throw new Error('一言API返回数据格式异常');
                             }
                         }
                         
@@ -1192,29 +1067,14 @@ button{border-radius:999px!important}
             // API配置
             const copywritingApis = {
                 pengyouquan: { url: 'https://api.lbbb.cc/api/pengyouquan', name: '朋友圈文案', type: 'text' },
-                pengyouquan2: {
-                    url: 'https://whyta.cn/api/tx/pyqwenan?key=738b541a5f7a',
-                    name: '朋友圈文案2',
-                    type: 'json',
-                    parser: d => d.result.content
-                },
                 wenrou: { url: 'https://api.lbbb.cc/api/wenrou', name: '温柔文案', type: 'text' },
                 kfc: { url: 'https://api.qhsou.com/api/kfc.php', name: 'KFC文案', type: 'json', contentField: 'content' },
-                hsjz: {
-                    url: 'https://whyta.cn/api/tx/hsjz?key=738b541a5f7a',
-                    name: '失恋分手句子',
-                    type: 'json',
-                    parser: d => d.result.content
-                },
                 dialogue: {
-                    url: 'https://whyta.cn/api/tx/dialogue?key=738b541a5f7a',
+                    url: 'https://v1.hitokoto.cn/?c=h&encode=json',
                     name: '经典台词',
                     type: 'json',
-                    parser: d => ({ content: d.result.dialogue, author: d.result.source || '未知来源', translation: d.result.english || '' })
+                    parser: d => ({ content: d.hitokoto, author: d.from || '未知来源', translation: '' })
                 },
-                highQuality: { url: 'https://api.jkyai.top/API/gzlwak.php', name: '高质量文案', type: 'text' },
-                // 新增小说文案
-                novel: { url: 'https://api.jkyai.top/API/xszcwa.php', name: '小说文案', type: 'text' },
                 wangyiyun: { name: '网抑云语录', type: 'local' },
                 douyin: { name: '抖音热门文案', type: 'local' },
                 tuwei: { name: '土味情话精选', type: 'local' },
@@ -1294,9 +1154,6 @@ button{border-radius:999px!important}
                           if (currentApi === 'wenrou') {
                               // 对温柔文案API返回的数据进行处理，移除分隔线
                               content = data.replace(/━━━━━━━━━/g, '').replace('温柔文案', '').trim();
-                          } else if (currentApi === 'novel') {
-                              // 小说文案直接显示
-                              content = data;
                           } else {
                               content = data;
                           }
@@ -1387,47 +1244,12 @@ button{border-radius:999px!important}
                     type: 'text'
                 },
                 soul: {
-                    url: 'https://free.xwteam.cn/api/soup/soul',
+                    url: 'https://v1.hitokoto.cn/?encode=json',
                     name: '心灵鸡汤',
                     type: 'json',
-                    contentField: 'data',
-                    parser: function(data) {
-                        // 从data对象中提取第一条内容
-                        const keys = Object.keys(data);
-                        if (keys.length > 0) {
-                            return data[keys[0]];
-                        }
-                        return '暂无内容';
-                    }
+                    contentField: 'hitokoto',
+                    parser: function(data) { return data || '暂无内容'; }
                 },
-                lucky: {
-                    url: 'https://free.xwteam.cn/api/soup/lucky',
-                    name: '鸡汤大乐透',
-                    type: 'json',
-                    contentField: 'data',
-                    parser: function(data) {
-                        // 从data对象中提取第一条内容
-                        const keys = Object.keys(data);
-                        if (keys.length > 0) {
-                            return data[keys[0]];
-                        }
-                        return '暂无内容';
-                    }
-                },
-                soul2: { // 修复后的心灵鸡汤2 API
-                    url: 'https://whyta.cn/api/tx/dujitang?key=738b541a5f7a',
-                    name: '心灵鸡汤2',
-                    type: 'json',
-                    contentField: 'result',
-                    parser: function(data) {
-                        // 直接访问result.content字段
-                        if (data && data.content) {
-                            return data.content;
-                        } else {
-                            throw new Error('心灵鸡汤2 API返回数据格式异常');
-                        }
-                    }
-                }
             };
             
             let currentApi = 'poison';
@@ -1455,12 +1277,6 @@ button{border-radius:999px!important}
                     method: 'GET'
                 };
                 
-                // 对于xwteam API添加请求头
-                if (currentApi === 'soul' || currentApi === 'lucky') {
-                    options.headers = {
-                        'Content-Type': 'application/x-www-form-urlencoded;charset:utf-8'
-                    };
-                }
                 
                 // 使用fetch API获取内容
                 fetch(api.url, options)
@@ -1532,14 +1348,14 @@ button{border-radius:999px!important}
             refreshBtn.addEventListener('click', fetchSoup);
         })();
         
-        // 彩虹屁功能（包含保安日记和舔狗日记）
+        // 趣味日记功能（保安日记和舔狗日记）
         (function() {
             const display = document.getElementById('rainbowDisplay');
             const apiSelector = document.getElementById('rainbowApiSelector');
             const refreshBtn = document.getElementById('rainbowRefreshBtn');
             const errorMessage = document.getElementById('rainbowErrorMessage');
             
-            let currentApi = 'rainbow'; // 默认API
+            let currentApi = 'security'; // 默认API
             
             // API选择处理
             apiSelector.addEventListener('change', function() {
@@ -1563,11 +1379,7 @@ button{border-radius:999px!important}
                 let responseType = 'text';
                 let typeName = '';
                 
-                if (currentApi === 'rainbow') {
-                    apiUrl = 'https://whyta.cn/api/tx/caihongpi?key=738b541a5f7a';
-                    responseType = 'json';
-                    typeName = '彩虹屁';
-                } else if (currentApi === 'security') {
+                if (currentApi === 'security') {
                     apiUrl = 'https://api.lbbb.cc/api/baoan';
                     typeName = '保安日记';
                 } else if (currentApi === 'dog') {
@@ -1592,17 +1404,7 @@ button{border-radius:999px!important}
                       // 根据API类型处理返回的数据
                       let content = '';
                       
-                      if (currentApi === 'rainbow') {
-                          // 彩虹屁 API返回JSON格式，提取result.content字段
-                          if (data.code === 200 && data.result && data.result.content) {
-                              content = data.result.content;
-                          } else {
-                              throw new Error('彩虹屁 API返回数据格式异常');
-                          }
-                      } else {
-                          // 保安日记和舔狗日记返回的是纯文本
-                          content = data;
-                      }
+                      content = data;
                       
                       // 更新显示（textContent 防注入）
                         display.innerHTML = '';
@@ -1687,6 +1489,31 @@ button{border-radius:999px!important}
   row.appendChild(left);row.appendChild(mid);row.appendChild(right);
   if(wrap&&wrap!==document.body&&wrap.tagName==='DIV'&&wrap.children.length===0)wrap.remove();
 })();
+</script>
+<style id="xjdh-capsule-select">
+.app-header{flex-direction:column!important;align-items:stretch!important;gap:8px}
+.app-title{text-align:center}
+.selector-wrapper{min-width:0!important}
+.selector-wrapper::after{display:none!important}
+.selector-wrapper select{display:none!important}
+.xjdh-caps{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.xjdh-caps button{min-height:32px;padding:5px 12px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;color:#475569;font-size:12.5px;cursor:pointer}
+.xjdh-caps button.on{background:#4263eb;border-color:#4263eb;color:#fff;font-weight:600}
+@media(prefers-color-scheme:dark){.xjdh-caps button{background:#111827;color:#d1d5db;border-color:#374151}.xjdh-caps button.on{background:#4263eb;color:#fff}}
+</style>
+<script id="xjdh-capsule-select-js">
+document.querySelectorAll('.selector-wrapper select').forEach(function(sel){
+ var wrap=document.createElement('div');wrap.className='xjdh-caps';
+ Array.prototype.forEach.call(sel.options,function(opt){
+  var b=document.createElement('button');b.type='button';b.textContent=opt.textContent;b.dataset.value=opt.value;
+  if(opt.value===sel.value)b.classList.add('on');
+  b.onclick=function(){if(sel.value===opt.value)return;sel.value=opt.value;
+   wrap.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+   sel.dispatchEvent(new Event('change',{bubbles:true}));};
+  wrap.appendChild(b);
+ });
+ sel.parentElement.appendChild(wrap);
+});
 </script>
 </body>
 </html>

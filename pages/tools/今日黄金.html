@@ -328,7 +328,7 @@ header h1{font-size:19px!important;color:inherit!important;margin:0!important;fo
         function renderBankGoldBar(data) {
             if (!data || data.length === 0) return '';
             
-            const items = data.map(item => `
+            const items = data.filter(item => item.bank && item.price).map(item => `
                 <li class="price-item">
                     <span class="item-name">${item.bank}</span>
                     <span class="item-price">${formatPrice(item.price)}<span class="unit">元/克</span></span>

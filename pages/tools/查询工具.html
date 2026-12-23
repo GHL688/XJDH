@@ -363,7 +363,7 @@ button,input,select,textarea{font-family:inherit}
 /* 查询工具紧凑优化（独立段可回滚）：标题无图标居中、标签胶囊等分、整体缩小 */
 header .container{padding-top:6px!important;padding-bottom:6px!important}
 header h1{font-size:19px!important;line-height:1.3;color:inherit!important;font-weight:700}
-body>section .container{display:grid!important;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 12px!important;overflow:visible!important}
+body>section .container{display:grid!important;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px 12px!important;overflow:visible!important}
 .tab-btn{min-height:34px!important;padding:6px 2px!important;border:1px solid #e2e8f0!important;border-radius:999px!important;background:#fff;color:#475569;font-size:12.5px!important;line-height:1.3;white-space:nowrap}
 .tab-btn i{display:none}
 .tab-btn.tab-active{background:#4263EB!important;color:#fff!important;border-color:#4263EB!important;font-weight:600}
@@ -410,9 +410,6 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
             </button>
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="singer">
                 <i class="fa fa-user mr-1 text-xs"></i>歌手信息
-            </button>
-            <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="girlfriend">
-                <i class="fa fa-heart mr-1 text-xs"></i>女友潜台词
             </button>
         <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="quake"><i class="fa fa-globe mr-1 text-xs"></i>地震速报</button></div>
     </section>
@@ -472,7 +469,6 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
         // 全局配置
         const GARBAGE_API = 'https://yunzhiapi.cn/API/ljflcx.php';
         const SINGER_API = 'https://yunzhiapi.cn/API/gsxxss.php';
-        const GIRLFRIEND_API = 'https://yunzhiapi.cn/API/nyzyz.php';
         const DEFAULT_TOKEN = 'XIZhAXKnSQcH';
         // 扩充货币列表 共42种
         let currentTab = 'garbage';
@@ -548,33 +544,6 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
                 <a href="javascript:doSearch('周杰伦')" class="text-primary hover:underline mx-1">周杰伦</a>
                 <a href="javascript:doSearch('林俊杰')" class="text-primary hover:underline mx-1">林俊杰</a>
                 <a href="javascript:doSearch('陈奕迅')" class="text-primary hover:underline mx-1">陈奕迅</a>`;
-            } else if (tab === 'girlfriend') {
-                searchInput.placeholder = '输入女友原话，分析潜台词（如：我爱你）';
-                hotSearch.innerHTML = `热门搜索：<a href="javascript:doSearch('我爱你')" class="text-primary hover:underline mx-1">我爱你</a>
-                <a href="javascript:doSearch('我没事')" class="text-primary hover:underline mx-1">我没事</a>
-                <a href="javascript:doSearch('随便')" class="text-primary hover:underline mx-1">随便</a>
-                <a href="javascript:doSearch('你忙吧')" class="text-primary hover:underline mx-1">你忙吧</a>`;
-            }
-            toggleSections('empty');
-            searchInput.value = '';
-        }
-
-        function loadQuake(){
-            toggleSections('loading');
-            fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson')
-            .then(r=>r.json()).then(d=>{
-                const list=(d.features||[]).slice(0,30);
-                if(!list.length){toggleSections('empty');return;}
-                const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-                resultsSection.innerHTML='<div class="max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-lg p-4 border border-neutral dark:border-darkNeutral"><h3 class="font-semibold mb-2">近一周全球 4.5 级以上地震（USGS）</h3>'+list.map(f=>{const p=f.properties||{};const dt=new Date(p.time).toLocaleString('zh-CN',{hour12:false});return '<div class="flex justify-between gap-3 py-2 border-b border-neutral dark:border-darkNeutral text-sm"><span><b class="text-red-500">'+esc(p.mag)+'</b> 级 · '+esc(p.place)+'</span><span class="text-textSecondary whitespace-nowrap">'+esc(dt)+'</span></div>'}).join('')+'</div>';
-                toggleSections('results');
-            }).catch(()=>{errorMessage.textContent='地震接口暂时无响应，请稍后重试';toggleSections('error');});
-        }
-        // 深色跟随系统
-        function loadThemePreference() {
-            const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (isDarkMode) {
-                document.documentElement.classList.add('dark');
             } else {
                 document.documentElement.classList.remove('dark');
             }
@@ -600,8 +569,6 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
                 searchGarbage(keyword);
             } else if (currentTab === 'singer') {
                 searchSinger(keyword);
-            } else if (currentTab === 'girlfriend') {
-                searchGirlfriend(keyword);
             }
         }
         // 垃圾分类查询
@@ -649,32 +616,6 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
                         toggleSections('results');
                     } else {
                         errorMessage.textContent = data.message || '未找到该歌手信息';
-                        toggleSections('error');
-                    }
-                })
-                .catch(error => {
-                    console.error('查询错误:', error);
-                    errorMessage.textContent = '网络异常，请检查网络连接后重试';
-                    toggleSections('error');
-                });
-        }
-        // 女友潜台词查询
-        function searchGirlfriend(keyword) {
-            const params = new URLSearchParams({
-                token: DEFAULT_TOKEN,
-                msg: keyword
-            });
-            fetch(`${GIRLFRIEND_API}?${params.toString()}`)
-                .then(response => {
-                    if (!response.ok) throw new Error('网络请求失败');
-                    return response.text();
-                })
-                .then(text => {
-                    if (text && text.trim()) {
-                        renderGirlfriendResult(text, keyword);
-                        toggleSections('results');
-                    } else {
-                        errorMessage.textContent = '未分析出有效潜台词，请换一句话试试';
                         toggleSections('error');
                     }
                 })
@@ -741,24 +682,6 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
                             ${data.profile || '暂无歌手简介'}
                         </div>
                     </div>
-                </div>
-            `;
-            resultsList.appendChild(resultItem);
-        }
-        // 渲染女友潜台词结果
-        function renderGirlfriendResult(text, keyword) {
-            resultsCount.textContent = '潜台词分析结果';
-            searchKeyword.textContent = `原话：${keyword}`;
-            resultsList.innerHTML = '';
-            const resultItem = document.createElement('div');
-            resultItem.className = `bg-white dark:bg-gray-800 rounded-lg p-4 border border-neutral dark:border-darkNeutral card-shadow transition-all`;
-            resultItem.innerHTML = `
-                <div class="flex items-center gap-2 mb-3">
-                    <i class="fa fa-heart text-pink text-sm"></i>
-                    <h3 class="font-medium text-sm text-pink">分析完成</h3>
-                </div>
-                <div class="text-xs text-textPrimary dark:text-darkTextPrimary leading-relaxed whitespace-pre-line">
-                    ${text}
                 </div>
             `;
             resultsList.appendChild(resultItem);

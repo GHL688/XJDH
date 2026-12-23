@@ -384,7 +384,7 @@ body>section .container{display:grid!important;grid-template-columns:repeat(4,1f
 .tab-btn.tab-active{background:#4263EB!important;color:#fff!important;border-color:#4263EB!important;font-weight:600}
 .dark .tab-btn{background:#1f2937;color:#d1d5db;border-color:#374151}
 .dark .tab-btn.tab-active{background:#4263EB!important;color:#fff!important}
-@media(min-width:768px){body>section .container{grid-template-columns:repeat(8,1fr)}}
+@media(min-width:768px){body>section .container{grid-template-columns:repeat(6,1fr)}}
 </style>
 <style id="xjdh-compact-20261223">
 .xjdh-title-mid h1{font-size:19px!important;line-height:1.3}
@@ -414,7 +414,7 @@ button{border-radius:999px!important}
             </div>
         </div>
     </header>
-    <p class="xjdh-subtitle">纠错 · 翻译 · 统计 · 去重 · 敏感词 · 概括</p>
+    <p class="xjdh-subtitle">纠错 · 翻译 · 统计 · 去重 · 敏感词</p>
 
     <!-- 2. 功能标签栏 -->
     <section class="border-b border-neutral dark:border-darkNeutral bg-white dark:bg-gray-900 transition-colors duration-300">
@@ -424,7 +424,6 @@ button{border-radius:999px!important}
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="stat">文本统计</button>
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="dedupe">文本去重</button>
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="mgc">敏感词检测</button>
-            <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="summary">文本概括</button>
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="local">本地处理</button>
         </div>
     </section>
@@ -762,64 +761,6 @@ button{border-radius:999px!important}
             </div>
         </div>
 
-        <!-- 文本概括 -->
-        <div class="func-panel hidden" data-panel="summary">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- 输入区域 -->
-                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-neutral dark:border-darkNeutral card-shadow flex flex-col">
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="text-sm font-medium">待概括文本</label>
-                        <!-- 自定义下拉：概括字数 -->
-                        <div class="custom-select" data-select="summaryWord" data-default="auto">
-                            <div class="select-trigger">
-                                <span class="select-value">自动判断</span>
-                                <i class="fa fa-chevron-down select-arrow"></i>
-                            </div>
-                            <div class="select-dropdown">
-                                <div class="select-list scrollbar-hide">
-                                    <div class="select-option" data-value="auto">自动判断</div>
-                                    <div class="select-option" data-value="50">50字以内</div>
-                                    <div class="select-option" data-value="100">100字以内</div>
-                                    <div class="select-option" data-value="200">200字以内</div>
-                                    <div class="select-option" data-value="300">300字以内</div>
-                                    <div class="select-option" data-value="500">500字以内</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <textarea 
-                        id="summaryInput" 
-                        class="w-full flex-1 min-h-[220px] p-3 border border-neutral dark:border-darkNeutral rounded-lg bg-white dark:bg-gray-800 focus:border-primary focus:outline-none focus:search-focus transition-all resize-none text-sm"
-                        placeholder="请输入需要概括的长文本，支持自动提炼核心观点"
-                    ></textarea>
-                    <div class="flex gap-3 mt-4">
-                        <button id="summaryBtn" class="flex-1 bg-primary text-white py-2 rounded-md hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
-                            <span id="summaryLoadingIcon" class="hidden inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                            <span id="summaryBtnText">立即概括</span>
-                        </button>
-                        <button id="summaryClearBtn" class="px-5 py-2 border border-neutral dark:border-darkNeutral rounded-md hover:bg-secondary dark:hover:bg-darkSecondary transition-all">
-                            清空
-                        </button>
-                    </div>
-                </div>
-                <!-- 结果区域 -->
-                <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-neutral dark:border-darkNeutral card-shadow flex flex-col">
-                    <label class="text-sm font-medium mb-2">概括结果</label>
-                    <div class="mb-3 bg-secondary dark:bg-darkSecondary rounded-lg p-3">
-                        <div class="text-xs font-medium text-textSecondary dark:text-darkTextSecondary mb-1">原始文本</div>
-                        <p id="summaryOriginalText" class="text-break leading-relaxed min-h-[30px] line-clamp-3">暂无内容，请先输入文本并执行概括</p>
-                    </div>
-                    <div class="flex-1 bg-primary/5 rounded-lg p-3 flex flex-col">
-                        <div class="flex justify-between items-center mb-1">
-                            <span class="text-xs font-medium text-primary">概括结果</span>
-                            <button id="summaryCopyBtn" class="text-xs text-primary hover:text-primary/80 transition-all" disabled>一键复制</button>
-                        </div>
-                        <p id="summaryResultText" class="text-break leading-relaxed flex-1 select-all whitespace-pre-wrap">暂无概括结果</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
     <div class="func-panel hidden" data-panel="local">
 <div style="background:rgba(127,127,127,.06);border:1px solid rgba(127,127,127,.18);border-radius:14px;padding:16px">
 <label style="display:block;margin-bottom:6px">待处理文本（纯本地，不上传）</label>
@@ -841,12 +782,10 @@ button{border-radius:999px!important}
             textStat: 'https://cn.apihz.cn/api/zici/zishu.php',
             textDedupe: 'https://cn.apihz.cn/api/zici/quchong.php',
             textMgc: 'https://cn.apihz.cn/api/zici/mgc.php',
-            textSummary: 'https://yunzhiapi.cn/API/wbnrgk.php'
         };
         const API_FIXED_CONFIG = {
             id: '10014221',
-            key: '4a7768de1cf2e0f41fc0a4005240c837',
-            summaryToken: 'XIZhAXKnSQcH'
+            key: '4a7768de1cf2e0f41fc0a4005240c837'
         };
 
         // DOM元素
@@ -1387,65 +1326,6 @@ button{border-radius:999px!important}
         mgcTextCopyBtn.addEventListener('click', () => copyText(mgcReplaceText.textContent, '处理后文本已复制'));
         mgcInput.addEventListener('keydown', e => { if(e.ctrlKey && e.key === 'Enter') handleMgcCheck() });
 
-        // ====================== 文本概括 ======================
-        const summaryInput = document.getElementById('summaryInput');
-        const summaryBtn = document.getElementById('summaryBtn');
-        const summaryClearBtn = document.getElementById('summaryClearBtn');
-        const summaryCopyBtn = document.getElementById('summaryCopyBtn');
-        const summaryLoadingIcon = document.getElementById('summaryLoadingIcon');
-        const summaryBtnText = document.getElementById('summaryBtnText');
-        const summaryOriginalText = document.getElementById('summaryOriginalText');
-        const summaryResultText = document.getElementById('summaryResultText');
-
-        async function handleSummary() {
-            const input = summaryInput.value.trim();
-            if (!input) return showToast('请输入需要概括的文本', 'error');
-            
-            summaryBtn.disabled = true;
-            summaryLoadingIcon.classList.remove('hidden');
-            summaryBtnText.textContent = '概括中';
-
-            try {
-                const params = new URLSearchParams({
-                    token: API_FIXED_CONFIG.summaryToken,
-                    input: input
-                });
-                const wordNum = getSelectValue('summaryWord');
-                if (wordNum !== 'auto') {
-                    params.append('word', wordNum);
-                }
-
-                const res = await fetch(`${API_CONFIG.textSummary}?${params.toString()}`);
-                const text = await res.text();
-                
-                if (text && text.trim()) {
-                    summaryOriginalText.textContent = input;
-                    summaryResultText.textContent = text.trim();
-                    summaryCopyBtn.disabled = false;
-                    showToast('文本概括完成', 'success');
-                } else {
-                    showToast('概括失败，请稍后重试', 'error');
-                }
-            } catch (e) {
-                showToast('网络请求失败', 'error');
-            } finally {
-                summaryBtn.disabled = false;
-                summaryLoadingIcon.classList.add('hidden');
-                summaryBtnText.textContent = '立即概括';
-            }
-        }
-
-        summaryBtn.addEventListener('click', handleSummary);
-        summaryClearBtn.addEventListener('click', () => {
-            summaryInput.value = '';
-            summaryOriginalText.textContent = '暂无内容，请先输入文本并执行概括';
-            summaryResultText.textContent = '暂无概括结果';
-            summaryCopyBtn.disabled = true;
-        });
-        summaryCopyBtn.addEventListener('click', () => copyText(summaryResultText.textContent, '概括结果已复制'));
-        summaryInput.addEventListener('keydown', e => { if(e.ctrlKey && e.key === 'Enter') handleSummary() });
-
-        // 初始化
         window.addEventListener('DOMContentLoaded', () => {
             initTheme();
             initTabSwitch();

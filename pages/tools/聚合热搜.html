@@ -367,7 +367,7 @@ body{background:var(--hot-bg);color:var(--hot-text)}
 <div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回</a></div>
 
     <div class="container">
-        <div class="hot-sub">微博 · 知乎 · 抖音等 23 个平台热榜</div>
+        <div class="hot-sub">微博 · 知乎 · 抖音等 21 个平台热榜</div>
         <div class="platforms-container">
             <div class="platform-bar">
                 <div class="platform-select-wrap">
@@ -404,7 +404,7 @@ body{background:var(--hot-bg);color:var(--hot-text)}
         // 平台配置
         const platforms = [
             { id: 'weibo', name: '微博', param: '?type=weibo' },
-            { id: 'zhihu', name: '知乎', param: '?type=zhihu' },
+            { id: 'zhihu', name: '知乎', url: 'https://api.suyanw.cn/api/zhihuresou.php' },
             { id: 'douyin', name: '抖音', param: '?type=douyin' },
             { id: 'bilihot', name: 'B站热搜', param: '?type=bilihot' },
             { id: 'toutiao', name: '头条', param: '?type=toutiao' },
@@ -418,14 +418,12 @@ body{background:var(--hot-bg);color:var(--hot-text)}
             { id: 'tieba', name: '贴吧', url: 'https://dailyhot-api.vercel.app/tieba' },
             { id: 'sohu', name: '搜狐', param: '?type=sohu' },
             { id: 'history', name: '历史上的今天', param: '?type=history' },
-            { id: 'petnews', name: '宠物新闻', url: 'https://whyta.cn/api/tx/petnews?key=738b541a5f7a&num=50' },
-            { id: 'esports', name: '电竞资讯', url: 'https://whyta.cn/api/tx/esports?key=738b541a5f7a&num=50' },
-            { id: 'film', name: '影视资讯', url: 'https://whyta.cn/api/tx/film?key=738b541a5f7a&num=50' },
+            { id: 'newsqq', name: '腾讯新闻', url: 'https://dailyhot-api.vercel.app/newsqq' },
+            { id: 'netease', name: '网易新闻', url: 'https://dailyhot-api.vercel.app/netease' },
             { id: 'kr36', name: '36氪', url: 'https://dailyhot-api.vercel.app/36kr' },
             { id: 'ithome', name: 'IT之家', url: 'https://dailyhot-api.vercel.app/ithome' },
             { id: 'thepaper', name: '澎湃新闻', url: 'https://dailyhot-api.vercel.app/thepaper' },
-            { id: 'weread', name: '微信读书', url: 'https://dailyhot-api.vercel.app/weread' },
-            { id: 'aikx', name: 'AI快讯', url: 'https://api.jkyai.top/API/mraikx.php?type=json' }
+            { id: 'weread', name: '微信读书', url: 'https://dailyhot-api.vercel.app/weread' }
         ];
         
         // DOM元素
@@ -551,24 +549,12 @@ body{background:var(--hot-bg);color:var(--hot-text)}
                 if (seq !== loadSeq) return;
                 
                 // 处理API返回的数据
-                if (platformId === 'petnews' || platformId === 'esports' || platformId === 'film') {
-                    // 新闻类API的特殊处理
-                    if (data && data.code === 200 && data.result && data.result.newslist) {
-                        currentData = data.result.newslist;
-                        renderNewsList(currentData, platformId);
-                        updateTimeEl.textContent = `最后更新: ${new Date().toLocaleTimeString()}`;
-                    } else {
-                        throw new Error(`${platform.name} API返回数据格式异常`);
-                    }
-                } else if (platformId === 'aikx') {
-                    // AI快讯API的特殊处理
-                    if (data && data.status === "success" && data.data && data.data.length > 0) {
-                        currentData = data.data[0].news;
-                        renderAIList(currentData);
-                        updateTimeEl.textContent = `最后更新: ${new Date().toLocaleTimeString()}`;
-                    } else {
-                        throw new Error('AI快讯API返回数据格式异常');
-                    }
+                if (platformId === 'zhihu') {
+                    const items = Object.keys(data).filter(k => /^Top_\d+$/.test(k)).sort((a,b)=>parseInt(a.slice(4))-parseInt(b.slice(4))).map(k => ({ title: data[k].title, url: 'https://www.zhihu.com/search?q=' + encodeURIComponent(data[k].title || ''), hot: data[k].hot }));
+                    if (!items.length) throw new Error('知乎热榜暂无数据');
+                    currentData = items;
+                    renderHotList(currentData);
+                    updateTimeEl.textContent = `最后更新: ${new Date().toLocaleTimeString()}`;
                 } else {
                     // 其他API的处理
                     if (data && data.data) {
@@ -638,130 +624,6 @@ body{background:var(--hot-bg);color:var(--hot-text)}
                         <div class="metrics">
                             ${hotValue ? `<div class="hot-value">${escapeHtml(formatHotValue(hotValue))}</div>` : ''}
                         </div>
-                    </div>
-                `;
-                
-                listContentEl.appendChild(hotItem);
-            });
-        }
-        
-        // 渲染新闻列表（宠物新闻、电竞资讯和影视资讯）
-        function renderNewsList(data, platformId) {
-            // 隐藏加载状态和错误状态
-            hideLoading();
-            hideError();
-            
-            // 清空当前内容
-            listContentEl.innerHTML = '';
-            
-            // 检查数据是否为空
-            if (!data || data.length === 0) {
-                const emptyMsg = document.createElement('div');
-                emptyMsg.className = 'loading';
-                emptyMsg.textContent = '暂无数据';
-                listContentEl.appendChild(emptyMsg);
-                return;
-            }
-            
-            // 渲染新闻项
-            data.forEach((item, index) => {
-                const hotItem = document.createElement('div');
-                hotItem.className = 'hot-item';
-                
-                const title = item.title || '未知标题';
-                let url = item.url || '#';
-                const description = item.description || '';
-                const source = item.source || '未知来源';
-                const time = item.ctime || '';
-                const picUrl = item.picUrl || '';
-                const rank = index + 1;
-                
-                // 处理URL协议
-                if (url && url.startsWith('//')) {
-                    url = 'https:' + url;
-                }
-                
-                // 处理图片URL协议
-                let fullPicUrl = '';
-                if (picUrl) {
-                    fullPicUrl = picUrl.startsWith('//') ? 'https:' + picUrl : picUrl;
-                }
-                
-                // 设置排名样式
-                let rankClass = '';
-                if (rank === 1) {
-                    rankClass = 'top';
-                } else if (rank <= 3) {
-                    rankClass = 'top-3';
-                }
-                
-                let imageHtml = '';
-                if (fullPicUrl && (platformId === 'esports' || platformId === 'film')) {
-                    imageHtml = `<img src="${escapeHtml(fullPicUrl)}" alt="${escapeHtml(title)}" class="news-image" onerror="this.style.display='none'">`;
-                }
-                
-                hotItem.innerHTML = `
-                    <div class="rank ${rankClass}">${rank}</div>
-                    <div class="content">
-                        <div class="title">
-                            <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>
-                        </div>
-                        ${description ? `<div class="description">${escapeHtml(description)}</div>` : ''}
-                        <div class="metrics">
-                            <div class="hot-value">${escapeHtml(source)}</div>
-                            ${time ? `<div class="hot-value">${escapeHtml(time)}</div>` : ''}
-                        </div>
-                    </div>
-                    ${imageHtml}
-                `;
-                
-                listContentEl.appendChild(hotItem);
-            });
-        }
-        
-        // 渲染AI快讯列表
-        function renderAIList(data) {
-            // 隐藏加载状态和错误状态
-            hideLoading();
-            hideError();
-            
-            // 清空当前内容
-            listContentEl.innerHTML = '';
-            
-            // 检查数据是否为空
-            if (!data || data.length === 0) {
-                const emptyMsg = document.createElement('div');
-                emptyMsg.className = 'loading';
-                emptyMsg.textContent = '暂无数据';
-                listContentEl.appendChild(emptyMsg);
-                return;
-            }
-            
-            // 渲染AI快讯项
-            data.forEach((item, index) => {
-                const hotItem = document.createElement('div');
-                hotItem.className = 'hot-item';
-                
-                const title = item.title || '未知标题';
-                const url = item.link || '#';
-                const content = item.content || '';
-                const rank = index + 1;
-                
-                // 设置排名样式
-                let rankClass = '';
-                if (rank === 1) {
-                    rankClass = 'top';
-                } else if (rank <= 3) {
-                    rankClass = 'top-3';
-                }
-                
-                hotItem.innerHTML = `
-                    <div class="rank ${rankClass}">${rank}</div>
-                    <div class="content">
-                        <div class="title">
-                            <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>
-                        </div>
-                        ${content ? `<div class="description">${escapeHtml(content)}</div>` : ''}
                     </div>
                 `;
                 

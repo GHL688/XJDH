@@ -69,8 +69,8 @@ function search(){var kw=$('q').value.trim();if(!kw){toast(type==='poem'?'请输
  if(type==='person')searchPerson(kw,my,done);else searchPoem(kw,my,done)}
 $('go').onclick=search;$('q').addEventListener('keydown',function(e){if(e.key==='Enter')search()});
 $('rand').onclick=function(){loading();var my=++token;
- fetchJ('https://v2.jinrishici.com/one.json').then(function(d){if(my!==token)return;
-  var o=d.data&&d.data.origin;if(o)renderPoems([{title:o.title,author:{name:o.author},dynasty:{name:o.dynasty},content:o.content||[]}]);else toast('暂无结果')}).catch(function(){if(my===token)toast('接口暂时无响应，请稍后重试')})};
+ fetchJ('https://v1.hitokoto.cn/?c=i&encode=json').then(function(d){if(my!==token)return;
+  if(d&&d.hitokoto)renderPoems([{title:d.from||'随机诗句',author:{name:d.from_who||''},dynasty:{name:''},content:[d.hitokoto]}]);else toast('暂无结果')}).catch(function(){if(my===token)toast('接口暂时无响应，请稍后重试')})};
 function searchPerson(kw,my,done){
  fetchJ('https://cn.apihz.cn/api/zici/poet.php?id='+API_ID+'&key='+API_KEY+'&page=1&name='+encodeURIComponent(kw)).then(function(d){
   if(my!==token)return done();
