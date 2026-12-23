@@ -2,38 +2,45 @@
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#222}
 .wrap{max-width:680px;margin:0 auto;padding:8px 14px 40px}.top{display:flex;align-items:center}.back{text-decoration:none;color:#333;background:#fff;border:1px solid #ddd;padding:7px 14px;border-radius:999px;font-size:14px}.sp{width:64px}h1{flex:1;text-align:center;font-size:19px;margin:6px 0}.sub{text-align:center;color:#888;font-size:11.5px;margin:2px 0 12px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.tab{border:1px solid #e2e4ea;background:#fff;border-radius:999px;padding:9px 2px;font-size:13.5px;cursor:pointer;color:#333}.tab.on{background:#2f6bff;color:#fff;border-color:#2f6bff}
-.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05);margin-bottom:12px}.row{display:flex;gap:8px}input{flex:1;min-width:0;height:40px;border:1px solid #ddd;border-radius:999px;padding:0 16px;font-size:15px;outline:none}.btn{height:40px;border:0;border-radius:999px;background:#2f6bff;color:#fff;padding:0 20px;font-size:14px;cursor:pointer;white-space:nowrap}.btn.ghost{background:#eef2ff;color:#2f6bff}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05);margin-bottom:12px}.row{display:flex;gap:8px}input{flex:1;min-width:0;height:40px;border:1px solid #ddd;border-radius:999px;padding:0 16px;font-size:15px;outline:none}.btn{height:40px;border:0;border-radius:999px;background:#2f6bff;color:#fff;padding:0 20px;font-size:14px;cursor:pointer;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{border:1px solid #e2e4ea;background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;color:#444}
 .item{padding:12px 0;border-bottom:1px solid #f0f0f0}.item:last-child{border:0}.item b{font-size:15px}.item p{margin:6px 0 0;color:#555;font-size:14px;line-height:1.7}.muted{color:#999;font-size:13px;text-align:center;padding:20px 0}.err{color:#d33;text-align:center;padding:16px 0;font-size:14px}
-img.cover{width:100%;max-height:260px;object-fit:cover;border-radius:12px}h2{font-size:17px;margin:12px 0 6px}.meta{color:#888;font-size:12.5px}pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.7;color:#444}
+.big{font-size:34px;font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.cell{background:#f5f6f8;border-radius:12px;padding:12px}.cell small{color:#888;display:block;font-size:12px}.cell span{font-size:16px;font-weight:600}.tip{margin-top:12px;background:#eef2ff;color:#2f4a8a;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7}h2{font-size:17px;margin:0 0 6px}.meta{color:#888;font-size:12.5px}
 @media(min-width:700px){.wrap{max-width:820px}}@media(min-width:1000px){.wrap{max-width:980px}}
-@media(prefers-color-scheme:dark){body{background:#14161a;color:#eee}.card,.tab,.chip{background:#1e2128;border-color:#333;color:#eee}.back{background:#1e2128;color:#eee;border-color:#333}input{background:#1e2128;color:#eee;border-color:#333}.item{border-color:#2a2e36}.item p,pre{color:#bbb}}
+@media(prefers-color-scheme:dark){body{background:#14161a;color:#eee}.card,.tab,.chip{background:#1e2128;border-color:#333;color:#eee}.back{background:#1e2128;color:#eee;border-color:#333}input{background:#1e2128;color:#eee;border-color:#333}.item{border-color:#2a2e36}.item p{color:#bbb}.cell{background:#262a33}.tip{background:#232c44;color:#b9ccff}}
 </style></head><body><div class="wrap">
 <div class="top"><a class="back" href="../../index.html">‹ 返回</a><h1>生活技巧</h1><div class="sp"></div></div>
-<p class="sub">食物搭配 · 菜谱灵感 · 饮品调制 · 生活百科</p>
+<p class="sub">天气出行 · 食物搭配 · 号码归属 · 邮编区号</p>
 <div class="tabs" id="tabs"></div>
-<div class="card"><div class="row"><input id="kw" placeholder=""><button class="btn" id="go">查询</button><button class="btn ghost" id="rnd">随机</button></div><div class="chips" id="chips"></div></div>
+<div class="card"><div class="row"><input id="kw" placeholder=""><button class="btn" id="go">查询</button></div><div class="chips" id="chips"></div></div>
 <div class="card" id="out"><div class="muted">加载中…</div></div>
 </div><script>
 const API_ID='10014221',API_KEY='4a7768de1cf2e0f41fc0a4005240c837';
-const $=id=>document.getElementById(id);let cur='food',token=0;
-const TABS=[['food','食物搭配','输入食物，如：鸡蛋',['鸡蛋','牛奶','西红柿','豆腐','蜂蜜','螃蟹']],['meal','菜谱灵感','英文菜名，如：chicken',['chicken','beef','pasta','salad','soup','cake']],['drink','饮品调制','英文饮品，如：mojito',['mojito','coffee','lemon','orange','milk','tea']],['wiki','生活百科','输入主题，如：冰箱除味',['冰箱除味','衣物去渍','睡眠','收纳','绿植养护','防晒']]];
+const $=id=>document.getElementById(id);let cur='weather',token=0;
+const TABS=[['weather','天气出行','输入城市，如：广州',['广州','北京','上海','深圳','成都','杭州']],['food','食物搭配','输入食物，如：鸡蛋',['鸡蛋','牛奶','西红柿','豆腐','蜂蜜','螃蟹']],['phone','号码归属','输入手机号，如：13800138000',['13800138000','13912345678','18600001111']],['post','邮编区号','输入城市，如：广州',['广州','北京','上海','深圳','成都','西安']]];
 function esc(s){const d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML}
 async function fj(u){const c=new AbortController();setTimeout(()=>c.abort(),15000);const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return r.json()}
+function api(p,params){return fj('https://cn.apihz.cn/api/'+p+'?id='+API_ID+'&key='+API_KEY+'&'+params)}
 function show(h){$('out').innerHTML=h}
-function err(){$('out').innerHTML='<div class="err">接口暂时无响应，请稍后重试</div>'}
-async function food(kw){const d=await fj('https://cn.apihz.cn/api/other/food.php?id='+API_ID+'&key='+API_KEY+'&words='+encodeURIComponent(kw)+'&page=1');if(d.code!=200||!d.data||!d.data.length)throw 0;show(d.data.slice(0,10).map(x=>'<div class="item"><b>'+esc(x.sw)+'</b><p>'+esc(x.yh)+'</p></div>').join(''))}
-function mealCard(m){let ing=[];for(let i=1;i<=20;i++){if(m['strIngredient'+i])ing.push(m['strIngredient'+i]+' '+(m['strMeasure'+i]||''))}return '<img class="cover" src="'+esc(m.strMealThumb)+'" alt=""><h2>'+esc(m.strMeal)+'</h2><div class="meta">'+esc(m.strCategory||'')+' · '+esc(m.strArea||'')+'</div><p><b>食材：</b>'+esc(ing.join('、'))+'</p><pre>'+esc(m.strInstructions||'')+'</pre>'}
-async function meal(kw,rnd){const d=await fj(rnd?'https://www.themealdb.com/api/json/v1/1/random.php':'https://www.themealdb.com/api/json/v1/1/search.php?s='+encodeURIComponent(kw));if(!d.meals||!d.meals.length)throw 0;show(d.meals.slice(0,5).map(mealCard).join('<hr>'))}
-function drinkCard(m){let ing=[];for(let i=1;i<=15;i++){if(m['strIngredient'+i])ing.push(m['strIngredient'+i]+' '+(m['strMeasure'+i]||''))}return '<img class="cover" src="'+esc(m.strDrinkThumb)+'" alt=""><h2>'+esc(m.strDrink)+'</h2><div class="meta">'+esc(m.strCategory||'')+' · '+esc(m.strGlass||'')+'</div><p><b>配料：</b>'+esc(ing.join('、'))+'</p><pre>'+esc(m.strInstructions||'')+'</pre>'}
-async function drink(kw,rnd){const d=await fj(rnd?'https://www.thecocktaildb.com/api/json/v1/1/random.php':'https://www.thecocktaildb.com/api/json/v1/1/search.php?s='+encodeURIComponent(kw));if(!d.drinks||!d.drinks.length)throw 0;show(d.drinks.slice(0,5).map(drinkCard).join('<hr>'))}
-async function wiki(kw){const s=await fj('https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(kw)+'&format=json&origin=*&srlimit=1');if(!s.query.search.length)throw 0;const t=s.query.search[0].title;const d=await fj('https://zh.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t));show((d.thumbnail?'<img class="cover" src="'+esc(d.thumbnail.source)+'" alt="">':'')+'<h2>'+esc(d.title)+'</h2><p>'+esc(d.extract||'')+'</p>')}
-async function run(rnd){const my=++token;show('<div class="muted">加载中…</div>');const kw=$('kw').value.trim();try{
- if(cur==='food')await food(kw||'鸡蛋');else if(cur==='meal')await meal(kw,rnd||!kw);else if(cur==='drink')await drink(kw,rnd||!kw);else await wiki(kw||'生活');
+function err(m){$('out').innerHTML='<div class="err">'+esc(m||'接口暂时无响应，请稍后重试')+'</div>'}
+function cell(k,v){return '<div class="cell"><small>'+esc(k)+'</small><span>'+esc(v)+'</span></div>'}
+async function weather(kw){const d=await api('tianqi/tqyb.php','place='+encodeURIComponent(kw));if(d.code!=200)throw 0;const n=d.nowinfo||{};const t=parseFloat(n.temperature);
+let tip=t>=28?'天气较热，穿短袖，注意防晒补水。':t>=22?'温度舒适，短袖或薄长袖即可。':t>=15?'稍凉，建议薄外套。':t>=5?'较冷，穿厚外套注意保暖。':'寒冷，羽绒服加保暖内衣，出门戴手套。';
+if(/雨|雪/.test(d.weather1||''))tip+=' 今天有'+d.weather1+'，记得带伞。';
+show('<h2>'+esc(d.sheng)+' · '+esc(d.name)+'</h2><div class="meta">更新 '+esc(n.uptime||d.uptime||'')+'</div><p><span class="big">'+esc(n.temperature)+'°</span> '+esc(d.weather1)+'，体感 '+esc(n.feelst)+'°</p><div class="grid">'
++cell('今日气温',d.wd2+'° ~ '+d.wd1+'°')+cell('湿度',(n.humidity||'-')+'%')+cell('风向风力',(n.windDirection||'')+' '+(n.windScale||''))+cell('气压',(n.pressure||'-')+' hPa')
++'</div><div class="tip">穿衣建议：'+esc(tip)+'</div>')}
+async function food(kw){const d=await api('other/food.php','words='+encodeURIComponent(kw)+'&page=1');if(d.code!=200||!d.data||!d.data.length)throw 0;show(d.data.slice(0,10).map(x=>'<div class="item"><b>'+esc(x.sw)+'</b><p>'+esc(x.yh)+'</p></div>').join(''))}
+async function phone(kw){kw=kw.replace(/\D/g,'');if(kw.length<7){err('请输入正确的手机号');return}const d=await api('ip/shouji.php','phone='+kw);if(d.code!=200)throw 0;
+show('<h2>'+esc(kw)+'</h2><div class="grid">'+cell('归属地',d.shengfen+' '+d.chengshi)+cell('运营商',d.fuwushang)+cell('区号',d.quhao)+cell('邮编',d.youbian)+'</div>')}
+async function post(kw){const d=await api('ip/youbian.php','words='+encodeURIComponent(kw));if(d.code!=200)throw 0;
+show('<h2>'+esc(d.sheng)+' · '+esc(d.shi)+'</h2><div class="grid">'+cell('邮政编码',d.youbian)+cell('电话区号',d.quhao)+'</div>')}
+async function run(){const my=++token;show('<div class="muted">加载中…</div>');const kw=$('kw').value.trim();try{
+ if(cur==='weather')await weather(kw||'广州');else if(cur==='food')await food(kw||'鸡蛋');else if(cur==='phone')await phone(kw||'13800138000');else await post(kw||'广州');
 }catch(e){if(my===token)err()}}
-function setTab(k){cur=k;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));const t=TABS.find(x=>x[0]===k);$('kw').placeholder=t[2];$('kw').value='';$('chips').innerHTML=t[3].map(c=>'<button class="chip">'+esc(c)+'</button>').join('');document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('kw').value=c.textContent;run()});run(cur==='meal'||cur==='drink')}
+function setTab(k){cur=k;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.k===k));const t=TABS.find(x=>x[0]===k);$('kw').placeholder=t[2];$('kw').value='';$('chips').innerHTML=t[3].map(c=>'<button class="chip">'+esc(c)+'</button>').join('');document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('kw').value=c.textContent;run()});run()}
 $('tabs').innerHTML=TABS.map(t=>'<button class="tab" data-k="'+t[0]+'">'+t[1]+'</button>').join('');
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.k));
-$('go').onclick=()=>run();$('rnd').onclick=()=>run(true);$('kw').onkeydown=e=>{if(e.key==='Enter')run()};
-setTab('food');
+$('go').onclick=()=>run();$('kw').onkeydown=e=>{if(e.key==='Enter')run()};
+setTab('weather');
 </script></body></html>
