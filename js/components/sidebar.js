@@ -5,6 +5,28 @@
             { icon: 'fas fa-mobile-alt', label: '手机软件', link: './pages/chl/手机软件.html' },
             { icon: 'fas fa-film', label: '电影大全', link: './pages/chl/影视推荐.html' }
         ] },
+        { name: '网盘列表', icon: 'fas fa-cloud', expanded: false, items: [
+            { icon: 'fas fa-cloud', label: '百度网盘', link: '//pan.baidu.com/' },
+            { icon: 'fas fa-cloud', label: '阿里云盘', link: '//www.alipan.com/' },
+            { icon: 'fas fa-cloud', label: '夸克网盘', link: '//pan.quark.cn/' },
+            { icon: 'fas fa-cloud', label: 'UC网盘', link: '//drive.uc.cn/' },
+            { icon: 'fas fa-cloud', label: '123云盘', link: '//www.123pan.com/' },
+            { icon: 'fas fa-cloud', label: '115网盘', link: '//115.com/' },
+            { icon: 'fas fa-cloud', label: '天翼云盘', link: '//cloud.189.cn/' },
+            { icon: 'fas fa-cloud', label: '移动云盘', link: '//yun.139.com/' },
+            { icon: 'fas fa-cloud', label: '联通云盘', link: '//pan.wo.cn/' },
+            { icon: 'fas fa-cloud', label: '迅雷云盘', link: '//pan.xunlei.com/' },
+            { icon: 'fas fa-cloud', label: '腾讯微云', link: '//www.weiyun.com/' },
+            { icon: 'fas fa-cloud', label: '蓝奏云', link: '//up.woozooo.com/' },
+            { icon: 'fas fa-cloud', label: '城通网盘', link: '//www.ctfile.com/' },
+            { icon: 'fas fa-cloud', label: 'PikPak', link: '//mypikpak.com/' },
+            { icon: 'fas fa-cloud', label: '坚果云', link: '//www.jianguoyun.com/' },
+            { icon: 'fab fa-google-drive', label: 'Google Drive', link: '//drive.google.com/' },
+            { icon: 'fas fa-cloud', label: 'OneDrive', link: '//onedrive.live.com/' },
+            { icon: 'fab fa-dropbox', label: 'Dropbox', link: '//www.dropbox.com/' },
+            { icon: 'fas fa-cloud', label: 'iCloud Drive', link: '//www.icloud.com/iclouddrive' },
+            { icon: 'fas fa-cloud', label: 'MEGA', link: '//mega.nz/' }
+        ] },
         { name: '自制小工具', icon: 'fas fa-cogs', expanded: false, items: [
             { icon: 'fas fa-scroll', label: '手持弹幕', link: './pages/chl/手持弹幕.html' },
             { icon: 'fas fa-gift', label: '幸运大转盘', link: './pages/chl/幸运大转盘.html' },
