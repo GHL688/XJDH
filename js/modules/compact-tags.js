@@ -29,7 +29,7 @@ class CompactTagsModule {
             { name: '二维码工具', icon: 'fa-solid fa-qrcode', link: 'pages/tools/二维码工具.html' },
             { name: '计算工具', icon: 'fa-solid fa-calculator', link: 'pages/tools/计算工具.html' },
             { name: '开发工具', icon: 'fa-solid fa-code', link: 'pages/tools/开发工具.html' },
-            { name: '表情包', icon: 'fa-solid fa-face-laugh', link: 'pages/tools/表情包制作.html' },
+            { name: '找表情包', icon: 'fa-solid fa-face-laugh', link: 'pages/tools/表情包制作.html' },
         ].sort((a, b) => a.name.localeCompare(b.name, 'zh'));
 
         this.init();
