@@ -471,6 +471,35 @@ button,input,select,textarea{font-family:inherit}
 .tab-item{min-width:0!important;padding:7px 2px!important;font-size:12.5px;line-height:1.3;white-space:nowrap}
 @media(min-width:768px){.tab-bar{grid-template-columns:repeat(9,1fr)}}
 </style>
+<style id="xjdh-mingli-compact">
+/* 命理运势紧凑规格（独立段可回滚） */
+body{padding-top:6px}
+h1{font-size:19px!important}
+.text-center.my-6{margin:2px 0 10px!important}
+.text-center.my-6 p{font-size:11.5px!important;margin-top:3px!important}
+.tab-bar{background:transparent!important;padding:0!important;gap:6px!important}
+.tab-item{border:1px solid #e5e7eb;background:#fff;border-radius:999px!important;min-height:34px;display:flex;align-items:center;justify-content:center;color:#4b5563}
+.tab-item.active{background:#3b82f6!important;color:#fff!important;border-color:#3b82f6;font-weight:600}
+.card{border-radius:14px;padding:12px!important;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.btn{border-radius:999px;min-height:40px;padding:8px 18px;font-size:14px}
+.input{min-height:40px;border-radius:999px;padding:8px 14px}
+.chip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.chip{border:1px solid #e5e7eb;background:#fff;border-radius:999px;min-height:36px;font-size:13px;color:#374151;padding:6px 2px;white-space:nowrap}
+.chip.active{background:#3b82f6;color:#fff;border-color:#3b82f6;font-weight:600}
+.result-item{padding:7px 0}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid rgba(0,0,0,.12)}
+@media(min-width:768px){.chip-grid{grid-template-columns:repeat(6,1fr)}body{max-width:820px!important}}
+@media(min-width:1025px){body{max-width:980px!important}}
+@media(prefers-color-scheme:dark){
+ body{background:#111827!important;color:#e5e7eb}
+ .card,.tab-item,.chip,.input,.custom-select-trigger,.custom-select-options,.page-box{background:#1f2937!important;color:#e5e7eb;border-color:#374151}
+ .tab-item.active,.chip.active{background:#3b82f6!important;color:#fff!important}
+ .text-gray-900,.result-item .label{color:#f3f4f6!important}
+ .text-gray-500,.text-gray-600,.result-item .content{color:#9ca3af!important}
+ .bg-gray-50{background:#111827!important}
+ .result-item{border-color:#374151}
+}
+</style>
 </head>
 <body class="pb-20 px-4 sm:px-6 md:px-8 max-w-full md:max-w-3xl lg:max-w-5xl xl:max-w-6xl mx-auto">
 <!-- xjdh-back-home -->
@@ -479,7 +508,7 @@ button,input,select,textarea{font-family:inherit}
 <!-- 优化后的标题区域 -->
 <div class="text-center my-6 md:my-10">
   <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900">命理运势</h1>
-  <p class="mt-2 text-sm md:text-base text-gray-500">传统命理测算 | 每日运势查询 | 诸事顺意</p>
+  <p class="mt-2 text-sm md:text-base text-gray-500">解梦 · 灵签 · 测字 · 生肖 · 星座</p>
 </div>
 <div class="tab-bar mb-4 md:mb-6">
 <div class="tab-item active" data-target="zhougong">周公解梦</div>
@@ -565,66 +594,14 @@ button,input,select,textarea{font-family:inherit}
 <!-- 生肖运势 -->
 <div class="tab-content" id="zodiac">
     <div class="card mb-4 md:mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-            <div class="md:col-span-2">
-                <label class="text-sm text-gray-600 mb-1 block">选择生肖</label>
-                <div class="custom-select" id="zodiacSelect">
-                    <div class="custom-select-trigger">
-                        <span class="custom-select-value placeholder">请选择生肖</span>
-                        <span class="custom-select-arrow"></span>
-                    </div>
-                    <div class="custom-select-options">
-                        <div class="custom-select-option selected" data-value="">请选择生肖</div>
-                        <div class="custom-select-option" data-value="鼠">鼠</div>
-                        <div class="custom-select-option" data-value="牛">牛</div>
-                        <div class="custom-select-option" data-value="虎">虎</div>
-                        <div class="custom-select-option" data-value="兔">兔</div>
-                        <div class="custom-select-option" data-value="龙">龙</div>
-                        <div class="custom-select-option" data-value="蛇">蛇</div>
-                        <div class="custom-select-option" data-value="马">马</div>
-                        <div class="custom-select-option" data-value="羊">羊</div>
-                        <div class="custom-select-option" data-value="猴">猴</div>
-                        <div class="custom-select-option" data-value="鸡">鸡</div>
-                        <div class="custom-select-option" data-value="狗">狗</div>
-                        <div class="custom-select-option" data-value="猪">猪</div>
-                    </div>
-                </div>
-            </div>
-            <button class="btn w-full" id="zodiac_search">查询生肖运势</button>
-        </div>
+        <div class="chip-grid" id="zodiacChips"></div>
     </div>
     <div id="zodiac_result"></div>
 </div>
 <!-- 星座运势 -->
 <div class="tab-content" id="xingzuo">
     <div class="card mb-4 md:mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-            <div class="md:col-span-2">
-                <label class="text-sm text-gray-600 mb-1 block">选择星座</label>
-                <div class="custom-select" id="xingzuoSelect">
-                    <div class="custom-select-trigger">
-                        <span class="custom-select-value placeholder">请选择星座</span>
-                        <span class="custom-select-arrow"></span>
-                    </div>
-                    <div class="custom-select-options">
-                        <div class="custom-select-option selected" data-value="">请选择星座</div>
-                        <div class="custom-select-option" data-value="白羊座">白羊座</div>
-                        <div class="custom-select-option" data-value="金牛座">金牛座</div>
-                        <div class="custom-select-option" data-value="双子座">双子座</div>
-                        <div class="custom-select-option" data-value="巨蟹座">巨蟹座</div>
-                        <div class="custom-select-option" data-value="狮子座">狮子座</div>
-                        <div class="custom-select-option" data-value="处女座">处女座</div>
-                        <div class="custom-select-option" data-value="天秤座">天秤座</div>
-                        <div class="custom-select-option" data-value="天蝎座">天蝎座</div>
-                        <div class="custom-select-option" data-value="射手座">射手座</div>
-                        <div class="custom-select-option" data-value="摩羯座">摩羯座</div>
-                        <div class="custom-select-option" data-value="水瓶座">水瓶座</div>
-                        <div class="custom-select-option" data-value="双鱼座">双鱼座</div>
-                    </div>
-                </div>
-            </div>
-            <button class="btn w-full" id="xingzuo_search">查询星座运势</button>
-        </div>
+        <div class="chip-grid" id="xingzuoChips"></div>
     </div>
     <div id="xingzuo_result"></div>
 </div>
@@ -933,8 +910,7 @@ document.getElementById('lifespan_calc').onclick=calcLifespan
 // ------------------------------
 // 生肖运势
 // ------------------------------
-async function searchZodiac(){
-    const zodiac=document.getElementById('zodiacSelect').dataset.selectedValue.trim()
+async function searchZodiac(zodiac){
     if(!zodiac)return showToast('请选择生肖')
     showLoading(true)
     try{
@@ -977,42 +953,33 @@ async function searchZodiac(){
         showLoading(false)
     }
 }
-document.getElementById('zodiac_search').onclick=searchZodiac
+
 // ------------------------------
 // 星座运势
 // ------------------------------
-async function searchXingzuo(){
-    const xingzuo=document.getElementById('xingzuoSelect').dataset.selectedValue.trim()
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function searchXingzuo(xingzuo){
     if(!xingzuo)return showToast('请选择星座')
     showLoading(true)
     try{
-        const url=`https://api.suol.cc/v1/zs_xzys.php?msg=${encodeURIComponent(xingzuo)}`
-        const data=await(await fetch(url)).json()
-        if(data.code!==200)return showToast('查询失败，请稍后重试')
+        const url=`https://cn.apihz.cn/api/mingli/xzys.php?id=${API_ID}&key=${API_KEY}&xz=${encodeURIComponent(xingzuo)}`
+        const res=await(await fetch(url)).json()
+        if(res.code!==200||!res.data)return showToast('查询失败，请稍后重试')
+        const d=res.data,lk=d.lucky||{}
+        const dims=[['爱情运势',d.love],['事业运势',d.career],['学业运势',d.study],['财富运势',d.wealth],['健康运势',d.health]]
         let html=''
-        // 综合运势
-        html+=`<div class="card mb-3 md:mb-4">`
-        html+=`<div class="text-base md:text-lg font-semibold mb-3 md:mb-4">${data.constellation}今日运势</div>`
-        html+=`<div class="result-item"><div class="label">综合运势</div><div class="content">${data.contentAll}</div></div>`
-        html+=`<div class="result-item"><div class="label">核心建议</div><div class="content">${data.shorts}</div></div>`
+        html+=`<div class="card mb-3 md:mb-4"><div class="text-base md:text-lg font-semibold mb-3">${esc(d.constellation)}今日运势 <span class="text-sm text-gray-500">${esc(d.date||'')}</span></div>`
+        if(d.overall)html+=`<div class="result-item"><div class="label">综合 ${esc(d.overall.stars||'')}</div><div class="content">${esc(d.overall.text)}</div></div>`
+        if(lk.note)html+=`<div class="result-item"><div class="label">今日提示</div><div class="content">${esc(lk.note)}</div></div>`
         html+=`</div>`
-        // 详细运势
-        html+=`<div class="card mb-3 md:mb-4">`
-        html+=`<div class="text-base md:text-lg font-semibold mb-3 md:mb-4">详细运势</div>`
-        html+=`<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">`
-        html+=`<div class="bg-gray-50 rounded p-3"><div class="text-xs md:text-sm text-gray-500">事业运势</div><div class="text-sm md:text-base font-medium mt-2">${data.contentCareer}</div></div>`
-        html+=`<div class="bg-gray-50 rounded p-3"><div class="text-xs md:text-sm text-gray-500">钱财运势</div><div class="text-sm md:text-base font-medium mt-2">${data.contentFortune}</div></div>`
-        html+=`<div class="bg-gray-50 rounded p-3"><div class="text-xs md:text-sm text-gray-500">爱情运势</div><div class="text-sm md:text-base font-medium mt-2">${data.contentLove}</div></div>`
+        html+=`<div class="card mb-3 md:mb-4"><div class="text-base md:text-lg font-semibold mb-3">详细运势</div><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">`
+        dims.forEach(([name,v])=>{if(v)html+=`<div class="bg-gray-50 rounded p-3"><div class="text-xs md:text-sm text-gray-500">${name} <span class="text-orange-500">${esc(v.stars||'')}</span></div><div class="text-sm md:text-base font-medium mt-2">${esc(v.text)}</div></div>`})
         html+=`</div></div>`
-        // 幸运信息
-        html+=`<div class="card">`
-        html+=`<div class="text-base md:text-lg font-semibold mb-3 md:mb-4">今日幸运信息</div>`
-        html+=`<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">`
-        html+=`<div class="bg-gray-50 rounded p-3 border-l-3 border-orange-500"><div class="text-xs text-gray-500">吉位</div><div class="font-medium">${data.direction}</div></div>`
-        html+=`<div class="bg-gray-50 rounded p-3 border-l-3 border-orange-500"><div class="text-xs text-gray-500">幸运色</div><div class="font-medium">${data.lucklyColor}</div></div>`
-        html+=`<div class="bg-gray-50 rounded p-3 border-l-3 border-orange-500"><div class="text-xs text-gray-500">幸运数字</div><div class="font-medium">${data.numbers}</div></div>`
-        html+=`<div class="bg-gray-50 rounded p-3 border-l-3 border-orange-500"><div class="text-xs text-gray-500">适合结交星座</div><div class="font-medium">${data.friends}</div></div>`
-        html+=`</div></div>`
+        html+=`<div class="card"><div class="text-base md:text-lg font-semibold mb-3">今日幸运信息</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-3">`
+        if(lk.time)html+=`<div class="bg-gray-50 rounded p-3 border-l-3 border-orange-500"><div class="text-xs text-gray-500">幸运时段</div><div class="font-medium">${esc(lk.time)}</div></div>`
+        if(lk.color)html+=`<div class="bg-gray-50 rounded p-3 border-l-3 border-orange-500"><div class="text-xs text-gray-500">幸运色</div><div class="font-medium"><span class="swatch" style="background:${esc(lk.color)}"></span>${esc(lk.color)}</div></div>`
+        if(lk.direction)html+=`<div class="bg-gray-50 rounded p-3 border-l-3 border-orange-500"><div class="text-xs text-gray-500">幸运方向</div><div class="font-medium">${esc(lk.direction)}</div></div>`
+        html+=`</div><div class="text-xs text-gray-500 mt-3">运势仅供娱乐参考</div></div>`
         document.getElementById('xingzuo_result').innerHTML=html
     }catch(e){
         showToast('请求失败')
@@ -1020,13 +987,23 @@ async function searchXingzuo(){
         showLoading(false)
     }
 }
-document.getElementById('xingzuo_search').onclick=searchXingzuo
+// 生肖/星座胶囊点选直查
+function buildChips(elId,names,fn){
+    const box=document.getElementById(elId);if(!box)return
+    names.forEach(n=>{
+        const b=document.createElement('button');b.className='chip';b.textContent=n
+        b.onclick=()=>{box.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));b.classList.add('active');fn(n)}
+        box.appendChild(b)
+    })
+}
+buildChips('zodiacChips',['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'],searchZodiac)
+buildChips('xingzuoChips',['白羊座','金牛座','双子座','巨蟹座','狮子座','处女座','天秤座','天蝎座','射手座','摩羯座','水瓶座','双鱼座'],searchXingzuo)
 // 初始化：加载今日已抽签数据
 window.onload=()=>{
     // 初始化默认出生日期
     const defaultBirthDate=new Date()
     defaultBirthDate.setFullYear(defaultBirthDate.getFullYear()-25)
-    document.getElementById('birthDate').value=formatDate(defaultBirthDate)
+    const bd=document.getElementById('birthDate');if(bd)bd.value=formatDate(defaultBirthDate)
     document.getElementById('lifespanBirthDate').value=formatDate(defaultBirthDate)
     
     // 观音灵签
