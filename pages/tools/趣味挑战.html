@@ -1,914 +1,282 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>趣味挑战 - 星聚导航</title>
-    
-    
-    
-    <style>
-        @layer utilities {
-            .dropdown-animate {
-                transition: max-height 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
-            }
-            .fade-in { animation: fadeIn 0.3s forwards; }
-            .slide-up { animation: slideUp 0.3s forwards; }
-            @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
-            @keyframes slideUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-        }
-    </style>
-<style>/* xjdh-local-css: Tailwind/FontAwesome 外链已本地化 */
-*,::before,::after{box-sizing:border-box;border:0 solid #e5e7eb}
-html{line-height:1.5;-webkit-text-size-adjust:100%;font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
-body{margin:0;line-height:inherit}
-h1,h2,h3,h4,h5,h6,p,figure,blockquote,dl,dd{margin:0}
-ul,ol{list-style:none;margin:0;padding:0}
-a{color:inherit;text-decoration:inherit}
-button,input,select,textarea{font:inherit;color:inherit;margin:0;padding:0;background:transparent}
-button{cursor:pointer}
-img,video{max-width:100%;height:auto;display:block}
-table{border-collapse:collapse}
-textarea{resize:vertical}
-::placeholder{color:#9ca3af;opacity:1}
-
-.absolute{position:absolute}
-.bg-neutral-400{background-color:#4E5969}
-.bg-neutral-50{background-color:#F5F7FA}
-.bg-primary{background-color:#165DFF}
-.bg-primary\/5{background-color:rgb(22 93 255/0.05)}
-.bg-white{background-color:#ffffff}
-.bg-yellow-500{background-color:#eab308}
-.border{border-width:1px}
-.border-neutral-100{border-color:#E5E6EB}
-.border-primary\/20{border-color:rgb(22 93 255/0.2)}
-.cursor-pointer{cursor:pointer}
-.disabled\:opacity-50:disabled{opacity:0.5}
-.fade-in{animation:tw-fade .3s ease both}
-.flex{display:flex}
-.flex-col{flex-direction:column}
-.flex-wrap{flex-wrap:wrap}
-.focus\:border-primary:focus{border-color:#165DFF}
-.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}
-.font-medium{font-weight:500}
-.font-semibold{font-weight:600}
-.gap-1{gap:0.25rem}
-.gap-2{gap:0.5rem}
-.gap-3{gap:0.75rem}
-.grid{display:grid}
-.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
-.hidden{display:none}
-.hover\:bg-neutral-50:hover{background-color:#F5F7FA}
-.hover\:border-primary:hover{border-color:#165DFF}
-.items-center{align-items:center}
-.justify-between{justify-content:space-between}
-.justify-center{justify-content:center}
-.left-0{left:0px}
-.max-h-0{max-height:0px}
-.max-h-\[300px\]{max-height:300px}
-.max-w-full{max-width:100%}
-.max-w-xl{max-width:36rem}
-.mb-1{margin-bottom:0.25rem}
-.mb-4{margin-bottom:1rem}
-.mb-5{margin-bottom:1.25rem}
-.min-h-\[40px\]{min-height:40px}
-.min-h-screen{min-height:100vh}
-.mr-2{margin-right:0.5rem}
-.mt-1{margin-top:0.25rem}
-.mt-6{margin-top:1.5rem}
-.mx-auto{margin-left:auto;margin-right:auto}
-.opacity-0{opacity:0}
-.overflow-hidden{overflow:hidden}
-.p-1{padding:0.25rem}
-.p-3{padding:0.75rem}
-.p-4{padding:1rem}
-.p-5{padding:1.25rem}
-.px-2{padding-left:0.5rem;padding-right:0.5rem}
-.px-3{padding-left:0.75rem;padding-right:0.75rem}
-.px-4{padding-left:1rem;padding-right:1rem}
-.px-6{padding-left:1.5rem;padding-right:1.5rem}
-.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
-.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
-.py-3{padding-top:0.75rem;padding-bottom:0.75rem}
-.py-6{padding-top:1.5rem;padding-bottom:1.5rem}
-.relative{position:relative}
-.right-0{right:0px}
-.rounded-full{border-radius:9999px}
-.rounded-lg{border-radius:0.5rem}
-.rounded-md{border-radius:0.375rem}
-.shadow-md{box-shadow:0 4px 6px -1px rgb(0 0 0/0.1),0 2px 4px -2px rgb(0 0 0/0.1)}
-.slide-up{animation:tw-slide-up .3s ease both}
-.text-\[10px\]{font-size:10px}
-.text-base{font-size:1rem;line-height:1.5rem}
-.text-center{text-align:center}
-.text-neutral-300{color:#86909C}
-.text-neutral-400{color:#4E5969}
-.text-neutral-500{color:#1D2129}
-.text-neutral-600{color:#525252}
-.text-primary{color:#165DFF}
-.text-sm{font-size:0.875rem;line-height:1.25rem}
-.text-white{color:#ffffff}
-.text-xl{font-size:1.25rem;line-height:1.75rem}
-.text-xs{font-size:0.75rem;line-height:1rem}
-.top-full{top:100%}
-.w-full{width:100%}
-.z-10{z-index:10}
-.fa,.fas,.far,.fab,.fa-solid,.fa-regular,.fa-brands{display:inline-block;font-style:normal;font-variant:normal;line-height:1;text-rendering:auto;-webkit-font-smoothing:antialiased}
-.fa-spin{animation:tw-spin 1s linear infinite}
-@keyframes tw-spin{to{transform:rotate(360deg)}}
-@keyframes tw-pulse{50%{opacity:.5}}
-@keyframes tw-bounce{0%,100%{transform:translateY(-25%);animation-timing-function:cubic-bezier(.8,0,1,1)}50%{transform:none;animation-timing-function:cubic-bezier(0,0,.2,1)}}
-@keyframes tw-ping{75%,100%{transform:scale(2);opacity:0}}@keyframes tw-fade{from{opacity:0}to{opacity:1}}@keyframes tw-slide-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.fa-book::before{content:"📖"}
-.fa-check::before{content:"✓"}
-.fa-chevron-down::before{content:"⌄"}
-.fa-lightbulb::before{content:"💡"}
-.fa-refresh::before{content:"↻"}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>趣味挑战 - 星聚导航</title>
+<style>
+*{box-sizing:border-box}html{overflow-x:clip}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;background:#f4f6fa;color:#1c2430;min-height:100dvh;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+.wrap{max-width:680px;margin:0 auto}
+.trow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:2px 0}
+.back{justify-self:start;display:inline-flex;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.10);color:inherit;text-decoration:none;font-size:13px;white-space:nowrap}
+h1{font-size:19px;font-weight:700;margin:0;text-align:center}
+.sub{text-align:center;color:#7a8494;font-size:11.5px;margin:2px 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.tab{min-height:36px;border:1px solid #e2e6ee;background:#fff;color:#5b6575;border-radius:999px;font-size:12.5px;cursor:pointer;padding:6px 1px;white-space:nowrap}
+.tab.on{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(20,30,50,.06)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
+.chip{border:1px solid #e2e6ee;background:#f7f9fc;color:#5b6575;border-radius:999px;padding:3px 11px;font-size:12px}
+.q{font-size:18px;font-weight:700;text-align:center;line-height:1.6;margin:8px 0 4px;word-break:break-word}
+.hint{text-align:center;color:#8a94a6;font-size:12.5px;margin:0 0 6px}
+.state{text-align:center;color:#8a94a6;font-size:13.5px;padding:26px 0}
+.state.err{color:#dc2626}
+.ansrow{display:flex;gap:8px;margin-top:14px}
+.ansrow input{flex:1;min-width:0;min-height:42px;border:1px solid #dde3ec;border-radius:999px;padding:0 16px;font-size:16px;background:#fff;color:inherit;outline:none;text-align:center}
+.ansrow input:focus{border-color:#2563eb}
+.btnrow{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;min-height:40px;border:0;border-radius:999px;background:#2563eb;color:#fff;font-size:14px;font-weight:600;cursor:pointer;padding:0 14px}
+.btn.ghost{background:#eef2f8;color:#33415c}
+.btn:disabled{opacity:.5}
+.feedback{display:none;margin-top:12px;text-align:center;font-size:14.5px;font-weight:600;line-height:1.6}
+.feedback.show{display:block}
+.feedback.ok{color:#16a34a}.feedback.no{color:#dc2626}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat{background:#fff;border-radius:14px;padding:10px 4px;text-align:center;box-shadow:0 1px 4px rgba(20,30,50,.06)}
+.stat small{display:block;color:#8a94a6;font-size:11px;margin-bottom:2px}
+.stat b{font-size:16px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 2px}
+.chain span{background:#eef2f8;color:#33415c;border-radius:999px;padding:4px 12px;font-size:13.5px;font-weight:600}
+.chain span.last{background:#2563eb;color:#fff}
+.timerbar{height:6px;background:#e8ecf3;border-radius:999px;overflow:hidden;margin:10px 0 2px}
+.timerbar i{display:block;height:100%;background:#2563eb;border-radius:999px;transition:width .25s linear}
+.seedrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.seed{border:1px solid #e2e6ee;background:#f7f9fc;color:#44506a;border-radius:999px;padding:5px 13px;font-size:13px;cursor:pointer;min-height:30px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:9px 18px;border-radius:999px;font-size:13.5px;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+@media(min-width:641px){.wrap{max-width:820px}.tab{font-size:13.5px}.q{font-size:20px}}
+@media(min-width:1025px){.wrap{max-width:980px}}
+@media(prefers-color-scheme:dark){
+ body{background:#12151c;color:#e6eaf2}.card,.stat{background:#1b1f29;box-shadow:none}
+ .tab{background:#1b1f29;border-color:#2a3040;color:#a7b0c0}.tab.on{background:#2563eb;color:#fff}
+ .chip,.seed{background:#232936;border-color:#2a3040;color:#a7b0c0}
+ .ansrow input{background:#1b1f29;border-color:#2a3040}
+ .btn.ghost{background:#232936;color:#c3cad8}
+ .chain span{background:#232936;color:#c3cad8}.chain span.last{background:#2563eb;color:#fff}
+ .timerbar{background:#232936}
+}
 </style>
-<script>/*接口兜底:超时与失败提示*/
-(function(){if(window.__apiGuard)return;window.__apiGuard=1;var last=0;
-function toast(){var n=Date.now();if(n-last<8000)return;last=n;var d=document.getElementById('api-guard-toast');if(!d){d=document.createElement('div');d.id='api-guard-toast';d.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,20,.88);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99999;pointer-events:none;opacity:0;transition:opacity .3s;max-width:90vw;text-align:center';document.body.appendChild(d);}d.textContent='接口暂时无响应，请稍后重试';d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0'},2600);}
-var of=window.fetch;window.fetch=function(u,o){o=o||{};if(o.signal)return of(u,o);var c=new AbortController();var t=setTimeout(function(){c.abort()},20000);o.signal=c.signal;return of(u,o).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);if(e&&e.name==='AbortError')toast();throw e;});};
-window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(r&&(r.name==='AbortError'||r.name==='TypeError'))toast();});})();
-</script>
-<script>/* xss-guard: sanitize innerHTML (allowlist) */
-(function(){var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!d||!d.set)return;
-var bad={SCRIPT:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,BASE:1,TITLE:1};
-var okClick=/^(event\.stopPropagation\(\);)?(openImgModal|copyText|switchTab)\('[^']*'\)$/;
-var okErr=/^this\.style\.display\s*=\s*'none'$/;
-function clean(html){var t=document.createElement('template');d.set.call(t,html);
- t.content.querySelectorAll('*').forEach(function(el){
-  if(bad[el.tagName]){el.remove();return;}
-  Array.from(el.attributes).forEach(function(a){var n=a.name.toLowerCase(),v=a.value.trim();
-   if(n.indexOf('on')===0){if(!((n==='onclick'&&okClick.test(v))||(n==='onerror'&&okErr.test(v))))el.removeAttribute(a.name);}
-   else if((n==='href'||n==='src'||n==='action'||n==='xlink:href')&&/^(javascript|vbscript|data\s*:\s*text\/html)/i.test(v))el.removeAttribute(a.name);
-   else if(n==='srcdoc')el.removeAttribute(a.name);});
-  if(el.tagName==='IMG'){if(!el.hasAttribute('loading'))el.setAttribute('loading','lazy');el.setAttribute('decoding','async');}
- });return d.get.call(t);}
-Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){d.set.call(this,typeof v==='string'?clean(v):v);}});
-})();</script>
-<style id="xjdh-responsive5">
-/* 第五批三端适配+体验统一（独立段可回滚） */
-html{overflow-x:clip}
-body{min-height:100vh;min-height:100dvh;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-button,a,[role="button"],input,select,textarea{touch-action:manipulation}
-button,[role="button"]{min-height:40px}
-input,select,textarea{font-size:max(16px,1em)}
-img,video,canvas{max-width:100%}
-@media (max-width:640px){
- body{font-size:14px}
- h1{font-size:clamp(18px,5.5vw,22px)!important;line-height:1.3}
- h2{font-size:clamp(16px,4.8vw,19px)!important}
- button,[role="button"]{min-height:44px}
- .container,.wrap,.wrapper,main{max-width:100%!important;padding-left:12px!important;padding-right:12px!important}
-}
-@media (min-width:641px) and (max-width:1024px){
- .container,.wrap,.wrapper,main{max-width:min(920px,96vw)!important;margin-left:auto!important;margin-right:auto!important}
-}
-@media (min-width:1025px){
- .container,.wrap,.wrapper,main{max-width:min(1080px,94vw)!important;margin-left:auto!important;margin-right:auto!important}
- button:hover{filter:brightness(1.04)}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
-</style><style>
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important;font-size:13px;line-height:1.5}
-button,input,select,textarea{font-family:inherit}
-@media (min-width:1025px){body{font-size:13px}}
-</style></head>
-<body class="bg-neutral-50 min-h-screen flex flex-col items-center py-6 px-4">
-<!-- xjdh-back-home -->
-<div style="width:100%;box-sizing:border-box;align-self:stretch;margin:0 0 10px;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left));display:flex;justify-content:flex-start"><a href="../../" style="display:inline-flex;align-items:center;gap:2px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.28);background:rgba(127,127,127,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:inherit;text-decoration:none;font-size:13px;line-height:1.4">‹ 返回</a></div>
-
-<header class="text-center mb-4 w-full max-w-xl">
-    <h1 class="text-xl font-semibold text-neutral-600 mb-1">趣味挑战</h1>
-    <p class="text-xs text-neutral-400">多模式趣味答题合集</p>
-</header>
-<!-- 模式切换 -->
-<div class="w-full max-w-xl bg-white rounded-lg border border-neutral-100 p-1 mb-4 grid grid-cols-4">
-    <div class="mode-tab text-center py-2 rounded-md text-xs cursor-pointer active bg-primary text-white" data-mode="riddle">猜灯谜</div>
-    <div class="mode-tab text-center py-2 rounded-md text-xs cursor-pointer text-neutral-500" data-mode="njjzw">脑筋急转弯</div>
-    <div class="mode-tab text-center py-2 rounded-md text-xs cursor-pointer text-neutral-500" data-mode="dati">知识答题</div>
-    <div class="mode-tab text-center py-2 rounded-md text-xs cursor-pointer text-neutral-500" data-mode="ktccy">看图猜成语</div>
+</head>
+<body>
+<div class="wrap">
+ <div class="trow"><a class="back" href="../../index.html">‹ 返回</a><h1>趣味挑战</h1><span></span></div>
+ <p class="sub">猜谜语 · 脑筋急转弯 · 知识答题 · 成语接龙 · 限时挑战</p>
+ <div class="tabs" id="tabs">
+  <button class="tab on" data-mode="riddle">猜谜语</button>
+  <button class="tab" data-mode="brain">脑筋急转弯</button>
+  <button class="tab" data-mode="quiz">知识答题</button>
+  <button class="tab" data-mode="chain">成语接龙</button>
+  <button class="tab" data-mode="rush">限时挑战</button>
+ </div>
+ <div class="card">
+  <div class="chips" id="chips"></div>
+  <div class="timerbar" id="timerbar" style="display:none"><i id="timerfill" style="width:100%"></i></div>
+  <p class="q" id="question">加载中…</p>
+  <p class="hint" id="hint"></p>
+  <div class="chain" id="chain"></div>
+  <div class="ansrow"><input id="answer" type="text" placeholder="输入你的答案" autocomplete="off" enterkeyhint="go"></div>
+  <div class="btnrow">
+   <button class="btn" id="submit">提交答案</button>
+   <button class="btn ghost" id="reveal">看答案</button>
+   <button class="btn ghost" id="next">换一题</button>
+  </div>
+  <div class="feedback" id="feedback"></div>
+  <div class="seedrow" id="seedrow" style="display:none"></div>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>总答题</small><b id="stTotal">0</b></div>
+  <div class="stat"><small>答对</small><b id="stCorrect">0</b></div>
+  <div class="stat"><small>正确率</small><b id="stRate">0%</b></div>
+  <div class="stat"><small>连对</small><b id="stStreak">0</b></div>
+ </div>
 </div>
-<!-- 通用筛选栏：仅猜灯谜/脑筋急转弯使用，与看图猜成语完全隔离 -->
-<div id="filterBar" class="w-full max-w-xl bg-white rounded-lg border border-neutral-100 p-3 mb-4 flex flex-wrap gap-3 justify-between items-center">
-    <div class="relative dropdown-container" data-type="filter">
-        <div class="dropdown-header flex items-center gap-3 px-3 py-2 border border-neutral-100 rounded-md cursor-pointer hover:border-primary">
-            <span class="text-xs text-neutral-500 selected-text">元宵灯谜</span>
-            <i class="fa-solid fa-chevron-down text-[10px] text-neutral-300 dropdown-arrow"></i>
-        </div>
-        <div class="dropdown-menu absolute top-full left-0 right-0 mt-1 bg-white rounded-md shadow-md border border-neutral-100 overflow-hidden max-h-0 opacity-0 dropdown-animate z-10">
-            <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="lantern">元宵灯谜</div>
-            <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="midautumn">中秋灯谜</div>
-        </div>
-    </div>
-    <div class="relative dropdown-container" data-type="difficulty">
-        <div class="dropdown-header flex items-center gap-3 px-3 py-2 border border-neutral-100 rounded-md cursor-pointer hover:border-primary">
-            <span class="text-xs text-neutral-500 selected-text">简单</span>
-            <i class="fa-solid fa-chevron-down text-[10px] text-neutral-300 dropdown-arrow"></i>
-        </div>
-        <div class="dropdown-menu absolute top-full left-0 right-0 mt-1 bg-white rounded-md shadow-md border border-neutral-100 overflow-hidden max-h-0 opacity-0 dropdown-animate z-10">
-            <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="easy">简单</div>
-            <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="medium">中等</div>
-            <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="hard">困难</div>
-        </div>
-    </div>
-    <!-- 脑筋急转弯专属API源：与看图猜成语API完全隔离 -->
-    <div class="relative dropdown-container" data-type="njjzwApiSource" style="display: none;">
-        <div class="dropdown-header flex items-center gap-3 px-3 py-2 border border-neutral-100 rounded-md cursor-pointer hover:border-primary">
-            <span class="text-xs text-neutral-500 selected-text">慕名API</span>
-            <i class="fa-solid fa-chevron-down text-[10px] text-neutral-300 dropdown-arrow"></i>
-        </div>
-        <div class="dropdown-menu absolute top-full left-0 right-0 mt-1 bg-white rounded-md shadow-md border border-neutral-100 overflow-hidden max-h-0 opacity-0 dropdown-animate z-10">
-            <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="muming">慕名API</div>
-            <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="xingkong">星空API</div>
-            <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="tianyi">天一API</div>
-            <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="suyan">素颜API</div>
-            <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="dami">大米API</div>
-        </div>
-    </div>
-    <button id="refreshBtn" class="bg-primary text-white px-3 py-2 rounded-md text-xs flex items-center gap-1">
-        <i class="fa-solid fa-refresh text-[10px]"></i> 换一题
-    </button>
-</div>
-<!-- 题目卡片 -->
-<div id="questionCard" class="w-full max-w-xl bg-white rounded-lg border border-neutral-100 p-5 mb-4 fade-in">
-    <div id="questionTagBar" class="flex flex-wrap gap-2 mb-4">
-        <span id="questionType" class="bg-neutral-50 text-neutral-400 px-2 py-1 rounded-full text-[10px]">灯谜</span>
-        <span id="questionTag" class="bg-neutral-50 text-neutral-400 px-2 py-1 rounded-full text-[10px]">元宵</span>
-        <span id="questionDifficulty" class="bg-neutral-50 text-neutral-400 px-2 py-1 rounded-full text-[10px]">简单</span>
-    </div>
-    <h2 id="questionTitle" class="text-base font-medium text-neutral-500 mb-5 text-center min-h-[40px] flex items-center justify-center">加载中...</h2>
-    <div id="picContainer" class="mb-5 text-center hidden">
-        <img id="questionPic" class="max-w-full max-h-[300px] mx-auto rounded-md" alt="成语图片">
-    </div>
-    <div id="answerInputContainer" class="mb-4">
-        <input type="text" id="answerInput" placeholder="请输入答案" class="w-full border border-neutral-100 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-primary" disabled>
-    </div>
-    <div id="optionContainer" class="mb-4 flex flex-col gap-2 hidden"></div>
-    <div id="actionBtnBar" class="flex flex-wrap gap-2 justify-center">
-        <button id="submitBtn" class="bg-primary text-white px-4 py-2 rounded-md text-xs flex items-center gap-1 disabled:opacity-50" disabled>
-            <i class="fa-solid fa-check text-[10px]"></i> 提交答案
-        </button>
-        <button id="tipBtn" class="bg-yellow-500 text-white px-4 py-2 rounded-md text-xs flex items-center gap-1 disabled:opacity-50 hidden" disabled>
-            <i class="fa-solid fa-lightbulb text-[10px]"></i> 提示
-        </button>
-        <button id="analysisBtn" class="bg-neutral-400 text-white px-4 py-2 rounded-md text-xs flex items-center gap-1 disabled:opacity-50 hidden" disabled>
-            <i class="fa-solid fa-book text-[10px]"></i> 查看解析
-        </button>
-        <!-- 看图猜成语专属API选择器：与所有其他模式完全隔离 -->
-        <div class="relative dropdown-container" data-type="ktccyApiSource" style="display: none;">
-            <div class="dropdown-header flex items-center gap-2 px-3 py-2 border border-neutral-100 rounded-md cursor-pointer hover:border-primary">
-                <span class="text-xs text-neutral-500 selected-text">慕名API</span>
-                <i class="fa-solid fa-chevron-down text-[10px] text-neutral-300 dropdown-arrow"></i>
-            </div>
-            <div class="dropdown-menu absolute top-full left-0 right-0 mt-1 bg-white rounded-md shadow-md border border-neutral-100 overflow-hidden max-h-0 opacity-0 dropdown-animate z-10">
-                <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="muming">慕名API</div>
-                <div class="dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer" data-value="susu">苏苏API</div>
-            </div>
-        </div>
-        <!-- 看图猜成语专属换题按钮：与通用换题按钮隔离 -->
-        <button id="ktccyRefreshBtn" class="bg-primary text-white px-4 py-2 rounded-md text-xs flex items-center gap-1 hidden">
-            <i class="fa-solid fa-refresh text-[10px]"></i> 换一题
-        </button>
-    </div>
-</div>
-<!-- 答案结果框（独立） -->
-<div id="resultCard" class="w-full max-w-xl rounded-lg p-4 mb-4 hidden slide-up border">
-    <div id="resultContent" class="text-sm font-medium"></div>
-</div>
-<!-- 解析框（独立，不和答案共用） -->
-<div id="analysisCard" class="w-full max-w-xl rounded-lg p-4 mb-4 hidden slide-up border border-primary/20 bg-primary/5 text-primary">
-    <div id="analysisContent" class="text-sm font-medium"></div>
-</div>
-<!-- 知识答题专属换题按钮：与其他换题按钮隔离 -->
-<button id="datiRefreshBtn" class="bg-primary text-white px-6 py-3 rounded-md text-sm w-full max-w-xl hidden mb-4">
-    <i class="fa-solid fa-refresh mr-2"></i> 换一题
-</button>
-<!-- 统计栏：仅脑筋急转弯模式使用，与看图猜成语完全隔离 -->
-<div id="statBar" class="w-full max-w-xl bg-white rounded-lg border border-neutral-100 p-3 grid grid-cols-3 gap-2 text-center">
-    <div><p class="text-neutral-400 text-[10px]">总答题</p><p id="totalAnswer" class="text-sm font-medium text-neutral-500">0</p></div>
-    <div><p class="text-neutral-400 text-[10px]">答对</p><p id="totalCorrect" class="text-sm font-medium text-primary">0</p></div>
-    <div><p class="text-neutral-400 text-[10px]">正确率</p><p id="correctRate" class="text-sm font-medium text-neutral-500">0%</p></div>
-</div>
-<footer class="mt-6 text-center text-neutral-400 text-[10px]">
-    <p>API提供：慕名API/星空API/天一API/素颜API/大米API/苏苏API</p>
-</footer>
+<div class="toast" id="toast"></div>
 <script>
-    const M_TOKEN = '961D28A9C59C411C49C75FA3E9FAF24C';
-    const UID = '1828222534';
-    // 1. API配置全隔离：各模式API地址独立配置，无交叉依赖
-    const apiSourceConfig = {
-        // 通用API（猜灯谜/脑筋急转弯）
-        muming: {
-            name: '慕名API',
-            riddle: 'https://api.suol.cc/v1/game_cdm.php',
-            njjzw: 'https://api.suol.cc/v1/game_njjzw.php',
-            ktccy: 'https://api.suol.cc/v1/game_ktccy.php',
-            hasVerify: true,
-            hasStat: true
-        },
-        xingkong: { name: '星空API', njjzw: 'https://api.71xk.com/api/brain-teasers', hasVerify: false, hasStat: false },
-        tianyi: { name: '天一API', njjzw: 'https://api.icofun.cn/api/naowan.php', hasVerify: false, hasStat: false },
-        suyan: { name: '素颜API', njjzw: 'https://api.suyanw.cn/api/naowan.php', hasVerify: false, hasStat: false },
-        dami: { name: '大米API', njjzw: 'https://api.qqsuu.cn/api/dm-naowan', hasVerify: false, hasStat: false },
-        // 看图猜成语专属API：苏苏API
-        susu: { name: '苏苏API', ktccy: 'http://api.苏苏.cn/API/ktccy.php', hasVerify: false, hasStat: false }
-    };
-    // 2. 模式配置全隔离：各模式属性独立，样式/功能开关互不影响
-    const modeConfig = {
-        riddle: {
-            title: '猜灯谜',
-            filterOptions: [{value:'lantern',text:'元宵灯谜'},{value:'midautumn',text:'中秋灯谜'}],
-            filterParam: 'festival',
-            typeLabel: '灯谜',
-            showFilter: true, showDifficulty: true, showInput: true, showPic: false,
-            showTipBtn: false, showAnalysis: true, showActionBtns: true, showStat: false,
-            action: {random:'random',verify:'verify',analysis:'analysis',stat:'stat'}
-        },
-        njjzw: {
-            title: '脑筋急转弯',
-            filterOptions: [{value:'fun',text:'趣味'},{value:'intel',text:'智力'},{value:'child',text:'少儿'}],
-            filterParam: 'category',
-            typeLabel: '脑筋急转弯',
-            showFilter: true, showDifficulty: true, showInput: true, showPic: false,
-            showTipBtn: false, showAnalysis: false, showActionBtns: true, showStat: true,
-            action: {random:'random',verify:'check',stat:'score'}
-        },
-        dati: {
-            title: '知识答题',
-            api: 'https://api.suol.cc/v1/game_dati.php',
-            typeLabel: '知识答题',
-            showFilter: false, showDifficulty: false, showInput: false, showPic: false,
-            showTipBtn: false, showAnalysis: false, showActionBtns: false, showStat: false,
-            action: {start:'开始游戏',answer:'我答'}
-        },
-        ktccy: {
-            title: '看图猜成语',
-            typeLabel: '看图猜成语',
-            showFilter: false, showDifficulty: false, showInput: true, showPic: true,
-            showTipBtn: true, showAnalysis: false, showActionBtns: true, showStat: false,
-            action: {start:'开始游戏',answer:'我猜',tip:'提示'}
-        }
-    };
-    // 3. 配置存储全隔离：各模式专属配置独立键名，永不覆盖
-    let currentMode = 'riddle';
-    let currentQuestion = null;
-    let isAnswered = false;
-    const dropdownConfig = {
-        // 猜灯谜/脑筋急转弯通用配置
-        filter: 'lantern',
-        difficulty: 'easy',
-        // 脑筋急转弯专属API配置
-        njjzwApiSource: 'muming',
-        // 看图猜成语专属API配置（与其他完全隔离）
-        ktccyApiSource: 'muming'
-    };
-    // 4. 元素获取独立：避免跨模式元素操作
-    const modeTabs = document.querySelectorAll('.mode-tab');
-    const dropdownContainers = document.querySelectorAll('.dropdown-container');
-    const refreshBtn = document.getElementById('refreshBtn');
-    const datiRefreshBtn = document.getElementById('datiRefreshBtn');
-    const ktccyRefreshBtn = document.getElementById('ktccyRefreshBtn');
-    const filterBar = document.getElementById('filterBar');
-    const questionTagBar = document.getElementById('questionTagBar');
-    const questionType = document.getElementById('questionType');
-    const questionTag = document.getElementById('questionTag');
-    const questionDifficulty = document.getElementById('questionDifficulty');
-    const questionTitle = document.getElementById('questionTitle');
-    const picContainer = document.getElementById('picContainer');
-    const questionPic = document.getElementById('questionPic');
-    const answerInput = document.getElementById('answerInput');
-    const optionContainer = document.getElementById('optionContainer');
-    const submitBtn = document.getElementById('submitBtn');
-    const tipBtn = document.getElementById('tipBtn');
-    const analysisBtn = document.getElementById('analysisBtn');
-    const resultCard = document.getElementById('resultCard');
-    const resultContent = document.getElementById('resultContent');
-    const analysisCard = document.getElementById('analysisCard');
-    const analysisContent = document.getElementById('analysisContent');
-    const statBar = document.getElementById('statBar');
-    const totalAnswerEl = document.getElementById('totalAnswer');
-    const totalCorrectEl = document.getElementById('totalCorrect');
-    const correctRateEl = document.getElementById('correctRate');
-    // 5. 模式切换逻辑全隔离：各模式控件独立显示/隐藏，切换即重置
-    modeTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            const mode = tab.dataset.mode;
-            if (mode === currentMode) return;
-            // 重置所有模式样式
-            modeTabs.forEach(t => {t.classList.remove('active','bg-primary','text-white');t.classList.add('text-neutral-500');});
-            tab.classList.add('active','bg-primary','text-white');
-            currentMode = mode;
-            const c = modeConfig[currentMode];
-            // 各模式专属控件独立控制：完全隔离，互不影响
-            const njjzwApiSourceContainer = document.querySelector('.dropdown-container[data-type="njjzwApiSource"]');
-            const ktccyApiSourceContainer = document.querySelector('.dropdown-container[data-type="ktccyApiSource"]');
-            // 脑筋急转弯API仅自身显示
-            njjzwApiSourceContainer.style.display = mode === 'njjzw' ? 'block' : 'none';
-            // 看图猜成语API仅自身显示
-            ktccyApiSourceContainer.style.display = mode === 'ktccy' ? 'block' : 'none';
-            // 通用筛选栏仅猜灯谜/脑筋急转弯显示
-            filterBar.style.display = c.showFilter ? 'flex' : 'none';
-            document.querySelector('.dropdown-container[data-type="difficulty"]').style.display = c.showDifficulty ? 'block' : 'none';
-            questionTagBar.style.display = c.showFilter ? 'flex' : 'none';
-            document.getElementById('answerInputContainer').style.display = c.showInput ? 'block' : 'none';
-            optionContainer.style.display = c.showInput ? 'none' : 'flex';
-            picContainer.style.display = c.showPic ? 'block' : 'none';
-            tipBtn.style.display = c.showTipBtn ? 'flex' : 'none';
-            analysisBtn.style.display = c.showAnalysis ? 'flex' : 'none';
-            document.getElementById('actionBtnBar').style.display = c.showActionBtns ? 'flex' : 'none';
-            // 统计栏仅脑筋急转弯显示，与其他模式完全隔离
-            statBar.style.display = c.showStat ? 'grid' : 'none';
-            // 各模式换题按钮独立显示
-            datiRefreshBtn.style.display = currentMode === 'dati' ? 'block' : 'none';
-            ktccyRefreshBtn.style.display = currentMode === 'ktccy' ? 'flex' : 'none';
-            // 筛选选项独立初始化：仅当前模式生效
-            if (c.showFilter) {
-                const menu = document.querySelector('.dropdown-container[data-type="filter"] .dropdown-menu');
-                menu.innerHTML = '';
-                c.filterOptions.forEach(o => {
-                    const div = document.createElement('div');
-                    div.className = 'dropdown-item px-3 py-2 text-xs hover:bg-neutral-50 cursor-pointer';
-                    div.dataset.value = o.value;
-                    div.textContent = o.text;
-                    menu.appendChild(div);
-                });
-                dropdownConfig.filter = c.filterOptions[0].value;
-                document.querySelector('.dropdown-container[data-type="filter"] .selected-text').textContent = c.filterOptions[0].text;
-            }
-            // 切换模式即彻底重置状态：无任何残留
-            resetPageState();
-            // 各模式独立加载题目：无交叉调用
-            getQuestion();
-            // 统计仅脑筋急转弯独立加载：与其他模式隔离
-            if (c.showStat) getNjjzwStat();
-        });
-    });
-    // 6. 下拉框事件全隔离：不同type仅更新自身配置，互不影响
-    dropdownContainers.forEach(container => {
-        const header = container.querySelector('.dropdown-header');
-        const menu = container.querySelector('.dropdown-menu');
-        const arrow = container.querySelector('.dropdown-arrow');
-        header.addEventListener('click', e => {
-            e.stopPropagation();
-            const open = menu.style.maxHeight;
-            // 关闭所有下拉框：全局统一，不影响配置
-            document.querySelectorAll('.dropdown-menu').forEach(m => {m.style.maxHeight='';m.style.opacity=0;m.style.transform='translateY(-4px)';});
-            document.querySelectorAll('.dropdown-arrow').forEach(a=>a.style.transform='rotate(0)');
-            if(!open){
-                menu.style.maxHeight='200px';
-                menu.style.opacity=1;
-                menu.style.transform='translateY(0)';
-                arrow.style.transform='rotate(180deg)';
-            }
-        });
-        container.addEventListener('click', e => {
-            const item = e.target.closest('.dropdown-item');
-            if(!item)return;
-            const type = container.dataset.type;
-            // 仅更新当前type的配置：隔离性保障，永不修改其他模式配置
-            dropdownConfig[type] = item.dataset.value;
-            container.querySelector('.selected-text').textContent = item.textContent;
-            // 关闭下拉框
-            menu.style.maxHeight='';menu.style.opacity=0;menu.style.transform='translateY(-4px)';
-            arrow.style.transform='rotate(0)';
-            // 各模式API切换独立处理：完全隔离
-            if (type === 'njjzwApiSource') {
-                resetPageState();
-                getQuestion();
-                getNjjzwStat();
-            }
-            if (type === 'ktccyApiSource') {
-                resetPageState();
-                getQuestion();
-            }
-            // 通用筛选切换独立处理
-            if (type === 'filter' || type === 'difficulty') {
-                resetPageState();
-                getQuestion();
-            }
-        });
-    });
-    // 全局点击关闭下拉框：不影响任何模式配置
-    document.addEventListener('click', () => {
-        document.querySelectorAll('.dropdown-menu').forEach(m=>{m.style.maxHeight='';m.style.opacity=0;m.style.transform='translateY(-4px)';});
-        document.querySelectorAll('.dropdown-arrow').forEach(a=>a.style.transform='rotate(0)');
-    });
-    // 7. 换题功能全隔离：各模式换题按钮仅触发自身逻辑
-    refreshBtn.onclick = () => {resetPageState();getQuestion();}; // 通用换题（猜灯谜/脑筋急转弯）
-    datiRefreshBtn.onclick = () => {resetPageState();getQuestion();}; // 知识答题专属
-    ktccyRefreshBtn.onclick = () => {resetPageState();getQuestion();}; // 看图猜成语专属
-    // 8. 提示功能仅看图猜成语生效：与其他模式完全隔离
-    tipBtn.onclick = async ()=>{
-        if(!currentQuestion||currentMode!='ktccy')return;
-        const ktccyApi = dropdownConfig.ktccyApiSource;
-        // 苏苏API无提示功能：独立处理，不影响慕名API
-        if(ktccyApi === 'susu'){
-            resultContent.textContent = `💡 提示：该API暂不提供提示功能`;
-            resultCard.className = 'w-full max-w-xl rounded-lg p-4 mb-4 slide-up border border-neutral-200 bg-neutral-50 text-neutral-500';
-            resultCard.classList.remove('hidden');
-            return;
-        }
-        // 慕名API提示：仅自身生效
-        try{
-            const p = new URLSearchParams({msg:modeConfig.ktccy.action.tip,id:UID,m_token:M_TOKEN});
-            const d = await (await fetch(apiSourceConfig.muming.ktccy+'?'+p)).json();
-            if(d.code==200){
-                resultContent.textContent = `💡 提示：${d.data.msg||d.data.tip||'暂无提示'}`;
-                resultCard.className = 'w-full max-w-xl rounded-lg p-4 mb-4 slide-up border border-neutral-200 bg-neutral-50 text-neutral-500';
-                resultCard.classList.remove('hidden');
-            }
-        }catch(e){showResult('网络错误','error');}
-    };
-    // 9. 解析功能仅猜灯谜生效：与其他模式完全隔离
-    analysisBtn.onclick = async ()=>{
-        if(currentMode!='riddle'||!currentQuestion)return;
-        try{
-            const c = modeConfig.riddle;
-            const p = new URLSearchParams({action:c.action.analysis,uid:UID,m_token:M_TOKEN,rid:currentQuestion.id});
-            const d = await (await fetch(apiSourceConfig.muming.riddle+'?'+p)).json();
-            if(d.code==200){
-                const a = d.data.analysis||d.data.answer||'暂无解析';
-                const al = d.data.allusion ? `\n典故：${d.data.allusion}` : '';
-                analysisContent.textContent = `📖 解析：${a}${al}`;
-                analysisCard.classList.remove('hidden');
-            }
-        }catch(e){
-            analysisContent.textContent = '解析获取失败';
-            analysisCard.classList.remove('hidden');
-        }
-    };
-    // 页面初始化：仅加载当前模式（猜灯谜）内容
-    window.onload = ()=>{
-        resetPageState();
-        getQuestion();
-        submitBtn.onclick=submitAnswer;
-    };
-    // 10. 题目获取总入口：各模式分支完全独立，无交叉
-    async function getQuestion(){
-        if(currentMode=='dati') await startDati(); // 知识答题
-        else if(currentMode=='ktccy') await startKtccy(); // 看图猜成语
-        else if(currentMode=='njjzw') await getNjjzwQuestion(); // 脑筋急转弯
-        else if(currentMode=='riddle') await getRiddleQuestion(); // 猜灯谜
-    }
-    // 猜灯谜专属题目获取：独立函数，无外部依赖
-    async function getRiddleQuestion(){
-        resetPageState();
-        questionTitle.textContent='加载中...';
-        const c=modeConfig.riddle;
-        const apiUrl = apiSourceConfig.muming.riddle;
-        const p=new URLSearchParams({
-            action:c.action.random,
-            uid:UID,
-            m_token:M_TOKEN,
-            difficulty:dropdownConfig.difficulty,
-            [c.filterParam]:dropdownConfig.filter
-        });
-        try{
-            const d=await(await fetch(apiUrl+'?'+p)).json();
-            if(d.code==200){
-                currentQuestion=d.data;
-                questionType.textContent=c.typeLabel;
-                questionTag.textContent=document.querySelector('.dropdown-container[data-type="filter"] .selected-text').textContent;
-                questionDifficulty.textContent=document.querySelector('.dropdown-container[data-type="difficulty"] .selected-text').textContent;
-                questionTitle.textContent=currentQuestion.title;
-                answerInput.disabled=false;
-                submitBtn.disabled=false;
-                answerInput.focus();
-            }else{questionTitle.textContent='获取失败';}
-        }catch(e){questionTitle.textContent='获取失败';}
-    }
-    // 脑筋急转弯专属题目获取：独立函数，与其他模式隔离
-    async function getNjjzwQuestion(){
-        resetPageState();
-        questionTitle.textContent='加载中...';
-        const c=modeConfig.njjzw;
-        const apiSource = dropdownConfig.njjzwApiSource;
-        const apiUrl = apiSourceConfig[apiSource].njjzw;
-        // 非慕名API独立处理
-        if (apiSource !== 'muming') {
-            try {
-                const d = await (await fetch(apiUrl)).json();
-                let quest, result;
-                if (apiSource === 'dami') {
-                    if (d.code === 200 && d.data?.list && d.data.list.length > 0) {
-                        const randomIdx = Math.floor(Math.random() * d.data.list.length);
-                        const randomQ = d.data.list[randomIdx];
-                        quest = randomQ.quest?.trim() || '';
-                        result = randomQ.result?.trim() || '';
-                    } else {questionTitle.textContent='获取失败';return;}
-                } else {
-                    if (d.code === 1 && d.data?.quest && d.data?.result) {
-                        quest = d.data.quest?.trim() || '';
-                        result = d.data.result?.trim() || '';
-                    } else {questionTitle.textContent='获取失败';return;}
-                }
-                currentQuestion = {title: quest, answer: result, id: `${apiSource}_${Date.now()}`};
-                questionType.textContent=c.typeLabel;
-                questionTag.textContent=document.querySelector('.dropdown-container[data-type="filter"] .selected-text').textContent;
-                questionDifficulty.textContent=document.querySelector('.dropdown-container[data-type="difficulty"] .selected-text').textContent;
-                questionTitle.textContent=currentQuestion.title;
-                answerInput.disabled=false;
-                submitBtn.disabled=false;
-                answerInput.focus();
-            } catch (e) {questionTitle.textContent='获取失败';}
-            return;
-        }
-        // 慕名API独立处理
-        const p=new URLSearchParams({
-            action:c.action.random,
-            uid:UID,
-            m_token:M_TOKEN,
-            difficulty:dropdownConfig.difficulty,
-            [c.filterParam]:dropdownConfig.filter
-        });
-        try{
-            const d=await(await fetch(apiUrl+'?'+p)).json();
-            if(d.code==200){
-                currentQuestion=d.data;
-                questionType.textContent=c.typeLabel;
-                questionTag.textContent=document.querySelector('.dropdown-container[data-type="filter"] .selected-text').textContent;
-                questionDifficulty.textContent=document.querySelector('.dropdown-container[data-type="difficulty"] .selected-text').textContent;
-                questionTitle.textContent=currentQuestion.title;
-                answerInput.disabled=false;
-                submitBtn.disabled=false;
-                answerInput.focus();
-            }else{questionTitle.textContent='获取失败';}
-        }catch(e){questionTitle.textContent='获取失败';}
-    }
-    // 知识答题专属题目获取：独立函数，无外部依赖
-    async function startDati(){
-        resetPageState();
-        questionTitle.textContent='加载中...';
-        const c=modeConfig.dati;
-        const p=new URLSearchParams({msg:c.action.start,id:UID,m_token:M_TOKEN});
-        try{
-            const d=await(await fetch(c.api+'?'+p)).json();
-            if(d.code==200){
-                currentQuestion=d.data;
-                const t=currentQuestion.msg.split('\n')[1]||currentQuestion.msg;
-                const opts=currentQuestion.option.split('\n').filter(i=>i.trim());
-                questionTitle.textContent=t;
-                optionContainer.innerHTML='';
-                opts.forEach(o=>{
-                    const num=o.split('、')[0];
-                    const b=document.createElement('button');
-                    b.className='w-full text-left border border-neutral-100 hover:border-primary rounded-md px-4 py-3 text-sm disabled:opacity-50';
-                    b.dataset.option=num;
-                    b.textContent=o;
-                    b.onclick=()=>submitDati(num);
-                    optionContainer.appendChild(b);
-                });
-            }else{questionTitle.textContent='获取失败';}
-        }catch(e){questionTitle.textContent='获取失败';}
-    }
-    // 看图猜成语专属题目获取：独立函数，与其他模式完全隔离
-    async function startKtccy(){
-        resetPageState();
-        questionTitle.textContent='加载中...';
-        const c=modeConfig.ktccy;
-        const ktccyApi = dropdownConfig.ktccyApiSource;
-        const apiUrl = apiSourceConfig[ktccyApi].ktccy;
-        // 慕名API独立处理
-        if(ktccyApi === 'muming'){
-            try{
-                const p=new URLSearchParams({msg:c.action.start,id:UID,m_token:M_TOKEN});
-                const d=await(await fetch(apiUrl+'?'+p)).json();
-                if(d.code==200){
-                    currentQuestion=d.data;
-                    questionTitle.textContent=d.data.msg;
-                    questionPic.src=d.data.pic;
-                    questionPic.onload=()=>questionPic.style.display='block';
-                    answerInput.disabled=false;
-                    submitBtn.disabled=false;
-                    tipBtn.disabled=false;
-                    answerInput.focus();
-                }else{questionTitle.textContent='获取失败';}
-            }catch(e){questionTitle.textContent='获取失败';}
-            return;
-        }
-        // 苏苏API独立处理：不影响任何其他功能
-        if(ktccyApi === 'susu'){
-            try{
-                const d=await(await fetch(apiUrl)).json();
-                if(d.code===200 && d.data?.image_url && d.data?.answer){
-                    currentQuestion = {
-                        id: d.data.id || `susu_${Date.now()}`,
-                        pic: d.data.image_url,
-                        answer: d.data.answer.trim(),
-                        msg: '看图猜成语'
-                    };
-                    questionTitle.textContent=currentQuestion.msg;
-                    questionPic.src=currentQuestion.pic;
-                    questionPic.onload=()=>questionPic.style.display='block';
-                    answerInput.disabled=false;
-                    submitBtn.disabled=false;
-                    tipBtn.disabled=false;
-                    answerInput.focus();
-                }else{questionTitle.textContent='获取失败，API返回异常';}
-            }catch(e){questionTitle.textContent='获取失败，请检查网络';}
-            return;
-        }
-    }
-    // 知识答题专属提交：独立函数
-    async function submitDati(num){
-        if(isAnswered||currentMode!='dati')return;
-        isAnswered=true;
-        const c=modeConfig.dati;
-        const p=new URLSearchParams({msg:`${c.action.answer}${num}`,id:UID,m_token:M_TOKEN});
-        await(await fetch(c.api+'?'+p)).json();
-        document.querySelectorAll('#optionContainer button').forEach(b=>{
-            b.disabled=true;
-            if(b.dataset.option==currentQuestion.answer)b.classList.add('bg-green-50','border-green-200','text-green-600');
-            else if(b.dataset.option==num)b.classList.add('bg-red-50','border-red-200','text-red-500');
-        });
-        showResult(num==currentQuestion.answer?'🎉 答对了！':'❌ 答错了，正确答案：'+currentQuestion.answer, num==currentQuestion.answer?'success':'error');
-    }
-    // 通用提交功能：各模式分支完全隔离，验证逻辑互不影响
-    async function submitAnswer(){
-        if(!currentQuestion||isAnswered)return;
-        const v=answerInput.value.trim();
-        if(!v){showResult('请输入答案','warning');return;}
-        // 看图猜成语专属提交：独立分支
-        if (currentMode === 'ktccy') {
-            const ktccyApi = dropdownConfig.ktccyApiSource;
-            // 苏苏API本地验证：独立处理
-            if (ktccyApi === 'susu') {
-                isAnswered=true;
-                submitBtn.disabled=true;
-                tipBtn.disabled=true;
-                answerInput.disabled=true;
-                const isCorrect = v === currentQuestion.answer.trim();
-                showResult(isCorrect?'🎉 答对了！':'❌ 答错了，正确答案：'+currentQuestion.answer, isCorrect?'success':'error');
-                return;
-            }
-            // 慕名API远程验证：独立处理
-            const c=modeConfig.ktccy;
-            const p=new URLSearchParams({msg:`${c.action.answer}${v}`,id:UID,m_token:M_TOKEN});
-            try{
-                const d=await(await fetch(apiSourceConfig.muming.ktccy+'?'+p)).json();
-                if(d.code==200){
-                    isAnswered=true;
-                    submitBtn.disabled=true;
-                    tipBtn.disabled=true;
-                    answerInput.disabled=true;
-                    const ok=d.data.msg.includes('答对了');
-                    const ans=currentQuestion.answer;
-                    showResult(ok?'🎉 答对了！':'❌ 答错了，正确答案：'+ans, ok?'success':'error');
-                }else{showResult('提交失败','error');}
-            }catch(e){showResult('网络错误','error');}
-            return;
-        }
-        // 脑筋急转弯专属提交：独立分支
-        if (currentMode === 'njjzw') {
-            const apiSource = dropdownConfig.njjzwApiSource;
-            // 非慕名API本地验证：独立处理
-            if (apiSource !== 'muming') {
-                isAnswered=true;
-                submitBtn.disabled=true;
-                answerInput.disabled=true;
-                const isCorrect = v === currentQuestion.answer.trim();
-                showResult(isCorrect?'🎉 答对了！':'❌ 答错了，正确答案：'+currentQuestion.answer, isCorrect?'success':'error');
-                return;
-            }
-            // 慕名API远程验证：独立处理
-            const c=modeConfig.njjzw;
-            const p=new URLSearchParams({
-                action:c.action.verify,
-                uid:UID,
-                m_token:M_TOKEN,
-                rid:currentQuestion.id,
-                answer:v
-            });
-            try{
-                const d=await(await fetch(apiSourceConfig.muming.njjzw+'?'+p)).json();
-                if(d.code==200){
-                    isAnswered=true;
-                    submitBtn.disabled=true;
-                    answerInput.disabled=true;
-                    const ok=d.data.is_correct;
-                    const ans=d.data.correct_answer;
-                    showResult(ok?'🎉 答对了！':'❌ 答错了，正确答案：'+ans, ok?'success':'error');
-                    getNjjzwStat();
-                }else{showResult('提交失败','error');}
-            }catch(e){showResult('网络错误','error');}
-            return;
-        }
-        // 猜灯谜专属提交：独立分支
-        if (currentMode === 'riddle') {
-            const c=modeConfig.riddle;
-            const p=new URLSearchParams({
-                action:c.action.verify,
-                uid:UID,
-                m_token:M_TOKEN,
-                rid:currentQuestion.id,
-                answer:v
-            });
-            try{
-                const d=await(await fetch(apiSourceConfig.muming.riddle+'?'+p)).json();
-                if(d.code==200){
-                    isAnswered=true;
-                    submitBtn.disabled=true;
-                    answerInput.disabled=true;
-                    analysisBtn.disabled=false;
-                    const ok=d.data.is_correct;
-                    const ans=d.data.correct_answer;
-                    showResult(ok?'🎉 答对了！':'❌ 答错了，正确答案：'+ans, ok?'success':'error');
-                }else{showResult('提交失败','error');}
-            }catch(e){showResult('网络错误','error');}
-            return;
-        }
-    }
-    // 结果显示：通用函数，无模式依赖
-    function showResult(text,type){
-        resultContent.textContent=text;
-        const map={
-            success:'border-primary/20 bg-primary/5 text-primary',
-            error:'border-red-200 bg-red-50 text-red-500',
-            warning:'border-yellow-200 bg-yellow-50 text-yellow-600',
-            info:'border-neutral-200 bg-neutral-50 text-neutral-500'
-        };
-        resultCard.className='w-full max-w-xl rounded-lg p-4 mb-4 slide-up border '+map[type];
-        resultCard.classList.remove('hidden');
-    }
-    // 状态重置：全局统一，彻底清空所有状态，保障模式隔离
-    function resetPageState(){
-        isAnswered=false;
-        answerInput.value='';
-        answerInput.disabled=true;
-        submitBtn.disabled=true;
-        tipBtn.disabled=true;
-        analysisBtn.disabled=true;
-        resultCard.classList.add('hidden');
-        analysisCard.classList.add('hidden');
-        optionContainer.innerHTML='';
-        questionPic.src='';
-        questionPic.style.display='none';
-        questionTitle.textContent='加载中...';
-    }
-    // 脑筋急转弯专属统计：独立函数，与其他模式完全隔离
-    async function getNjjzwStat(){
-        if(currentMode!='njjzw')return;
-        const apiSource = dropdownConfig.njjzwApiSource;
-        if (apiSource !== 'muming') {
-            totalAnswerEl.textContent = 0;
-            totalCorrectEl.textContent = 0;
-            correctRateEl.textContent = '0%';
-            return;
-        }
-        const c=modeConfig.njjzw;
-        const apiUrl = apiSourceConfig.muming.njjzw;
-        const p=new URLSearchParams({action:c.action.stat,uid:UID,m_token:M_TOKEN});
-        try{
-            const d=await(await fetch(apiUrl+'?'+p)).json();
-            if(d.code==200){
-                totalAnswerEl.textContent=d.data.total_answer||0;
-                totalCorrectEl.textContent=d.data.total_correct||0;
-                correctRateEl.textContent=d.data.correct_rate||'0%';
-            }
-        }catch(e){
-            totalAnswerEl.textContent = 0;
-            totalCorrectEl.textContent = 0;
-            correctRateEl.textContent = '0%';
-        }
-    }
-</script>
+var API_ID='10014221',API_KEY='4a7768de1cf2e0f41fc0a4005240c837';
+var mode='riddle',current=null,answered=false,loading=false,token=0;
+var stats={total:0,correct:0,streak:0};
+var chainList=[],chainTail='';
+var rush={active:false,left:0,score:0,timer:null,deadline:0};
+var $=function(id){return document.getElementById(id)};
+function toast(t){var e=$('toast');e.textContent=t;e.style.opacity='1';clearTimeout(e._t);e._t=setTimeout(function(){e.style.opacity='0'},2200)}
+function fetchJSON(url){
+ var c=new AbortController();var t=setTimeout(function(){c.abort()},15000);
+ return fetch(url,{signal:c.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){clearTimeout(t);throw e});
+}
+function apihz(path,extra){return fetchJSON('https://cn.apihz.cn/api/'+path+'?id='+API_ID+'&key='+API_KEY+(extra||''))}
+function clean(s){return String(s||'').replace(/^答案[:：]\s*/,'').trim()}
+function norm(s){return clean(s).replace(/[\s，。！？、,.!?;；:：""''「」『』（）()]/g,'').toLowerCase()}
+function setChips(list){var c=$('chips');c.textContent='';list.forEach(function(t){if(!t)return;var s=document.createElement('span');s.className='chip';s.textContent=t;c.appendChild(s)})}
+function showFeedback(ok,text){var f=$('feedback');f.className='feedback show '+(ok?'ok':'no');f.textContent=text}
+function hideFeedback(){$('feedback').className='feedback';$('feedback').textContent=''}
+function renderStats(){$('stTotal').textContent=stats.total;$('stCorrect').textContent=stats.correct;$('stRate').textContent=(stats.total?Math.round(stats.correct/stats.total*100):0)+'%';$('stStreak').textContent=stats.streak}
+function setLoading(){$('question').textContent='加载中…';$('hint').textContent='';setChips([]);hideFeedback();$('answer').value=''}
+function setError(){$('question').textContent='获取失败';$('hint').textContent='接口暂时无响应，点「换一题」重试';setChips([])}
+function present(q){current=q;answered=false;$('question').textContent=q.question;$('hint').textContent=q.hint||'';setChips(q.chips||[]);hideFeedback();$('answer').value='';$('answer').placeholder=q.placeholder||'输入你的答案';if(window.innerWidth>640)$('answer').focus()}
 
-<!-- xjdh-title-row: 返回与标题同一行 -->
-<style id="xjdh-title-row-style">
-.xjdh-title-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;box-sizing:border-box;margin:2px 0 8px;padding-top:env(safe-area-inset-top)}
-.xjdh-title-left{justify-self:start;min-width:0}
-.xjdh-title-mid{justify-self:center;text-align:center;min-width:0;max-width:62vw}
-.xjdh-title-mid h1{margin:0!important;text-align:center}
-.xjdh-back-btn{white-space:nowrap}
-@media(max-width:480px){.xjdh-title-mid{max-width:56vw}}
-</style>
-<script id="xjdh-title-row">
-(function(){
-  var a=document.querySelector('a[href="../../"]');
-  if(!a||a.dataset.xjdhRow)return;
-  a.dataset.xjdhRow='1';
-  var wrap=a.parentElement;
-  var t=document.querySelector('h1');
-  if(!t){
-    t=document.createElement('h1');
-    t.textContent=(document.title||'').split(' - ')[0]||'工具';
-    t.style.cssText='font-size:19px;font-weight:700;margin:0';
-    document.body.insertBefore(t,document.body.firstChild);
-  }
-  var row=document.createElement('div');row.className='xjdh-title-row';
-  var left=document.createElement('div');left.className='xjdh-title-left';
-  var mid=document.createElement('div');mid.className='xjdh-title-mid';
-  var right=document.createElement('div');
-  t.parentNode.insertBefore(row,t);
-  a.textContent='\u2039 \u8fd4\u56de';
-  a.classList.add('xjdh-back-btn');
-  left.appendChild(a);mid.appendChild(t);
-  row.appendChild(left);row.appendChild(mid);row.appendChild(right);
-  if(wrap&&wrap!==document.body&&wrap.tagName==='DIV'&&wrap.children.length===0)wrap.remove();
-})();
+function getRiddle(){return apihz('zici/miyu.php').then(function(d){
+ if(d.code!==200||!d.mimian)throw new Error('bad');
+ return{question:d.mimian,answer:clean(d.midi),hint:d.tishi||'',chips:['谜语',d.type]};
+})}
+function getBrain(){
+ return apihz('zici/jizhuanwan.php').then(function(d){
+  if(d.code!==200||!d.title)throw new Error('bad');
+  return{question:d.title,answer:clean(d.daan),hint:'',chips:['脑筋急转弯']};
+ }).catch(function(){
+  return fetchJSON('https://api.suyanw.cn/api/naowan.php').then(function(d){
+   if(!d.data||!d.data.quest)throw new Error('bad');
+   return{question:d.data.quest,answer:clean(d.data.result),hint:'',chips:['脑筋急转弯']};
+  });
+ });
+}
+function getQuiz(){return apihz('zici/changshi.php').then(function(d){
+ if(d.code!==200||!d.p)throw new Error('bad');
+ return{question:d.p,answer:clean(d.a),hint:'',chips:['知识答题','常识']};
+})}
+var getters={riddle:getRiddle,brain:getBrain,quiz:getQuiz};
+
+function loadQuestion(){
+ if(mode==='chain'){startChain();return}
+ if(mode==='rush'){startRush();return}
+ var tk=++token;loading=true;setLoading();
+ getters[mode]().then(function(q){if(tk!==token)return;loading=false;present(q)})
+ .catch(function(){if(tk!==token)return;loading=false;setError()});
+}
+function judge(input,answer){
+ var a=norm(input),b=norm(answer);
+ if(!a||!b)return false;
+ if(a===b)return true;
+ if(b.length>=2&&(b.indexOf(a)>-1&&a.length>=Math.ceil(b.length/2)))return true;
+ if(a.length>=2&&a.indexOf(b)>-1)return true;
+ return false;
+}
+function record(ok){stats.total++;if(ok){stats.correct++;stats.streak++}else stats.streak=0;renderStats()}
+
+function submitAnswer(){
+ if(loading)return;
+ var val=$('answer').value.trim();
+ if(mode==='chain'){submitChain(val);return}
+ if(!current){toast('先点换一题出题');return}
+ if(answered){loadQuestion();return}
+ if(!val){toast('先输入答案');$('answer').focus();return}
+ var ok=judge(val,current.answer);
+ answered=true;record(ok);
+ if(mode==='rush'&&rush.active){
+  if(ok){rush.score++;showFeedback(true,'答对了！已答对 '+rush.score+' 题，下一题…')}
+  else showFeedback(false,'不对，答案是：'+current.answer);
+  setTimeout(function(){if(rush.active&&mode==='rush')nextRush()},ok?700:1600);
+  return;
+ }
+ showFeedback(ok,ok?'答对了！答案：'+current.answer:'不对，答案是：'+current.answer+'（再点提交换一题）');
+}
+function revealAnswer(){
+ if(mode==='chain'){toast(chainTail?'要接「'+chainTail+'」开头的成语':'先选一个开头成语');return}
+ if(!current)return;
+ if(!answered){answered=true;record(false)}
+ showFeedback(false,'答案是：'+current.answer);
+}
+
+/* 成语接龙 */
+var SEEDS=['一心一意','龙马精神','马到成功','心想事成','万事如意','意气风发'];
+function renderChain(){
+ var c=$('chain');c.textContent='';
+ chainList.forEach(function(w,i){var s=document.createElement('span');s.textContent=w;if(i===chainList.length-1)s.className='last';c.appendChild(s)});
+}
+function renderSeeds(){
+ var r=$('seedrow');r.textContent='';
+ SEEDS.forEach(function(w){var b=document.createElement('button');b.className='seed';b.textContent=w;b.onclick=function(){beginChain(w)};r.appendChild(b)});
+}
+function startChain(){
+ token++;loading=false;current=null;answered=false;
+ $('seedrow').style.display='flex';renderSeeds();
+ if(!chainList.length){beginChain(SEEDS[Math.floor(Math.random()*SEEDS.length)]);return}
+ chainPrompt();
+}
+function beginChain(word){
+ chainList=[word];chainTail=word.charAt(word.length-1);renderChain();chainPrompt();hideFeedback();
+}
+function chainPrompt(){
+ $('question').textContent='接一个「'+chainTail+'」开头的成语';
+ $('hint').textContent='已接 '+chainList.length+' 个，答对自动续接';
+ setChips(['成语接龙']);$('answer').value='';$('answer').placeholder='输入成语';
+}
+function submitChain(val){
+ if(loading)return;
+ if(!val){toast('先输入成语');return}
+ if(val.length<3){toast('成语至少三个字');return}
+ if(val.charAt(0)!==chainTail){showFeedback(false,'要以「'+chainTail+'」开头');return}
+ if(chainList.indexOf(val)>-1){showFeedback(false,'这个成语已经用过了');return}
+ loading=true;hideFeedback();
+ apihz('zici/chacy.php','&words='+encodeURIComponent(val)).then(function(d){
+  loading=false;
+  if(d.code!==200||!d.words){record(false);showFeedback(false,'词典里查不到「'+val+'」，换一个试试');return}
+  record(true);
+  chainList.push(val);chainTail=val.charAt(val.length-1);renderChain();
+  showFeedback(true,'接上了！'+val+'：'+clean(d.jieshi).slice(0,60));
+  $('answer').value='';
+  setTimeout(function(){if(mode==='chain')chainPrompt()},1400);
+ }).catch(function(){loading=false;toast('接口暂时无响应，请稍后重试')});
+}
+
+/* 限时挑战：60秒混合出题 */
+function startRush(){
+ token++;rush.active=false;clearInterval(rush.timer);
+ $('timerbar').style.display='block';$('timerfill').style.width='100%';
+ current=null;answered=false;
+ $('question').textContent='60 秒限时挑战';
+ $('hint').textContent='谜语、脑筋急转弯、知识答题随机出题，看你能答对几题';
+ setChips(['限时挑战']);hideFeedback();$('answer').value='';
+ $('next').textContent='开始挑战';
+}
+function beginRush(){
+ rush.active=true;rush.score=0;rush.deadline=Date.now()+60000;
+ $('next').textContent='换一题';
+ clearInterval(rush.timer);
+ rush.timer=setInterval(function(){
+  var left=Math.max(0,rush.deadline-Date.now());
+  $('timerfill').style.width=(left/600)+'%';
+  if(left<=0)endRush();
+ },200);
+ nextRush();
+}
+function nextRush(){
+ if(!rush.active)return;
+ var keys=['riddle','brain','quiz'];
+ var k=keys[Math.floor(Math.random()*keys.length)];
+ var tk=++token;loading=true;setLoading();
+ getters[k]().then(function(q){if(tk!==token||!rush.active)return;loading=false;q.chips=(q.chips||[]).concat(['已答对 '+rush.score]);present(q)})
+ .catch(function(){if(tk!==token||!rush.active)return;loading=false;nextRush()});
+}
+function endRush(){
+ rush.active=false;clearInterval(rush.timer);token++;
+ $('timerfill').style.width='0%';
+ $('question').textContent='时间到！本轮答对 '+rush.score+' 题';
+ $('hint').textContent='点「开始挑战」再来一轮';
+ setChips(['限时挑战']);hideFeedback();current=null;
+ $('next').textContent='开始挑战';
+}
+
+function switchMode(m){
+ mode=m;token++;clearInterval(rush.timer);rush.active=false;
+ document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.mode===m)});
+ $('timerbar').style.display=(m==='rush')?'block':'none';
+ $('seedrow').style.display=(m==='chain')?'flex':'none';
+ $('chain').textContent='';if(m==='chain')renderChain();
+ $('next').textContent=(m==='rush')?'开始挑战':(m==='chain'?'换个开头':'换一题');
+ $('reveal').style.display=(m==='chain')?'none':'';
+ loadQuestion();
+}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){switchMode(t.dataset.mode)}});
+$('submit').onclick=submitAnswer;
+$('reveal').onclick=revealAnswer;
+$('next').onclick=function(){
+ if(mode==='rush'){if(rush.active)nextRush();else beginRush();return}
+ if(mode==='chain'){beginChain(SEEDS[Math.floor(Math.random()*SEEDS.length)]);return}
+ loadQuestion();
+};
+$('answer').addEventListener('keydown',function(e){if(e.key==='Enter')submitAnswer()});
+renderStats();
+loadQuestion();
 </script>
 </body>
 </html>
