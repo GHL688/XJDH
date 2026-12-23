@@ -924,15 +924,19 @@
         if (invalidList) {
             if (invRes.status === 'fulfilled') {
                 const inv = invRes.value || {};
-                const invSites = inv.sites || [];
+                // 用户反馈过的站点只在上方显示，自检报告不重复列出（后端已排除，前端再兜底过滤）
+                const feedbackSiteIds = new Set((feedbackData || []).map(item => item.site_id).filter(Boolean));
+                const feedbackUrls = new Set((feedbackData || []).map(item => item.url).filter(Boolean));
+                const invSites = (inv.sites || []).filter(item => !feedbackSiteIds.has(item.id) && !feedbackUrls.has(item.url));
                 const ic = document.getElementById('invalidCount');
                 if (ic) ic.textContent = invSites.length ? `(${invSites.length})` : '';
                 const statInvalid = document.getElementById('statInvalid');
-                if (statInvalid) statInvalid.textContent = invSites.length;
+                // 顶部数字为全部无效链接（含用户反馈区），自检标题数字为本区条数
+                if (statInvalid) statInvalid.textContent = inv.total_invalid ?? (inv.sites || []).length;
                 const note = document.getElementById('invalidNote');
-                if (note && inv.checked_at) note.textContent = `每日 04:30 自动巡检，连续硬失败 2 次标记失效；恢复后自动移出。最近巡检：${new Date(inv.checked_at).toLocaleString()}`;
+                if (note) note.textContent = `每日 04:30 自动巡检，连续硬失败 2 次标记失效；恢复后自动移出。用户反馈过的站点只在上方显示，不在此重复。${inv.checked_at ? `最近巡检：${new Date(inv.checked_at).toLocaleString()}` : ''}`;
                 if (!invSites.length) {
-                    invalidList.innerHTML = '<div class="empty">暂无无效链接 🎉</div>';
+                    invalidList.innerHTML = '<div class="empty">暂无自检无效链接 🎉</div>';
                 } else {
                     invalidList.innerHTML = invSites.map(item => {
                         const source = item.last_kind === 'hard' ? '巡检失效' : (item.report_count > 0 ? '用户反馈失效' : '已失效');
