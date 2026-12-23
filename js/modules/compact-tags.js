@@ -28,16 +28,10 @@ class CompactTagsModule {
             { name: '性能排行', icon: 'fa-solid fa-chart-line', link: 'pages/tools/性能排行.html' },
             { name: '游戏攻略', icon: 'fa-solid fa-gamepad', link: 'pages/tools/游戏攻略.html' },
             { name: '一言合集', icon: 'fa-solid fa-quote-left', link: 'pages/tools/一言合集.html' },
-            { name: '转换格式', icon: 'fa-solid fa-right-left', link: 'pages/tools/转换格式.html' },
-            { name: '图床大全', icon: 'fa-solid fa-images', link: 'pages/tools/图床大全.html' },
             { name: '二维码工具', icon: 'fa-solid fa-qrcode', link: 'pages/tools/二维码工具.html' },
-            { name: '图片处理', icon: 'fa-solid fa-wand-magic-sparkles', link: 'pages/tools/图片处理.html' },
             { name: '计算工具', icon: 'fa-solid fa-calculator', link: 'pages/tools/计算工具.html' },
             { name: '开发工具', icon: 'fa-solid fa-code', link: 'pages/tools/开发工具.html' },
             { name: '表情包', icon: 'fa-solid fa-face-laugh', link: 'pages/tools/表情包制作.html' },
-            { name: '证件照排版', icon: 'fa-solid fa-id-card', link: 'pages/tools/证件照排版.html' },
-            { name: '生活记录', icon: 'fa-solid fa-book-open', link: 'pages/tools/生活记录.html' },
-            { name: '助眠声控', icon: 'fa-solid fa-moon', link: 'pages/tools/助眠声控.html' }
         ].sort((a, b) => a.name.localeCompare(b.name, 'zh'));
 
         this.init();
