@@ -69,8 +69,8 @@ function search(){var kw=$('q').value.trim();if(!kw){toast(type==='poem'?'请输
  if(type==='person')searchPerson(kw,my,done);else searchPoem(kw,my,done)}
 $('go').onclick=search;$('q').addEventListener('keydown',function(e){if(e.key==='Enter')search()});
 $('rand').onclick=function(){loading();var my=++token;
- fetchJ('https://poetry.palemoky.com/api/poems/random').then(function(d){if(my!==token)return;
-  if(d.data)renderPoems([d.data]);else toast('暂无结果')}).catch(function(){if(my===token)toast('接口暂时无响应，请稍后重试')})};
+ fetchJ('https://v2.jinrishici.com/one.json').then(function(d){if(my!==token)return;
+  var o=d.data&&d.data.origin;if(o)renderPoems([{title:o.title,author:{name:o.author},dynasty:{name:o.dynasty},content:o.content||[]}]);else toast('暂无结果')}).catch(function(){if(my===token)toast('接口暂时无响应，请稍后重试')})};
 function searchPerson(kw,my,done){
  fetchJ('https://cn.apihz.cn/api/zici/poet.php?id='+API_ID+'&key='+API_KEY+'&page=1&name='+encodeURIComponent(kw)).then(function(d){
   if(my!==token)return done();
@@ -94,11 +94,15 @@ function renderPerson(d){personData=d;
  show('content');
  document.querySelectorAll('#secTabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#secTabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');show(b.dataset.k)}})}
 function searchPoem(kw,my,done){
- fetchJ('https://poetry.palemoky.com/api/search?q='+encodeURIComponent(kw)).then(function(d){
-  if(my!==token)return done();done();
-  var list=(d.data||[]).slice();list.sort(function(a,b){return (b.title===kw)-(a.title===kw)});
-  if(list.length)renderPoems(list.slice(0,6));else toast('未搜到相关诗词');
- }).catch(function(){done();if(my===token)toast('接口暂时无响应，请稍后重试')})}
+ var scopes=['Title','Sentence','Author'];
+ var tryScope=function(i){
+  if(i>=scopes.length){done();if(my===token)toast('未搜到相关诗词');return}
+  fetchJ('https://api.sou-yun.cn/open/poem?key='+encodeURIComponent(kw)+'&scope='+scopes[i]+'&jsontype=true').then(function(d){
+   if(my!==token)return done();
+   var list=(d.ShiData||[]).slice(0,6).map(function(p){return{title:p.Title&&p.Title.Content,author:{name:p.Author},dynasty:{name:p.Dynasty},type:{name:p.Type},content:(p.Clauses||[]).map(function(c){return c.Content})}});
+   if(list.length){done();renderPoems(list)}else tryScope(i+1);
+  }).catch(function(){if(my!==token)return done();tryScope(i+1)})};
+ tryScope(0)}
 function renderPoems(list){
  $('out').innerHTML=list.map(function(p){
   var meta=[p.dynasty&&p.dynasty.name,p.author&&p.author.name,p.type&&p.type.name].filter(Boolean).join(' · ');
@@ -121,13 +125,15 @@ function loadChapter(num){loading();var my=++token;
   document.querySelectorAll('#gwTabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#gwTabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');show(b.dataset.k)}});
   window.scrollTo({top:0,behavior:'smooth'});
  }).catch(function(){if(my===token)toast('接口暂时无响应，请稍后重试')})}
-function loadDynasty(){loading();var my=++token;
- fetchJ('https://poetry.palemoky.com/api/dynasties').then(function(d){
-  if(my!==token)return;
-  var list=d.data||[];if(!list.length){toast('暂无数据');return}
-  var fmt=function(y){return y<0?'前'+(-y)+'年':y+'年'};
-  $('out').innerHTML='<div class="card"><h3>中国朝代年表</h3><div class="tl">'+list.map(function(x){
-   return '<div><b>'+esc(x.name)+'</b>'+fmt(x.start_year)+' — '+fmt(x.end_year)+'</div>'}).join('')+'</div></div>';
- }).catch(function(){if(my===token)toast('接口暂时无响应，请稍后重试')})}
+var DYNASTIES=[['夏','约前2070','前1600'],['商','前1600','前1046'],['西周','前1046','前771'],['东周','前770','前256'],['秦','前221','前207'],['西汉','前202','9'],['东汉','25','220'],['三国','220','280'],['西晋','266','316'],['东晋','317','420'],['南北朝','420','589'],['隋','581','618'],['唐','618','907'],['五代十国','907','979'],['北宋','960','1127'],['南宋','1127','1279'],['元','1271','1368'],['明','1368','1644'],['清','1644','1912']];
+function loadDynasty(){token++;
+ $('out').innerHTML='<div class="card"><h3>中国朝代年表</h3><div class="muted">点朝代看简介</div><div class="tl">'+DYNASTIES.map(function(x){
+  return '<div><button class="ghost" data-d="'+esc(x[0])+'" style="min-height:30px;padding:3px 10px">'+esc(x[0])+'</button>'+esc(x[1])+'年 — '+esc(x[2])+'年</div>'}).join('')+'</div><div id="dynDetail"></div></div>';
+ document.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){
+  var name=b.dataset.d;var el=$('dynDetail');el.innerHTML='<div class="muted">加载中…</div>';
+  fetchJ('https://zh.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&format=json&origin=*&titles='+encodeURIComponent(name+'朝')).then(function(d){
+   var pages=d.query&&d.query.pages;var pg=pages&&Object.values(pages)[0];
+   el.innerHTML='<h3>'+esc(name)+'</h3><div class="body"></div>';el.querySelector('.body').textContent=(pg&&pg.extract)||'暂无简介';
+  }).catch(function(){el.innerHTML='<div class="err">简介接口暂时无响应</div>'})}})}
 renderHot();
 </script></body></html>

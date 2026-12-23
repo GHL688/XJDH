@@ -363,7 +363,7 @@ button,input,select,textarea{font-family:inherit}
 /* 查询工具紧凑优化（独立段可回滚）：标题无图标居中、标签胶囊等分、整体缩小 */
 header .container{padding-top:6px!important;padding-bottom:6px!important}
 header h1{font-size:19px!important;line-height:1.3;color:inherit!important;font-weight:700}
-body>section .container{display:grid!important;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 12px!important;overflow:visible!important}
+body>section .container{display:grid!important;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 12px!important;overflow:visible!important}
 .tab-btn{min-height:34px!important;padding:6px 2px!important;border:1px solid #e2e8f0!important;border-radius:999px!important;background:#fff;color:#475569;font-size:12.5px!important;line-height:1.3;white-space:nowrap}
 .tab-btn i{display:none}
 .tab-btn.tab-active{background:#4263EB!important;color:#fff!important;border-color:#4263EB!important;font-weight:600}
@@ -414,14 +414,7 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
             <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="girlfriend">
                 <i class="fa fa-heart mr-1 text-xs"></i>女友潜台词
             </button>
-            <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="oil">
-                <i class="fa fa-tint mr-1 text-xs"></i>全国油价
-            </button>
-            <!-- 新增汇率转换标签 -->
-            <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="currency">
-                <i class="fa fa-money mr-1 text-xs"></i>汇率换算
-            </button>
-        </div>
+        <button class="tab-btn py-2.5 text-sm font-medium border-b-2 border-transparent text-textSecondary dark:text-darkTextSecondary hover:text-primary transition-colors whitespace-nowrap" data-tab="quake"><i class="fa fa-globe mr-1 text-xs"></i>地震速报</button></div>
     </section>
     <!-- 主内容区 -->
     <main class="flex-grow container mx-auto px-4 py-4">
@@ -443,50 +436,6 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
                 <a href="javascript:doSearch('塑料瓶')" class="text-primary hover:underline mx-1">塑料瓶</a>
                 <a href="javascript:doSearch('剩菜')" class="text-primary hover:underline mx-1">剩菜</a>
                 <a href="javascript:doSearch('过期药品')" class="text-primary hover:underline mx-1">过期药品</a>
-            </div>
-        </section>
-        <!-- ==========汇率换算自定义面板【已替换为图片工具custom‑select结构】========== -->
-        <section id="currencyPanel" class="hidden max-w-2xl mx-auto">
-            <div class="bg-white dark:bg-gray-800 rounded-lg p-4 border border-neutral dark:border-darkNeutral card-shadow">
-                <div class="grid grid-cols-2 gap-3 mb-4">
-                    <!-- 源货币 custom‑select -->
-                    <div class="custom-select" data-select="fromCurrency" data-default="CNY">
-                        <label class="block text-xs mb-1 text-textSecondary dark:text-darkTextSecondary">源货币</label>
-                        <div class="select-trigger">
-                            <span class="select-value">人民币（CNY）</span>
-                            <i class="fa fa-chevron-down select-arrow"></i>
-                        </div>
-                        <div class="select-dropdown">
-                            <div class="select-list scrollbar-hide" id="fromOptionList"></div>
-                        </div>
-                    </div>
-                    <!-- 目标货币 custom‑select -->
-                    <div class="custom-select" data-select="toCurrency" data-default="USD">
-                        <label class="block text-xs mb-1 text-textSecondary dark:text-darkTextSecondary">目标货币</label>
-                        <div class="select-trigger">
-                            <span class="select-value">美元（USD）</span>
-                            <i class="fa fa-chevron-down select-arrow"></i>
-                        </div>
-                        <div class="select-dropdown">
-                            <div class="select-list scrollbar-hide" id="toOptionList"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex gap-3 items-end mb-4">
-                    <div class="flex‑1">
-                        <label class="block text-xs mb-1 text-textSecondary dark:text-darkTextSecondary">输入金额</label>
-                        <input type="number" id="currencyAmount" value="1" min="0" step="0.01" class="w-full px-2 py-1.5 rounded border border-neutral dark:border-darkNeutral bg-white dark:bg-gray-700 text-sm">
-                    </div>
-                    <button id="swapCurrencyBtn" class="circle-btn bg-secondary dark:bg-darkSecondary hover:bg-primary hover:text-white">
-                        <i class="fa fa-exchange"></i>
-                    </button>
-                    <button id="currencyCalcBtn" class="bg-primary text-white px-3 py-1.5 rounded text-xs hover:bg-primary/90">换算</button>
-                </div>
-                <div class="mt-2">
-                    <div class="text-xs text-textSecondary dark:text-darkTextSecondary mb-1">换算结果</div>
-                    <div id="currencyResult" class="text-lg font-semibold text-primary">-</div>
-                    <div id="currencyRateInfo" class="text-xs mt-1 text-textSecondary dark:text-darkTextSecondary"></div>
-                </div>
             </div>
         </section>
         <!-- 加载状态 - 图标文字全居中 -->
@@ -524,132 +473,13 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
         const GARBAGE_API = 'https://yunzhiapi.cn/API/ljflcx.php';
         const SINGER_API = 'https://yunzhiapi.cn/API/gsxxss.php';
         const GIRLFRIEND_API = 'https://yunzhiapi.cn/API/nyzyz.php';
-        const OIL_API = 'https://yunzhiapi.cn/API/qgyjcx.php';
         const DEFAULT_TOKEN = 'XIZhAXKnSQcH';
         // 扩充货币列表 共42种
-        const CURRENCY_LIST = [
-            {code:"CNY",name:"人民币"},
-            {code:"USD",name:"美元"},
-            {code:"EUR",name:"欧元"},
-            {code:"GBP",name:"英镑"},
-            {code:"JPY",name:"日元"},
-            {code:"HKD",name:"港币"},
-            {code:"MOP",name:"澳门元"},
-            {code:"TWD",name:"新台币"},
-            {code:"AUD",name:"澳元"},
-            {code:"CAD",name:"加元"},
-            {code:"SGD",name:"新加坡元"},
-            {code:"CHF",name:"瑞士法郎"},
-            {code:"KRW",name:"韩元"},
-            {code:"THB",name:"泰铢"},
-            {code:"VND",name:"越南盾"},
-            {code:"MYR",name:"马来西亚林吉特"},
-            {code:"INR",name:"印度卢比"},
-            {code:"RUB",name:"俄罗斯卢布"},
-            {code:"ZAR",name:"南非兰特"},
-            {code:"BRL",name:"巴西雷亚尔"},
-            {code:"MXN",name:"墨西哥比索"},
-            {code:"ARS",name:"阿根廷比索"},
-            {code:"CLP",name:"智利比索"},
-            {code:"COP",name:"哥伦比亚比索"},
-            {code:"IDR",name:"印尼盾"},
-            {code:"PHP",name:"菲律宾比索"},
-            {code:"PKR",name:"巴基斯坦卢比"},
-            {code:"BDT",name:"孟加拉塔卡"},
-            {code:"AED",name:"阿联酋迪拉姆"},
-            {code:"SAR",name:"沙特里亚尔"},
-            {code:"QAR",name:"卡塔尔里亚尔"},
-            {code:"KWD",name:"科威特第纳尔"},
-            {code:"TRY",name:"土耳其里拉"},
-            {code:"PLN",name:"波兰兹罗提"},
-            {code:"CZK",name:"捷克克朗"},
-            {code:"HUF",name:"匈牙利福林"},
-            {code:"SEK",name:"瑞典克朗"},
-            {code:"NOK",name:"挪威克朗"},
-            {code:"DKK",name:"丹麦克朗"},
-            {code:"NZD",name:"新西兰元"},
-            {code:"ILS",name:"以色列谢克尔"},
-            {code:"EGP",name:"埃及镑"}
-        ];
         let currentTab = 'garbage';
         let searchHistory = [];
         // 当前选中货币code
-        let fromCurrencyCode = "CNY";
-        let toCurrencyCode = "USD";
 
-        // ============复制图片工具的custom‑select工具函数============
-        function initCustomSelects() {
-            const selects = document.querySelectorAll('.custom-select');
-            selects.forEach(select => {
-                const trigger = select.querySelector('.select-trigger');
-                const dropdown = select.querySelector('.select-dropdown');
-                const optionsWrap = select.querySelector('.select-list');
-                const defaultValue = select.dataset.default;
-                // 渲染货币选项（汇率面板两个下拉）
-                if(select.dataset.select === "fromCurrency"){
-                    optionsWrap.innerHTML = '';
-                    CURRENCY_LIST.forEach(item=>{
-                        const div = document.createElement('div');
-                        div.className = "select-option";
-                        div.dataset.value = item.code;
-                        div.innerText = `${item.name}（${item.code}）`;
-                        div.addEventListener('click',()=>{
-                            selectCurrency('from', item.code);
-                            setSelectValue(select, item.code);
-                            closeAllSelects();
-                        })
-                        optionsWrap.appendChild(div);
-                    })
-                }
-                if(select.dataset.select === "toCurrency"){
-                    optionsWrap.innerHTML = '';
-                    CURRENCY_LIST.forEach(item=>{
-                        const div = document.createElement('div');
-                        div.className = "select-option";
-                        div.dataset.value = item.code;
-                        div.innerText = `${item.name}（${item.code}）`;
-                        div.addEventListener('click',()=>{
-                            selectCurrency('to', item.code);
-                            setSelectValue(select, item.code);
-                            closeAllSelects();
-                        })
-                        optionsWrap.appendChild(div);
-                    })
-                }
-                setSelectValue(select, defaultValue, false);
-                trigger.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const isOpen = dropdown.classList.contains('is-open');
-                    closeAllSelects();
-                    if (!isOpen) {
-                        dropdown.classList.add('is-open');
-                        trigger.classList.add('is-open');
-                    }
-                });
-            });
-            document.addEventListener('click', closeAllSelects);
-        }
-        function closeAllSelects() {
-            document.querySelectorAll('.select-dropdown').forEach(d => d.classList.remove('is-open'));
-            document.querySelectorAll('.select-trigger').forEach(t => t.classList.remove('is-open'));
-        }
-        function setSelectValue(select, value, triggerChange = true) {
-            const valueEl = select.querySelector('.select-value');
-            const options = select.querySelectorAll('.select-option');
-            options.forEach(opt => {
-                opt.classList.toggle('is-selected', opt.dataset.value === value);
-                if (opt.dataset.value === value) {
-                    valueEl.textContent = opt.textContent.trim();
-                }
-            });
-            select.dataset.value = value;
-        }
-        function getSelectValue(name) {
-            const select = document.querySelector(`[data-select="${name}"]`);
-            return select ? select.dataset.value : '';
-        }
-        // ============结束 custom‑select 工具函数============
-
+        function closeAllSelects(){}
         // DOM 元素
         const searchInput = document.getElementById('searchInput');
         const searchBtn = document.getElementById('searchBtn');
@@ -665,13 +495,7 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
         const tabBtns = document.querySelectorAll('.tab-btn');
         const hotSearch = document.getElementById('hotSearch');
         const searchWrap = document.getElementById("searchWrap");
-        const currencyPanel = document.getElementById("currencyPanel");
-
-        const currencyAmount = document.getElementById("currencyAmount");
-        const currencyResult = document.getElementById("currencyResult");
-        const currencyRateInfo = document.getElementById("currencyRateInfo");
-        const currencyCalcBtn = document.getElementById("currencyCalcBtn");
-        const swapCurrencyBtn = document.getElementById("swapCurrencyBtn");
+        
 
         // 分类对应颜色映射
         const categoryColors = {
@@ -684,21 +508,10 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
         document.addEventListener('DOMContentLoaded', () => {
             loadThemePreference();
             bindEvents();
-            initCustomSelects(); //初始化新版下拉，替换旧initCurrencyDropdown
             toggleSections('empty');
         });
 
         // 选中货币
-        function selectCurrency(type, code){
-            const obj = CURRENCY_LIST.find(i=>i.code===code);
-            if(type === 'from'){
-                fromCurrencyCode = code;
-            }else{
-                toCurrencyCode = code;
-            }
-        }
-
-        // 绑定事件
         function bindEvents() {
             searchBtn.addEventListener('click', handleSearch);
             searchInput.addEventListener('keypress', (e) => e.key === 'Enter' && handleSearch());
@@ -708,45 +521,9 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
                     switchTab(btn.dataset.tab);
                 });
             });
-            currencyCalcBtn.addEventListener("click",calcCurrency);
-            swapCurrencyBtn.addEventListener("click",swapCurrency);
         }
         //交换源货币和目标货币
-        function swapCurrency(){
-            const tempCode = fromCurrencyCode;
-            selectCurrency('from', toCurrencyCode);
-            selectCurrency('to', tempCode);
-            setSelectValue(document.querySelector('[data-select="fromCurrency"]'), fromCurrencyCode);
-            setSelectValue(document.querySelector('[data-select="toCurrency"]'), toCurrencyCode);
-        }
-        //模拟汇率换算，这里后续替换真实接口
-        async function calcCurrency(){
-            const from = fromCurrencyCode;
-            const to = toCurrencyCode;
-            const num = Number(currencyAmount.value);
-            if(isNaN(num)||num<=0){
-                currencyResult.innerText="请输入有效金额";
-                return;
-            }
-            currencyResult.innerText="请求汇率接口...";
-            await new Promise(resolve=>setTimeout(resolve,400));
-            const mockRate = {
-                "CNY":{"USD":0.138,"EUR":0.127,"GBP":0.109,"JPY":20.3},
-                "USD":{"CNY":7.24,"EUR":0.92,"GBP":0.79,"JPY":147}
-            };
-            let rate;
-            if(from===to) rate=1;
-            else if(mockRate[from]&&mockRate[from][to]) rate=mockRate[from][to];
-            else if(mockRate[to]&&mockRate[to][from]) rate=1/mockRate[to][from];
-            else rate=1;
-            const res = (num*rate).toFixed(2);
-            const fromObj = CURRENCY_LIST.find(i=>i.code===from);
-            const toObj = CURRENCY_LIST.find(i=>i.code===to);
-            currencyResult.innerText = `${res} ${toObj.name}(${to})`;
-            currencyRateInfo.innerText = `1 ${fromObj.name}(${from}) ≈ ${rate.toFixed(4)} ${toObj.name}(${to})`;
-        }
-        // 切换标签
-        function switchTab(tab) {
+                function switchTab(tab) {
             currentTab = tab;
             tabBtns.forEach(btn => {
                 if (btn.dataset.tab === tab) {
@@ -758,17 +535,7 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
                 }
             });
             closeAllSelects();
-            if(tab === "currency"){
-                searchWrap.classList.add("hidden");
-                currencyPanel.classList.remove("hidden");
-                resultsSection.classList.add("hidden");
-                loadingSection.classList.add("hidden");
-                errorSection.classList.add("hidden");
-                emptySection.classList.add("hidden");
-            }else{
-                searchWrap.classList.remove("hidden");
-                currencyPanel.classList.add("hidden");
-            }
+            if(tab==="quake"){searchWrap.classList.add("hidden");loadQuake();}else{searchWrap.classList.remove("hidden");}
             if (tab === 'garbage') {
                 searchInput.placeholder = '输入垃圾名称查询分类（如：苹果）';
                 hotSearch.innerHTML = `热门搜索：<a href="javascript:doSearch('电池')" class="text-primary hover:underline mx-1">电池</a>
@@ -787,15 +554,21 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
                 <a href="javascript:doSearch('我没事')" class="text-primary hover:underline mx-1">我没事</a>
                 <a href="javascript:doSearch('随便')" class="text-primary hover:underline mx-1">随便</a>
                 <a href="javascript:doSearch('你忙吧')" class="text-primary hover:underline mx-1">你忙吧</a>`;
-            } else if(tab === 'oil') {
-                searchInput.placeholder = '输入省份名称查询油价（如：广东）';
-                hotSearch.innerHTML = `热门搜索：<a href="javascript:doSearch('广东')" class="text-primary hover:underline mx-1">广东</a>
-                <a href="javascript:doSearch('北京')" class="text-primary hover:underline mx-1">北京</a>
-                <a href="javascript:doSearch('上海')" class="text-primary hover:underline mx-1">上海</a>
-                <a href="javascript:doSearch('四川')" class="text-primary hover:underline mx-1">四川</a>`;
             }
             toggleSections('empty');
             searchInput.value = '';
+        }
+
+        function loadQuake(){
+            toggleSections('loading');
+            fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson')
+            .then(r=>r.json()).then(d=>{
+                const list=(d.features||[]).slice(0,30);
+                if(!list.length){toggleSections('empty');return;}
+                const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+                resultsSection.innerHTML='<div class="max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-lg p-4 border border-neutral dark:border-darkNeutral"><h3 class="font-semibold mb-2">近一周全球 4.5 级以上地震（USGS）</h3>'+list.map(f=>{const p=f.properties||{};const dt=new Date(p.time).toLocaleString('zh-CN',{hour12:false});return '<div class="flex justify-between gap-3 py-2 border-b border-neutral dark:border-darkNeutral text-sm"><span><b class="text-red-500">'+esc(p.mag)+'</b> 级 · '+esc(p.place)+'</span><span class="text-textSecondary whitespace-nowrap">'+esc(dt)+'</span></div>'}).join('')+'</div>';
+                toggleSections('results');
+            }).catch(()=>{errorMessage.textContent='地震接口暂时无响应，请稍后重试';toggleSections('error');});
         }
         // 深色跟随系统
         function loadThemePreference() {
@@ -829,8 +602,6 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
                 searchSinger(keyword);
             } else if (currentTab === 'girlfriend') {
                 searchGirlfriend(keyword);
-            } else if(currentTab === 'oil') {
-                searchOil(keyword);
             }
         }
         // 垃圾分类查询
@@ -914,33 +685,7 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
                 });
         }
         // 全国油价查询
-        function searchOil(keyword) {
-            const params = new URLSearchParams({
-                token: DEFAULT_TOKEN,
-                msg: keyword
-            });
-            fetch(`${OIL_API}?${params.toString()}`)
-                .then(response => {
-                    if (!response.ok) throw new Error('网络请求失败');
-                    return response.json();
-                })
-                .then(data => {
-                    if (data.code === 200 && data.data && data.data.oil_prices) {
-                        renderOilResult(data, keyword);
-                        toggleSections('results');
-                    } else {
-                        errorMessage.textContent = data.message || '未找到该省份油价信息';
-                        toggleSections('error');
-                    }
-                })
-                .catch(error => {
-                    console.error('查询错误:', error);
-                    errorMessage.textContent = '网络异常，请检查网络连接后重试';
-                    toggleSections('error');
-                });
-        }
-        // 渲染垃圾分类结果
-        function renderGarbageResults(dataList, keyword) {
+                function renderGarbageResults(dataList, keyword) {
             resultsCount.textContent = `找到 ${dataList.length} 条分类结果`;
             searchKeyword.textContent = `关键词：${keyword}`;
             resultsList.innerHTML = '';
@@ -1019,51 +764,6 @@ main.container{padding-top:10px!important;padding-bottom:14px!important}
             resultsList.appendChild(resultItem);
         }
         // 渲染全国油价结果
-        function renderOilResult(data, keyword) {
-            const oilData = data.data;
-            resultsCount.textContent = `${data.province}油价信息`;
-            searchKeyword.textContent = `更新时间：${data.update_time || '-'}`;
-            resultsList.innerHTML = '';
-            const priceCard = document.createElement('div');
-            priceCard.className = `bg-white dark:bg-gray-800 rounded-lg p-3 border border-neutral dark:border-darkNeutral card-shadow transition-all`;
-            let priceHtml = '';
-            oilData.oil_prices.forEach(oil => {
-                priceHtml += `
-                    <div class="flex items-center justify-between py-2 border-b border-neutral dark:border-darkNeutral last:border-b-0">
-                        <span class="text-sm">${oil.type || '未知油品'}</span>
-                        <span class="font-semibold text-primary">${oil.price || '-'} <span class="text-xs font-normal text-textSecondary dark:text-darkTextSecondary">元/升</span></span>
-                    </div>
-                `;
-            });
-            priceCard.innerHTML = priceHtml;
-            resultsList.appendChild(priceCard);
-            if (oilData.adjustment) {
-                const adjustCard = document.createElement('div');
-                adjustCard.className = `bg-white dark:bg-gray-800 rounded-lg p-3 border border-neutral dark:border-darkNeutral card-shadow transition-all`;
-                adjustCard.innerHTML = `
-                    <h3 class="font-medium text-sm mb-2 flex items-center">
-                        <i class="fa fa-bell-o text-primary mr-1.5 text-xs"></i>下次调价
-                    </h3>
-                    <p class="text-xs text-textPrimary dark:text-darkTextPrimary mb-1">时间：${oilData.adjustment.next_time || '-'}</p>
-                    <p class="text-xs text-textSecondary dark:text-darkTextSecondary">${oilData.adjustment.info || ''}</p>
-                `;
-                resultsList.appendChild(adjustCard);
-            }
-            if (oilData.density_info && oilData.density_info.length > 0) {
-                const densityCard = document.createElement('div');
-                densityCard.className = `bg-white dark:bg-gray-800 rounded-lg p-3 border border-neutral dark:border-darkNeutral card-shadow transition-all`;
-                densityCard.innerHTML = `
-                    <h3 class="font-medium text-sm mb-2 flex items-center">
-                        <i class="fa fa-info-circle text-primary mr-1.5 text-xs"></i>油品密度
-                    </h3>
-                    <div class="space-y-1 text-xs text-textSecondary dark:text-darkTextSecondary">
-                        ${oilData.density_info.map(item => `<p>${item}</p>`).join('')}
-                    </div>
-                `;
-                resultsList.appendChild(densityCard);
-            }
-        }
-        // 切换显示区域
         function toggleSections(showSection) {
             const sections = ['results', 'loading', 'error', 'empty'];
             sections.forEach(section => {

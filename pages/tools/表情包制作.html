@@ -38,7 +38,7 @@ h1{font-size:19px;text-align:center;margin:0}.sub{text-align:center;color:#6b728
 </style></head>
 <body><div class="wrap">
 <div class="toprow"><a class="back" href="../../">‹ 返回</a><h1>表情包</h1><span></span></div>
-<p class="sub">关键词搜表情 · 随机表情 · 点图看大图</p>
+<p class="sub">搜表情 · 水豚飞鼠 · 随机表情 · 点图看大图</p>
 <div class="tabs" id="tabs"></div>
 <div class="searchrow" id="searchRow"><input id="kw" placeholder="输入关键词，如 我同意了、开心、猫" enterkeyhint="search"><button id="go">搜索</button></div>
 <div class="chips" id="chips"></div>
@@ -73,6 +73,14 @@ var SOURCES=[
  {id:'doro',name:'Doro',search:true,load:function(kw,page){
    return fetchJson('https://missqiu.icu/API/Doro.php?page='+page+'&size=24&search='+encodeURIComponent(kw)+'&apikey='+MQ_KEY)
     .then(function(d){return (d.items||[]).map(function(i){return i&&i.url}).filter(okUrl);});}},
+ {id:'qq',name:'QQ表情',search:true,load:function(kw,page){
+   return fetchJson('https://oiapi.net/api/EmoticonPack?keyword='+encodeURIComponent(kw)+'&page='+page+'&limit=24')
+    .then(function(d){return ((d.data&&d.data.items)||[]).map(function(i){return i&&i.url}).filter(okUrl);});}},
+ {id:'shuitao',name:'水豚噜噜',search:false,load:function(){return Promise.resolve(directUrl('https://api.lolimi.cn/API/stdd/api'));}},
+ {id:'feishu',name:'飞鼠',search:false,load:function(){return Promise.resolve(directUrl('https://api.lolimi.cn/API/bqb/fs'));}},
+ {id:'chaiq',name:'柴郡',search:false,load:function(){return Promise.resolve(directUrl('https://api.lolimi.cn/API/chaiq/c'));}},
+ {id:'xyd',name:'小云朵',search:false,load:function(){return Promise.resolve(directUrl('https://api.lolimi.cn/API/bqb/xyd'));}},
+ {id:'longt',name:'龙图',search:false,load:function(){return Promise.resolve(directUrl('https://api.lolimi.cn/API/longt/l'));}},
  {id:'random',name:'随机表情',search:false,load:function(){
    var jobs=[];for(var i=0;i<12;i++)jobs.push(fetchJson('https://api.suyanw.cn/api/emoji.php?type=json')
      .then(function(d){return d.text||d.url||''}).catch(function(){return ''}));
@@ -80,6 +88,7 @@ var SOURCES=[
  {id:'lai',name:'七濑胡桃',search:false,load:function(){return Promise.resolve(direct('lai'));}},
  {id:'xhl',name:'小狐狸',search:false,load:function(){return Promise.resolve(direct('xhl'));}}
 ];
+function directUrl(u){var a=[];for(var i=0;i<12;i++)a.push(u+'?r='+Date.now()+'-'+i+'-'+Math.random().toString(36).slice(2,7));return a;}
 function direct(ep){var a=[];for(var i=0;i<12;i++)a.push('https://t.alcy.cc/'+ep+'?r='+Date.now()+'-'+i+'-'+Math.random().toString(36).slice(2,7));return a;}
 var PRESETS=['我同意了','我拒绝了','开心','大笑','猫','熊猫头','冲冲冲','晚安'];
 var cur=SOURCES[0],page=1,keyword='我同意了',loading=false,seen={};
@@ -111,9 +120,9 @@ function load(append){if(loading)return;loading=true;batchBtn.disabled=true;more
   var n=addCells(urls||[]);
   if(!grid.children.length){showMsg('没找到表情，换个关键词或换个来源试试',true);return;}
   if(n===0&&append)toast('没有更多了');
-  moreBtn.classList.toggle('hidden',!cur.search);
+  moreBtn.classList.add('hidden');
  }).catch(function(){loading=false;batchBtn.disabled=false;moreBtn.disabled=false;
-  if(grid.children.length){toast('加载失败，稍后再试');moreBtn.classList.toggle('hidden',!cur.search);}
+  if(grid.children.length){toast('加载失败，稍后再试');moreBtn.classList.add('hidden');}
   else showMsg('接口暂时不通，稍后再试或换个来源',true);});}
 document.getElementById('go').onclick=function(){var v=kwEl.value.trim();if(!v){toast('先输入关键词');kwEl.focus();return;}
  keyword=v;page=1;syncTabs();load(false);};

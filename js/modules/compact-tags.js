@@ -28,7 +28,6 @@ class CompactTagsModule {
             { name: '性能排行', icon: 'fa-solid fa-chart-line', link: 'pages/tools/性能排行.html' },
             { name: '游戏攻略', icon: 'fa-solid fa-gamepad', link: 'pages/tools/游戏攻略.html' },
             { name: '一言合集', icon: 'fa-solid fa-quote-left', link: 'pages/tools/一言合集.html' },
-            { name: '找表情包', icon: 'fa-solid fa-face-smile', link: 'pages/tools/找表情包.html' },
             { name: '转换格式', icon: 'fa-solid fa-right-left', link: 'pages/tools/转换格式.html' },
             { name: '图床大全', icon: 'fa-solid fa-images', link: 'pages/tools/图床大全.html' },
             { name: '二维码工具', icon: 'fa-solid fa-qrcode', link: 'pages/tools/二维码工具.html' },
