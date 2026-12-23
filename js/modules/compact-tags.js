@@ -14,7 +14,7 @@ class CompactTagsModule {
             { name: '吉日良辰', icon: 'fa-solid fa-calendar-check', link: 'pages/tools/吉日良辰.html' },
             { name: '今日黄金', icon: 'fa-solid fa-coins', link: 'pages/tools/今日黄金.html' },
             { name: '今日油价', icon: 'fa-solid fa-gas-pump', link: 'pages/tools/今日油价.html' },
-            { name: '聚合热搜', icon: 'fa-solid fa-fire', link: 'pages/tools/聚合热搜.html' },
+            { name: '聚合热搜', icon: 'fa-solid fa-fire', link: 'https://news.xjdh688.ccwu.cc/' },
             { name: '历史人物', icon: 'fa-solid fa-landmark', link: 'pages/tools/历史人物.html' },
             { name: '铃声搜索', icon: 'fa-solid fa-music', link: 'pages/tools/铃声搜索.html' },
             { name: '民间传统', icon: 'fa-solid fa-dragon', link: 'pages/tools/民间传统.html' },
