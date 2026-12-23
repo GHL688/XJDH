@@ -292,6 +292,26 @@ class NewSearchModule {
         }
     }
 
+    // 百度联想 JSONP：国内直连快；后端 apihz 上游常需3-8秒只作兜底
+    fetchBaiduSuggestions(query) {
+        return new Promise(resolve => {
+            const cb = '__xjdhSuggest' + Date.now() + Math.floor(Math.random() * 1e6);
+            const script = document.createElement('script');
+            let done = false;
+            const finish = words => {
+                if (done) return; done = true;
+                delete window[cb]; script.remove();
+                resolve(Array.isArray(words) ? words.filter(w => typeof w === 'string' && w.trim()).slice(0, 10) : []);
+            };
+            window[cb] = data => finish(data && data.s);
+            script.charset = 'gb2312';
+            script.src = 'https://suggestion.baidu.com/su?wd=' + encodeURIComponent(query) + '&cb=' + cb;
+            script.onerror = () => finish([]);
+            setTimeout(() => finish([]), 3000);
+            document.head.appendChild(script);
+        });
+    }
+
     showSuggestions() {
         const q = this.input.value.trim();
         if (this.historyPanel) this.historyPanel.style.display = q ? 'none' : '';
@@ -308,7 +328,8 @@ class NewSearchModule {
             // 联想先到先显示，相关搜索慢就后补，不再等两个都回来
             let words = [];
             try {
-                words = await this.fetchSuggestions('suggest', q, signal);
+                words = await this.fetchBaiduSuggestions(q);
+                if (!words.length && !signal.aborted) words = await this.fetchSuggestions('suggest', q, signal);
                 if (signal.aborted || this.input.value.trim() !== q) return;
                 if (words.length) this.renderAllSuggestions(words, []);
             } catch (e) {
