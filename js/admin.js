@@ -873,10 +873,8 @@
     async function loadFeedback() {
         const list = document.getElementById('feedbackList');
         const invalidList = document.getElementById('invalidList');
-        const warningList = document.getElementById('warningList');
         list.innerHTML = '<div class="empty">加载中...</div>';
         if (invalidList) invalidList.innerHTML = '<div class="empty">加载中...</div>';
-        if (warningList) warningList.innerHTML = '<div class="empty">加载中...</div>';
         const [fbRes, invRes] = await Promise.allSettled([
             apiFetch('/admin/dead-link-reports'),
             apiFetch('/admin/invalid-sites')
@@ -936,7 +934,7 @@
                 // 顶部数字为全部无效链接（含用户反馈区），自检标题数字为本区条数
                 if (statInvalid) statInvalid.textContent = inv.total_invalid ?? (inv.sites || []).length;
                 const note = document.getElementById('invalidNote');
-                if (note) note.textContent = `每日 04:30 自动巡检，连续硬失败 2 次标记失效；需过验证、防火墙/WAF/地区拦截、证书问题但能打开的不标失效，在下方单独提醒。用户反馈过的站点只在上方显示，不在此重复。${inv.checked_at ? `最近巡检：${new Date(inv.checked_at).toLocaleString()}` : ''}`;
+                if (note) note.textContent = `每日 04:30 自动巡检，连续硬失败 2 次标记失效；需过验证、防火墙/WAF/地区拦截、证书问题但能打开的不标失效。用户反馈过的站点只在上方显示，不在此重复。${inv.checked_at ? `最近巡检：${new Date(inv.checked_at).toLocaleString()}` : ''}`;
                 if (!invSites.length) {
                     invalidList.innerHTML = '<div class="empty">暂无自检无效链接 🎉</div>';
                 } else {
@@ -970,61 +968,6 @@
                 }
             } else {
                 invalidList.innerHTML = '<div class="empty">自检报告加载失败</div>';
-            }
-        }
-        // 下下：自检提醒 · 需验证 / 防火墙拦截 / 证书问题（站点活着，不标失效）
-        if (warningList) {
-            if (invRes.status === 'fulfilled') {
-                const inv = invRes.value || {};
-                const feedbackSiteIds = new Set((feedbackData || []).map(item => item.site_id).filter(Boolean));
-                const feedbackUrls = new Set((feedbackData || []).map(item => item.url).filter(Boolean));
-                const warnSites = (inv.warnings || []).filter(item => !feedbackSiteIds.has(item.id) && !feedbackUrls.has(item.url));
-                const wc = document.getElementById('warningCount');
-                if (wc) wc.textContent = warnSites.length ? `(${warnSites.length})` : '';
-                const reasonText = (item) => {
-                    const d = item.last_detail || '';
-                    if (item.last_kind === 'challenge') return '需过验证（人机/验证码）';
-                    if (item.last_kind === 'firewall') {
-                        if (d.includes('region')) return '地区拦截（巡检出口被拦）';
-                        if (d.includes('rate_limit')) return '频率限制拦截（429）';
-                        if (d.includes('cf_origin') || /http_52[025]/.test(d)) return '疑似源站防火墙拦截（CF 源站不可达）';
-                        if (d.includes('waf')) return 'WAF/防火墙拦截';
-                        return '防火墙拦截（403）';
-                    }
-                    if (d.includes('CERT_HAS_EXPIRED')) return '证书已过期，但能打开';
-                    if (d.includes('CERT_NOT_YET_VALID')) return '证书未生效，但能打开';
-                    if (d.includes('ALTNAME')) return '证书域名不符，但能打开';
-                    if (d.includes('SELF_SIGNED')) return '自签证书，但能打开';
-                    if (d.includes('UNABLE_TO_GET_ISSUER') || d.includes('UNABLE_TO_VERIFY')) return '证书链不完整，但能打开';
-                    return '证书问题，但能打开';
-                };
-                if (!warnSites.length) {
-                    warningList.innerHTML = '<div class="empty">暂无验证/防火墙/证书提醒 🎉</div>';
-                } else {
-                    warningList.innerHTML = warnSites.map(item => {
-                        const cat = [item.category_name, item.subcategory_name].filter(Boolean).join(' / ');
-                        const meta = [cat, reasonText(item),
-                            item.last_checked ? `巡检于 ${new Date(item.last_checked).toLocaleString()}` : ''
-                        ].filter(Boolean).join(' · ');
-                        const safeUrl = checkUrl(item.url) ? escapeHtml(item.url) : '#';
-                        return `
-                        <div class="link-item invalid-item">
-                            <div class="link-info">
-                                <strong>${escapeHtml(item.title||'无标题')}</strong><span class="invalid-badge">${item.last_kind === 'challenge' ? '需过验证' : (item.last_kind === 'firewall' ? '防火墙拦截' : '证书提醒')}</span>
-                                <div><a class="invalid-url" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.url||'')}</a></div>
-                                ${meta ? `<div class="invalid-meta">${escapeHtml(meta)}</div>` : ''}
-                            </div>
-                            <div class="link-actions">
-                                <button class="sm primary" data-action="replaceWarning" data-siteid="${item.id}">更换链接</button>
-                            </div>
-                        </div>`;
-                    }).join('');
-                    warningList.querySelectorAll('[data-action="replaceWarning"]').forEach(btn => {
-                        btn.onclick = () => replaceLinkHandler({ currentTarget: { dataset: { reportid: '0', siteid: btn.dataset.siteid } } });
-                    });
-                }
-            } else {
-                warningList.innerHTML = '<div class="empty">自检提醒加载失败</div>';
             }
         }
         updateStats();
