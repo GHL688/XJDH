@@ -28,6 +28,7 @@ class NewSearchModule {
         this.dropdown = document.getElementById('engineDropdown');
         this.suggestionsContainer = document.getElementById('suggestions');
         this.historyList = document.getElementById('historyList');
+        this.historyPanel = document.getElementById('historyPanel');
         this.clearHistoryBtn = document.getElementById('clearHistory');
 
         this.isOpen = false;
@@ -281,7 +282,7 @@ class NewSearchModule {
             // 走 Utils.safeFetch 加超时保护；signal 透传支持 abort
             const resp = await Utils.safeFetch(
                 `${apiBase}/search/${type}?q=${encodeURIComponent(query)}`,
-                { signal, timeout: 5000 }
+                { signal, timeout: 8000 }
             );
             const data = await resp.json();
             return data.code === 200 && Array.isArray(data.data) ? data.data : [];
@@ -293,6 +294,7 @@ class NewSearchModule {
 
     showSuggestions() {
         const q = this.input.value.trim();
+        if (this.historyPanel) this.historyPanel.style.display = q ? 'none' : '';
         if (!q) { this.clearSuggestions(); return; }
         clearTimeout(this.suggestTimer);
         
@@ -303,21 +305,25 @@ class NewSearchModule {
             this.suggestAbortController = new AbortController();
             const signal = this.suggestAbortController.signal;
 
+            // 联想先到先显示，相关搜索慢就后补，不再等两个都回来
+            let words = [];
             try {
-                const [words, related] = await Promise.all([
-                    this.fetchSuggestions('suggest', q, signal),
-                    this.fetchSuggestions('related', q, signal)
-                ]);
-                
-                if (signal.aborted) return;
-                
-                this.renderAllSuggestions(words, related);
+                words = await this.fetchSuggestions('suggest', q, signal);
+                if (signal.aborted || this.input.value.trim() !== q) return;
+                if (words.length) this.renderAllSuggestions(words, []);
+            } catch (e) {
+                if (e.name === 'AbortError') return;
+            }
+            try {
+                const related = await this.fetchSuggestions('related', q, signal);
+                if (signal.aborted || this.input.value.trim() !== q) return;
+                if (words.length || related.length) this.renderAllSuggestions(words, related);
             } catch (e) {
                 if (e.name === 'AbortError') return;
             } finally {
-                this.suggestAbortController = null;
+                if (this.suggestAbortController && this.suggestAbortController.signal === signal) this.suggestAbortController = null;
             }
-        }, 300);
+        }, 200);
     }
 
     renderAllSuggestions(words, related) {
