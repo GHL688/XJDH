@@ -375,3 +375,6 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     line-height: 1;
     padding: 0 5px;
 }
+
+/* 液体拉伸：动画由 WAAPI 驱动，关 CSS transition 防双重动画（单段可回滚） */
+.level1-nav .nav-indicator, .level2-nav .nav-indicator, .fluid-pill { transition: opacity 0.2s ease; will-change: transform, width; }

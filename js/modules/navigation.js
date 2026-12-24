@@ -1,3 +1,33 @@
+/* 液体拉伸胶囊：先拉长覆盖新旧位置再缩回目标（WAAPI，连点取消旧动画从当前视觉位置接着走） */
+window.__liquidPill = function (el, tx, ty, w, h, animate) {
+    var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var parent = el.offsetParent || el.parentElement;
+    var cur = null;
+    if (animate && !reduced && el.animate && parent && el.style.opacity === '1') {
+        var r = el.getBoundingClientRect(), pr = parent.getBoundingClientRect();
+        cur = {
+            x: r.left - pr.left + (parent.scrollLeft || 0) - el.offsetLeft,
+            y: r.top - pr.top + (parent.scrollTop || 0) - el.offsetTop,
+            w: r.width, h: r.height
+        };
+        if (!cur.w || Math.abs(cur.x - tx) < 2) cur = null;
+    }
+    if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); });
+    el.style.width = w + 'px';
+    if (h) el.style.height = h + 'px';
+    el.style.transform = 'translate(' + tx + 'px,' + ty + 'px)';
+    el.style.opacity = '1';
+    if (!cur) return;
+    var left = Math.min(cur.x, tx), right = Math.max(cur.x + cur.w, tx + w);
+    var hh = h || cur.h;
+    var dist = Math.abs(tx - cur.x);
+    el.animate([
+        { transform: 'translate(' + cur.x + 'px,' + cur.y + 'px)', width: cur.w + 'px', height: cur.h + 'px' },
+        { transform: 'translate(' + left + 'px,' + (ty + hh * 0.1) + 'px)', width: (right - left) + 'px', height: (hh * 0.8) + 'px', offset: 0.45, easing: 'cubic-bezier(0.22,1,0.36,1)' },
+        { transform: 'translate(' + tx + 'px,' + ty + 'px)', width: w + 'px', height: hh + 'px' }
+    ], { duration: Math.min(560, Math.max(380, 320 + dist * 0.5)), easing: 'cubic-bezier(0.34,1.25,0.64,1)' });
+};
+
 class OptimizedNavigation {
     constructor() {
         if (window.Starlink && window.Starlink.navigation) return window.Starlink.navigation;
@@ -144,17 +174,8 @@ class OptimizedNavigation {
             const offsetLeft = activeBtn.offsetLeft;
             const width = activeBtn.offsetWidth;
             
-            if (indicator.style.opacity === '0' || !indicator.style.opacity) {
-                indicator.style.transition = 'none';
-                indicator.style.transform = `translateX(${offsetLeft}px)`;
-                indicator.style.width = `${width}px`;
-                indicator.style.opacity = '1';
-                indicator.offsetHeight; 
-                indicator.style.transition = '';
-            } else {
-                indicator.style.transform = `translateX(${offsetLeft}px)`;
-                indicator.style.width = `${width}px`;
-            }
+            const animate = indicator.style.opacity === '1';
+            window.__liquidPill(indicator, offsetLeft, 0, width, 28, animate);
         } else {
             indicator.style.opacity = '0';
         }

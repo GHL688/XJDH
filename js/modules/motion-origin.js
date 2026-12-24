@@ -82,12 +82,8 @@
                 '@' + active.offsetLeft + ',' + active.offsetTop;
             if (geo === lastGeo && pill.style.opacity === '1') return;
             lastGeo = geo;
-            if (!animate) pill.style.transition = 'none';
-            pill.style.opacity = '1';
-            pill.style.width = active.offsetWidth + 'px';
-            pill.style.height = active.offsetHeight + 'px';
-            pill.style.transform = 'translate(' + active.offsetLeft + 'px,' + active.offsetTop + 'px)';
-            if (!animate) requestAnimationFrame(function () { pill.style.transition = ''; });
+            if (window.__liquidPill) window.__liquidPill(pill, active.offsetLeft, active.offsetTop, active.offsetWidth, active.offsetHeight, animate);
+            else { pill.style.opacity = '1'; pill.style.width = active.offsetWidth + 'px'; pill.style.height = active.offsetHeight + 'px'; pill.style.transform = 'translate(' + active.offsetLeft + 'px,' + active.offsetTop + 'px)'; }
         }
         var moveQueued = false;
         function queueMove() {
