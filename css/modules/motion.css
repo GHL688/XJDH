@@ -576,3 +576,25 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
 /* 主页卡片：保留流光，访问次数移右上角（单段可回滚） */
 .card-top-bar { justify-content: flex-end; }
 .card-top-bar .view-count { margin-left: auto; }
+
+/* 主页卡片恢复网站名字；详情弹窗内边距收紧+三端适配（单段可回滚） */
+.site-detail-modal { padding: 14px; }
+.site-detail-content { padding: 16px; width: min(400px, 100%); }
+.site-detail-desc { margin-top: 12px; padding: 10px 4px; }
+.site-detail-footer { margin-top: 12px; }
+@media (max-width: 639px) {
+    .site-detail-modal { padding: 10px; }
+    .site-detail-content { padding: 14px; border-radius: 18px; }
+    .site-detail-head { gap: 10px; padding-right: 24px; }
+    .site-detail-titles h3 { font-size: 17px; }
+    .site-detail-desc { font-size: 13px; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+    .site-detail-modal { padding: 18px; }
+    .site-detail-content { padding: 18px; width: min(440px, 100%); }
+}
+@media (min-width: 1024px) {
+    .site-detail-modal { padding: 24px; }
+    .site-detail-content { padding: 20px; width: min(460px, 100%); }
+    .site-detail-titles h3 { font-size: 20px; }
+}

@@ -232,6 +232,7 @@ class OptimizedNavigation {
                     <div class="card-top-bar">
                         <span class="view-count ${viewsClass}">${formattedViews}</span>
                     </div>
+                    <div class="card-info"><h4 class="site-title">${this._escapeHtml(site.title)}</h4></div>
                 </a>
             `;
         });
@@ -310,6 +311,7 @@ class OptimizedNavigation {
                     <div class="card-top-bar">
                         <span class="view-count ${viewsClass}">${formattedViews}</span>
                     </div>
+                    <div class="card-info"><h4 class="site-title">${this._escapeHtml(site.title)}</h4></div>
                 </a>
             `;
         });
