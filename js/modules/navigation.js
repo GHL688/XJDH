@@ -171,11 +171,8 @@ class OptimizedNavigation {
 
         const activeBtn = navEl.querySelector('.active');
         if (activeBtn) {
-            const offsetLeft = activeBtn.offsetLeft;
-            const width = activeBtn.offsetWidth;
-            
             const animate = indicator.style.opacity === '1';
-            window.__liquidPill(indicator, offsetLeft, 0, width, 28, animate);
+            window.__liquidPill(indicator, activeBtn.offsetLeft, activeBtn.offsetTop, activeBtn.offsetWidth, activeBtn.offsetHeight, animate);
         } else {
             indicator.style.opacity = '0';
         }

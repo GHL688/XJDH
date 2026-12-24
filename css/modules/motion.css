@@ -630,3 +630,7 @@ body:has(.site-detail-modal) .site-card::before {
 
 /* 舒适化：分类按钮间距拉开（单段可回滚） */
 .level1-nav, .level2-nav { gap: 10px; }
+
+/* 液体胶囊三端对齐：指示器 top 归零，纵向位置/高度由 JS 按激活按钮 offsetTop/offsetHeight 实时取，不再写死 4px/28px（平板字体缩放也不偏，单段可回滚） */
+.level1-nav .nav-indicator, .level2-nav .nav-indicator { top: 0; bottom: auto; }
+.level1-nav, .level2-nav { align-items: center; }
