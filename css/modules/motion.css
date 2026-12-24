@@ -358,6 +358,10 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     .fluid-pill { transition: none !important; }
 }
 
+/* 分类胶囊紧凑：左右内边距 14→8px、高度 28→24px（单段可回滚） */
+.level1-btn, .level2-btn { padding: 0 8px; min-height: 24px; line-height: 24px; }
+.level1-nav .nav-indicator, .level2-nav .nav-indicator { height: 24px; }
+
 /* 分类数字徽标：仅激活显示，镂空穿透（透出页面底色，像在蓝色胶囊上打了个洞）、数字居中（单段可回滚） */
 .level2-btn:not(.active) .level2-btn-count { display: none; }
 .level2-btn.active .level2-btn-count {
