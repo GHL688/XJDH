@@ -70,6 +70,7 @@
 
         init() {
             if (!this.sidebarEl) return;
+            this.loadExpandedState();
             this.render();
             this.bindEvents();
             this.loadUserData();
@@ -158,7 +159,7 @@
                                 <i class="${cat.icon}"></i>
                                 <span>${this.escapeHtml(cat.name)}</span>
                             </div>
-                            <button class="category-toggle" aria-label="展开/收起">
+                            <button class="category-toggle" aria-label="展开/收起" aria-expanded="${cat.expanded ? 'true' : 'false'}">
                                 <i class="fas fa-chevron-down"></i>
                             </button>
                         </div>
@@ -248,6 +249,7 @@
                 const nowCollapsed = !container.classList.contains('collapsed');
                 container.classList.toggle('collapsed', nowCollapsed);
                 this._recentCollapsed = nowCollapsed;
+                this.saveExpandedState();
                 e.currentTarget.setAttribute('aria-expanded', String(!nowCollapsed));
             });
             container.querySelector('.recent-clear').addEventListener('click', (e) => {
@@ -320,6 +322,8 @@
                         group.classList.toggle('expanded', !isExpanded);
                     }
                     this.categories[idx].expanded = !isExpanded;
+                    const toggleBtn = group.querySelector('.category-toggle');
+                    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
                     this.saveExpandedState();
                 };
                 if (header) header.addEventListener('click', clickHandler);
@@ -659,18 +663,25 @@
         }
 
         saveExpandedState() {
-            const state = this.categories.map(cat => ({ name: cat.name, expanded: cat.expanded }));
-            Storage.set('sidebar_categories_state', state);
+            try {
+                const state = this.categories.map(cat => ({ name: cat.name, expanded: !!cat.expanded }));
+                Storage.set('sidebar_categories_state', state);
+                Storage.set('sidebar_recent_collapsed', !!this._recentCollapsed);
+            } catch (e) { /* 静默处理 */ }
         }
 
         loadExpandedState() {
-            const saved = Storage.get('sidebar_categories_state');
-            if (saved && Array.isArray(saved)) {
-                saved.forEach(savedCat => {
-                    const cat = this.categories.find(c => c.name === savedCat.name);
-                    if (cat) cat.expanded = savedCat.expanded;
-                });
-            }
+            try {
+                const saved = Storage.get('sidebar_categories_state');
+                if (saved && Array.isArray(saved)) {
+                    saved.forEach(savedCat => {
+                        const cat = this.categories.find(c => c.name === savedCat.name);
+                        if (cat) cat.expanded = !!savedCat.expanded;
+                    });
+                }
+                const recentCollapsed = Storage.get('sidebar_recent_collapsed', null);
+                if (typeof recentCollapsed === 'boolean') this._recentCollapsed = recentCollapsed;
+            } catch (e) { /* 静默处理 */ }
         }
 
         escapeHtml(str) {
@@ -687,15 +698,14 @@
 
         show() {
             if (this.isOpen) return;
-            this.categories.forEach(cat => { cat.expanded = false; });
-            this.sidebarEl.querySelectorAll('.category-group.expanded').forEach(group => {
-                group.classList.remove('expanded');
+            this.loadExpandedState();
+            this.sidebarEl.querySelectorAll('.category-group').forEach((group, idx) => {
+                group.classList.toggle('expanded', !!(this.categories[idx] && this.categories[idx].expanded));
                 const itemsEl = group.querySelector('.category-items');
                 if (itemsEl) itemsEl.style.height = '';
             });
             this._savedScrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
             this.closeOtherModals();
-            this._recentCollapsed = true;
             this.renderRecent();
             this.isOpen = true;
             document.body.classList.add('sidebar-open');
