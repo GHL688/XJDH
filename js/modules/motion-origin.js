@@ -2,10 +2,16 @@
    只设 transform-origin / 滑动底色，不干预弹窗开关逻辑与 Turnstile 渲染时机。 */
 (function () {
     var last = null;
+    var presetQueued = false;
     document.addEventListener('pointerdown', function (e) {
         last = { x: e.clientX, y: e.clientY, t: Date.now() };
-        /* 弹窗已在 DOM 时提前设 origin，赶在展开动画开始前 */
-        document.querySelectorAll(CONTENT_SEL).forEach(setOrigin);
+        /* 快速连点只排一帧预设，避免重复遍历与布局抖动 */
+        if (presetQueued) return;
+        presetQueued = true;
+        requestAnimationFrame(function () {
+            presetQueued = false;
+            document.querySelectorAll(CONTENT_SEL).forEach(setOrigin);
+        });
     }, true);
 
     /* ---------- 原位展开：全部弹窗 ---------- */
@@ -19,9 +25,10 @@
         if (!last || Date.now() - last.t > 5000) return;
         var r = content.getBoundingClientRect();
         if (!r.width || !r.height) return;
-        var ox = Math.min(100, Math.max(0, (last.x - r.left) / r.width * 100));
-        var oy = Math.min(100, Math.max(0, (last.y - r.top) / r.height * 100));
-        content.style.transformOrigin = ox + '% ' + oy + '%';
+        var ox = Math.round(Math.min(100, Math.max(0, (last.x - r.left) / r.width * 100)));
+        var oy = Math.round(Math.min(100, Math.max(0, (last.y - r.top) / r.height * 100)));
+        var val = ox + '% ' + oy + '%';
+        if (content.style.transformOrigin !== val) content.style.transformOrigin = val;
     }
     /* 懒加载弹窗（公告/天气/关于/捐赠）打开时才进 DOM 或改 class/style，统一监听 */
     function watchModals() {
@@ -32,7 +39,7 @@
                 if (el.matches && el.matches(CONTENT_SEL)) setOrigin(el);
                 if (el.querySelectorAll) el.querySelectorAll(CONTENT_SEL).forEach(setOrigin);
             });
-        }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+        }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     }
 
     /* ---------- 流体高亮：全部切换 ---------- */
@@ -53,14 +60,22 @@
             pill.style.transform = 'translate(' + active.offsetLeft + 'px,' + active.offsetTop + 'px)';
             if (!animate) requestAnimationFrame(function () { pill.style.transition = ''; });
         }
-        new MutationObserver(function () { move(true); })
+        var moveQueued = false;
+        function queueMove() {
+            if (moveQueued) return;
+            moveQueued = true;
+            requestAnimationFrame(function () { moveQueued = false; move(true); });
+        }
+        new MutationObserver(queueMove)
             .observe(container, { attributes: true, subtree: true, attributeFilter: ['class'] });
         window.addEventListener('resize', function () { move(false); });
         move(false);
         /* 下拉展开时尺寸才可测，展开后补定位 */
         container.addEventListener('transitionend', function () { move(false); });
+        var downTimer = null;
         document.addEventListener('pointerdown', function () {
-            setTimeout(function () { move(false); }, 50);
+            clearTimeout(downTimer);
+            downTimer = setTimeout(function () { move(false); }, 50);
         }, true);
     }
     function init() {
