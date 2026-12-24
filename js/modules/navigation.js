@@ -24,6 +24,8 @@ class OptimizedNavigation {
         this.MAX_ICON_CACHE_SIZE = 200;
 
         this.searchAbortController = null;
+        this._renderSeq = 0;
+        this._cardAnim = null;
         this.searchTimer = null;
         this.lastInputTime = 0;
 
@@ -228,19 +230,26 @@ class OptimizedNavigation {
     }
 
     // 卡片入场动效：只动画首屏可见卡片，尊重减少动态效果偏好
+    _cancelCardAnim() {
+        if (this._cardAnim) {
+            try { this._cardAnim.cancel ? this._cardAnim.cancel() : this._cardAnim.pause(); } catch (e) {}
+            this._cardAnim = null;
+        }
+    }
     _animateCardsIn(container) {
+        this._cancelCardAnim();
         if (!window.anime || !window.anime.animate) return;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const vh = window.innerHeight || 800;
         const cards = Array.from(container.querySelectorAll('.site-card'))
             .filter(card => card.getBoundingClientRect().top < vh)
-            .slice(0, 36);
+            .slice(0, 24);
         if (!cards.length) return;
-        window.anime.animate(cards, {
+        this._cardAnim = window.anime.animate(cards, {
             opacity: [0, 1],
             translateY: [16, 0],
-            duration: 500,
-            delay: window.anime.stagger(30),
+            duration: 420,
+            delay: window.anime.stagger(18),
             ease: 'outCubic'
         });
     }
@@ -608,9 +617,11 @@ class OptimizedNavigation {
             return;
         }
 
+        const subAtStart = this.currentLevel2;
         try {
-            const data = await this.loadSubcategorySites(this.currentLevel2, nextPage);
+            const data = await this.loadSubcategorySites(subAtStart, nextPage);
             this.siteCache.set(cacheKey, data);
+            if (this.currentLevel2 !== subAtStart) return;
             this._appendSites(data.sites);
             this.currentPage = nextPage;
         } catch (error) {
@@ -655,6 +666,8 @@ class OptimizedNavigation {
 
     async selectLevel1(categoryName, isUserClick = false) {
         if (this.currentLevel1 === categoryName && !isUserClick) return;
+        const seq = ++this._renderSeq;
+        this._cancelCardAnim();
         this.currentLevel1 = categoryName;
         this.currentLevel2 = null;
         this.currentPage = 1;
@@ -667,8 +680,9 @@ class OptimizedNavigation {
 
         const data = await this.loadCategoryData(categoryName);
         this.categoryCache[categoryName] = data.subcategories || [];
+        if (seq !== this._renderSeq) return;
 
-        this.renderLevel2(categoryName);
+        this.renderLevel2(categoryName, seq);
 
         const subs = this.categoryCache[categoryName];
         if (subs && subs.length) {
@@ -717,38 +731,37 @@ class OptimizedNavigation {
         throw lastError || new Error('加载失败');
     }
 
-    renderLevel2(categoryName) {
+    renderLevel2(categoryName, seq) {
         const subs = this.categoryCache[categoryName] || [];
         if (!subs.length) {
             this.level2Nav.innerHTML = '<div style="padding:16px;color:var(--text-secondary);font-size:11px;text-align:center;">暂无子分类</div>';
             this.updateIndicator(this.level2Nav);
             return;
         }
-        const subIds = subs.map(s => s.id);
-        this.fetchSubcategoryCounts(subIds).then(counts => {
-            this.subCounts = counts;
-            this.level2Nav.innerHTML = subs.map((sub) => {
-                const count = counts[sub.id] || 0;
-                const isActive = (this.currentLevel2 === sub.id);
-                return `<button class="level2-btn ${isActive ? 'active' : ''}" data-level2="${sub.id}" data-level2-name="${this._escapeHtml(sub.name)}">
-                    <span class="level2-btn-text">${this._escapeHtml(sub.name)}</span>
-                    ${count > 0 ? `<span class="level2-btn-count">${count}</span>` : ''}
-                </button>`;
-            }).join('');
-            this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
-                btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
-            });
-            this.updateIndicator(this.level2Nav);
-        }).catch(() => {
-            this.level2Nav.innerHTML = subs.map((sub) => {
-                const isActive = (this.currentLevel2 === sub.id);
-                return `<button class="level2-btn ${isActive ? 'active' : ''}" data-level2="${sub.id}"><span class="level2-btn-text">${this._escapeHtml(sub.name)}</span></button>`;
-            }).join('');
-            this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
-                btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
-            });
-            this.updateIndicator(this.level2Nav);
+        // 子分类立即同步渲染，计数异步补徽标，避免连点时子分类与卡片错位
+        this.level2Nav.innerHTML = subs.map((sub) => {
+            const isActive = (this.currentLevel2 === sub.id);
+            return `<button class="level2-btn ${isActive ? 'active' : ''}" data-level2="${sub.id}" data-level2-name="${this._escapeHtml(sub.name)}"><span class="level2-btn-text">${this._escapeHtml(sub.name)}</span></button>`;
+        }).join('');
+        this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
+            btn.addEventListener('click', () => { this.selectLevel2(parseInt(btn.dataset.level2), true); });
         });
+        this.updateIndicator(this.level2Nav);
+        this.fetchSubcategoryCounts(subs.map(x => x.id)).then(counts => {
+            if (seq !== undefined && seq !== this._renderSeq && this.currentLevel1 !== categoryName) return;
+            if (this.currentLevel1 !== categoryName) return;
+            this.subCounts = counts;
+            this.level2Nav.querySelectorAll('.level2-btn').forEach(btn => {
+                const count = counts[btn.dataset.level2] || 0;
+                if (count > 0 && !btn.querySelector('.level2-btn-count')) {
+                    const badge = document.createElement('span');
+                    badge.className = 'level2-btn-count';
+                    badge.textContent = count;
+                    btn.appendChild(badge);
+                }
+            });
+            this.updateIndicator(this.level2Nav);
+        }).catch(() => {});
     }
 
     async fetchSubcategoryCounts(subIds) {
@@ -761,6 +774,8 @@ class OptimizedNavigation {
 
     async selectLevel2(subId, forceRefresh = false) {
         if (this.currentLevel2 === subId && !forceRefresh) return;
+        const seq = ++this._renderSeq;
+        this._cancelCardAnim();
         this.currentLevel2 = subId;
         this.currentPage = 1;
         this.hasMoreData = true;
@@ -790,8 +805,10 @@ class OptimizedNavigation {
         try {
             const data = await this.loadSubcategorySites(subId, 1);
             this.siteCache.set(cacheKey, data);
+            if (seq !== this._renderSeq) return;
             this._renderSites(data.sites);
         } catch (error) {
+            if (seq !== this._renderSeq) return;
             this._showError('加载失败，请点击重试');
         }
     }
@@ -894,6 +911,8 @@ class OptimizedNavigation {
             if (this.searchAbortController) {
                 this.searchAbortController.abort();
                 this.searchAbortController = null;
+        this._renderSeq = 0;
+        this._cardAnim = null;
             }
             this.clearSearch();
             input.focus();
@@ -905,6 +924,8 @@ class OptimizedNavigation {
         if (this.searchAbortController) this.searchAbortController.abort();
         this.searchAbortController = new AbortController();
 
+        const seq = ++this._renderSeq;
+        this._cancelCardAnim();
         this.isSearching = true;
         this.searchQuery = query;
         this._showSkeleton();
@@ -914,6 +935,7 @@ class OptimizedNavigation {
                 { signal: this.searchAbortController.signal }
             );
             const results = await response.json();
+            if (seq !== this._renderSeq) return;
             if (!results.length) {
                 this.level3Content.innerHTML = `<div class="empty-state"><div class="empty-icon"><i class="fas fa-search"></i></div><h3 class="empty-title">未找到相关链接</h3></div>`;
             } else {
@@ -932,6 +954,8 @@ class OptimizedNavigation {
         } finally {
             this.isSearching = false;
             this.searchAbortController = null;
+        this._renderSeq = 0;
+        this._cardAnim = null;
         }
     }
 
@@ -1080,6 +1104,8 @@ class OptimizedNavigation {
         if (this.searchAbortController) {
             this.searchAbortController.abort();
             this.searchAbortController = null;
+        this._renderSeq = 0;
+        this._cardAnim = null;
         }
         
         if (this._isEventsBound) {
