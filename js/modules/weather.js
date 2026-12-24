@@ -17,6 +17,9 @@ class WeatherModule {
         this.autoRefreshTime = 10 * 60 * 1000;
         this.initialized = false;
         this.isLoading = false;
+        this._desiredShowing = false;
+        this._toggleSeq = 0;
+        this._loadPromise = null;
         this.useAutoLocation = true;
         this.manualCity = null;
         this.manualProvince = null;
@@ -315,7 +318,9 @@ class WeatherModule {
     }
 
     showModal() {
-        if (this.isLoading) return;
+        this._desiredShowing = true;
+        const seq = ++this._toggleSeq;
+        if (this.isShowing && this.modalElement) return;
         this.closeOtherModals();
         this.createModal();
         this.modalElement.style.display = 'flex';
@@ -324,13 +329,18 @@ class WeatherModule {
            否则同帧切换没有过渡、直接弹出；不写内联 transform 以免覆盖原位展开 */
         const el = this.modalElement;
         requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (this.modalElement === el && this.isShowing) el.classList.add('active');
+            if (this.modalElement === el && this.isShowing && this._desiredShowing && seq === this._toggleSeq) el.classList.add('active');
         }));
         if (window.Starlink?.app) window.Starlink.app.registerModal(this);
         else if (window.app) window.app.registerModal(this);
 
+        if (this._loadPromise) {
+            this._loadPromise.then(() => { if (this._desiredShowing && this.isShowing && this.modalElement) this.updateModalContent(); });
+            return;
+        }
         this.isLoading = true;
-        this.loadWeatherData().then(() => {
+        this._loadPromise = this.loadWeatherData();
+        this._loadPromise.then(() => {
             if (this.isShowing && this.modalElement) {
                 this.updateModalContent();
             }
@@ -342,6 +352,7 @@ class WeatherModule {
             if (toast && toast.show) toast.show('天气数据加载失败，请稍后重试', 'error');
         }).finally(() => {
             this.isLoading = false;
+            this._loadPromise = null;
         });
     }
 
@@ -627,12 +638,14 @@ class WeatherModule {
     }
 
     hide() {
+        this._desiredShowing = false;
+        ++this._toggleSeq;
         if (!this.isShowing || !this.modalElement) return;
         const el = this.modalElement;
         el.classList.remove('active');
         this.isShowing = false;
         setTimeout(() => {
-            if (this.modalElement === el && !this.isShowing) el.style.display = 'none';
+            if (this.modalElement === el && !this.isShowing && !this._desiredShowing) el.style.display = 'none';
             if (this.escHandler) { document.removeEventListener('keydown', this.escHandler); this.escHandler = null; }
             if (window.Starlink?.app) window.Starlink.app.unregisterModal(this);
         }, 350);
