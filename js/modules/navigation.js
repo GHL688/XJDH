@@ -665,7 +665,7 @@ class OptimizedNavigation {
     }
 
     async selectLevel1(categoryName, isUserClick = false) {
-        if (this.currentLevel1 === categoryName && !isUserClick) return;
+        if (this.currentLevel1 === categoryName && !isUserClick && this.currentLevel2 && this.level2Nav && this.level2Nav.querySelector('.level2-btn')) return;
         const seq = ++this._renderSeq;
         this._cancelCardAnim();
         this.currentLevel1 = categoryName;
@@ -991,6 +991,12 @@ class OptimizedNavigation {
 
     async init() {
         if (this.isInitialized) return;
+        if (this._initPromise) return this._initPromise;
+        this._initPromise = this._initOnce().finally(() => { this._initPromise = null; });
+        return this._initPromise;
+    }
+
+    async _initOnce() {
         const MAX_RETRIES = 3;
         let lastError = null;
 
@@ -1021,6 +1027,11 @@ class OptimizedNavigation {
                 }
 
                 await this.selectLevel1(categories[0], false);
+                // 初始化兜底：子分类/卡片未渲染时强制重选默认分类，避免刷新后需手动点分类
+                if (!this.currentLevel2 || !this.level2Nav.querySelector('.level2-btn')) {
+                    this.currentLevel1 = null;
+                    await this.selectLevel1(categories[0], true);
+                }
                 this.createSearchBox();
                 await this.updateStats();
 

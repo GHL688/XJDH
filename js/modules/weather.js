@@ -241,20 +241,23 @@ class WeatherModule {
         else if (data.sheng) cityName = data.sheng;
         cityName = cityName.replace(/市$/, '').replace(/县$/, '').replace(/区$/, '');
 
+        const cleanVal = (v) => (v === undefined || v === null || String(v).includes('9999') || (typeof v === 'number' && Math.abs(v) >= 9999)) ? undefined : v;
         const todayWeather = data.weather1 || '未知';
-        const todayTempDay = data.wd1 || '';
-        const todayTempNight = data.wd2 || '';
-        const todayWindDir = data.winddirection1 || '';
-        const todayWindScale = data.windleve1 || '';
+        const todayTempDay = cleanVal(data.wd1) || '';
+        const todayTempNight = cleanVal(data.wd2) || '';
+        const todayWindDirRaw = cleanVal(data.winddirection1);
+        const todayWindDir = todayWindDirRaw ? String(todayWindDirRaw) : '';
+        const todayWindScale = cleanVal(data.windleve1) || '';
         const nowInfo = data.nowinfo || {};
-        const currentTemp = nowInfo.temperature;
-        const currentHumidity = nowInfo.humidity;
-        const feelsLike = nowInfo.feelst;
-        const pressure = nowInfo.pressure;
-        const precipitation = nowInfo.precipitation;
-        const windSpeed = nowInfo.windSpeed;
-        const windDir = nowInfo.windDirection;
-        const windScale = nowInfo.windScale;
+        const currentTemp = cleanVal(nowInfo.temperature);
+        const currentHumidity = cleanVal(nowInfo.humidity);
+        const feelsLike = cleanVal(nowInfo.feelst);
+        const pressure = cleanVal(nowInfo.pressure);
+        const precipitation = cleanVal(nowInfo.precipitation);
+        const windSpeed = cleanVal(nowInfo.windSpeed);
+        const windDirRaw = cleanVal(nowInfo.windDirection);
+        const windDir = windDirRaw === undefined ? '无持续风向' : windDirRaw;
+        const windScale = cleanVal(nowInfo.windScale);
         const alarms = data.alarm && Array.isArray(data.alarm) ? data.alarm : [];
 
         const dayKeys = ['weatherday2', 'weatherday3', 'weatherday4', 'weatherday5', 'weatherday6', 'weatherday7'];
@@ -272,8 +275,8 @@ class WeatherModule {
                 day: dayName,
                 weather: weather,
                 iconUrl: this._getMeteoconIconUrl(weather, true),
-                dayTemp: dayData.wd1 ? dayData.wd1 + '°C' : '--',
-                nightTemp: dayData.wd2 ? dayData.wd2 + '°C' : '--'
+                dayTemp: cleanVal(dayData.wd1) ? cleanVal(dayData.wd1) + '°C' : '--',
+                nightTemp: cleanVal(dayData.wd2) ? cleanVal(dayData.wd2) + '°C' : '--'
             });
         }
 
