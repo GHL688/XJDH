@@ -322,8 +322,18 @@ class WeatherModule {
 
     showModal() {
         this._desiredShowing = true;
+        /* 幂等：weatherBtn 被多处绑定（自身 + navbar），同一次点击会调用两次。
+           第二次若递增 seq 再早退，会作废第一次的双 rAF 激活，弹窗 display:flex
+           却没有 active（opacity 0），表现为打不开。已在显示时只补激活、不动 seq。 */
+        if (this.isShowing && this.modalElement) {
+            const el = this.modalElement;
+            el.style.display = 'flex';
+            requestAnimationFrame(() => {
+                if (this.modalElement === el && this.isShowing && this._desiredShowing) el.classList.add('active');
+            });
+            return;
+        }
         const seq = ++this._toggleSeq;
-        if (this.isShowing && this.modalElement) return;
         this.closeOtherModals();
         this.createModal();
         this.modalElement.style.display = 'flex';
@@ -642,8 +652,8 @@ class WeatherModule {
 
     hide() {
         this._desiredShowing = false;
-        ++this._toggleSeq;
         if (!this.isShowing || !this.modalElement) return;
+        ++this._toggleSeq;
         const el = this.modalElement;
         el.classList.remove('active');
         this.isShowing = false;
