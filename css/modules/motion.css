@@ -654,3 +654,8 @@ body:has(.site-detail-modal) .site-card::before {
     box-shadow: 0 14px 36px rgba(12,14,22,0.16);
 }
 .dark-mode .engine-dropdown { border-color: rgba(255,255,255,0.08); box-shadow: 0 14px 36px rgba(0,0,0,0.45); }
+
+/* 引擎下拉选中项修复：renderDropdown 重绘会清掉 fluid-pill，选中项白字无底色变空白；改浅蓝底蓝字自带高亮，不再依赖 pill（单段可回滚） */
+.engine-dropdown .fluid-pill { display: none; }
+.engine-dropdown .engine-dropdown-item.active { background: rgba(85,120,242,.16); color: #5578f2; font-weight: 600; }
+.engine-dropdown .engine-dropdown-item.active i { color: #5578f2; }
