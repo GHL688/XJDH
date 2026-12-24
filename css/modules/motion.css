@@ -358,15 +358,16 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     .fluid-pill { transition: none !important; }
 }
 
-/* 分类数字徽标：仅激活显示，空洞描边、数字居中（单段可回滚） */
+/* 分类数字徽标：仅激活显示，镂空穿透（透出页面底色，像在蓝色胶囊上打了个洞）、数字居中（单段可回滚） */
 .level2-btn:not(.active) .level2-btn-count { display: none; }
 .level2-btn.active .level2-btn-count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: transparent;
-    border: 1px solid rgba(255,255,255,0.75);
-    color: #fff;
+    background: var(--bg-card, #fff);
+    border: none;
+    box-shadow: inset 0 1px 3px rgba(12,14,22,0.28), inset 0 -1px 0 rgba(255,255,255,0.35);
+    color: var(--primary-color, #4361ee);
     line-height: 1;
     padding: 0 5px;
 }
