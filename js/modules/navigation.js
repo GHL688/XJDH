@@ -23,7 +23,7 @@ window.__liquidPill = function (el, tx, ty, w, h, animate) {
     var dist = Math.abs(tx - cur.x);
     el.animate([
         { transform: 'translate(' + cur.x + 'px,' + cur.y + 'px)', width: cur.w + 'px', height: cur.h + 'px' },
-        { transform: 'translate(' + left + 'px,' + (ty + hh * 0.14) + 'px)', width: (right - left) + 'px', height: (hh * 0.72) + 'px', offset: 0.45, easing: 'cubic-bezier(0.22,1,0.36,1)' },
+        { transform: 'translate(' + left + 'px,' + (ty + hh * 0.1) + 'px)', width: (right - left) + 'px', height: (hh * 0.8) + 'px', offset: 0.45, easing: 'cubic-bezier(0.22,1,0.36,1)' },
         { transform: 'translate(' + tx + 'px,' + ty + 'px)', width: w + 'px', height: hh + 'px' }
     ], { duration: Math.min(720, Math.max(520, 420 + dist * 0.6)), easing: 'cubic-bezier(0.34,1.25,0.64,1)' });
 };
