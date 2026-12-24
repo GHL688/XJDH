@@ -377,11 +377,11 @@ class WeatherModule {
             <div class="weather-modal-content">
                 <div class="weather-header">
                     <div class="weather-title-container">
-                        <div class="weather-title"><i class="fas fa-cloud-sun" style="color: #3764f4; margin-right: 6px;"></i><span>天气小贴士</span></div>
+                        <div class="weather-title"><svg class="ui-svg ui-cloudsun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1"/><path d="M7 20h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.2 14 3.5 3.5 0 0 0 7 20z"/></svg><span>天气小贴士</span></div>
                     </div>
                     <div class="weather-header-actions">
-                        <button class="weather-icon-btn change-city-btn" id="changeCityBtn" title="手动选择城市"><i class="fas fa-map-marker-alt"></i></button>
-                        <button class="weather-icon-btn location-btn" id="weatherLocationBtn" title="重新定位(GPS)"><i class="fas fa-location-crosshairs"></i></button>
+                        <button class="weather-icon-btn change-city-btn" id="changeCityBtn" title="手动选择城市"><svg class="ui-svg ui-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></button>
+                        <button class="weather-icon-btn location-btn" id="weatherLocationBtn" title="重新定位(GPS)"><svg class="ui-svg ui-cross" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
                         <button class="weather-icon-btn weather-close-btn" id="weatherCloseBtn"><i class="fas fa-times"></i></button>
                     </div>
                 </div>
@@ -403,7 +403,7 @@ class WeatherModule {
                     <p class="error-sub-text">请检查网络连接或稍后重试</p>
                     <div class="error-actions">
                         <button class="weather-action-btn retry-btn" id="weatherRetryBtn"><i class="fas fa-redo"></i> 重新加载</button>
-                        <button class="weather-action-btn location-btn" id="weatherManualLocationBtn"><i class="fas fa-location-crosshairs"></i> 重新定位</button>
+                        <button class="weather-action-btn location-btn" id="weatherManualLocationBtn"><svg class="ui-svg ui-cross" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> 重新定位</button>
                     </div>
                 </div>
             `;
@@ -411,7 +411,7 @@ class WeatherModule {
 
         const { weatherData } = this;
         const esc = this._escapeHtml.bind(this);
-        const manualModeHint = !this.useAutoLocation ? `<div class="manual-mode-hint" style="background:rgba(245,158,11,0.1); border-radius:6px; padding:4px 8px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11px; color:#d97706;"><i class="fas fa-map-marker-alt"></i> 手动城市</span><button id="switchToAutoBtn" class="weather-action-btn" style="background:#4361ee; color:white; border:none; border-radius:4px; padding:2px 8px; font-size:10px;">📍 GPS</button></div>` : '';
+        const manualModeHint = !this.useAutoLocation ? `<div class="manual-mode-hint" style="background:rgba(245,158,11,0.1); border-radius:6px; padding:4px 8px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11px; color:#d97706;"><svg class="ui-svg ui-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> 手动城市</span><button id="switchToAutoBtn" class="weather-action-btn" style="background:#4361ee; color:white; border:none; border-radius:4px; padding:2px 8px; font-size:10px;">📍 GPS</button></div>` : '';
 
         let alarmsHtml = '';
         if (weatherData.alarms && weatherData.alarms.length > 0) {
@@ -427,7 +427,7 @@ class WeatherModule {
             ${alarmsHtml}
             <div class="weather-current">
                 <div class="weather-location">
-                    <i class="fas fa-location-dot"></i> ${esc(weatherData.city)}${weatherData.province ? `, ${esc(weatherData.province)}` : ''}
+                    <svg class="ui-svg ui-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> ${esc(weatherData.city)}${weatherData.province ? `, ${esc(weatherData.province)}` : ''}
                     <span class="weather-update-time">${esc(weatherData.updateTime)}更新</span>
                 </div>
                 <div class="weather-card-container">
@@ -507,11 +507,11 @@ class WeatherModule {
 
             modal.innerHTML = `
                 <div class="city-prompt-content">
-                    <div class="prompt-header"><i class="fas fa-map-marker-alt"></i><h3>选择城市</h3></div>
+                    <div class="prompt-header"><svg class="ui-svg ui-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><h3>选择城市</h3></div>
                     <div class="prompt-input-group"><label>请输入城市名称</label><input type="text" id="cityInput" value="${esc(this.currentCity)}" placeholder="例如：北京、上海..."><p class="prompt-hint">请输入完整的城市名</p></div>
                     <div class="hot-cities"><p>热门城市：</p><div class="hot-city-buttons">${['北京市', '上海市', '广州市', '深圳市', '杭州市', '南京市', '成都市', '武汉市'].map(city => `<button type="button" class="hot-city-btn" data-city="${esc(city)}">${esc(city)}</button>`).join('')}</div></div>
                     <div class="prompt-actions" style="justify-content: space-between;">
-                        <button type="button" id="autoLocateBtn" class="weather-action-btn" style="background:#10b981; color:white;"><i class="fas fa-location-crosshairs"></i> GPS定位</button>
+                        <button type="button" id="autoLocateBtn" class="weather-action-btn" style="background:#10b981; color:white;"><svg class="ui-svg ui-cross" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> GPS定位</button>
                         <div style="display:flex; gap:8px;"><button type="button" id="cancelCityBtn" class="weather-action-btn cancel-btn">取消</button><button type="button" id="confirmCityBtn" class="weather-action-btn confirm-btn">确认</button></div>
                     </div>
                 </div>
@@ -606,7 +606,7 @@ class WeatherModule {
         } finally {
             this.gpsAttempted = false;
             const locationBtn = this.modalElement?.querySelector('#weatherLocationBtn');
-            if (locationBtn) { locationBtn.innerHTML = '<i class="fas fa-location-crosshairs"></i>'; locationBtn.disabled = false; }
+            if (locationBtn) { locationBtn.innerHTML = '<svg class="ui-svg ui-cross" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>'; locationBtn.disabled = false; }
         }
     }
 

@@ -124,19 +124,19 @@ class AboutModule {
                     <div class="about-action-buttons">
                         <div class="about-social-buttons">
                             <button class="about-social-btn qq-btn tooltip" id="aboutQQBtn">
-                                <i class="fab fa-qq"></i>
+                                <svg class="ui-svg ui-qq" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z"/><circle cx="8.5" cy="12" r=".7" fill="currentColor"/><circle cx="12" cy="12" r=".7" fill="currentColor"/><circle cx="15.5" cy="12" r=".7" fill="currentColor"/></svg>
                                 <span class="tooltip-text">QQ联系</span>
                             </button>
                             <button class="about-social-btn github-btn tooltip" id="aboutGithubBtn">
-                                <i class="fab fa-github"></i>
+                                <svg class="ui-svg ui-github" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-5 3.5-8.5 5"/></svg>
                                 <span class="tooltip-text">GitHub仓库</span>
                             </button>
                             <button class="about-social-btn donate-btn tooltip" id="aboutDonateBtn">
-                                <i class="fas fa-heart"></i>
+                                <svg class="ui-svg ui-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/></svg>
                                 <span class="tooltip-text">爱发电支持</span>
                             </button>
                             <button class="about-social-btn space-btn tooltip" id="aboutPrivateSpaceBtn">
-                                <i class="fas fa-user-secret"></i>
+                                <svg class="ui-svg ui-secret" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/></svg>
                                 <span class="tooltip-text">站长の空间</span>
                             </button>
                         </div>
@@ -366,7 +366,7 @@ class AboutModule {
                 <div style="display: flex; gap: 16px; padding: 16px; min-width: 0;">
                     <div class="donate-card-wrapper" style="flex: 1;">
                         <div class="left-buttons-grid">
-                            <button class="donate-method-btn-left" data-type="qq" style="color: #6BC5FF; border-color: #6BC5FF;"><i class="fab fa-qq"></i></button>
+                            <button class="donate-method-btn-left" data-type="qq" style="color: #6BC5FF; border-color: #6BC5FF;"><svg class="ui-svg ui-qq" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z"/><circle cx="8.5" cy="12" r=".7" fill="currentColor"/><circle cx="12" cy="12" r=".7" fill="currentColor"/><circle cx="15.5" cy="12" r=".7" fill="currentColor"/></svg></button>
                             <button class="donate-method-btn-left" data-type="wechat" style="color: #7ED321; border-color: #7ED321;"><i class="fab fa-weixin"></i></button>
                             <button class="donate-method-btn-left" data-type="alipay" style="color: #1677FF; border-color: #1677FF;"><i class="fab fa-alipay"></i></button>
                             <button class="donate-method-btn-left" data-type="help" style="color: #FFD166; border-color: #FFD166;"><i class="fas fa-question-circle"></i></button>

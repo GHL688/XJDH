@@ -702,3 +702,14 @@ body:has(.site-detail-modal) .site-card::before {
 .float-wsun{transform-origin:8px 8px;animation:float-pulse 3s ease-in-out infinite}
 @keyframes float-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.float-top,.float-dot,.float-wsun{animation:none}}
+
+/* 全站统一线条图标（单段可回滚） */
+.ui-svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none}
+.nav-btn .ui-svg{width:21px;height:21px}
+.footer-btn .ui-pen{color:#a855f7}.footer-btn .ui-plane{color:#06b6d4}.footer-btn .ui-info{color:#ec4899}.footer-btn .ui-qq{color:#3b82f6}
+.about-social-btn .ui-svg{width:22px;height:22px;color:#fff}
+.feedback-modal-header h3 .ui-svg{width:20px;height:20px;margin-right:6px}
+.feedback-modal-header .ui-nib{color:#5578f2}.feedback-modal-header .ui-comments{color:#07c160}.feedback-modal-header .ui-plane{color:#5578f2}.feedback-modal-header .ui-trophy{color:#eab308}
+.weather-title .ui-cloudsun{color:#3764f4;margin-right:6px}
+.weather-icon-btn .ui-svg{width:18px;height:18px}
+.weather-location .ui-pin{width:15px;height:15px;color:#5578f2}

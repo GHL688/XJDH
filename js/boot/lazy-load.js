@@ -33,7 +33,7 @@
 
     var groups = {
         weather: {
-            scripts: [['./js/modules/weather.js?v=20261224w2']],
+            scripts: [['./js/modules/weather.js?v=20261224w3']],
             ready: function () { return !!(window.Starlink && window.Starlink.weather && window.Starlink.weather.initialized); },
             open: function () {
                 /* weather.js 只定义 WeatherModule 类、不自实例化（原由 main.js 在首屏
