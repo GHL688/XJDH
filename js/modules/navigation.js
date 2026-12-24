@@ -488,8 +488,17 @@ class OptimizedNavigation {
         const domain = this._getDomain(site.url) || site.url;
         const desc = site.description || '暂无描述';
         const views = parseInt(card.dataset.views) || site.views || 0;
+        // currentLevel2 存的是子分类 ID，显示前映射回子分类名，映射不到就不显示 ID
+        const subName = (() => {
+            if (!this.currentLevel2) return '';
+            const subs = this.categoryCache[this.currentLevel1] || [];
+            const hit = subs.find(s => String(s.id) === String(this.currentLevel2));
+            if (hit && hit.name) return hit.name;
+            const btn = this.level2Nav && this.level2Nav.querySelector('.level2-btn.active');
+            return (btn && btn.dataset.level2Name) || '';
+        })();
         const cat = (!this.isSearching && this.currentLevel1)
-            ? (this.currentLevel1 + (this.currentLevel2 ? ' / ' + this.currentLevel2 : '')) : '';
+            ? (this.currentLevel1 + (subName ? ' / ' + subName : '')) : '';
         const imgEl = card.querySelector('.site-logo');
         const iconSrc = (imgEl && (imgEl.currentSrc || imgEl.src)) || '';
         const modal = document.createElement('div');
