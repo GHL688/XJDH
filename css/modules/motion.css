@@ -598,3 +598,15 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     .site-detail-content { padding: 20px; width: min(460px, 100%); }
     .site-detail-titles h3 { font-size: 20px; }
 }
+
+/* 移动端详情弹窗左右边距与主页一致；弹窗显示时暂停主页卡片流光（单段可回滚） */
+@media (max-width: 639px) {
+    .site-detail-modal { padding-left: var(--container-padding-xs, 12px); padding-right: var(--container-padding-xs, 12px); }
+}
+@media (min-width: 576px) and (max-width: 639px) {
+    .site-detail-modal { padding-left: var(--container-padding-sm, 16px); padding-right: var(--container-padding-sm, 16px); }
+}
+body:has(.site-detail-modal) .site-card::before {
+    animation-play-state: paused;
+    opacity: 0 !important;
+}
