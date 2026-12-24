@@ -224,20 +224,13 @@ class OptimizedNavigation {
                 : '';
 
             html += `
-                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card${(site.valid === false || site.is_valid === 0) ? ' invalid' : ''}" data-id="${site.id}" data-views="${views}">
+                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" title="${this._escapeHtml(site.title)}" aria-label="${this._escapeHtml(site.title)}" class="site-card${(site.valid === false || site.is_valid === 0) ? ' invalid' : ''}" data-id="${site.id}" data-views="${views}">
                     <div class="site-logo-wrap">
                         ${imgTag}
                         <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
                     </div>
                     <div class="card-top-bar">
                         <span class="view-count ${viewsClass}">${formattedViews}</span>
-                        <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
-                    </div>
-                    <div class="card-info">
-                        <span class="site-title">${this._escapeHtml(site.title)}</span>
-                    </div>
-                    <div class="card-desc">
-                        <div class="card-desc-inner">${this._escapeHtml(desc)}</div>
                     </div>
                 </a>
             `;
@@ -309,20 +302,13 @@ class OptimizedNavigation {
             const imgTag = imgSrc ? `<img data-src="${imgSrc}" class="site-logo lazy-icon" loading="lazy">` : '';
 
             html += `
-                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" class="site-card${(site.valid === false || site.is_valid === 0) ? ' invalid' : ''}" data-id="${site.id}" data-views="${views}">
+                <a href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer" title="${this._escapeHtml(site.title)}" aria-label="${this._escapeHtml(site.title)}" class="site-card${(site.valid === false || site.is_valid === 0) ? ' invalid' : ''}" data-id="${site.id}" data-views="${views}">
                     <div class="site-logo-wrap">
                         ${imgTag}
                         <div class="site-logo-fallback" style="display:${fallbackDisplay};">${this._escapeHtml(site.title.charAt(0))}</div>
                     </div>
                     <div class="card-top-bar">
                         <span class="view-count ${viewsClass}">${formattedViews}</span>
-                        <button class="card-report-btn" title="报告死链" data-url="${this._escapeHtml(site.url)}" data-title="${this._escapeHtml(site.title)}"><i class="fas fa-exclamation"></i></button>
-                    </div>
-                    <div class="card-info">
-                        <span class="site-title">${this._escapeHtml(site.title)}</span>
-                    </div>
-                    <div class="card-desc">
-                        <div class="card-desc-inner">${this._escapeHtml(desc)}</div>
                     </div>
                 </a>
             `;

@@ -558,3 +558,17 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     .site-detail-open, .site-detail-copy, .site-detail-report { padding: 5px 8px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .site-detail-content::before { animation: none; } }
+
+/* 详情logo正方形不变形+主页卡片同款橙色流光；主页卡片只留图标与访问数（单段可回滚） */
+.site-detail-head { align-items: center; }
+.site-detail-icon { width: 58px; height: 58px; flex: none; align-self: center; aspect-ratio: 1; object-fit: contain; padding: 3px; }
+.site-detail-content::before {
+    inset: 0; padding: 2px;
+    background: conic-gradient(from var(--beam-angle), transparent 0%, transparent 60%, rgba(67,97,238,0.2) 75%, #ff7a00 90%, #ffcc00 100%);
+    animation: beam-spin 3s linear infinite;
+}
+.dark-mode .site-detail-content::before {
+    background: conic-gradient(from var(--beam-angle), transparent 0%, transparent 60%, rgba(67,97,238,0.1) 75%, #cc5c00 90%, #ffaa00 100%);
+}
+@media (max-width: 420px) { .site-detail-icon { width: 54px; height: 54px; } }
+@media (prefers-reduced-motion: reduce) { .site-detail-content::before { animation: none; } }
