@@ -713,3 +713,21 @@ body:has(.site-detail-modal) .site-card::before {
 .weather-title .ui-cloudsun{color:#3764f4;margin-right:6px}
 .weather-icon-btn .ui-svg{width:18px;height:18px}
 .weather-location .ui-pin{width:15px;height:15px;color:#5578f2}
+
+/* 天气预警按等级配色（单段可回滚）：红/橙/黄/蓝，左色条+浅底+等级胶囊 */
+.weather-alarms{margin:0 0 10px}
+.alarms-title{font-size:13px;font-weight:700;color:#b45309;margin:2px 2px 6px}
+.alarms-title i{color:#f59e0b;margin-right:4px}
+.alarm-item{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:10px;border:1px solid transparent;border-left:4px solid #eab308;background:rgba(234,179,8,.10);margin-bottom:6px}
+.alarm-item:last-child{margin-bottom:0}
+.alarm-level{flex:none;font-size:11px;font-weight:700;line-height:1;padding:4px 8px;border-radius:999px;color:#854d0e;background:rgba(234,179,8,.28)}
+.alarm-title{font-size:13px;line-height:1.45;color:var(--text-primary,#1f2937)}
+.alarm-red{border-left-color:#ef4444;background:rgba(239,68,68,.10)}
+.alarm-red .alarm-level{color:#fff;background:#ef4444}
+.alarm-orange{border-left-color:#f97316;background:rgba(249,115,22,.10)}
+.alarm-orange .alarm-level{color:#fff;background:#f97316}
+.alarm-yellow{border-left-color:#eab308;background:rgba(234,179,8,.10)}
+.alarm-blue{border-left-color:#3b82f6;background:rgba(59,130,246,.10)}
+.alarm-blue .alarm-level{color:#fff;background:#3b82f6}
+.dark-mode .alarms-title{color:#fbbf24}
+.dark-mode .alarm-title{color:#e5e7eb}

@@ -415,7 +415,8 @@ class WeatherModule {
 
         let alarmsHtml = '';
         if (weatherData.alarms && weatherData.alarms.length > 0) {
-            alarmsHtml = `<div class="weather-alarms"><div class="alarms-title-wrapper"><div class="alarms-title"><i class="fas fa-exclamation-triangle"></i> 天气预警</div></div>${weatherData.alarms.map(alarm => `<div class="alarm-item"><span class="alarm-level">${esc(alarm.signallevel || '预警')}</span><span class="alarm-title">${esc(alarm.title || '')}</span></div>`).join('')}</div>`;
+            const alarmCls = (alarm) => { const s = `${alarm.signallevel || ''}${alarm.title || ''}`; return s.includes('红') ? 'red' : s.includes('橙') ? 'orange' : s.includes('黄') ? 'yellow' : s.includes('蓝') ? 'blue' : 'yellow'; };
+            alarmsHtml = `<div class="weather-alarms"><div class="alarms-title-wrapper"><div class="alarms-title"><i class="fas fa-exclamation-triangle"></i> 天气预警</div></div>${weatherData.alarms.map(alarm => `<div class="alarm-item alarm-${alarmCls(alarm)}"><span class="alarm-level">${esc(alarm.signallevel || '预警')}</span><span class="alarm-title">${esc(alarm.title || '')}</span></div>`).join('')}</div>`;
         }
 
         let precipitationDisplay = '--';
