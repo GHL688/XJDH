@@ -690,3 +690,15 @@ body:has(.site-detail-modal) .site-card::before {
 .total-bar.b1 { opacity: .45; } .total-bar.b2 { opacity: .7; animation-delay: .25s; } .total-bar.b3 { animation-delay: .5s; }
 @keyframes total-grow { 0%,100% { transform: scaleY(.82); } 50% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .online-ring,.online-dot,.today-sun,.today-ray,.total-bar { animation: none; } }
+
+/* 右侧悬浮按钮统一线条图标（单段可回滚） */
+.float-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.floating-btn.back-to-top{color:#f43f5e}.floating-btn.theme-btn{color:#f59e0b}.floating-btn.rank-btn{color:#eab308}.floating-btn.comment-btn{color:#22c55e}.floating-btn.weather-btn{color:#5578f2}
+.float-top{animation:float-bob 2.4s ease-in-out infinite}
+@keyframes float-bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+.float-sun{display:none}.dark-mode .float-moon{display:none}.dark-mode .float-sun{display:block}
+.float-dot{animation:float-typing 1.8s ease-in-out infinite}.float-dot.d2{animation-delay:.2s}.float-dot.d3{animation-delay:.4s}
+@keyframes float-typing{0%,100%{opacity:.35}50%{opacity:1}}
+.float-wsun{transform-origin:8px 8px;animation:float-pulse 3s ease-in-out infinite}
+@keyframes float-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.float-top,.float-dot,.float-wsun{animation:none}}
