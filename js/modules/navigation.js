@@ -514,9 +514,6 @@ class OptimizedNavigation {
                         <div class="site-detail-domain">${this._escapeHtml(domain)}${invalid ? ' · <span class="site-detail-invalid">已失效</span>' : ''}</div>
                     </div>
                 </div>
-                <p class="site-detail-desc">${this._escapeHtml(desc)}</p>
-                <div class="site-detail-meta">${cat ? `<span>${this._escapeHtml(cat)}</span>` : ''}<span>${this._formatViews(views)} 次访问</span></div>
-                <div class="site-detail-url">${this._escapeHtml(site.url)}</div>
                 <div class="site-detail-actions">
                     ${invalid
                         ? `<button class="site-detail-open" disabled>链接已失效</button>`
@@ -524,6 +521,9 @@ class OptimizedNavigation {
                     <button class="site-detail-copy">复制链接</button>
                     <button class="site-detail-report">报告死链</button>
                 </div>
+                <p class="site-detail-desc">${this._escapeHtml(desc)}</p>
+                ${cat ? `<div class="site-detail-meta"><span>${this._escapeHtml(cat)}</span></div>` : ''}
+                <div class="site-detail-views">${this._formatViews(views)} 次访问</div>
             </div>`;
         document.body.appendChild(modal);
         const content = modal.querySelector('.site-detail-content');

@@ -445,3 +445,40 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
 @media (prefers-reduced-motion: reduce) {
     .site-detail-modal { transition: none; }
 }
+
+/* 卡片详情：小按钮移至标题下、多色交互、访问次数底部纯文本（单段可回滚） */
+.site-detail-actions { gap: 8px; margin-top: 14px; }
+.site-detail-open, .site-detail-copy, .site-detail-report {
+    flex: none; font-size: 13px; font-weight: 600;
+    padding: 7px 14px; border-radius: 999px; border: none;
+    transition: transform 0.16s cubic-bezier(0.22,1.2,0.36,1), box-shadow 0.16s ease, filter 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.site-detail-open { background: #5578f2; color: #fff; box-shadow: 0 4px 12px rgba(85,120,242,0.35); }
+.site-detail-copy { background: rgba(16,185,129,0.14); color: #0a9d6e; }
+.site-detail-report { background: rgba(229,72,77,0.12); color: #e5484d; }
+.site-detail-open:hover, .site-detail-copy:hover, .site-detail-report:hover {
+    transform: translateY(-2px); filter: brightness(1.06);
+}
+.site-detail-open:hover { box-shadow: 0 8px 18px rgba(85,120,242,0.42); }
+.site-detail-copy:hover { box-shadow: 0 6px 14px rgba(16,185,129,0.28); }
+.site-detail-report:hover { box-shadow: 0 6px 14px rgba(229,72,77,0.26); }
+.site-detail-open:active, .site-detail-copy:active, .site-detail-report:active {
+    transform: translateY(0) scale(0.94); filter: brightness(0.97);
+}
+.site-detail-open:focus-visible, .site-detail-copy:focus-visible, .site-detail-report:focus-visible {
+    outline: 2px solid currentColor; outline-offset: 2px;
+}
+.site-detail-open:disabled { box-shadow: none; transform: none; filter: none; }
+.dark-mode .site-detail-copy { color: #34d399; }
+.dark-mode .site-detail-report { color: #ff8589; }
+.site-detail-views {
+    margin-top: 16px; padding-top: 12px;
+    border-top: 1px solid rgba(120,128,145,0.16);
+    font-size: 12px; opacity: 0.55; text-align: right;
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-detail-open, .site-detail-copy, .site-detail-report { transition: none; }
+    .site-detail-open:hover, .site-detail-copy:hover, .site-detail-report:hover,
+    .site-detail-open:active, .site-detail-copy:active, .site-detail-report:active { transform: none; }
+}
