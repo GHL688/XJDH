@@ -668,3 +668,25 @@ body:has(.site-detail-modal) .site-card::before {
 .ecg-pulse { stroke: #f43f5e; stroke-width: 1.8; stroke-dasharray: 30 70; animation: ecg-run 2.2s linear infinite; }
 @keyframes ecg-run { from { stroke-dashoffset: 30; } to { stroke-dashoffset: -70; } }
 @media (prefers-reduced-motion: reduce) { .ecg-pulse { animation: none; stroke-dasharray: none; } }
+
+/* 统计图标统一动效（单段可回滚）：在线雷达 / 今日日出 / 总量柱状 */
+.online-icon { border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.06); }
+.today-icon { border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.06); }
+.total-icon { border-color: rgba(85,120,242,.35); background: rgba(85,120,242,.06); }
+.stat-svg { width: 20px; height: 20px; overflow: visible; }
+.online-core { fill: #22c55e; }
+.online-dot { fill: #16a34a; animation: online-blink 2.4s ease-in-out infinite; }
+.online-ring { fill: none; stroke: rgba(34,197,94,.55); stroke-width: 1.4; transform-origin: center; animation: online-ping 2.4s ease-out infinite; }
+.online-ring.r2 { animation-delay: 1.2s; }
+@keyframes online-ping { 0% { transform: scale(.6); opacity: .9; } 70%,100% { transform: scale(2.4); opacity: 0; } }
+@keyframes online-blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.today-sun { fill: rgba(245,158,11,.25); stroke: #f59e0b; stroke-width: 1.6; animation: today-rise 3s ease-in-out infinite; }
+.today-ray { stroke: #f59e0b; stroke-width: 1.6; stroke-linecap: round; animation: today-fade 3s ease-in-out infinite; }
+.today-horizon { stroke: rgba(245,158,11,.6); stroke-width: 1.6; stroke-linecap: round; }
+@keyframes today-rise { 0%,100% { transform: translateY(1.2px); } 50% { transform: translateY(-.8px); } }
+@keyframes today-fade { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+.total-axis { stroke: rgba(85,120,242,.5); stroke-width: 1.6; stroke-linecap: round; }
+.total-bar { fill: #5578f2; transform-origin: bottom; transform-box: fill-box; animation: total-grow 2.8s ease-in-out infinite; }
+.total-bar.b1 { opacity: .45; } .total-bar.b2 { opacity: .7; animation-delay: .25s; } .total-bar.b3 { animation-delay: .5s; }
+@keyframes total-grow { 0%,100% { transform: scaleY(.82); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .online-ring,.online-dot,.today-sun,.today-ray,.total-bar { animation: none; } }
