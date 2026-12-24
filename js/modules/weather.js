@@ -256,7 +256,7 @@ class WeatherModule {
         const precipitation = cleanVal(nowInfo.precipitation);
         const windSpeed = cleanVal(nowInfo.windSpeed);
         const windDirRaw = cleanVal(nowInfo.windDirection);
-        const windDir = windDirRaw === undefined ? '无持续风向' : windDirRaw;
+        const windDir = windDirRaw === undefined ? (todayWindDir || '无持续风向') : windDirRaw;
         const windScale = cleanVal(nowInfo.windScale);
         const alarms = data.alarm && Array.isArray(data.alarm) ? data.alarm : [];
 
