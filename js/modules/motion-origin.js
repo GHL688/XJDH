@@ -40,6 +40,9 @@
         if (!root || root.dataset.motionWatched) return;
         root.dataset.motionWatched = '1';
         rootObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
+        /* 懒加载弹窗插入时就预设 origin，等 active 再设过渡已开始、来不及 */
+        var content = root.querySelector(CONTENT_SEL);
+        if (content) setOrigin(content);
     }
     function watchModals() {
         document.querySelectorAll(ROOT_SEL).forEach(watchRoot);

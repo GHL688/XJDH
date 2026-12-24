@@ -318,14 +318,14 @@ class WeatherModule {
         if (this.isLoading) return;
         this.closeOtherModals();
         this.createModal();
-        this.modalElement.classList.add('active');
         this.modalElement.style.display = 'flex';
         this.isShowing = true;
-        requestAnimationFrame(() => {
-            this.modalElement.style.opacity = '1';
-            const content = this.modalElement.querySelector('.weather-modal-content');
-            if (content) { content.style.transform = 'translateY(0) scale(1)'; content.style.opacity = '1'; }
-        });
+        /* 先渲染初始帧（scale/opacity 由 motion.css 定义）再加 active，
+           否则同帧切换没有过渡、直接弹出；不写内联 transform 以免覆盖原位展开 */
+        const el = this.modalElement;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (this.modalElement === el && this.isShowing) el.classList.add('active');
+        }));
         if (window.Starlink?.app) window.Starlink.app.registerModal(this);
         else if (window.app) window.app.registerModal(this);
 
@@ -493,12 +493,10 @@ class WeatherModule {
                 </div>
             `;
             document.body.appendChild(modal);
-            requestAnimationFrame(() => {
+            requestAnimationFrame(() => requestAnimationFrame(() => {
                 modal.classList.add('active');
                 modal.style.opacity = '1';
-                const content = modal.querySelector('.city-prompt-content');
-                if (content) { content.style.transform = 'scale(1)'; content.style.opacity = '1'; }
-            });
+            }));
 
             const cancelBtn = modal.querySelector('#cancelCityBtn');
             const confirmBtn = modal.querySelector('#confirmCityBtn');
@@ -630,16 +628,14 @@ class WeatherModule {
 
     hide() {
         if (!this.isShowing || !this.modalElement) return;
-        this.modalElement.classList.remove('active');
-        this.modalElement.style.opacity = '0';
-        const content = this.modalElement.querySelector('.weather-modal-content');
-        if (content) { content.style.transform = 'translateY(20px) scale(0.95)'; content.style.opacity = '0'; }
+        const el = this.modalElement;
+        el.classList.remove('active');
+        this.isShowing = false;
         setTimeout(() => {
-            this.modalElement.style.display = 'none';
-            this.isShowing = false;
+            if (this.modalElement === el && !this.isShowing) el.style.display = 'none';
             if (this.escHandler) { document.removeEventListener('keydown', this.escHandler); this.escHandler = null; }
             if (window.Starlink?.app) window.Starlink.app.unregisterModal(this);
-        }, 200);
+        }, 350);
     }
 
     destroy() {
