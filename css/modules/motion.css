@@ -659,3 +659,12 @@ body:has(.site-detail-modal) .site-card::before {
 .engine-dropdown .fluid-pill { display: none; }
 .engine-dropdown .engine-dropdown-item.active { background: rgba(85,120,242,.16); color: #5578f2; font-weight: 600; }
 .engine-dropdown .engine-dropdown-item.active i { color: #5578f2; }
+
+/* 运行时间心电图线条（单段可回滚） */
+.running-icon { border-color: rgba(244,63,94,.35); background: rgba(244,63,94,.06); }
+.ecg-line { width: 20px; height: 14px; overflow: visible; }
+.ecg-line path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ecg-base { stroke: rgba(244,63,94,.28); stroke-width: 1.6; }
+.ecg-pulse { stroke: #f43f5e; stroke-width: 1.8; stroke-dasharray: 30 70; animation: ecg-run 2.2s linear infinite; }
+@keyframes ecg-run { from { stroke-dashoffset: 30; } to { stroke-dashoffset: -70; } }
+@media (prefers-reduced-motion: reduce) { .ecg-pulse { animation: none; stroke-dasharray: none; } }
