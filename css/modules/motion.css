@@ -357,3 +357,16 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     .city-prompt-content, .report-confirm-content { transform: none; transition: none !important; }
     .fluid-pill { transition: none !important; }
 }
+
+/* 分类数字徽标：仅激活显示，空洞描边、数字居中（单段可回滚） */
+.level2-btn:not(.active) .level2-btn-count { display: none; }
+.level2-btn.active .level2-btn-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.75);
+    color: #fff;
+    line-height: 1;
+    padding: 0 5px;
+}
