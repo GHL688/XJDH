@@ -572,3 +572,7 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
 }
 @media (max-width: 420px) { .site-detail-icon { width: 54px; height: 54px; } }
 @media (prefers-reduced-motion: reduce) { .site-detail-content::before { animation: none; } }
+
+/* 主页卡片：保留流光，访问次数移右上角（单段可回滚） */
+.card-top-bar { justify-content: flex-end; }
+.card-top-bar .view-count { margin-left: auto; }
