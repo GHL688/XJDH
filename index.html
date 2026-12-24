@@ -18,9 +18,10 @@
     <meta name="twitter:description" content="星聚导航是免费的网址导航站，前端代码开源（MIT），汇聚 700+ 精选好站，集成多引擎搜索、音乐、天气与壁纸，一页抵达想去的地方。">
 
     <meta name="theme-color" content="#ffffff">
-    <meta name="msapplication-TileColor" content="#4361ee">
+    <meta name="msapplication-TileColor" content="#ffffff">
 
     <link rel="manifest" href="./manifest.json">
+    <script src="./js/boot/pwa-install.js"></script>
     <script src="./js/boot/sw-register.js"></script>
 
     <script type="application/ld+json">
@@ -188,6 +189,7 @@
             <div class="sidebar-footer">
                 <button class="footer-btn" id="sidebarNotebookBtn" aria-label="星聚笔记" data-tooltip="星聚笔记"><i class="fas fa-pen"></i></button>
                 <button class="footer-btn" id="sidebarSubmitBtn" aria-label="网站投稿" data-tooltip="网站投稿"><i class="fas fa-paper-plane"></i></button>
+                <button class="footer-btn" id="pwaInstallBtn" aria-label="安装应用" data-tooltip="安装应用" style="display:none"><i class="fas fa-download"></i></button>
                 <button class="footer-btn" id="aboutBtn" aria-label="关于网站" data-tooltip="关于网站"><i class="fas fa-info-circle"></i></button>
                 <a class="footer-btn" href="https://qm.qq.com/q/HxcjhEclyM" target="_blank" rel="noopener" aria-label="加入QQ群" data-tooltip="加入QQ群"><i class="fab fa-qq"></i></a>
             </div>
