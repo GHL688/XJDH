@@ -1,18 +1,11 @@
 /* 统一动效：所有弹窗原位展开 + 所有切换流体高亮。
-   只设 transform-origin / 滑动底色，不干预弹窗开关逻辑与 Turnstile 渲染时机。 */
+   性能原则：不监听全页 class 变化、不在每次点击时遍历/量尺寸，
+   只盯弹窗根元素自身的 class，懒加载弹窗只看 body 直接子节点增删。 */
 (function () {
     var last = null;
-    var presetQueued = false;
     document.addEventListener('pointerdown', function (e) {
         last = { x: e.clientX, y: e.clientY, t: Date.now() };
-        /* 快速连点只排一帧预设，避免重复遍历与布局抖动 */
-        if (presetQueued) return;
-        presetQueued = true;
-        requestAnimationFrame(function () {
-            presetQueued = false;
-            document.querySelectorAll(CONTENT_SEL).forEach(setOrigin);
-        });
-    }, true);
+    }, { capture: true, passive: true });
 
     /* ---------- 原位展开：全部弹窗 ---------- */
     var CONTENT_SEL = [
@@ -20,6 +13,11 @@
         '.announcement-modal-container', '.weather-modal-content',
         '.about-modal-content', '.donate-modal-content',
         '.city-prompt-content', '.report-confirm-content'
+    ].join(',');
+    var ROOT_SEL = [
+        '.feedback-modal', '.search-modal', '.announcement-modal-simple',
+        '.weather-modal-card', '.about-modal', '.donate-modal',
+        '.city-prompt-modal', '.report-confirm-modal'
     ].join(',');
     function setOrigin(content) {
         if (!last || Date.now() - last.t > 5000) return;
@@ -30,29 +28,57 @@
         var val = ox + '% ' + oy + '%';
         if (content.style.transformOrigin !== val) content.style.transformOrigin = val;
     }
-    /* 懒加载弹窗（公告/天气/关于/捐赠）打开时才进 DOM 或改 class/style，统一监听 */
+    var rootObserver = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+            var root = muts[i].target;
+            if (!root.classList || !root.classList.contains('active')) continue;
+            var content = root.querySelector(CONTENT_SEL);
+            if (content) setOrigin(content);
+        }
+    });
+    function watchRoot(root) {
+        if (!root || root.dataset.motionWatched) return;
+        root.dataset.motionWatched = '1';
+        rootObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
+    }
     function watchModals() {
+        document.querySelectorAll(ROOT_SEL).forEach(watchRoot);
+        /* 懒加载弹窗插入 body 时补盯；只看直接子节点，不扫子树 */
         new MutationObserver(function (muts) {
-            muts.forEach(function (m) {
-                var el = m.target;
-                if (el.nodeType !== 1) return;
-                if (el.matches && el.matches(CONTENT_SEL)) setOrigin(el);
-                if (el.querySelectorAll) el.querySelectorAll(CONTENT_SEL).forEach(setOrigin);
-            });
-        }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+            for (var i = 0; i < muts.length; i++) {
+                var added = muts[i].addedNodes;
+                for (var j = 0; j < added.length; j++) {
+                    var node = added[j];
+                    if (node.nodeType !== 1) continue;
+                    if (node.matches && node.matches(ROOT_SEL)) watchRoot(node);
+                    else if (node.querySelector) {
+                        var inner = node.querySelector(ROOT_SEL);
+                        if (inner) watchRoot(inner);
+                    }
+                }
+            }
+        }).observe(document.body, { childList: true });
     }
 
     /* ---------- 流体高亮：全部切换 ---------- */
-    /* 分类 level1/level2 已有 nav-indicator 滑动（motion.css），这里补音乐标签与搜索引擎下拉 */
     function fluidGroup(container, itemSel) {
         if (!container || container.dataset.fluid) return;
         container.dataset.fluid = '1';
         var pill = document.createElement('span');
         pill.className = 'fluid-pill';
         container.appendChild(pill);
+        var lastGeo = '';
         function move(animate) {
             var active = container.querySelector(itemSel + '.active');
-            if (!active || !active.offsetWidth) { pill.style.opacity = '0'; return; }
+            if (!active || !active.offsetWidth) {
+                if (pill.style.opacity !== '0') pill.style.opacity = '0';
+                lastGeo = '';
+                return;
+            }
+            var geo = active.offsetWidth + 'x' + active.offsetHeight +
+                '@' + active.offsetLeft + ',' + active.offsetTop;
+            if (geo === lastGeo && pill.style.opacity === '1') return;
+            lastGeo = geo;
             if (!animate) pill.style.transition = 'none';
             pill.style.opacity = '1';
             pill.style.width = active.offsetWidth + 'px';
@@ -66,17 +92,16 @@
             moveQueued = true;
             requestAnimationFrame(function () { moveQueued = false; move(true); });
         }
+        /* 只盯组内 class（元素很少），回调合并到一帧 */
         new MutationObserver(queueMove)
             .observe(container, { attributes: true, subtree: true, attributeFilter: ['class'] });
-        window.addEventListener('resize', function () { move(false); });
+        var resizeQueued = false;
+        window.addEventListener('resize', function () {
+            if (resizeQueued) return;
+            resizeQueued = true;
+            requestAnimationFrame(function () { resizeQueued = false; move(false); });
+        }, { passive: true });
         move(false);
-        /* 下拉展开时尺寸才可测，展开后补定位 */
-        container.addEventListener('transitionend', function () { move(false); });
-        var downTimer = null;
-        document.addEventListener('pointerdown', function () {
-            clearTimeout(downTimer);
-            downTimer = setTimeout(function () { move(false); }, 50);
-        }, true);
     }
     function init() {
         watchModals();
