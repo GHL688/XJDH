@@ -402,86 +402,13 @@ class OptimizedNavigation {
                 };
             }
 
-            card.addEventListener('click', async (e) => {
+            card.addEventListener('click', (e) => {
                 if (e.target.closest('.card-report-btn')) return;
-                if (card.classList.contains('invalid')) {
-                    e.preventDefault();
-                    if (window.toast) window.toast.show('该链接已失效，等待管理员处理', 'error');
-                    return;
-                }
-
-                if (e.target.closest('.card-info')) {
-                    if (!card.classList.contains('show-desc')) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        container.querySelectorAll('.site-card.show-desc').forEach(c => c.classList.remove('show-desc'));
-                        card.classList.add('show-desc');
-                        return;
-                    }
-                }
-
-                card.classList.remove('show-desc');
-
-                // 记录最近访问（侧滑栏展示，本地存储）
-                try {
-                    const recentKey = 'starlink_recent_sites';
-                    let recent = JSON.parse(localStorage.getItem(recentKey) || '[]');
-                    if (!Array.isArray(recent)) recent = [];
-                    recent = recent.filter(x => x && x.url !== site.url);
-                    recent.unshift({ id: site.id || null, title: String(site.title), url: String(site.url), icon: (site.icon && site.icon.startsWith('http')) ? site.icon : '', ts: Date.now() });
-                    localStorage.setItem(recentKey, JSON.stringify(recent.slice(0, 8)));
-                    if (window.Starlink && window.Starlink.sidebar && window.Starlink.sidebar.renderRecent) window.Starlink.sidebar.renderRecent();
-                } catch (err) {}
-
-                const viewEl = card.querySelector('.view-count');
-                const oldViews = parseInt(viewEl.dataset.views) || 0;
-                const optimisticViews = oldViews + 1;
-                
-                viewEl.dataset.views = optimisticViews;
-                viewEl.textContent = this._formatViews(optimisticViews);
-                if (optimisticViews >= 100) viewEl.classList.add('high-views');
-                
-                const now = Date.now();
-                const lastClick = this.clickThrottleMap.get(site.id) || 0;
-                if (now - lastClick < 3000) {
-                    return; 
-                }
-                this.clickThrottleMap.set(site.id, now);
-                // 防止 Map 无限增长：超过 500 条时删除最早的记录（Map 保持插入顺序）
-                if (this.clickThrottleMap.size > 500) {
-                    const firstKey = this.clickThrottleMap.keys().next().value;
-                    this.clickThrottleMap.delete(firstKey);
-                }
-
-                let updateSuccess = false;
-                try {
-                    const response = await Utils.safeFetch(`${this.apiBase}/click`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ id: site.id, url: site.url }),
-                        keepalive: true
-                    });
-                    if (response.ok) {
-                        const data = await response.json();
-                        if (data.views !== undefined) {
-                            const correctedViews = data.views;
-                            viewEl.dataset.views = correctedViews;
-                            viewEl.textContent = this._formatViews(correctedViews);
-                            if (correctedViews >= 100) viewEl.classList.add('high-views');
-                            else viewEl.classList.remove('high-views');
-                            updateSuccess = true;
-                        }
-                    }
-                } catch (err) {}
-
-                if (!updateSuccess) {
-                    viewEl.dataset.views = oldViews;
-                    viewEl.textContent = this._formatViews(oldViews);
-                    if (oldViews >= 100) viewEl.classList.add('high-views');
-                    else viewEl.classList.remove('high-views');
-                }
+                /* Ctrl/Cmd/Shift/中键保持浏览器原生新标签打开习惯 */
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) { this._recordSiteOpen(site, card); return; }
+                e.preventDefault();
+                this._showSiteDetail(site, card);
             });
-
             const reportBtn = card.querySelector('.card-report-btn');
             if (reportBtn) {
                 reportBtn.addEventListener('click', (e) => {
@@ -491,6 +418,160 @@ class OptimizedNavigation {
                 });
             }
         });
+    }
+
+    async _recordSiteOpen(site, card) {
+            // 记录最近访问（侧滑栏展示，本地存储）
+            try {
+                const recentKey = 'starlink_recent_sites';
+                let recent = JSON.parse(localStorage.getItem(recentKey) || '[]');
+                if (!Array.isArray(recent)) recent = [];
+                recent = recent.filter(x => x && x.url !== site.url);
+                recent.unshift({ id: site.id || null, title: String(site.title), url: String(site.url), icon: (site.icon && site.icon.startsWith('http')) ? site.icon : '', ts: Date.now() });
+                localStorage.setItem(recentKey, JSON.stringify(recent.slice(0, 8)));
+                if (window.Starlink && window.Starlink.sidebar && window.Starlink.sidebar.renderRecent) window.Starlink.sidebar.renderRecent();
+            } catch (err) {}
+
+            const viewEl = card.querySelector('.view-count');
+            const oldViews = parseInt(viewEl.dataset.views) || 0;
+            const optimisticViews = oldViews + 1;
+            
+            viewEl.dataset.views = optimisticViews;
+            viewEl.textContent = this._formatViews(optimisticViews);
+            if (optimisticViews >= 100) viewEl.classList.add('high-views');
+            
+            const now = Date.now();
+            const lastClick = this.clickThrottleMap.get(site.id) || 0;
+            if (now - lastClick < 3000) {
+                return; 
+            }
+            this.clickThrottleMap.set(site.id, now);
+            // 防止 Map 无限增长：超过 500 条时删除最早的记录（Map 保持插入顺序）
+            if (this.clickThrottleMap.size > 500) {
+                const firstKey = this.clickThrottleMap.keys().next().value;
+                this.clickThrottleMap.delete(firstKey);
+            }
+
+            let updateSuccess = false;
+            try {
+                const response = await Utils.safeFetch(`${this.apiBase}/click`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: site.id, url: site.url }),
+                    keepalive: true
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.views !== undefined) {
+                        const correctedViews = data.views;
+                        viewEl.dataset.views = correctedViews;
+                        viewEl.textContent = this._formatViews(correctedViews);
+                        if (correctedViews >= 100) viewEl.classList.add('high-views');
+                        else viewEl.classList.remove('high-views');
+                        updateSuccess = true;
+                    }
+                }
+            } catch (err) {}
+
+            if (!updateSuccess) {
+                viewEl.dataset.views = oldViews;
+                viewEl.textContent = this._formatViews(oldViews);
+                if (oldViews >= 100) viewEl.classList.add('high-views');
+                else viewEl.classList.remove('high-views');
+            }
+    }
+
+    _showSiteDetail(site, card) {
+        const existing = document.getElementById('siteDetailModal');
+        if (existing) existing.remove();
+        const invalid = card.classList.contains('invalid') || site.valid === false || site.is_valid === 0;
+        const domain = this._getDomain(site.url) || site.url;
+        const desc = site.description || '暂无描述';
+        const views = parseInt(card.dataset.views) || site.views || 0;
+        const cat = (!this.isSearching && this.currentLevel1)
+            ? (this.currentLevel1 + (this.currentLevel2 ? ' / ' + this.currentLevel2 : '')) : '';
+        const imgEl = card.querySelector('.site-logo');
+        const iconSrc = (imgEl && (imgEl.currentSrc || imgEl.src)) || '';
+        const modal = document.createElement('div');
+        modal.id = 'siteDetailModal';
+        modal.className = 'site-detail-modal';
+        modal.innerHTML = `
+            <div class="site-detail-content" role="dialog" aria-modal="true" aria-label="${this._escapeHtml(site.title)}">
+                <button class="site-detail-close" aria-label="关闭">&times;</button>
+                <div class="site-detail-head">
+                    ${iconSrc ? `<img class="site-detail-icon" src="${this._escapeHtml(iconSrc)}" alt="">` : `<div class="site-detail-icon site-detail-fallback">${this._escapeHtml(site.title.charAt(0))}</div>`}
+                    <div class="site-detail-titles">
+                        <h3>${this._escapeHtml(site.title)}</h3>
+                        <div class="site-detail-domain">${this._escapeHtml(domain)}${invalid ? ' · <span class="site-detail-invalid">已失效</span>' : ''}</div>
+                    </div>
+                </div>
+                <p class="site-detail-desc">${this._escapeHtml(desc)}</p>
+                <div class="site-detail-meta">${cat ? `<span>${this._escapeHtml(cat)}</span>` : ''}<span>${this._formatViews(views)} 次访问</span></div>
+                <div class="site-detail-url">${this._escapeHtml(site.url)}</div>
+                <div class="site-detail-actions">
+                    ${invalid
+                        ? `<button class="site-detail-open" disabled>链接已失效</button>`
+                        : `<a class="site-detail-open" href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">打开网站</a>`}
+                    <button class="site-detail-copy">复制链接</button>
+                    <button class="site-detail-report">报告死链</button>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+        const content = modal.querySelector('.site-detail-content');
+        const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const cardRect = card.getBoundingClientRect();
+        const flip = () => {
+            const r = content.getBoundingClientRect();
+            const cr = card.isConnected ? card.getBoundingClientRect() : cardRect;
+            return {
+                dx: (cr.left + cr.width / 2) - (r.left + r.width / 2),
+                dy: (cr.top + cr.height / 2) - (r.top + r.height / 2),
+                sx: Math.max(0.1, cr.width / r.width),
+                sy: Math.max(0.1, cr.height / r.height)
+            };
+        };
+        requestAnimationFrame(() => {
+            modal.classList.add('active');
+            if (!reduced && content.animate) {
+                const f = flip();
+                content.animate([
+                    { transform: `translate(${f.dx}px,${f.dy}px) scale(${f.sx},${f.sy})`, opacity: 0.5, borderRadius: '16px' },
+                    { transform: 'translate(0,0) scale(1,1)', opacity: 1 }
+                ], { duration: 420, easing: 'cubic-bezier(0.22,1.2,0.36,1)' });
+            }
+        });
+        let closing = false;
+        const close = () => {
+            if (closing) return; closing = true;
+            document.removeEventListener('keydown', onKey);
+            modal.classList.remove('active');
+            const done = () => modal.remove();
+            if (!reduced && content.animate && card.isConnected) {
+                const f = flip();
+                const anim = content.animate([
+                    { transform: 'translate(0,0) scale(1,1)', opacity: 1 },
+                    { transform: `translate(${f.dx}px,${f.dy}px) scale(${f.sx},${f.sy})`, opacity: 0.4 }
+                ], { duration: 320, easing: 'cubic-bezier(0.55,0,0.55,0.2)', fill: 'forwards' });
+                anim.onfinish = done; setTimeout(done, 400);
+            } else setTimeout(done, reduced ? 0 : 200);
+        };
+        const onKey = (e) => { if (e.key === 'Escape') close(); };
+        document.addEventListener('keydown', onKey);
+        modal.querySelector('.site-detail-close').addEventListener('click', close);
+        modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+        const openBtn = modal.querySelector('a.site-detail-open');
+        if (openBtn) openBtn.addEventListener('click', () => { this._recordSiteOpen(site, card); close(); });
+        modal.querySelector('.site-detail-copy').addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(site.url); }
+            catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = site.url; document.body.appendChild(ta); ta.select();
+                try { document.execCommand('copy'); } catch (err) {}
+                ta.remove();
+            }
+            if (window.toast) window.toast.show('链接已复制', 'success');
+        });
+        modal.querySelector('.site-detail-report').addEventListener('click', () => { close(); this._showReportConfirm(site, card); });
     }
 
     _showReportConfirm(site, card) {
