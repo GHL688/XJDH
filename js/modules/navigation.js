@@ -470,6 +470,7 @@ class OptimizedNavigation {
     }
 
     _showSiteDetail(site, card) {
+        document.querySelectorAll('.site-card.just-viewed').forEach(c => c.classList.remove('just-viewed'));
         const existing = document.getElementById('siteDetailModal');
         if (existing) existing.remove();
         const invalid = card.classList.contains('invalid') || site.valid === false || site.is_valid === 0;
@@ -538,8 +539,9 @@ class OptimizedNavigation {
             }
         });
         let closing = false;
-        const close = () => {
+        const close = (markViewed = true) => {
             if (closing) return; closing = true;
+            if (markViewed && card.isConnected) card.classList.add('just-viewed');
             document.removeEventListener('keydown', onKey);
             modal.classList.remove('active');
             const done = () => modal.remove();
@@ -557,7 +559,7 @@ class OptimizedNavigation {
         modal.querySelector('.site-detail-close').addEventListener('click', close);
         modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
         const openBtn = modal.querySelector('a.site-detail-open');
-        if (openBtn) openBtn.addEventListener('click', () => { this._recordSiteOpen(site, card); close(); });
+        if (openBtn) openBtn.addEventListener('click', () => { card.classList.remove('just-viewed'); this._recordSiteOpen(site, card); close(false); });
         modal.querySelector('.site-detail-copy').addEventListener('click', async () => {
             try { await navigator.clipboard.writeText(site.url); }
             catch (e) {

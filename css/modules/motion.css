@@ -610,3 +610,20 @@ body:has(.site-detail-modal) .site-card::before {
     animation-play-state: paused;
     opacity: 0 !important;
 }
+
+/* 双流光一暖一冷+慢速；关闭详情后标记刚看过的卡片（单段可回滚） */
+.site-card::before, .site-detail-content::before {
+    background: conic-gradient(from var(--beam-angle),
+        transparent 0%, rgba(255,122,0,0.25) 6%, #ff7a00 12%, #ffcc00 17%, transparent 25%,
+        transparent 50%, rgba(56,189,248,0.25) 56%, #38bdf8 62%, #5578f2 67%, transparent 75%);
+    animation: beam-spin 6s linear infinite;
+}
+.dark-mode .site-card::before, .dark-mode .site-detail-content::before {
+    background: conic-gradient(from var(--beam-angle),
+        transparent 0%, rgba(204,92,0,0.25) 6%, #cc5c00 12%, #ffaa00 17%, transparent 25%,
+        transparent 50%, rgba(14,165,233,0.25) 56%, #0ea5e9 62%, #4361ee 67%, transparent 75%);
+}
+.site-card.just-viewed::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+    .site-card::before, .site-detail-content::before { animation: none; }
+}
