@@ -616,7 +616,7 @@ body:has(.site-detail-modal) .site-card::before {
     background: conic-gradient(from var(--beam-angle),
         transparent 0%, rgba(255,122,0,0.25) 6%, #ff7a00 12%, #ffcc00 17%, transparent 25%,
         transparent 50%, rgba(56,189,248,0.25) 56%, #38bdf8 62%, #5578f2 67%, transparent 75%);
-    animation: beam-spin 6s linear infinite;
+    animation: beam-spin 4.5s linear infinite;
 }
 .dark-mode .site-card::before, .dark-mode .site-detail-content::before {
     background: conic-gradient(from var(--beam-angle),
@@ -627,3 +627,6 @@ body:has(.site-detail-modal) .site-card::before {
 @media (prefers-reduced-motion: reduce) {
     .site-card::before, .site-detail-content::before { animation: none; }
 }
+
+/* 舒适化：分类按钮间距拉开（单段可回滚） */
+.level1-nav, .level2-nav { gap: 10px; }
