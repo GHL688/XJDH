@@ -522,7 +522,7 @@ class OptimizedNavigation {
                 <p class="site-detail-desc">${this._escapeHtml(desc)}</p>
                 <div class="site-detail-footer">
                     ${cat ? `<div class="site-detail-meta"><span>${this._escapeHtml(cat)}</span></div>` : '<span></span>'}
-                    <div class="site-detail-views">${this._formatViews(views)} 次访问</div>
+                    <div class="site-detail-views"><span class="views-num ${views>=100?'views-hot':views>=50?'views-warm':views>=10?'views-mid':'views-low'}">${this._formatViews(views)}</span> 次访问</div>
                 </div>
             </div>`;
         document.body.appendChild(modal);
