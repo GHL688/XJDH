@@ -482,3 +482,52 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     .site-detail-open:hover, .site-detail-copy:hover, .site-detail-report:hover,
     .site-detail-open:active, .site-detail-copy:active, .site-detail-report:active { transform: none; }
 }
+
+/* 卡片详情：标题下三按钮、描述居中双分割线、底栏分类与访问同行、排行榜同款半透明毛玻璃（单段可回滚） */
+.site-detail-content {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--bg-card) 94%, transparent), color-mix(in srgb, var(--bg-card) 88%, transparent));
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    border: 1px solid rgba(12,14,22,0.07);
+    box-shadow: 0 18px 48px rgba(12,14,22,0.18);
+}
+.dark-mode .site-detail-content {
+    border-color: rgba(255,255,255,0.07);
+    box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+}
+.site-detail-icon {
+    box-sizing: border-box;
+    border: 1px solid rgba(12,14,22,0.14);
+    background: color-mix(in srgb, var(--bg-card) 72%, transparent);
+    box-shadow: 0 2px 8px rgba(12,14,22,0.08);
+}
+.dark-mode .site-detail-icon { border-color: rgba(255,255,255,0.16); }
+.site-detail-titles { min-width: 0; }
+.site-detail-actions { flex-wrap: wrap; margin-top: 10px; }
+.site-detail-desc {
+    margin-top: 18px;
+    padding: 14px 6px;
+    border-top: 1px solid rgba(120,128,145,0.18);
+    border-bottom: 1px solid rgba(120,128,145,0.18);
+    text-align: center;
+}
+.site-detail-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+}
+.site-detail-meta { margin-top: 0; }
+.site-detail-views {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+    flex: none;
+}
+@media (max-width: 420px) {
+    .site-detail-head { gap: 10px; }
+    .site-detail-icon { width: 48px; height: 48px; border-radius: 12px; }
+    .site-detail-actions { gap: 6px; }
+    .site-detail-open, .site-detail-copy, .site-detail-report { padding: 6px 10px; font-size: 12px; }
+}

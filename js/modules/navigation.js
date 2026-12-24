@@ -485,7 +485,6 @@ class OptimizedNavigation {
         const existing = document.getElementById('siteDetailModal');
         if (existing) existing.remove();
         const invalid = card.classList.contains('invalid') || site.valid === false || site.is_valid === 0;
-        const domain = this._getDomain(site.url) || site.url;
         const desc = site.description || '暂无描述';
         const views = parseInt(card.dataset.views) || site.views || 0;
         // currentLevel2 存的是子分类 ID，显示前映射回子分类名，映射不到就不显示 ID
@@ -510,20 +509,21 @@ class OptimizedNavigation {
                 <div class="site-detail-head">
                     ${iconSrc ? `<img class="site-detail-icon" src="${this._escapeHtml(iconSrc)}" alt="">` : `<div class="site-detail-icon site-detail-fallback">${this._escapeHtml(site.title.charAt(0))}</div>`}
                     <div class="site-detail-titles">
-                        <h3>${this._escapeHtml(site.title)}</h3>
-                        <div class="site-detail-domain">${this._escapeHtml(domain)}${invalid ? ' · <span class="site-detail-invalid">已失效</span>' : ''}</div>
+                        <h3>${this._escapeHtml(site.title)}${invalid ? ' <span class="site-detail-invalid">已失效</span>' : ''}</h3>
+                        <div class="site-detail-actions">
+                            ${invalid
+                                ? `<button class="site-detail-open" disabled>链接已失效</button>`
+                                : `<a class="site-detail-open" href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">打开网站</a>`}
+                            <button class="site-detail-copy">复制链接</button>
+                            <button class="site-detail-report">报告死链</button>
+                        </div>
                     </div>
                 </div>
-                <div class="site-detail-actions">
-                    ${invalid
-                        ? `<button class="site-detail-open" disabled>链接已失效</button>`
-                        : `<a class="site-detail-open" href="${this._escapeHtml(site.url)}" target="_blank" rel="noopener noreferrer">打开网站</a>`}
-                    <button class="site-detail-copy">复制链接</button>
-                    <button class="site-detail-report">报告死链</button>
-                </div>
                 <p class="site-detail-desc">${this._escapeHtml(desc)}</p>
-                ${cat ? `<div class="site-detail-meta"><span>${this._escapeHtml(cat)}</span></div>` : ''}
-                <div class="site-detail-views">${this._formatViews(views)} 次访问</div>
+                <div class="site-detail-footer">
+                    ${cat ? `<div class="site-detail-meta"><span>${this._escapeHtml(cat)}</span></div>` : '<span></span>'}
+                    <div class="site-detail-views">${this._formatViews(views)} 次访问</div>
+                </div>
             </div>`;
         document.body.appendChild(modal);
         const content = modal.querySelector('.site-detail-content');
