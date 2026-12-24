@@ -548,7 +548,7 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
     animation: detail-flow 3.2s linear infinite; pointer-events: none;
 }
 @keyframes detail-flow { to { --detail-angle: 360deg; } }
-.views-num { font-weight: 700; }
+.views-num { font-weight: 800; }
 .views-low { color: #8a93a6; }
 .views-mid { color: #5578f2; }
 .views-warm { color: #f59e0b; }
