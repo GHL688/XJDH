@@ -379,12 +379,12 @@ button, .footer-btn, .category-item, .minimal-tag, .level1-btn, .level2-btn,
 /* 液体拉伸：动画由 WAAPI 驱动，关 CSS transition 防双重动画（单段可回滚） */
 .level1-nav .nav-indicator, .level2-nav .nav-indicator, .fluid-pill { transition: opacity 0.2s ease; will-change: transform, width; }
 
-/* 激活胶囊浅蓝：一级/二级/音乐/搜索引擎统一（单段可回滚） */
+/* 激活胶囊浅蓝：一级/二级/音乐/搜索引擎统一；二级数字浅红（单段可回滚） */
 .level1-nav .nav-indicator, .level2-nav .nav-indicator, .fluid-pill {
     background: #5578f2;
     box-shadow: 0 2px 8px rgba(85, 120, 242, 0.32);
 }
-.level2-btn.active .level2-btn-count { color: #5578f2; }
+.level2-btn.active .level2-btn-count { color: #f87171; }
 
 /* 网站卡片原位展开详情（FLIP 从卡片位置展开、关闭缩回，单段可回滚） */
 .site-detail-modal {
