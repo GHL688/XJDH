@@ -731,3 +731,6 @@ body:has(.site-detail-modal) .site-card::before {
 .alarm-blue .alarm-level{color:#fff;background:#3b82f6}
 .dark-mode .alarms-title{color:#fbbf24}
 .dark-mode .alarm-title{color:#e5e7eb}
+
+/* 详情弹窗流光放慢至7s一圈，主页卡片保持4.5s（单段可回滚） */
+.site-detail-content::before { animation-duration: 7s; }
