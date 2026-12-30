@@ -59,8 +59,10 @@ function openAnnouncement() {
 }
 const showTop = ref(false)
 const scrollPct = ref(0)
-function onScroll() { showTop.value = window.scrollY > 400; const h = document.documentElement.scrollHeight - innerHeight; scrollPct.value = h > 0 ? Math.min(100, window.scrollY / h * 100) : 0 }
+let scrollRaf = 0
+function onScroll() { if (scrollRaf) return; scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; showTop.value = window.scrollY > 400; const h = document.documentElement.scrollHeight - innerHeight; scrollPct.value = h > 0 ? Math.min(100, window.scrollY / h * 100) : 0 }) }
 const modal = ref('')
+function scrollTop() { window.scrollTo({ top: 0, behavior: 'smooth' }) }
 const tools = ['本草药材','壁纸引擎','找表情包','彩票开奖','查询工具','单词详解','短视频去水印','二维码工具','化学成分','吉日良辰','计算工具','今日黄金','今日油价','聚合热搜','开发工具','历史人物','铃声搜索','民间传统','命理运势','趣味挑战','图片工具','文本工具','文字工具','性能排行','一言合集','游戏攻略'].sort((a,b)=>a.localeCompare(b,'zh'))
 const toolHref = (t: string) => t === '聚合热搜' ? 'https://news.xjdh688.ccwu.cc' : t === '找表情包' ? '/pages/tools/表情包制作' : `/pages/tools/${t}`
 // 网友评论对照旧站 comment.js：twikoo 2.0.18（integrity 校验）、按需加载、只初始化一次。
@@ -103,7 +105,7 @@ onMounted(async () => {
   installMotionOrigin()
   mountMyhkw()
   recent.value = loadRecent()
-  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll()
   loadAnnouncement()
   window.addEventListener('storage', onAnnRefresh)
   document.addEventListener('navRefreshRequested', onAnnRefresh)
@@ -115,7 +117,7 @@ onMounted(async () => {
   apiGet<any[]>('/partners').then(d => partners.value = d).catch(() => {})
   apiGet<any>('/partner-settings').then(d => partnerIntro.value = d.intro || '').catch(() => {})
 })
-onUnmounted(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('storage', onAnnRefresh); document.removeEventListener('navRefreshRequested', onAnnRefresh) })
+onUnmounted(() => { if (scrollRaf) cancelAnimationFrame(scrollRaf); window.removeEventListener('scroll', onScroll); window.removeEventListener('storage', onAnnRefresh); document.removeEventListener('navRefreshRequested', onAnnRefresh) })
 </script>
 <template>
 <div class="scroll-progress" :style="{ width: scrollPct + '%' }"></div>
@@ -138,7 +140,7 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); window.remov
 </main>
 
 <div class="floating-buttons">
-  <button class="floating-btn back-to-top" :class="{ visible: showTop }" aria-label="返回顶部" @click="window.scrollTo({top:0,behavior:'smooth'})"><svg class="float-svg float-top" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+  <button class="floating-btn back-to-top" :class="{ visible: showTop }" aria-label="返回顶部" @click="scrollTop"><svg class="float-svg float-top" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
   <button class="floating-btn theme-btn" :aria-label="ui.dark ? '切换到亮色模式' : '切换到深色模式'" @click="ui.toggleTheme($event)"><svg v-if="!ui.dark" class="float-svg float-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><svg v-else class="float-svg float-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M19.5 4.5l-1.4 1.4M5.9 18.1l-1.4 1.4"/></svg></button>
   <button class="floating-btn rank-btn" aria-label="访问排行榜" @click="modal = modal === 'rank' ? '' : 'rank'"><svg class="float-svg float-rank" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v3M8.5 20h7M12 17l-1.5 3h3z"/></svg></button>
   <button class="floating-btn comment-btn" aria-label="评论" @click="openComments"><svg class="float-svg float-comment" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><circle class="float-dot d1" cx="8.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle class="float-dot d2" cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle class="float-dot d3" cx="15.5" cy="12" r="1" fill="currentColor" stroke="none"/></svg></button>
@@ -197,23 +199,23 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); window.remov
 .tag-label{font-size:11px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .tag-color-1{--tag-color:#E57373}.tag-color-2{--tag-color:#F2A969}.tag-color-3{--tag-color:#E2D56E}.tag-color-4{--tag-color:#81C784}.tag-color-5{--tag-color:#64B5F6}.tag-color-6{--tag-color:#7986CB}.tag-color-7{--tag-color:#BA68C8}
 @media(max-width:575px){.minimal-tag{padding:8px;min-height:36px}.tag-label{font-size:10px}}
-.floating-buttons{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:100}
-.floating-btn{width:40px;height:40px;border:1px solid var(--glass-border);border-radius:50%;background:var(--glass-bg);backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);color:var(--text-2);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;padding:0}
-.floating-btn:hover{box-shadow:0 4px 12px rgba(0,0,0,.2);transform:translateY(-2px)}
+.floating-buttons{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));right:calc(20px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px;z-index:100;pointer-events:none}
+.floating-btn{pointer-events:auto;position:relative;width:40px;height:40px;border:1px solid var(--float-border);border-radius:50%;background:var(--float-bg);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);color:var(--text-2);cursor:pointer;box-shadow:var(--float-shadow);display:flex;align-items:center;justify-content:center;font-size:16px;transition:transform .2s var(--ease),box-shadow .2s,opacity .25s,visibility .25s;padding:0}
+.floating-btn::before{content:'';position:absolute;inset:-4px;border-radius:50%}
+@media(hover:hover){.floating-btn:hover{box-shadow:0 8px 22px rgba(31,38,135,.2),inset 0 1px 0 rgba(255,255,255,.8);transform:translateY(-2px)}}
 .floating-btn:active{transform:scale(.93);transition:transform .08s}
+.floating-btn:focus-visible{outline:2px solid color-mix(in srgb,var(--primary) 65%,transparent);outline-offset:3px}
 .minimal-tag:active{transform:scale(.98);transition:transform .08s}
 .partner-trigger-btn{transition:background .2s,color .2s,transform .08s}.partner-trigger-btn:hover{background:rgba(67,97,238,.16);color:var(--primary)}.partner-trigger-btn:active{transform:scale(.96)}
-.back-to-top{color:#ef4444;opacity:0;visibility:hidden}
-.back-to-top.visible{opacity:1;visibility:visible}
-.theme-btn{color:#f59e0b}.rank-btn{color:#FFD700}.comment-btn{color:#07C160}.weather-btn{color:#3764f4}
-.float-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.float-top{animation:float-bob 2.4s ease-in-out infinite}
-@keyframes float-bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
-.float-dot{animation:float-typing 1.8s ease-in-out infinite}.float-dot.d2{animation-delay:.2s}.float-dot.d3{animation-delay:.4s}
+.back-to-top{color:#ef4444;opacity:0;visibility:hidden;transform:translateY(6px) scale(.9);pointer-events:none}
+.back-to-top.visible{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.theme-btn{color:#f59e0b}.rank-btn{color:var(--float-rank)}.comment-btn{color:var(--float-comment)}.weather-btn{color:var(--float-weather)}
+.float-svg{width:21px;height:21px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.float-top{fill:none;stroke-width:3}
+.float-dot{fill:var(--float-dot);stroke:none;animation:float-typing 1.8s ease-in-out infinite}.float-dot.d2{animation-delay:.2s}.float-dot.d3{animation-delay:.4s}
 @keyframes float-typing{0%,100%{opacity:.35}50%{opacity:1}}
-.float-wsun{transform-origin:8px 8px;animation:float-pulse 3s ease-in-out infinite}
-@keyframes float-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-@media(prefers-reduced-motion:reduce){.float-top,.float-dot,.float-wsun{animation:none}}
+@media(max-width:575px){.floating-buttons{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));gap:9px}}
+@media(prefers-reduced-motion:reduce){.float-dot{animation:none}.floating-btn{transition:opacity .25s,visibility .25s}.floating-btn:active{transform:none}}
 .partner-intro{padding:10px;margin-bottom:10px;border-radius:6px;background:rgba(67,97,238,.06);border-left:3px solid var(--primary)}
 .partner-intro p{font-size:12px;color:var(--text-2)}
 .partner-list{display:flex;flex-direction:column;gap:6px}
