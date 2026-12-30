@@ -92,7 +92,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 .announcement-close:hover{background:var(--border);color:var(--text-1)}
 .announcement-body{padding:12px 16px;overflow-y:auto;flex:1}
 .focus-section{background:rgba(239,68,68,.08);padding:10px;margin-bottom:12px;border-radius:6px;border-left:3px solid #ef4444}
-:global(.dark) .focus-section{background:rgba(239,68,68,.15)}
+:global(.dark .focus-section){background:rgba(239,68,68,.15)}
 .focus-content{color:#ef4444;font-size:12px;line-height:1.5;margin:0}
 .updates-section{margin-bottom:12px}
 .updates-title{font-size:12px;font-weight:600;color:var(--text-1);margin-bottom:8px;display:flex;align-items:center;gap:4px}

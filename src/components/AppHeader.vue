@@ -47,7 +47,7 @@ defineEmits<{ search: []; music: []; announcement: [] }>()
 </template>
 <style scoped>
 .navbar{position:fixed;top:0;left:0;width:100%;height:50px;background:rgba(255,255,255,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,0,0,.05);box-shadow:0 1px 6px rgba(0,0,0,.03);z-index:999;transition:background .3s ease,border-color .3s ease}
-:global(.dark) .navbar{background:rgba(18,18,18,.75);border-bottom-color:rgba(255,255,255,.05);box-shadow:0 1px 6px rgba(0,0,0,.3)}
+:global(.dark .navbar){background:rgba(18,18,18,.75);border-bottom-color:rgba(255,255,255,.05);box-shadow:0 1px 6px rgba(0,0,0,.3)}
 @supports not (backdrop-filter:blur(10px)){.navbar{background:var(--bg-1)}}
 .nav-container{display:flex;justify-content:space-between;align-items:center;height:100%;max-width:1000px;margin:0 auto;padding:0 12px;box-sizing:border-box}
 @media(min-width:576px){.nav-container{padding:0 16px}}
@@ -66,7 +66,7 @@ defineEmits<{ search: []; music: []; announcement: [] }>()
 .nav-brand:hover .brand-subtitle{opacity:1;color:var(--primary)}
 @supports (-webkit-background-clip:text){
 .brand-text{background:linear-gradient(110deg,var(--text-1) 30%,var(--primary) 50%,var(--text-1) 70%);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:brand-shimmer 8s infinite linear}
-:global(.dark) .brand-text{background:linear-gradient(110deg,#ffffff 30%,#7bc8ff 50%,#ffffff 70%);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+:global(.dark .brand-text){background:linear-gradient(110deg,#ffffff 30%,#7bc8ff 50%,#ffffff 70%);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 }
 @keyframes brand-shimmer{0%{background-position:100% 50%}100%{background-position:-100% 50%}}
 @media(min-width:1200px){.brand-text{font-size:16px}.brand-subtitle{font-size:11px}}

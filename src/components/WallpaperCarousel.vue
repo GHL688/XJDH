@@ -141,7 +141,7 @@ onUnmounted(() => { stopAutoplay(); document.removeEventListener('keydown', onKe
 .wallpaper-section{width:100%;margin-bottom:12px}
 .wallpaper-container{position:relative;width:100%;height:33vh;min-height:180px;border-radius:var(--radius);overflow:hidden;background:var(--bg-2)}
 .wallpaper-container::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0);pointer-events:none;transition:background .3s ease;z-index:5}
-:global(.dark) .wallpaper-container::after{background:rgba(0,0,0,.4)}
+:global(.dark .wallpaper-container::after){background:rgba(0,0,0,.4)}
 .carousel-track{display:flex;width:100%;height:100%}
 .carousel-slide{flex:0 0 100%;height:100%;background-size:cover;background-position:center}
 .carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.25);border:none;color:#fff;font-size:1rem;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10}

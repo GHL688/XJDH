@@ -201,7 +201,7 @@ onUnmounted(() => { clearInterval(clockTimer); clearInterval(holidayTimer); docu
 .secondary-holidays-list{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .secondary-holiday-item{display:inline-flex;align-items:center;gap:4px;background:rgba(67,97,238,.08);padding:4px 10px;border-radius:20px;font-size:11px;color:var(--text-1);max-width:100%;flex-shrink:0}
 .datetime{background:var(--bg-card);padding:16px 20px;border-radius:8px;border:1px solid var(--border);box-shadow:0 2px 4px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:8px;min-width:160px;flex-shrink:0}
-:global(.dark) .datetime{background:var(--bg-2)}
+:global(.dark .datetime){background:var(--bg-2)}
 .datetime-row{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:8px}
 .expand-holiday-btn{background:transparent;border:1px solid var(--border);padding:2px 8px;border-radius:10px;font-size:10px;cursor:pointer;color:var(--primary);transition:all .2s;white-space:nowrap;flex-shrink:0;line-height:1.5}
 .expand-holiday-btn:hover{background:rgba(67,97,238,.1);border-color:var(--primary)}
@@ -218,16 +218,16 @@ onUnmounted(() => { clearInterval(clockTimer); clearInterval(holidayTimer); docu
 .fish-btn i{font-size:16px;transition:transform .2s ease;filter:drop-shadow(0 1px 2px rgba(0,0,0,.1))}
 .fish-btn:hover i{transform:scale(1.05) translateY(-1px);filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
 .fish-count{font-size:.9rem;font-weight:700;background:rgba(0,0,0,.05);padding:2px 6px;border-radius:6px;min-width:26px;text-align:center;transition:all .2s ease;color:var(--text-1)}
-:global(.dark) .fish-btn{background:var(--bg-2)}
-:global(.dark) .fish-count{background:rgba(255,255,255,.1)}
-:global(.dark) .holiday-countdown{background:rgba(123,156,255,.2);color:#7b9cff}
-:global(.dark) .holiday-countdown.active-countdown{background:#10b981;color:#fff}
-:global(.dark) .expand-holiday-btn{color:#7b9cff}
-:global(.dark) .secondary-holiday-item{background:rgba(123,156,255,.15)}
+:global(.dark .fish-btn){background:var(--bg-2)}
+:global(.dark .fish-count){background:rgba(255,255,255,.1)}
+:global(.dark .holiday-countdown){background:rgba(123,156,255,.2);color:#7b9cff}
+:global(.dark .holiday-countdown.active-countdown){background:#10b981;color:#fff}
+:global(.dark .expand-holiday-btn){color:#7b9cff}
+:global(.dark .secondary-holiday-item){background:rgba(123,156,255,.15)}
 .bookmark-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px 16px;text-decoration:none;color:#9575CD;width:100%;font-size:13px;font-weight:500;margin-top:12px;transition:all .2s ease;box-sizing:border-box}
 .bookmark-btn:hover{background:var(--bg-2)}
 .bookmark-btn i{font-size:16px}
-:global(.dark) .bookmark-btn{background:var(--bg-2);color:#a78bfa}
+:global(.dark .bookmark-btn){background:var(--bg-2);color:#a78bfa}
 @media(max-width:768px){.greeting-main-card{padding:10px;gap:10px}.greeting-top-row{gap:8px}.greeting-text #greeting{font-size:1.2rem}.primary-holiday{font-size:1.2rem}.datetime{padding:10px 14px;gap:6px;min-width:135px}#currentTime{font-size:1.15rem}#currentDate{font-size:.8rem}.expand-holiday-btn{font-size:9px;padding:2px 6px}.fish-section{gap:8px}.fish-btn{padding:6px 8px;min-height:40px}.fish-btn i{font-size:14px}.fish-count{font-size:.8rem}}
 @media(max-width:480px){.greeting-main-card{padding:8px;gap:8px}.greeting-text #greeting{font-size:1.1rem}.primary-holiday{font-size:1.1rem}.datetime{padding:8px 10px;gap:5px;min-width:120px}#currentTime{font-size:1.05rem}#currentDate{font-size:.75rem}.expand-holiday-btn{font-size:8px;padding:2px 4px}.fish-section{gap:6px}.fish-btn{padding:4px 6px;min-height:36px}.fish-btn i{font-size:13px}.fish-count{font-size:.75rem;min-width:22px}.bookmark-btn{padding:10px;font-size:12px}}
 </style>

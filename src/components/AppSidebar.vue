@@ -316,8 +316,8 @@ onUnmounted(() => {
 .sidebar-footer{padding:8px 12px;gap:6px;border-top:1px solid var(--border);display:flex;justify-content:space-around;background:linear-gradient(120deg,rgba(243,232,255,.55),rgba(207,250,254,.45) 40%,rgba(252,231,243,.5) 70%,rgba(219,234,254,.55));flex-shrink:0}
 .footer-btn{flex:1;display:flex;justify-content:center;align-items:center;padding:6px 0;border-radius:9px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.45);backdrop-filter:blur(8px) saturate(1.3);-webkit-backdrop-filter:blur(8px) saturate(1.3);box-shadow:0 4px 14px rgba(80,90,160,.18),inset 0 1px 0 #fff;cursor:pointer;transition:all .2s;position:relative;text-decoration:none}
 .footer-btn:active{transform:scale(.94)}
-:global(.dark) .sidebar-footer{background:linear-gradient(120deg,rgba(88,28,135,.35),rgba(8,145,178,.3) 40%,rgba(190,24,93,.3) 70%,rgba(37,99,235,.35))}
-:global(.dark) .footer-btn{background:rgba(30,34,58,.5);border-color:rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+:global(.dark .sidebar-footer){background:linear-gradient(120deg,rgba(88,28,135,.35),rgba(8,145,178,.3) 40%,rgba(190,24,93,.3) 70%,rgba(37,99,235,.35))}
+:global(.dark .footer-btn){background:rgba(30,34,58,.5);border-color:rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25)}
 .footer-btn[data-action="notebook"]{color:#a855f7}
 .footer-btn[data-action="notebook"]:hover{background:rgba(168,85,247,.18)}
 .footer-btn[data-action="submit"]{color:#06b6d4}
@@ -333,8 +333,8 @@ onUnmounted(() => {
 .footer-btn .ui-svg path,.footer-btn .ui-svg circle{fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .footer-btn .ui-svg .cut{fill:none;stroke:rgba(255,255,255,.92);stroke-width:1.8}
 .footer-btn .ui-svg .cutdot{fill:rgba(255,255,255,.92);stroke:none}
-:global(.dark) .footer-btn .ui-svg .cut{stroke:rgba(30,34,58,.9)}
-:global(.dark) .footer-btn .ui-svg .cutdot{fill:rgba(30,34,58,.9)}
+:global(.dark .footer-btn .ui-svg .cut){stroke:rgba(30,34,58,.9)}
+:global(.dark .footer-btn .ui-svg .cutdot){fill:rgba(30,34,58,.9)}
 .footer-btn .ui-pen{color:#a855f7}.footer-btn .ui-plane{color:#06b6d4}.footer-btn .ui-info{color:#ec4899}.footer-btn .ui-qq{color:#3b82f6}
 .profile-modal{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.15);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:profile-fade .2s ease;padding:0 12px;box-sizing:border-box}
 @keyframes profile-fade{from{opacity:0}to{opacity:1}}
