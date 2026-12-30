@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 // 旧站 wallpaper.js 复刻：7 天必应壁纸轮播、5 秒自动播放、克隆首尾无缝循环、
 // 箭头/圆点/触摸滑动、悬停暂停、点击看大图（lightbox）、暗色遮罩
 interface Slide { url: string; title: string }
@@ -7,6 +7,11 @@ const slides = ref<Slide[]>([])
 const index = ref(1) // 克隆轨道中的位置（1..n 为真实图）
 const animate = ref(false)
 const lightbox = ref(false)
+const lbActive = ref(false) // 背景/按钮淡入（与原位放大同步）
+const containerEl = ref<HTMLElement | null>(null)
+const frameEl = ref<HTMLElement | null>(null)
+const frameStyle = ref<Record<string, string>>({})
+let lbClosing = false
 let timer: any = null
 let transitionLock = false
 let downX = 0, downY = 0, touchX = 0, touchY = 0, lbTouchX = 0
@@ -37,7 +42,13 @@ async function fetchDay(i: number): Promise<Slide | null> {
     return { url: sanitize(d.url), title }
   } catch { return null }
 }
-function preload(url: string) { if (url) { const img = new Image(); img.src = url } }
+const naturalSize = new Map<string, number>() // url -> 宽高比
+function preload(url: string) {
+  if (!url) return
+  const img = new Image()
+  img.onload = () => { if (img.naturalHeight) naturalSize.set(url, img.naturalWidth / img.naturalHeight) }
+  img.src = url
+}
 function preloadNearby() {
   const n = slides.value.length; if (n <= 1) return
   for (let i = 1; i <= 3; i++) {
@@ -58,8 +69,8 @@ function goTo(i: number, anim = true) {
     else if (i === track.value.length - 1) { animate.value = false; index.value = 1 }
   }, anim ? 500 : 0)
 }
-const next = () => goTo((index.value + 1) % track.value.length)
-const prev = () => goTo((index.value - 1 + track.value.length) % track.value.length)
+const next = () => { goTo((index.value + 1) % track.value.length); if (lightbox.value) nextTick(onResize) }
+const prev = () => { goTo((index.value - 1 + track.value.length) % track.value.length); if (lightbox.value) nextTick(onResize) }
 function startAutoplay() { if (slides.value.length <= 1) return; stopAutoplay(); timer = setInterval(next, 5000) }
 function stopAutoplay() { if (timer) { clearInterval(timer); timer = null } }
 function resetAutoplay() { stopAutoplay(); startAutoplay() }
@@ -71,16 +82,63 @@ function onTouchEnd(e: TouchEvent) {
   if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) dx > 0 ? prev() : next()
   startAutoplay()
 }
+// 原位放大：大图框从轮播容器原位平滑展开到全屏 contain 尺寸，关闭缩回原位。
+// 框内图片 object-fit:cover，框的宽高比从轮播比例渐变到图片比例，裁切逐步展开、无拉伸变形，
+// 起点与轮播画面完全重合，终点即完整大图（与卡片 FLIP 同款节奏）。
+type Rect = { left: number; top: number; width: number; height: number }
+const rectStyle = (r: Rect, radius: string) => ({
+  left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: radius,
+})
+function targetRect(): Rect {
+  const url = slides.value[realIndex.value]?.url || ''
+  const aspect = naturalSize.get(url) || 16 / 9
+  const vw = innerWidth, vh = innerHeight
+  let w = vw, h = vw / aspect
+  if (h > vh) { h = vh; w = vh * aspect }
+  return { left: (vw - w) / 2, top: (vh - h) / 2, width: w, height: h }
+}
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+function animateFrame(from: Rect, fromR: string, to: Rect, toR: string, duration: number, easing: string, done?: () => void) {
+  const el = frameEl.value
+  frameStyle.value = rectStyle(to, toR)
+  if (!el || reducedMotion() || !el.animate) { done?.(); return }
+  const anim = el.animate([rectStyle(from, fromR), rectStyle(to, toR)], { duration, easing, fill: 'backwards' })
+  let finished = false
+  const finish = () => { if (!finished) { finished = true; done?.() } }
+  anim.onfinish = finish
+  setTimeout(finish, duration + 120) // 兜底，防 onfinish 不触发卡死
+}
 function onContainerClick(e: MouseEvent) {
   if ((e.target as HTMLElement).closest('.carousel-arrow, .carousel-dot, .wallpaper-title')) return
   if (Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return
-  if (!slides.value.length) return
-  stopAutoplay(); lightbox.value = true; document.body.style.overflow = 'hidden'
+  if (!slides.value.length || lightbox.value) return
+  stopAutoplay()
+  const c = containerEl.value?.getBoundingClientRect()
+  const origin: Rect = c ? { left: c.left, top: c.top, width: c.width, height: c.height } : targetRect()
+  const radius = containerEl.value ? getComputedStyle(containerEl.value).borderRadius : '12px'
+  frameStyle.value = rectStyle(origin, radius)
+  lbClosing = false
+  lightbox.value = true
+  document.body.style.overflow = 'hidden'
+  nextTick(() => requestAnimationFrame(() => {
+    lbActive.value = true
+    animateFrame(origin, radius, targetRect(), '0px', 460, 'cubic-bezier(0.22,1.15,0.36,1)')
+  }))
 }
 function closeLightbox() {
-  lightbox.value = false; document.body.style.overflow = ''
-  if (slides.value.length > 1) startAutoplay()
+  if (!lightbox.value || lbClosing) return
+  lbClosing = true
+  lbActive.value = false
+  const from = targetRect()
+  const c = containerEl.value?.getBoundingClientRect()
+  const origin: Rect = c ? { left: c.left, top: c.top, width: c.width, height: c.height } : from
+  const radius = containerEl.value ? getComputedStyle(containerEl.value).borderRadius : '12px'
+  animateFrame(from, '0px', origin, radius, 340, 'cubic-bezier(0.55,0,0.55,0.2)', () => {
+    lightbox.value = false; lbClosing = false; document.body.style.overflow = ''
+    if (slides.value.length > 1) startAutoplay()
+  })
 }
+function onResize() { if (lightbox.value && !lbClosing) frameStyle.value = rectStyle(targetRect(), '0px') }
 function onKey(e: KeyboardEvent) {
   if (!lightbox.value) return
   if (e.key === 'Escape') closeLightbox()
@@ -89,17 +147,18 @@ function onKey(e: KeyboardEvent) {
 }
 onMounted(async () => {
   document.addEventListener('keydown', onKey)
+  addEventListener('resize', onResize)
   const results = await Promise.allSettled([0, 1, 2, 3, 4, 5, 6].map(fetchDay))
   const images = results.flatMap(r => r.status === 'fulfilled' && r.value ? [r.value] : [])
   slides.value = images.length ? images : [{ url: '', title: '星聚导航' }]
   index.value = slides.value.length <= 1 ? 0 : 1
   if (slides.value.length > 1) { preloadNearby(); startAutoplay() }
 })
-onUnmounted(() => { stopAutoplay(); document.removeEventListener('keydown', onKey); document.body.style.overflow = '' })
+onUnmounted(() => { stopAutoplay(); document.removeEventListener('keydown', onKey); removeEventListener('resize', onResize); document.body.style.overflow = '' })
 </script>
 <template>
 <section class="wallpaper-section"><div class="container">
-  <div class="wallpaper-container" id="wallpaperCarousel"
+  <div ref="containerEl" class="wallpaper-container" id="wallpaperCarousel"
     @pointerdown="downX = $event.clientX; downY = $event.clientY" @click="onContainerClick"
     @mouseenter="stopAutoplay" @mouseleave="lightbox || startAutoplay()">
     <div class="carousel-track" id="carouselTrack"
@@ -120,10 +179,10 @@ onUnmounted(() => { stopAutoplay(); document.removeEventListener('keydown', onKe
     </div>
   </div>
 </div></section>
-<div v-if="lightbox" class="wallpaper-lightbox open" @click.self="closeLightbox"
+<div v-if="lightbox" class="wallpaper-lightbox" :class="{ open: lbActive }" @click.self="closeLightbox"
   @touchstart.passive="lbTouchX = $event.touches[0].clientX"
   @touchend.passive="Math.abs($event.changedTouches[0].clientX - lbTouchX) > 50 && ($event.changedTouches[0].clientX > lbTouchX ? prev() : next())">
-  <img :src="slides[realIndex]?.url" alt="壁纸大图">
+  <div ref="frameEl" class="lb-frame" :style="frameStyle"><img :src="slides[realIndex]?.url" alt="壁纸大图"></div>
   <button class="lb-btn lb-close" aria-label="关闭" @click="closeLightbox"><i class="fas fa-times"></i></button>
   <template v-if="slides.length > 1">
     <button class="lb-btn lb-prev" aria-label="上一张" @click="prev"><i class="fas fa-chevron-left"></i></button>
@@ -152,13 +211,16 @@ onUnmounted(() => { stopAutoplay(); document.removeEventListener('keydown', onKe
 .carousel-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer;transition:transform .3s ease,background .3s ease}
 .carousel-dot.active{background:#fff;transform:scale(1.3)}
 @media(max-width:768px){.wallpaper-container{height:30vh;min-height:160px}}
-.wallpaper-lightbox{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s}
-.wallpaper-lightbox.open{opacity:1;visibility:visible}
-.wallpaper-lightbox img{max-width:100vw;max-height:100vh;object-fit:contain;touch-action:pinch-zoom;user-select:none;-webkit-user-drag:none}
+.wallpaper-lightbox{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0);transition:background .35s ease}
+.wallpaper-lightbox.open{background:rgba(0,0,0,.92)}
+.lb-frame{position:fixed;overflow:hidden;touch-action:pinch-zoom;will-change:left,top,width,height}
+.lb-frame img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+.wallpaper-lightbox .lb-btn,.wallpaper-lightbox .lb-title{opacity:0;transition:opacity .3s ease .12s}
+.wallpaper-lightbox.open .lb-btn,.wallpaper-lightbox.open .lb-title{opacity:1}
 .lb-btn{position:absolute;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
 .lb-close{top:max(14px,min(env(safe-area-inset-top),24px));right:14px}
 .lb-prev{left:10px;top:50%;transform:translateY(-50%)}
 .lb-next{right:10px;top:50%;transform:translateY(-50%)}
 .lb-title{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:0;width:100%;text-align:center;color:rgba(255,255,255,.85);font-size:13px;padding:0 16px;box-sizing:border-box;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.wallpaper-lightbox{transition:none}}
+@media(prefers-reduced-motion:reduce){.wallpaper-lightbox,.wallpaper-lightbox .lb-btn,.wallpaper-lightbox .lb-title{transition:none}}
 </style>
