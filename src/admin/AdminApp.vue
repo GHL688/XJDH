@@ -479,353 +479,584 @@ onMounted(async () => { await loadAll(); await loadAnnouncement() })
 </script>
 
 <template>
-  <div class="admin">
-    <header class="top glass">
-      <div class="brand"><img src="/assets/logo-192.png" alt="">星聚导航 · 后台</div>
-      <button class="btn" :disabled="refreshing" @click="refreshCache">{{ refreshing ? '刷新中...' : '刷新缓存' }}</button>
-    </header>
+  <!-- 旧版布局（2026-12-31 按林要求改回）：container > main-card > 统计/页签/面板，无顶栏 -->
+  <div class="container">
+    <div class="main-card">
+      <div class="stats-cards">
+        <div class="stat-card-mini"><div class="stat-number blue">{{ stats.total }}</div><div class="stat-label">总站点</div></div>
+        <div class="stat-card-mini"><div class="stat-number green">{{ stats.submissions }}</div><div class="stat-label">待审核</div></div>
+        <div class="stat-card-mini"><div class="stat-number orange">{{ stats.feedback }}</div><div class="stat-label">反馈数</div></div>
+        <div class="stat-card-mini"><div class="stat-number red">{{ stats.invalid }}</div><div class="stat-label">无效链接</div></div>
+      </div>
 
-    <section class="stats">
-      <div class="stat glass"><span class="num">{{ stats.total }}</span><label>站点总数</label></div>
-      <div class="stat glass"><span class="num danger-text">{{ stats.invalid }}</span><label>已失效</label></div>
-      <div class="stat glass"><span class="num">{{ stats.submissions }}</span><label>待审核</label></div>
-      <div class="stat glass"><span class="num">{{ stats.feedback }}</span><label>用户反馈</label></div>
-    </section>
+      <div class="tabs-row"><div class="flex-row">
+        <button v-for="t in ([['manage','数据管理'],['feedback','用户反馈'],['submissions','待审核'],['announcement','公告编辑'],['partners','合作伙伴']] as const)"
+          :key="t[0]" class="tab-btn" :class="{ active: tab === t[0] }" @click="switchTab(t[0])">{{ t[1] }}</button>
+      </div></div>
 
-    <nav class="tabs">
-      <button v-for="t in ([['manage','数据管理'],['feedback','用户反馈'],['submissions','待审核'],['announcement','公告编辑'],['partners','合作伙伴']] as const)"
-        :key="t[0]" class="tab" :class="{ active: tab === t[0] }" @click="switchTab(t[0])">{{ t[1] }}</button>
-    </nav>
+      <div v-if="loading" class="empty">加载中...</div>
+      <div v-else-if="loadError" class="empty">加载失败：{{ loadError }}<br><button class="primary" @click="loadAll()">重试</button></div>
 
-    <div v-if="loading" class="empty">加载中...</div>
-    <div v-else-if="loadError" class="empty">加载失败：{{ loadError }}<br><button class="btn primary" @click="loadAll()">重试</button></div>
-
-    <!-- 数据管理 -->
-    <section v-else-if="tab === 'manage'">
-      <div class="bar">
+      <!-- 数据管理 -->
+      <div v-else-if="tab === 'manage'" class="tab-panel">
+        <div class="action-buttons-row">
+          <button class="primary" @click="addCat">+ 一级分类</button>
+          <button class="primary refresh-btn" :disabled="refreshing" @click="refreshCache">{{ refreshing ? '🔄 刷新中...' : '🔄 刷新缓存' }}</button>
+        </div>
         <div class="cat-bar">
-          <div v-for="c in categories" :key="c.id" class="chip" :class="{ active: c.id === currentCat }" @click="selectCat(c.id)">
-            <span>{{ c.name }}</span><button class="mini" @click.stop="editCat(c)">修改</button>
+          <div v-for="c in categories" :key="c.id" class="cat-item" :class="{ active: c.id === currentCat }" @click="selectCat(c.id)">
+            <span>{{ c.name }}</span><button class="rename-text-btn" @click.stop="editCat(c)">修改</button>
           </div>
           <span v-if="!categories.length" class="empty-inline">暂无分类</span>
         </div>
-        <button class="btn sm" @click="addCat">+ 一级分类</button>
-      </div>
-      <div class="manage-grid">
-        <aside class="sub-list glass">
-          <div v-for="s in subsOf(currentCat)" :key="s.id" class="sub-item" :class="{ active: s.id === currentSub }"
-            @click="currentSub = s.id; selected = new Set()">
-            <span>{{ s.name }}</span><button class="mini" @click.stop="editSub(s)">修改</button>
-          </div>
-          <div v-if="!subsOf(currentCat).length" class="empty">暂无子分类</div>
-          <button class="btn sm block" @click="addSub">+ 子分类</button>
-        </aside>
-        <div class="site-pane">
-          <div class="batch-bar glass">
-            <span>已选 <b class="num">{{ selected.size }}</b> 个</span>
-            <button class="btn sm" @click="selectAll">全选</button>
-            <button class="btn sm" @click="selected = new Set()">清空</button>
-            <button class="btn sm" :disabled="!selected.size" @click="batchMove">批量移动</button>
-            <button class="btn sm danger" :disabled="!selected.size" @click="batchDelete">批量删除</button>
-            <span class="spacer"></span>
-            <button class="btn sm primary" @click="addSite">+ 新增链接</button>
-          </div>
-          <div v-if="!currentSites.length" class="empty">暂无站点</div>
-          <div v-else class="site-grid">
-            <div v-for="site in currentSites" :key="site.id" class="site-card glass" @click="editSite(site)">
-              <input type="checkbox" :checked="selected.has(site.id)" @click.stop
-                @change="toggleSelect(site.id, ($event.target as HTMLInputElement).checked)">
-              <span class="site-title" :class="{ invalid: site.is_valid === 0 }">{{ site.title }}</span>
-              <span v-if="site.is_valid === 0" class="invalid-badge">已失效</span>
-              <span class="num order">#{{ site.display_order }}</span>
+        <div class="batch-toolbar">
+          <span class="batch-label">批量操作：</span>
+          <span class="batch-count">已选 {{ selected.size }} 个</span>
+          <button class="danger sm" :disabled="!selected.size" @click="batchDelete">🗑️ 删除</button>
+          <button class="primary sm" :disabled="!selected.size" @click="batchMove">📦 移动</button>
+          <button class="secondary sm" @click="selected = new Set()">清除选择</button>
+          <button class="secondary sm" @click="selectAll">全选</button>
+        </div>
+        <div class="content-layout">
+          <div class="sidebar">
+            <button class="add-btn" @click="addSub">+ 子分类</button>
+            <div class="sub-list">
+              <div v-for="s in subsOf(currentCat)" :key="s.id" class="sub-item" :class="{ active: s.id === currentSub }"
+                @click="currentSub = s.id; selected = new Set()">
+                <span>{{ s.name }}</span><button class="rename-text-btn" @click.stop="editSub(s)">修改</button>
+              </div>
+              <div v-if="!subsOf(currentCat).length" class="empty">暂无子分类</div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 用户反馈 / 待确认 / 自检三区 -->
-    <section v-else-if="tab === 'feedback'" class="zones">
-      <div class="zone glass">
-        <div class="zone-head"><h3>用户反馈 <span v-if="feedback.length" class="num">({{ feedback.length }})</span></h3>
-          <button class="btn sm" @click="loadFeedback">刷新</button></div>
-        <div v-if="!feedback.length" class="empty">暂无反馈</div>
-        <template v-for="g in feedbackGroups" :key="g.label">
-          <h4 class="group-label">{{ g.label }}</h4>
-          <div v-for="item in g.items" :key="item.id" class="link-item">
-            <div class="card-head">
-              <strong class="card-title">{{ item.title || '无标题' }}</strong>
-              <div class="link-actions">
-                <button class="btn sm primary" @click="item.site_id && replaceSite(item.site_id, item.id)">更换</button>
-                <button class="btn sm" @click="restoreFeedback(item)">恢复</button>
-                <button v-if="item.site_id" class="btn sm danger" @click="deleteSite(item.site_id, item.title || '该站点')">删除</button>
+          <div class="main-content">
+            <button class="add-btn" @click="addSite">+ 添加链接</button>
+            <div class="site-list">
+              <div v-if="!currentSites.length" class="empty">暂无站点</div>
+              <div v-else class="site-list-grid">
+                <div v-for="site in currentSites" :key="site.id" class="site-card-admin" @click="editSite(site)">
+                  <input type="checkbox" class="site-card-admin-checkbox" :checked="selected.has(site.id)" @click.stop
+                    @change="toggleSelect(site.id, ($event.target as HTMLInputElement).checked)">
+                  <span class="site-card-admin-title" :class="{ invalid: site.is_valid === 0 }">{{ site.title }}<span v-if="site.is_valid === 0" class="invalid-badge">已失效</span></span>
+                </div>
               </div>
             </div>
-            <div class="meta">于 {{ new Date(item.report_time).toLocaleString() }}</div>
           </div>
-        </template>
+        </div>
       </div>
 
-      <div class="zone glass">
-        <div class="zone-head"><h3>待确认 · 疑似失效 <span v-if="pending.length" class="num">({{ pending.length }})</span></h3></div>
-        <div v-if="!pending.length" class="empty">暂无待确认 🎉</div>
-        <div v-for="item in pending" :key="item.id" class="link-item">
-          <div class="card-head">
-            <strong class="card-title">{{ item.title || '无标题' }}</strong>
-            <div class="link-actions">
-              <button class="btn sm primary" @click="pendingConfirm(item.id, 'valid')">确认有效</button>
-              <button class="btn sm danger" @click="pendingConfirm(item.id, 'invalid')">确认失效</button>
-              <button class="btn sm" @click="replaceSite(item.id)">更换</button>
-              <button class="btn sm danger" @click="deleteSite(item.id, item.title || '该站点')">删除</button>
+      <!-- 用户反馈 / 待确认 / 自检三区（旧版样式，三区功能保留） -->
+      <div v-else-if="tab === 'feedback'" class="tab-panel">
+        <div class="feedback-scroll">
+          <div class="zone-head"><h3>用户反馈 <span v-if="feedback.length">({{ feedback.length }})</span></h3>
+            <button class="primary sm" @click="loadFeedback">刷新列表</button></div>
+          <div v-if="!feedback.length" class="empty">暂无反馈</div>
+          <template v-for="g in feedbackGroups" :key="g.label">
+            <h4 class="group-label">📅 {{ g.label }}</h4>
+            <div v-for="item in g.items" :key="item.id" class="link-item">
+              <div class="link-info"><strong>{{ item.title || '无标题' }}</strong>
+                <div class="meta">于 {{ new Date(item.report_time).toLocaleString() }}</div></div>
+              <div class="link-actions">
+                <button class="primary sm" @click="item.site_id && replaceSite(item.site_id, item.id)">更换</button>
+                <button class="secondary sm" @click="restoreFeedback(item)">恢复</button>
+                <button v-if="item.site_id" class="danger sm" @click="deleteSite(item.site_id, item.title || '该站点')">删除</button>
+              </div>
+            </div>
+          </template>
+
+          <div class="zone-head zone-gap"><h3>待确认 · 疑似失效 <span v-if="pending.length">({{ pending.length }})</span></h3></div>
+          <div v-if="!pending.length" class="empty">暂无待确认 🎉</div>
+          <div v-for="item in pending" :key="item.id" class="link-item">
+            <div class="link-info"><strong>{{ item.title || '无标题' }}</strong>
+              <div><a class="url" :href="checkUrl(item.url) ? item.url : '#'" target="_blank" rel="noopener noreferrer">{{ item.url }}</a></div>
+              <div v-if="metaOf(item, true)" class="meta">{{ metaOf(item, true) }}</div></div>
+            <div class="link-actions wrap">
+              <button class="primary sm" @click="pendingConfirm(item.id, 'valid')">确认有效</button>
+              <button class="danger sm" @click="pendingConfirm(item.id, 'invalid')">确认失效</button>
+              <button class="secondary sm" @click="replaceSite(item.id)">更换</button>
+              <button class="danger sm" @click="deleteSite(item.id, item.title || '该站点')">删除</button>
             </div>
           </div>
-          <div><a class="url" :href="checkUrl(item.url) ? item.url : '#'" target="_blank" rel="noopener noreferrer">{{ item.url }}</a></div>
-          <div v-if="metaOf(item, true)" class="meta">{{ metaOf(item, true) }}</div>
-        </div>
-      </div>
 
-      <div class="zone glass">
-        <div class="zone-head"><h3>自检报告 · 无效链接 <span v-if="invalid.length" class="num">({{ invalid.length }})</span></h3></div>
-        <p v-if="invalidNote" class="note">{{ invalidNote }}</p>
-        <div v-if="!invalid.length" class="empty">暂无自检无效链接 🎉</div>
-        <!-- 自检区不显示链接与描述，只显示标题/按钮/巡检元信息 -->
-        <div v-for="item in invalid" :key="item.id" class="link-item">
-          <div class="card-head">
-            <strong class="card-title">{{ item.title || '无标题' }}</strong>
+          <div class="zone-head zone-gap"><h3>自检报告 · 无效链接 <span v-if="invalid.length">({{ invalid.length }})</span></h3></div>
+          <p v-if="invalidNote" class="note">{{ invalidNote }}</p>
+          <div v-if="!invalid.length" class="empty">暂无自检无效链接 🎉</div>
+          <div v-for="item in invalid" :key="item.id" class="link-item">
+            <div class="link-info"><strong>{{ item.title || '无标题' }}</strong>
+              <div v-if="metaOf(item)" class="meta">{{ metaOf(item) }}</div></div>
             <div class="link-actions">
-              <button class="btn sm primary" @click="replaceSite(item.id)">更换</button>
-              <button class="btn sm" @click="restoreInvalid(item.id)">恢复</button>
-              <button class="btn sm danger" @click="deleteSite(item.id, item.title || '该站点')">删除</button>
+              <button class="primary sm" @click="replaceSite(item.id)">更换</button>
+              <button class="secondary sm" @click="restoreInvalid(item.id)">恢复</button>
+              <button class="danger sm" @click="deleteSite(item.id, item.title || '该站点')">删除</button>
             </div>
           </div>
-          <div v-if="metaOf(item)" class="meta">{{ metaOf(item) }}</div>
         </div>
       </div>
-    </section>
 
-    <!-- 待审核 -->
-    <section v-else-if="tab === 'submissions'" class="zone glass">
-      <div v-if="!submissions.length" class="empty">暂无待审核投稿</div>
-      <div v-for="item in [...submissions].sort((a, b) => b.submit_time - a.submit_time)" :key="item.id" class="link-item row">
-        <div class="grow">
-          <strong>{{ item.title }}</strong>
-          <span class="meta inline">{{ new Date(item.submit_time).toLocaleString() }}</span>
-          <span class="meta inline">{{ item.url }}</span>
+      <!-- 待审核 -->
+      <div v-else-if="tab === 'submissions'" class="tab-panel">
+        <div class="submissions-list">
+          <div v-if="!submissions.length" class="empty">暂无待审核投稿</div>
+          <div v-for="item in [...submissions].sort((a, b) => b.submit_time - a.submit_time)" :key="item.id" class="link-item">
+            <div class="link-info"><strong>{{ item.title }}</strong>
+              <div class="meta">{{ new Date(item.submit_time).toLocaleString() }} · {{ item.url }}</div></div>
+            <div class="link-actions"><button class="primary sm" @click="openSubmission(item)">编辑</button></div>
+          </div>
         </div>
-        <button class="btn sm primary" @click="openSubmission(item)">编辑</button>
       </div>
-    </section>
 
-    <!-- 公告 -->
-    <section v-else-if="tab === 'announcement'" class="zone glass form-zone">
-      <label>标题<input v-model="ann.title" class="input"></label>
-      <label>重要提示<textarea v-model="ann.important" class="input" rows="2"></textarea></label>
-      <div>
-        <div class="zone-head"><h4>更新内容</h4><button class="btn sm" @click="ann.updates.push('')">+ 添加一条</button></div>
-        <div v-for="(_, i) in ann.updates" :key="i" class="inline-row">
-          <input v-model="ann.updates[i]" class="input grow" placeholder="例如：全新界面设计：更加现代化">
-          <button class="btn sm danger" @click="ann.updates.splice(i, 1)">×</button>
+      <!-- 公告编辑 -->
+      <div v-else-if="tab === 'announcement'" class="tab-panel">
+        <div class="announcement-form-container">
+          <div class="form-row"><label>公告标题</label><input v-model="ann.title" type="text" placeholder="请输入公告标题" maxlength="200"></div>
+          <div class="form-row"><label>重要提示（红色醒目提示，不填则不显示）</label>
+            <textarea v-model="ann.important" placeholder="例如：系统升级通知、重要变更等..." rows="2"></textarea></div>
+          <div class="form-row">
+            <div class="form-row-head"><label>更新内容列表</label>
+              <button type="button" class="primary sm add-green" @click="ann.updates.push('')">+ 添加一条</button></div>
+            <div class="row-list">
+              <div v-for="(_, i) in ann.updates" :key="i" class="inline-row">
+                <input v-model="ann.updates[i]" placeholder="例如：全新界面设计：更加现代化">
+                <button class="danger sm" @click="ann.updates.splice(i, 1)">×</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-row-head"><label>底部高亮标签（如邀请码）</label>
+              <button type="button" class="primary sm" @click="ann.tags.push({ text: '', color: 'blue' })">+ 添加标签</button></div>
+            <div class="row-list">
+              <div v-for="(t, i) in ann.tags" :key="i" class="inline-row">
+                <input v-model="t.text" placeholder="例如：邀请码：688">
+                <select v-model="t.color" class="narrow">
+                  <option value="blue">蓝色</option><option value="green">绿色</option>
+                  <option value="red">红色</option><option value="orange">橙色</option>
+                </select>
+                <button class="danger sm" @click="ann.tags.splice(i, 1)">×</button>
+              </div>
+            </div>
+          </div>
+          <div class="form-row"><label>公告日期</label><input v-model="ann.date" type="date"></div>
+        </div>
+        <div class="announcement-footer">
+          <label class="check"><input v-model="ann.active" type="checkbox">启用公告</label>
+          <div class="footer-btns">
+            <button class="secondary" @click="clearAnnouncement">清除</button>
+            <button class="primary" @click="saveAnnouncement">发布</button>
+          </div>
         </div>
       </div>
-      <div>
-        <div class="zone-head"><h4>标签</h4><button class="btn sm" @click="ann.tags.push({ text: '', color: 'blue' })">+ 添加标签</button></div>
-        <div v-for="(t, i) in ann.tags" :key="i" class="inline-row">
-          <input v-model="t.text" class="input grow" placeholder="例如：邀请码：688">
-          <select v-model="t.color" class="input narrow">
-            <option value="blue">蓝色</option><option value="green">绿色</option>
-            <option value="red">红色</option><option value="orange">橙色</option>
-          </select>
-          <button class="btn sm danger" @click="ann.tags.splice(i, 1)">×</button>
-        </div>
-      </div>
-      <div class="inline-row">
-        <label class="grow">日期<input v-model="ann.date" type="date" class="input"></label>
-        <label class="check"><input v-model="ann.active" type="checkbox"> 启用</label>
-      </div>
-      <div class="actions">
-        <button class="btn" @click="clearAnnouncement">清空</button>
-        <button class="btn primary" @click="saveAnnouncement">发布公告</button>
-      </div>
-    </section>
 
-    <!-- 合作伙伴 -->
-    <section v-else-if="tab === 'partners'" class="zones">
-      <div class="zone glass form-zone">
-        <label>介绍文案<textarea v-model="partnerIntro" class="input" rows="2"></textarea></label>
-        <div class="actions"><button class="btn primary" @click="savePartnerIntro">保存介绍</button></div>
-      </div>
-      <div class="zone glass form-zone">
-        <h3>添加合作伙伴</h3>
-        <label>网站标题<input v-model="partnerForm.name" class="input" maxlength="100"></label>
-        <label>网站链接<input v-model="partnerForm.url" class="input" maxlength="500"></label>
-        <label>完整图标<input v-model="partnerForm.icon" class="input" maxlength="500" placeholder="https://example.com/icon.png"></label>
-        <div class="actions"><button class="btn primary" @click="addPartner">添加</button></div>
-      </div>
-      <div class="zone glass">
-        <h3>合作伙伴列表</h3>
-        <div v-if="!partners.length" class="empty">🎉 期待你的加入...</div>
-        <div v-for="p in partners" :key="p.id" class="link-item row">
-          <img v-if="p.icon && checkUrl(p.icon)" :src="p.icon" class="partner-icon" alt="" @error="($event.target as HTMLImageElement).style.display = 'none'">
-          <span class="grow">{{ p.name }}</span>
-          <button class="btn sm" @click="editPartner(p)">编辑</button>
-          <button class="btn sm danger" @click="deletePartner(p)">删除</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 通用弹窗 -->
-    <div v-if="modal.open" class="mask" @click.self="closeModal">
-      <div class="modal glass">
-        <div class="modal-head"><h3>{{ modal.title }}</h3><button class="mini" @click="closeModal">×</button></div>
-        <div class="modal-body">
-          <template v-if="['addCat','editCat','addSub','editSub'].includes(modal.kind)">
-            <label>名称<input v-model="form.name" class="input"></label>
-            <label>排序值（数字越小越靠前）<input v-model.number="form.order" type="number" step="1" class="input num"></label>
-          </template>
-          <!-- 更换/新增/编辑链接：字段顺序 标题 / 图标 / 网址 / 描述 -->
-          <template v-else-if="['addSite','editSite','replace'].includes(modal.kind)">
-            <label>标题<input v-model="form.title" class="input"></label>
-            <label>图标<input v-model="form.icon" class="input"></label>
-            <label>网址
-              <span class="inline-row">
-                <input v-model="form.url" class="input grow">
-                <button type="button" class="btn sm" :disabled="fetchingInfo" @click="fetchSiteInfo">{{ fetchingInfo ? '获取中...' : '自动获取信息' }}</button>
-              </span>
-            </label>
-            <label>描述<textarea v-model="form.desc" class="input" rows="3"></textarea></label>
-            <label v-if="modal.kind !== 'replace'">排序值<input v-model.number="form.order" type="number" step="1" class="input num"></label>
-          </template>
-          <template v-else-if="modal.kind === 'batchMove'">
-            <label>选择目标子分类
-              <select v-model.number="form.targetSub" class="input">
-                <optgroup v-for="c in categories" :key="c.id" :label="c.name">
-                  <option v-for="s in subsOf(c.id)" :key="s.id" :value="s.id">{{ s.name }}</option>
-                </optgroup>
-              </select>
-            </label>
-            <p class="meta">将移动 <b class="num">{{ selected.size }}</b> 个站点到选中的子分类</p>
-          </template>
-          <template v-else-if="modal.kind === 'editPartner'">
-            <label>网站标题<input v-model="form.name" class="input" maxlength="100"></label>
-            <label>网站链接<input v-model="form.url" class="input" maxlength="500"></label>
-            <label>完整图标<input v-model="form.icon" class="input" maxlength="500" placeholder="https://example.com/icon.png"></label>
-          </template>
-        </div>
-        <div class="modal-foot">
-          <button v-if="modal.kind.startsWith('edit')" class="btn danger left" @click="deleteInModal">删除</button>
-          <button class="btn" @click="closeModal">取消</button>
-          <button class="btn primary" :disabled="submitting" @click="submitModal">{{ submitting ? '提交中…' : '确认' }}</button>
+      <!-- 合作伙伴 -->
+      <div v-else-if="tab === 'partners'" class="tab-panel">
+        <div class="partners-wrap">
+          <div class="partner-box">
+            <div class="form-row-head"><label class="box-label">📢 合作公告</label>
+              <button class="primary sm" @click="savePartnerIntro">保存</button></div>
+            <textarea v-model="partnerIntro" rows="2" maxlength="500"></textarea>
+          </div>
+          <div class="partner-box">
+            <div class="box-label box-gap">🤝 合作伙伴</div>
+            <div class="partner-grid">
+              <div class="field"><label>网站链接 *</label><input v-model="partnerForm.url" type="text" placeholder="https://example.com" maxlength="500"></div>
+              <div class="field"><label>网站标题 *</label><input v-model="partnerForm.name" type="text" placeholder="合作伙伴名称" maxlength="100"></div>
+            </div>
+            <div class="partner-grid-icon">
+              <div class="field"><label>完整图标</label><input v-model="partnerForm.icon" type="text" placeholder="https://example.com/icon.png" maxlength="500"></div>
+              <button class="primary add-partner-btn" @click="addPartner">添加</button>
+            </div>
+          </div>
+          <div class="partner-box partner-list-box">
+            <div class="box-label box-gap">📋 合作伙伴列表</div>
+            <div class="partner-admin-list">
+              <div v-if="!partners.length" class="empty">🎉 期待你的加入...</div>
+              <div v-for="p in partners" :key="p.id" class="link-item">
+                <img v-if="p.icon && checkUrl(p.icon)" :src="p.icon" class="partner-icon" alt="" @error="($event.target as HTMLImageElement).style.display = 'none'">
+                <div class="link-info"><strong>{{ p.name }}</strong></div>
+                <div class="link-actions">
+                  <button class="secondary sm" @click="editPartner(p)">编辑</button>
+                  <button class="danger sm" @click="deletePartner(p)">删除</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- 投稿详情弹窗 -->
-    <div v-if="subModal.open" class="mask" @click.self="subModal.open = false">
-      <div class="modal glass">
-        <div class="modal-head"><h3>📝 投稿详情</h3><button class="mini" @click="subModal.open = false">×</button></div>
-        <div class="modal-body">
-          <label>标题<input v-model="subForm.title" class="input"></label>
-          <label>网址<input v-model="subForm.url" class="input"></label>
-          <label>描述<textarea v-model="subForm.desc" class="input" rows="3"></textarea></label>
-          <label>图标<input v-model="subForm.icon" class="input"></label>
-          <label>联系方式<input v-model="subForm.contact" class="input"></label>
-          <label>目标子分类
-            <select v-model.number="subModal.targetSub" class="input" @change="onSubTargetChange">
+  <!-- 通用弹窗（旧版 modal） -->
+  <div v-if="modal.open" class="modal show" @click.self="closeModal">
+    <div class="modal-body">
+      <div class="modal-header"><h3 class="modal-title">{{ modal.title }}</h3>
+        <button class="modal-close-btn" @click="closeModal">&times;</button></div>
+      <div class="modal-content">
+        <template v-if="['addCat','editCat','addSub','editSub'].includes(modal.kind)">
+          <div class="form-row"><label>名称</label><input v-model="form.name"></div>
+          <div class="form-row"><label>排序值（数字越小越靠前）</label><input v-model.number="form.order" type="number" step="1"></div>
+        </template>
+        <template v-else-if="['addSite','editSite','replace'].includes(modal.kind)">
+          <div class="form-row"><label>标题</label><input v-model="form.title"></div>
+          <div class="form-row"><label>图标</label><input v-model="form.icon"></div>
+          <div class="form-row"><label>网址</label>
+            <div class="inline-row"><input v-model="form.url">
+              <button type="button" class="primary fetch-btn" :disabled="fetchingInfo" @click="fetchSiteInfo">{{ fetchingInfo ? '获取中...' : '自动获取信息' }}</button></div>
+          </div>
+          <div class="form-row"><label>描述</label><textarea v-model="form.desc" rows="3"></textarea></div>
+          <div v-if="modal.kind !== 'replace'" class="form-row"><label>排序值</label><input v-model.number="form.order" type="number" step="1"></div>
+        </template>
+        <template v-else-if="modal.kind === 'batchMove'">
+          <div class="form-row"><label>选择目标子分类</label>
+            <select v-model.number="form.targetSub">
               <optgroup v-for="c in categories" :key="c.id" :label="c.name">
                 <option v-for="s in subsOf(c.id)" :key="s.id" :value="s.id">{{ s.name }}</option>
               </optgroup>
-            </select>
-          </label>
-          <label>排序值（最小空缺自动补位，可手动修改）<input v-model.number="subModal.order" type="number" step="1" min="0" class="input num"></label>
-        </div>
-        <div class="modal-foot">
-          <button class="btn danger left" @click="rejectSubmission">拒绝</button>
-          <button class="btn primary" @click="approveSubmission">保存并通过</button>
-        </div>
+            </select></div>
+          <p class="meta">将移动 {{ selected.size }} 个站点到选中的子分类</p>
+        </template>
+        <template v-else-if="modal.kind === 'editPartner'">
+          <div class="form-row"><label>网站标题</label><input v-model="form.name" maxlength="100"></div>
+          <div class="form-row"><label>网站链接</label><input v-model="form.url" maxlength="500"></div>
+          <div class="form-row"><label>完整图标</label><input v-model="form.icon" maxlength="500" placeholder="https://example.com/icon.png"></div>
+        </template>
+      </div>
+      <div class="modal-footer">
+        <button v-if="modal.kind.startsWith('edit')" class="danger left" @click="deleteInModal">删除</button>
+        <button class="secondary" @click="closeModal">取消</button>
+        <button class="primary" :disabled="submitting" @click="submitModal">{{ submitting ? '提交中…' : '确认' }}</button>
       </div>
     </div>
-
-    <div v-if="toast.show" class="toast" :class="toast.type">{{ toast.msg }}</div>
   </div>
+
+  <!-- 投稿详情弹窗 -->
+  <div v-if="subModal.open" class="modal show" @click.self="subModal.open = false">
+    <div class="modal-body">
+      <div class="modal-header"><h3 class="modal-title">📝 投稿详情</h3>
+        <button class="modal-close-btn" @click="subModal.open = false">&times;</button></div>
+      <div class="modal-content">
+        <div class="form-row"><label>标题</label><input v-model="subForm.title"></div>
+        <div class="form-row"><label>网址</label><input v-model="subForm.url"></div>
+        <div class="form-row"><label>描述</label><textarea v-model="subForm.desc" rows="3"></textarea></div>
+        <div class="form-row"><label>图标</label><input v-model="subForm.icon"></div>
+        <div class="form-row"><label>联系方式</label><input v-model="subForm.contact"></div>
+        <div class="form-row"><label>目标子分类</label>
+          <select v-model.number="subModal.targetSub" @change="onSubTargetChange">
+            <optgroup v-for="c in categories" :key="c.id" :label="c.name">
+              <option v-for="s in subsOf(c.id)" :key="s.id" :value="s.id">{{ s.name }}</option>
+            </optgroup>
+          </select></div>
+        <div class="form-row"><label>排序值（最小空缺自动补位，可手动修改）</label>
+          <input v-model.number="subModal.order" type="number" step="1" min="0"></div>
+      </div>
+      <div class="modal-footer space-between">
+        <button class="danger" @click="rejectSubmission">拒绝</button>
+        <button class="primary" @click="approveSubmission">保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="toast.show" class="toast show" :class="toast.type">{{ toast.msg }}</div>
 </template>
 
-
 <style scoped>
-.admin { max-width: 1180px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-.top { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: var(--radius-lg); }
-.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
-.brand img { width: 26px; height: 26px; border-radius: 6px; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.stat { padding: 12px; border-radius: var(--radius-lg); text-align: center; }
-.stat span { display: block; font-size: 22px; font-weight: 700; }
-.stat label { color: var(--text-2); font-size: 12px; }
-.danger-text { color: #dc2626; }
-.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.tab { padding: 7px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-1); cursor: pointer; transition: all var(--dur) var(--ease); }
-.tab.active { background: var(--capsule); border-color: var(--capsule); color: #fff; }
-.btn { padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg-card); color: var(--text-1); cursor: pointer; font-size: 13px; }
-.btn.sm { padding: 4px 10px; font-size: 12px; }
-.btn.primary { background: var(--capsule); border-color: var(--capsule); color: #fff; }
-.btn.danger { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn.block { width: 100%; margin-top: 8px; }
-.mini { border: none; background: none; color: var(--text-2); cursor: pointer; font-size: 11px; padding: 2px 4px; }
-.bar { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 10px; }
-.cat-bar { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
-.chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); cursor: pointer; }
-.chip.active { background: var(--capsule); color: #fff; border-color: var(--capsule); }
-.chip.active .mini { color: #e0e7ff; }
-.manage-grid { display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: start; }
-.sub-list { padding: 8px; border-radius: var(--radius-lg); }
-.sub-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: var(--radius); cursor: pointer; }
-.sub-item.active { background: color-mix(in srgb, var(--capsule) 14%, transparent); font-weight: 600; }
-.batch-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 10px; border-radius: var(--radius-lg); margin-bottom: 10px; }
-.spacer, .grow { flex: 1; min-width: 0; }
-.site-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
-.site-card { display: flex; align-items: center; gap: 7px; padding: 9px 11px; border-radius: var(--radius-lg); cursor: pointer; }
-.site-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.site-title.invalid { color: #dc2626; text-decoration: line-through; }
-.invalid-badge { color: #dc2626; border: 1px solid #fca5a5; border-radius: 4px; font-size: 10px; padding: 0 4px; }
-.order { color: var(--text-2); font-size: 11px; }
-.zones { display: flex; flex-direction: column; gap: 12px; }
-.zone { padding: 14px; border-radius: var(--radius-lg); }
-.zone h3 { font-size: 14px; margin-bottom: 8px; }
-.zone-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.group-label { font-size: 12px; color: var(--text-2); margin: 10px 0 6px; }
-.link-item { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 8px; background: var(--bg-card); }
-.link-item.row { display: flex; align-items: center; gap: 8px; }
-.card-head { display: flex; align-items: center; gap: 8px; }
-.card-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.link-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
-.meta { color: var(--text-2); font-size: 11px; margin-top: 4px; word-break: break-all; }
-.meta.inline { margin-left: 8px; }
-.url { color: var(--primary); font-size: 12px; word-break: break-all; }
-.note { color: var(--text-2); font-size: 11px; margin-bottom: 10px; line-height: 1.6; }
-.empty { text-align: center; color: var(--text-2); padding: 26px 10px; }
-.empty-inline { color: var(--text-2); padding: 5px; }
-.form-zone { display: flex; flex-direction: column; gap: 12px; }
-label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-2); }
-.input { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-1); color: var(--text-1); font-size: 13px; width: 100%; }
-.inline-row { display: flex; gap: 8px; align-items: flex-end; }
-.input.narrow { width: 90px; flex-shrink: 0; }
-.check { flex-direction: row; align-items: center; padding-bottom: 9px; }
-.actions { display: flex; justify-content: flex-end; gap: 8px; }
-.partner-icon { width: 32px; height: 32px; border-radius: 6px; object-fit: contain; }
-.mask { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
-.modal { width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto; border-radius: var(--radius-lg); padding: 16px; background: var(--bg-card); }
-.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.modal-body { display: flex; flex-direction: column; gap: 12px; }
-.modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.modal-foot .left { margin-right: auto; }
-.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 9px 18px; border-radius: 999px; z-index: 60; font-size: 13px; box-shadow: var(--shadow); max-width: 92vw; text-align: center; }
-.toast.error { background: #b91c1c; } .toast.warn { background: #c2410c; }
-@media (max-width: 720px) {
-  .stats { grid-template-columns: repeat(2, 1fr); }
-  .manage-grid { grid-template-columns: 1fr; }
-  .sub-list { display: flex; flex-wrap: wrap; gap: 4px; }
-  .sub-item { border: 1px solid var(--border); }
-  .btn.block { width: auto; margin-top: 0; }
-  .card-head { align-items: flex-start; }
-  .site-grid { grid-template-columns: 1fr 1fr; }
+.container, .modal, .toast {
+    --primary-color: #4361ee;
+    --secondary-color: #3a0ca3;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --error-color: #ef4444;
+    --text-primary: #2b2d42;
+    --text-secondary: #6c757d;
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-card: #ffffff;
+    --border-color: #e9ecef;
+    --radius: 6px;
+    --transition: all 0.2s ease;
 }
+
+
+.container *, .modal * { box-sizing: border-box; -ms-overflow-style: none; scrollbar-width: none; }
+.container ::-webkit-scrollbar, .modal ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+.container { height: 100dvh; padding: 10px; background: var(--bg-secondary); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13px; line-height: 1.5; color: var(--text-primary); display: flex; flex-direction: column; display: flex; flex-direction: column; max-width: 1220px; margin: 0 auto; width: 100%; overflow: hidden; }
+
+.stats-cards { display: flex; flex-direction: row; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
+.stat-card-mini { flex: 1; background: var(--bg-card); border-radius: var(--radius); padding: 6px 4px; border: 1px solid var(--border-color); display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; text-align: center; }
+.stat-card-mini .stat-number { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 1px; }
+.stat-card-mini .stat-label { font-size: 11px; color: var(--text-secondary); }
+.stat-card-mini .stat-number.blue { color: var(--primary-color); }
+.stat-card-mini .stat-number.green { color: var(--success-color); }
+.stat-card-mini .stat-number.orange { color: var(--warning-color); }
+.stat-card-mini .stat-number.red { color: var(--error-color); }
+
+.main-card { background: var(--bg-card); border-radius: var(--radius); padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.02); border: 1px solid var(--border-color); flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.tabs-row { margin-bottom: 10px; flex-shrink: 0; overflow-x: auto; white-space: nowrap; }
+.tabs-row .flex-row { display: inline-flex; gap: 8px; padding-bottom: 2px; }
+.tab-btn { padding: 8px 16px; border-radius: var(--radius); background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer; font-size: 13px; font-weight: 500; transition: var(--transition); border: none; outline: none; }
+.tab-btn.active { background: var(--primary-color); color: #fff; }
+
+.tab-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+#manageTab { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.action-buttons-row { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
+.action-buttons-row button { flex-shrink: 0; min-width: 80px; white-space: nowrap; padding: 8px 12px; font-size: 13px; border-radius: var(--radius); display: inline-flex; align-items: center; justify-content: center; font-weight: 500; }
+
+.cat-bar { width: 100%; padding: 6px 8px; background: var(--bg-secondary); border-radius: var(--radius); margin-bottom: 10px; display: flex; gap: 8px; align-items: center; overflow-x: auto; flex-wrap: nowrap; flex-shrink: 0; border: 1px solid var(--border-color); }
+
+.cat-item { position: relative; flex-shrink: 0; border-radius: var(--radius); background: var(--bg-card); cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; border: 1px solid var(--border-color); transition: var(--transition); }
+.cat-item.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+.cat-item span { padding: 6px 12px; display: inline-block; }
+.cat-item .rename-text-btn { display: none; background: var(--primary-color); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; padding: 4px 8px; margin-right: 6px; }
+.cat-item.active .rename-text-btn { background: #fff; color: var(--primary-color); }
+.cat-item.show-edit .rename-text-btn { display: inline-flex; align-items: center; justify-content: center; }
+
+.content-layout { display: flex; gap: 10px; flex: 1; min-height: 0; flex-direction: row; }
+.sidebar, .main-content { background: var(--bg-secondary); border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border-color); }
+.sidebar { flex: 0 0 240px; }
+.main-content { flex: 1; }
+
+.sub-list, .site-list, .feedback-list, .submissions-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+.sub-item { display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border-color); cursor: pointer; transition: var(--transition); }
+.sub-item span { flex: 1; padding: 8px 12px; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub-item.active { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+.sub-item .rename-text-btn { display: none; background: var(--primary-color); color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; padding: 4px 8px; margin-right: 6px; }
+.sub-item.active .rename-text-btn { background: #fff; color: #0369a1; }
+.sub-item.show-edit .rename-text-btn { display: inline-flex; align-items: center; justify-content: center; }
+
+.link-item { background: var(--bg-card); border-radius: var(--radius); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--border-color); }
+.link-info { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-info strong { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.link-actions { flex-shrink: 0; display: flex; gap: 6px; }
+
+.add-btn { width: 100%; height: 36px; margin-bottom: 8px; font-size: 13px; border-radius: var(--radius); background: var(--primary-color); color: #fff; border: none; cursor: pointer; font-weight: 500; transition: var(--transition); flex-shrink: 0; }
+.add-btn:hover { background: var(--secondary-color); }
+
+button { border: none; border-radius: var(--radius); padding: 6px 12px; font-size: 12px; cursor: pointer; transition: var(--transition); font-family: inherit; }
+button.primary { background: var(--primary-color); color: #fff; }
+button.primary:hover { background: var(--secondary-color); }
+button.danger { background: var(--error-color); color: #fff; }
+button.danger:hover { background: #dc2626; }
+button.secondary { background: var(--text-secondary); color: #fff; }
+button.secondary:hover { background: #475569; }
+button.success { background: var(--success-color); color: #fff; }
+button.success:hover { background: #059669; }
+button.warning { background: var(--warning-color); color: #fff; }
+button.warning:hover { background: #d97706; }
+button.sm { padding: 4px 10px; font-size: 11px; }
+button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+input, select, .form-input { width: 100%; padding: 8px 12px !important; border: 1px solid var(--border-color); border-radius: var(--radius); font-size: 13px; background: var(--bg-card); color: var(--text-primary); outline: none; font-family: inherit; box-sizing: border-box; transition: border-color 0.2s; }
+textarea {
+    width: 100%; padding: 8px 12px !important; border: 1px solid var(--border-color); border-radius: var(--radius); 
+    font-size: 13px;
+    background: var(--bg-card); color: var(--text-primary); outline: none; font-family: inherit; box-sizing: border-box; 
+    transition: border-color 0.2s;
+    overflow-y: hidden;
+    resize: none;
+    line-height: 1.5;
+    min-height: 36px;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--primary-color); }
+
+.modal { 
+    position: fixed; inset: 0; 
+    background: rgba(15,23,42,0.4); 
+    backdrop-filter: blur(2px); 
+    display: flex; align-items: center; justify-content: center; 
+    z-index: 99; opacity: 0; visibility: hidden; 
+    transition: var(--transition); 
+    padding: 20px; 
+    box-sizing: border-box; 
+}
+.modal.show { opacity: 1; visibility: visible; }
+
+.modal-body { 
+    background: var(--bg-card); 
+    border-radius: 8px; 
+    width: 100%; 
+    max-width: 500px; 
+    max-height: 85vh; 
+    display: flex; 
+    flex-direction: column; 
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); 
+    transform: translateY(10px) scale(0.98); 
+    transition: transform 0.2s; 
+    border: 1px solid var(--border-color); 
+    overflow: hidden; 
+}
+.modal.show .modal-body { transform: translateY(0) scale(1); }
+
+.modal-header { 
+    padding: 16px 20px; 
+    border-bottom: 1px solid var(--border-color); 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    flex-shrink: 0; 
+    background: var(--bg-card); 
+}
+.modal-title { 
+    font-size: 15px; 
+    font-weight: 600; 
+    color: var(--text-primary); 
+    margin: 0; 
+}
+.modal-close-btn { 
+    background: none; 
+    border: none; 
+    font-size: 22px; 
+    cursor: pointer; 
+    color: var(--text-secondary); 
+    padding: 0; 
+    line-height: 1; 
+}
+.modal-close-btn:hover { color: var(--text-primary); }
+
+.modal-content { 
+    padding: 20px; 
+    overflow-y: auto; 
+    flex: 1; 
+    min-height: 0; 
+}
+
+.modal-footer { 
+    padding: 14px 20px; 
+    border-top: 1px solid var(--border-color); 
+    display: flex; 
+    justify-content: flex-end; 
+    gap: 10px; 
+    flex-shrink: 0; 
+    background: var(--bg-card); 
+}
+
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 10px); padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 500; color: #fff; z-index: 9999; opacity: 0; visibility: hidden; transition: var(--transition); white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.toast.success { background: var(--success-color); }
+.toast.error { background: var(--error-color); }
+.toast.warn { background: var(--warning-color); }
+.toast.info { background: var(--primary-color); }
+
+.hidden { display: none !important; }
+.form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-row label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+
+.batch-toolbar { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding: 8px 12px; margin-bottom: 10px; background: var(--bg-secondary); border-radius: var(--radius); border: 1px solid var(--border-color); align-items: center; flex-shrink: 0; }
+.batch-toolbar .batch-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); flex-shrink: 0; }
+.batch-toolbar .batch-count { font-size: 12px; color: var(--primary-color); font-weight: 600; flex-shrink: 0; }
+.batch-toolbar button { flex-shrink: 0; padding: 6px 12px; font-size: 12px; border-radius: var(--radius); }
+
+.site-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-items: stretch; }
+
+.site-card-admin { 
+    background: var(--bg-card); 
+    border-radius: var(--radius); 
+    padding: 10px 12px; 
+    border: 1px solid var(--border-color); 
+    display: flex; 
+    flex-direction: row; 
+    align-items: center; 
+    gap: 8px; 
+    transition: var(--transition); 
+    position: relative; 
+    cursor: pointer; 
+}
+.site-card-admin:hover { border-color: var(--primary-color); box-shadow: 0 2px 6px rgba(67,97,238,0.1); transform: translateY(-1px); }
+
+.site-card-admin-checkbox { 
+    width: 18px; 
+    height: 18px; 
+    cursor: pointer; 
+    flex-shrink: 0; 
+    margin: 0; 
+    accent-color: var(--primary-color); 
+}
+
+.site-card-admin-title { 
+    font-size: 13px; 
+    font-weight: 500; 
+    text-align: left; 
+    color: var(--text-primary); 
+    display: -webkit-box; 
+    -webkit-line-clamp: 2; 
+    -webkit-box-orient: vertical; 
+    overflow: hidden; 
+    line-height: 1.4; 
+    flex: 1; 
+}
+
+@media (max-width: 992px) {
+    .site-list-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+    .sidebar { flex: 0 0 200px; }
+}
+
+@media (max-width: 768px) {
+    body { padding: 8px; }
+    .main-card { padding: 10px; }
+    .stat-card-mini { padding: 4px 2px; }
+    .stat-card-mini .stat-number { font-size: 15px; }
+    .stat-card-mini .stat-label { font-size: 10px; }
+    
+    .content-layout { flex-direction: row !important; gap: 8px; }
+    .sidebar { flex: 0 0 40%; padding: 8px; }
+    .main-content { flex: 1; padding: 8px; }
+    
+    .site-list-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+    .site-card-admin { padding: 8px; }
+    .site-card-admin-title { font-size: 12px; }
+    
+    input, textarea, select { font-size: 16px !important; }
+    textarea { font-size: 14px !important; }
+    
+    .modal-body { padding: 0; max-width: 95%; }
+    .modal-header { padding: 14px 16px; }
+    .modal-content { padding: 16px; }
+    .modal-footer { padding: 12px 16px; }
+}
+
+/* 旧版补充：三区/公告/合作伙伴/弹窗细节 */
+.refresh-btn { background: var(--success-color) !important; }
+.cat-item.active .rename-text-btn, .sub-item.active .rename-text-btn { display: inline-flex; align-items: center; justify-content: center; }
+.empty { text-align: center; color: var(--text-secondary); padding: 20px; font-size: 13px; }
+.empty-inline { color: var(--text-secondary); padding: 6px; }
+.site-card-admin-title.invalid { color: var(--error-color); text-decoration: line-through; }
+.invalid-badge { color: var(--error-color); border: 1px solid #fca5a5; border-radius: 4px; font-size: 10px; padding: 0 4px; margin-left: 6px; text-decoration: none; display: inline-block; }
+.feedback-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.zone-head { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+.zone-head h3 { font-size: 13px; font-weight: 600; }
+.zone-gap { margin-top: 12px; }
+.group-label { font-size: 12px; margin: 2px 0; }
+.meta { font-size: 11px; color: #999; margin-top: 2px; word-break: break-all; }
+.url { color: var(--primary-color); font-size: 12px; word-break: break-all; }
+.note { color: var(--text-secondary); font-size: 11px; line-height: 1.6; }
+.link-actions.wrap { flex-wrap: wrap; justify-content: flex-end; }
+.announcement-form-container { flex: 1; overflow-y: auto; padding-right: 4px; padding-bottom: 10px; }
+.form-row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.form-row-head label { margin: 0; }
+.add-green { background: var(--success-color); }
+.row-list { display: flex; flex-direction: column; gap: 8px; }
+.inline-row { display: flex; gap: 8px; align-items: center; }
+.inline-row input { flex: 1; min-width: 0; }
+.inline-row select.narrow { width: 90px; flex-shrink: 0; }
+.announcement-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); flex-shrink: 0; background: var(--bg-card); }
+.check { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; font-weight: 500; cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--primary-color); }
+.footer-btns { display: flex; gap: 10px; }
+.partners-wrap { display: flex; flex-direction: column; gap: 16px; height: 100%; overflow: hidden; padding: 4px 0; }
+.partner-box { background: var(--bg-secondary); border-radius: var(--radius); padding: 14px; border: 1px solid var(--border-color); flex-shrink: 0; }
+.box-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.box-gap { margin-bottom: 10px; }
+.partner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.partner-grid-icon { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 11px; color: var(--text-secondary); }
+.add-partner-btn { padding: 8px 20px; font-size: 13px; white-space: nowrap; height: 36px; flex-shrink: 0; }
+.partner-list-box { flex: 1; min-height: 0; padding: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.partner-admin-list { flex: 1; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 8px; }
+.partner-icon { width: 32px; height: 32px; border-radius: 6px; object-fit: contain; flex-shrink: 0; }
+.fetch-btn { flex-shrink: 0; white-space: nowrap; }
+.modal-footer .left { margin-right: auto; }
+.modal-footer.space-between { justify-content: space-between; }
+@media (max-width: 768px) { .container { padding: 8px; } }
+
 </style>
