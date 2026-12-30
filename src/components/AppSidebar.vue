@@ -7,15 +7,15 @@ const props = defineProps<{ recent: Recent[] }>()
 const emit = defineEmits<{ submit: []; about: []; notebook: []; clearRecent: []; recentChange: [Recent[]] }>()
 
 // 与旧站 sidebar.js CATEGORIES_DATA 一致；常用工具旧页在 Vue 版未迁，暂链旧站原页，游戏走 Vue 路由
-interface Item { icon: string; label: string; link: string; external?: boolean }
+interface Item { icon: string; label: string; link: string; external?: boolean; static?: boolean }
 const groups = ref<{ name: string; icon: string; expanded: boolean; items: Item[] }[]>([
   { name: '常用工具', icon: 'fas fa-tools', expanded: false, items: [
-    { icon: 'fas fa-mobile-alt', label: '手机软件', link: 'https://xjdh688.ccwu.cc/pages/chl/手机软件.html', external: true },
-    { icon: 'fas fa-film', label: '电影大全', link: 'https://xjdh688.ccwu.cc/pages/chl/影视推荐.html', external: true },
-    { icon: 'fas fa-clipboard-list', label: '记分牌', link: 'https://xjdh688.ccwu.cc/pages/chl/记分牌.html', external: true },
-    { icon: 'fas fa-clock', label: '时间屏幕', link: 'https://xjdh688.ccwu.cc/pages/chl/时间屏幕.html', external: true },
-    { icon: 'fas fa-scroll', label: '手持弹幕', link: 'https://xjdh688.ccwu.cc/pages/chl/手持弹幕.html', external: true },
-    { icon: 'fas fa-gift', label: '幸运大转盘', link: 'https://xjdh688.ccwu.cc/pages/chl/幸运大转盘.html', external: true },
+    { icon: 'fas fa-mobile-alt', label: '手机软件', link: '/pages/chl/手机软件.html', static: true },
+    { icon: 'fas fa-film', label: '电影大全', link: '/pages/chl/影视推荐.html', static: true },
+    { icon: 'fas fa-clipboard-list', label: '记分牌', link: '/pages/chl/记分牌.html', static: true },
+    { icon: 'fas fa-clock', label: '时间屏幕', link: '/pages/chl/时间屏幕.html', static: true },
+    { icon: 'fas fa-scroll', label: '手持弹幕', link: '/pages/chl/手持弹幕.html', static: true },
+    { icon: 'fas fa-gift', label: '幸运大转盘', link: '/pages/chl/幸运大转盘.html', static: true },
   ] },
   { name: '网盘列表', icon: 'fas fa-cloud', expanded: false, items: [
     ['百度网盘', '//pan.baidu.com/'], ['阿里云盘', '//www.alipan.com/'], ['夸克网盘', '//pan.quark.cn/'],
@@ -29,8 +29,8 @@ const groups = ref<{ name: string; icon: string; expanded: boolean; items: Item[
   ].map(([label, link, icon]) => ({ icon: icon || 'fas fa-cloud', label, link, external: true })) },
   { name: '小娱乐', icon: 'fas fa-gamepad', expanded: false, items: [
     { icon: 'fas fa-paw', label: '羊了个羊', link: '/pages/chl/羊了个羊' },
-    { icon: 'fas fa-fire', label: '烟花模拟器', link: '/pages/chl/烟花模拟器' },
-    { icon: 'fas fa-th', label: '2048', link: '/pages/chl/2048' },
+    { icon: 'fas fa-fire', label: '烟花模拟器', link: '/pages/chl/烟花模拟器', static: true },
+    { icon: 'fas fa-th', label: '2048', link: '/pages/chl/2048', static: true },
     { icon: 'fas fa-bomb', label: '扫雷', link: '/pages/chl/扫雷' },
     { icon: 'fas fa-circle-dot', label: '五子棋', link: '/pages/chl/五子棋' },
     { icon: 'fas fa-chess', label: '跳棋', link: '/pages/chl/跳棋' },
@@ -48,6 +48,15 @@ const profileOpen = ref(false)
 const form = ref({ qq: '', nickname: '', signature: '' })
 const qqStatus = ref(''); const qqStatusColor = ref('#666')
 const longPressed = ref('')
+// PWA 安装入口（旧站：捕获 beforeinstallprompt 后侧栏底部显示，默认隐藏）
+const installPrompt = ref<any>(null)
+function onBeforeInstall(e: Event) { e.preventDefault(); installPrompt.value = e }
+async function installApp() {
+  if (!installPrompt.value) return
+  installPrompt.value.prompt()
+  try { await installPrompt.value.userChoice } catch {}
+  installPrompt.value = null
+}
 
 function storageGet(key: string, fallback: any = null) {
   try { const v = localStorage.getItem('starlink_' + key); return v === null ? fallback : JSON.parse(v) } catch { return fallback }
@@ -153,6 +162,7 @@ watch(() => ui.sidebarOpen, open => {
 onMounted(() => {
   loadExpandedState(); loadUserData(); loadQuote(); loadWallpaper()
   document.addEventListener('keydown', onKey)
+  window.addEventListener('beforeinstallprompt', onBeforeInstall)
   document.addEventListener('touchstart', onTouchStart, { passive: true })
   document.addEventListener('touchend', onTouchEnd, { passive: true })
 })
@@ -204,11 +214,14 @@ onUnmounted(() => {
       <div class="category-items">
         <template v-for="item in g.items" :key="item.label">
           <button v-if="item.external" class="category-item" @click="openItem(item)"><i :class="item.icon"></i><span>{{ item.label }}</span></button>
+          <!-- 静态托管旧页（烟花/2048）无 Vue 路由，必须整页跳转，RouterLink 会落到无匹配路由白板 -->
+          <a v-else-if="item.static" class="category-item" :href="item.link" @click="ui.sidebarOpen = false"><i :class="item.icon"></i><span>{{ item.label }}</span></a>
           <RouterLink v-else class="category-item" :to="item.link" @click="ui.sidebarOpen = false"><i :class="item.icon"></i><span>{{ item.label }}</span></RouterLink>
         </template>
       </div>
     </div>
   </div>
+  <button v-if="installPrompt" class="install-btn" @click="installApp"><i class="fas fa-download"></i> 安装星聚导航到桌面</button>
   <div class="sidebar-footer">
     <button class="footer-btn" data-action="notebook" :class="{ 'show-tooltip': longPressed === 'notebook' }" aria-label="星聚笔记" data-tooltip="星聚笔记" @touchstart.passive="pressStart('notebook')" @touchend.passive="pressEnd" @touchcancel.passive="pressEnd" @click="footer('notebook')"><svg class="ui-svg ui-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4 4L8 20H4v-4z"/><path d="m13 7 4 4"/></svg></button>
     <button class="footer-btn" data-action="submit" :class="{ 'show-tooltip': longPressed === 'submit' }" aria-label="网站投稿" data-tooltip="网站投稿" @touchstart.passive="pressStart('submit')" @touchend.passive="pressEnd" @touchcancel.passive="pressEnd" @click="footer('submit')"><svg class="ui-svg ui-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg></button>
@@ -250,7 +263,7 @@ onUnmounted(() => {
 <style scoped>
 .sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:1000;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
 .sidebar-overlay.active{opacity:1;visibility:visible}
-.sidebar{position:fixed;left:12px;top:60px;width:240px;max-height:calc(100vh - 76px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px));background:var(--bg-card);border-radius:10px;border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:1001;transform:translateX(calc(-100% - 12px));transition:transform .35s cubic-bezier(.2,.9,.4,1.1);display:flex;flex-direction:column;overflow:hidden;will-change:transform;box-sizing:border-box}
+.sidebar{position:fixed;left:12px;top:60px;width:240px;max-height:calc(100vh - 76px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px));background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:1001;transform:translateX(calc(-100% - 12px));transition:transform .35s cubic-bezier(.2,.9,.4,1.1);display:flex;flex-direction:column;overflow:hidden;will-change:transform;box-sizing:border-box}
 .sidebar.active{transform:translateX(0)}
 .sidebar-wallpaper{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px 10px 0 0;overflow:hidden;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);background-size:cover;background-position:center;flex-shrink:0}
 .sidebar-wallpaper-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.1) 0%,rgba(0,0,0,.3) 100%)}
@@ -290,11 +303,16 @@ onUnmounted(() => {
 .category-toggle{width:20px;height:20px;display:flex;align-items:center;justify-content:center;border:none;background:transparent;transition:transform .3s;color:var(--text-2);padding:0;cursor:pointer}
 .category-group.expanded .category-toggle{transform:rotate(180deg)}
 .category-items{max-height:0;overflow:hidden;transition:max-height .3s}
-.category-group.expanded .category-items{max-height:400px}
+.category-group.expanded .category-items{max-height:1200px}
 .category-item{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 36px;font-size:11px;width:100%;border:none;background:transparent;text-align:left;cursor:pointer;color:var(--text-1);transition:all .2s;text-decoration:none;box-sizing:border-box}
 .category-item i{width:16px;font-size:12px;color:var(--text-2);text-align:center;flex-shrink:0}
 .category-item:hover{background:rgba(67,97,238,.08);color:var(--primary);padding-left:40px}
+.category-group.expanded .category-item{animation:side-item-in .25s ease both}
+@keyframes side-item-in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.category-group.expanded .category-item:nth-child(2){animation-delay:.03s}.category-group.expanded .category-item:nth-child(3){animation-delay:.06s}.category-group.expanded .category-item:nth-child(4){animation-delay:.09s}.category-group.expanded .category-item:nth-child(n+5){animation-delay:.12s}
+@media(prefers-reduced-motion:reduce){.category-group.expanded .category-item{animation:none}}
 .category-item:hover i{color:var(--primary)}
+.install-btn{margin:0 10px 8px;padding:9px;border:none;border-radius:8px;background:#5578f2;color:#fff;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;transition:transform .15s,filter .15s}.install-btn:hover{filter:brightness(1.06)}.install-btn:active{transform:scale(.97)}
 .sidebar-footer{padding:10px 12px;gap:8px;border-top:1px solid var(--border);display:flex;justify-content:space-around;background:var(--bg-card);flex-shrink:0}
 .footer-btn{flex:1;display:flex;justify-content:center;align-items:center;padding:9px 0;border-radius:6px;border:1px solid var(--border);background:var(--bg-2);cursor:pointer;transition:all .2s;position:relative;text-decoration:none}
 .footer-btn i{font-size:15px}
@@ -310,10 +328,10 @@ onUnmounted(() => {
 .footer-btn:hover::after,.footer-btn:focus-visible::after,.footer-btn.show-tooltip::after{opacity:1;transform:translate(-50%,0)}
 .ui-svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none}
 .footer-btn .ui-pen{color:#a855f7}.footer-btn .ui-plane{color:#06b6d4}.footer-btn .ui-info{color:#ec4899}.footer-btn .ui-qq{color:#3b82f6}
-.profile-modal{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.15);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:profile-fade .2s ease;padding:0 12px;box-sizing:border-box}
+.profile-modal{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.15);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:profile-fade .2s ease;padding:0 12px;box-sizing:border-box}
 @keyframes profile-fade{from{opacity:0}to{opacity:1}}
-.profile-modal-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.12);width:360px;max-width:100%;padding:0;overflow:hidden;animation:profile-scale .25s ease;box-sizing:border-box}
-@keyframes profile-scale{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.profile-modal-card{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.12);width:360px;max-width:100%;padding:0;overflow:hidden;animation:profile-scale .3s cubic-bezier(.2,.9,.4,1.1);will-change:transform;box-sizing:border-box}
+@keyframes profile-scale{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 .profile-head{padding:10px 14px 8px;border-bottom:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-between}
 .profile-head h3{margin:0;font-size:16px;font-weight:600;color:var(--text-1)}
 .profile-avatar-preview{width:32px;height:32px;border-radius:8px;overflow:hidden;background:#f0f0f0;flex-shrink:0}

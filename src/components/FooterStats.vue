@@ -116,7 +116,7 @@ function value(key: string) { return key === 'uptime' ? uptime.value : key === '
 @media(max-width:768px){.desktop-stats-section{display:none}.mobile-stats-wrapper{display:block}}
 .footer-stats-cards{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}
 @media(max-width:768px){.footer-stats-cards{grid-template-columns:repeat(2,1fr)}}
-.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:8px 10px;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:all .2s}
+.stat-card{background:var(--glass-bg-soft);border:1px solid var(--border);border-radius:6px;padding:8px 10px;box-shadow:0 1px 3px rgba(0,0,0,.05);transition:all .2s}
 .stat-card:hover{border-color:var(--primary);box-shadow:0 2px 6px rgba(67,97,238,.08)}
 .stat-card-inner{display:flex;align-items:center;gap:8px}
 .stat-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid transparent}

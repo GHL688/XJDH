@@ -186,7 +186,7 @@ onUnmounted(() => { clearInterval(clockTimer); clearInterval(holidayTimer); docu
 @media(min-width:992px){.container{padding:0 24px}}
 @media(min-width:1200px){.container{padding:0 28px}}
 .greeting-section{margin-bottom:12px}
-.greeting-main-card{background:var(--bg-card);border-radius:12px;border:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.greeting-main-card{background:var(--glass-bg-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);border-radius:12px;border:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
 .greeting-top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:nowrap}
 .greeting-left-card{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .greeting-text #greeting{font-size:1.5rem;font-weight:700;color:var(--text-1);margin:0;letter-spacing:.02em;display:inline-block}

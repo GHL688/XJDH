@@ -49,7 +49,7 @@ function onLoad(e: Event) {
 .site-card:hover{border-color:transparent;transform:translateY(-6px) scale(1.02);box-shadow:0 4px 6px -1px rgba(0,0,0,.05),0 12px 20px -5px rgba(0,0,0,.1),0 0 15px rgba(255,122,0,.15)}
 .site-card:active{transform:translateY(-2px) scale(.99);transition:transform .1s}
 .site-card::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(255,122,0,.25) 6%,#ff7a00 12%,#ffcc00 17%,transparent 25%,transparent 50%,rgba(56,189,248,.25) 56%,#38bdf8 62%,#5578f2 67%,transparent 75%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam-spin 4.5s linear infinite;pointer-events:none;z-index:10;opacity:0;transition:opacity .3s}
-.site-card:hover::before,.site-card.just-viewed::before{opacity:1}
+.site-card:hover::before,.site-card:focus-visible::before,.site-card.just-viewed::before{opacity:1}
 @keyframes beam-spin{100%{--beam-angle:360deg}}
 :global(.dark) .site-card:hover{box-shadow:0 4px 10px -2px rgba(0,0,0,.5),0 15px 25px -5px rgba(0,0,0,.6),0 0 18px rgba(255,122,0,.2)}
 :global(.dark) .site-card::before{background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(204,92,0,.25) 6%,#cc5c00 12%,#ffaa00 17%,transparent 25%,transparent 50%,rgba(14,165,233,.25) 56%,#0ea5e9 62%,#4361ee 67%,transparent 75%)}
@@ -60,7 +60,7 @@ function onLoad(e: Event) {
 .card-top-bar{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:flex-end;align-items:center;z-index:3;pointer-events:none}
 .view-count{pointer-events:auto;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:10px;font-variant-numeric:tabular-nums}
 .view-count.high-views{background:rgba(255,77,79,.85)}
-.card-info{position:absolute;bottom:0;left:0;right:0;height:28px;background:linear-gradient(to top,rgba(12,14,22,.72),rgba(12,14,22,.42));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:0 3px;z-index:3}
+.card-info{position:absolute;bottom:0;left:0;right:0;height:28px;background:linear-gradient(to top,rgba(12,14,22,.72),rgba(12,14,22,.42));display:flex;align-items:center;justify-content:center;padding:0 3px;z-index:3}
 .site-title{font-size:10px;letter-spacing:.02em;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;flex:1}
 .site-card.invalid{opacity:.75}
 .site-card.invalid .site-logo-wrap{filter:grayscale(1);opacity:.55}

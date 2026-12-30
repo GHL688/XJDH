@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 // 关于网站：旧站 about.js + about.css 逐项复刻（头图/信息卡/logo卡/简介/免责/
 // QQ·GitHub·爱发电·站长の空间/关闭），爱发电打开打赏弹窗（QQ/微信/支付宝二维码+说明+支持者名单）
-const props = defineProps<{ open: boolean }>()
+const props = defineProps<{ open: boolean; donate?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const donateOpen = ref(false)
 const donateType = ref<'qq' | 'wechat' | 'alipay' | 'help'>('qq')
@@ -14,6 +14,7 @@ function onKey(e: KeyboardEvent) {
   if (donateOpen.value) donateOpen.value = false
   else if (props.open) emit('close')
 }
+watch(() => props.donate, v => { if (v) { donateType.value = 'qq'; donateOpen.value = true } })
 onMounted(() => document.addEventListener('keydown', onKey))
 onUnmounted(() => document.removeEventListener('keydown', onKey))
 </script>
@@ -93,8 +94,8 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 </Teleport>
 </template>
 <style scoped>
-.about-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:10000;padding:12px;box-sizing:border-box}
-.about-modal-content{display:flex;flex-direction:column;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);max-width:420px;width:100%;max-height:90vh}
+.about-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;padding:12px;box-sizing:border-box}
+.about-modal-content{display:flex;flex-direction:column;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);max-width:420px;width:100%;max-height:90vh}
 .about-header{position:relative;padding:12px;min-height:100px;display:flex;align-items:stretch;overflow:hidden}
 .about-header-bg{position:absolute;inset:0;background-image:url('/assets/images/wallpaper-about.webp');background-size:cover;background-position:center;z-index:1}
 .about-header-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(67,97,238,.4),rgba(58,12,163,.3));z-index:2}
@@ -124,7 +125,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 .donate-btn{background:#ef4444}.space-btn{background:#f59e0b}
 .about-close-btn{padding:6px 16px;border:none;background:#10b981;color:#fff;border-radius:16px;cursor:pointer;font-size:12px;font-weight:600}
 .donate-modal{position:fixed;inset:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10002;padding:12px;box-sizing:border-box}
-.donate-modal-content{display:flex;flex-direction:column;width:100%;max-width:500px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.1)}
+.donate-modal-content{display:flex;flex-direction:column;width:100%;max-width:500px;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.1)}
 .donate-top{display:flex;gap:16px;padding:16px;min-width:0}
 .donate-card-wrapper{flex:1;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;overflow:hidden;min-width:0}
 .left-buttons-grid{width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;box-sizing:border-box}
@@ -147,7 +148,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 .donate-close-btn{margin-top:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 @media(max-width:480px){.supporters-list{max-height:90px;grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}.left-buttons-grid{gap:8px;padding:8px}.help-title{font-size:13px}.help-steps{font-size:10px}}
 .about-enter-active,.about-leave-active{transition:opacity .3s ease}
-.about-enter-active .about-modal-content,.about-leave-active .about-modal-content,.about-enter-active .donate-modal-content,.about-leave-active .donate-modal-content{transition:transform .3s ease}
+.about-enter-active .about-modal-content,.about-leave-active .about-modal-content,.about-enter-active .donate-modal-content,.about-leave-active .donate-modal-content{transition:transform .32s cubic-bezier(.2,.9,.4,1.1),opacity .28s ease;will-change:transform}
 .about-enter-from,.about-leave-to{opacity:0}
-.about-enter-from .about-modal-content,.about-leave-to .about-modal-content,.about-enter-from .donate-modal-content,.about-leave-to .donate-modal-content{transform:scale(.8)}
+.about-enter-from .about-modal-content,.about-leave-to .about-modal-content,.about-enter-from .donate-modal-content,.about-leave-to .donate-modal-content{transform:scale(.85);opacity:0}
 </style>

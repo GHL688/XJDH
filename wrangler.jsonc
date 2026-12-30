@@ -1,1 +1,24 @@
-{"$schema":"node_modules/wrangler/config-schema.json","assets":{"directory":"./dist","html_handling":"auto-trailing-slash","not_found_handling":"404-page"},"compatibility_date":"2026-07-19","compatibility_flags":["nodejs_compat"],"name":"xjdh","observability":{"enabled":true},"preview_urls":false,"workers_dev":false}
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "compatibility_date": "2026-07-19",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "name": "xjdh",
+  "observability": {
+    "enabled": true
+  },
+  "preview_urls": false,
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "xjdh688.ccwu.cc",
+      "custom_domain": true
+    }
+  ]
+}

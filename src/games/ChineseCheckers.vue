@@ -413,7 +413,7 @@ const canUndo = computed(() => history.value.length > 1 || movedThisTurn.value)
 </template>
 
 <style scoped>
-.page { min-height: 100dvh; background: #f6f4ef; color: #1f2328; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif; padding: calc(8px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom)); overflow-x: clip; box-sizing: border-box; }
+.page { min-height: 100dvh; background: #f6f4ef; color: #1f2328; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif; padding: calc(8px + min(env(safe-area-inset-top),24px)) 12px calc(20px + env(safe-area-inset-bottom)); overflow-x: clip; box-sizing: border-box; }
 .wrap { max-width: 560px; margin: 0 auto; }
 .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 2px 0 4px; }
 .back { justify-self: start; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(127,127,127,.28); background: rgba(255,255,255,.6); color: inherit; text-decoration: none; font-size: 13px; white-space: nowrap; }

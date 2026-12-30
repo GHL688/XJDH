@@ -172,7 +172,7 @@
         /* 自定义Toast组件 */
         .toast {
             position: fixed;
-            top: calc(20px + env(safe-area-inset-top));
+            top: calc(20px + min(env(safe-area-inset-top),24px));
             left: 50%;
             transform: translateX(-50%);
             z-index: 9999;
@@ -627,7 +627,7 @@
     <link rel="icon" type="image/png" href="/assets/logo-512.png">
 </head>
 <body>
-    <a id="back-btn" href="/" style="position:fixed;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:1000;display:inline-flex;align-items:center;height:32px;padding:0 14px;border:1px solid rgba(127,127,127,.28);border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;font-size:13px;line-height:1;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff">‹ 返回</a>
+    <a id="back-btn" href="/" style="position:fixed;top:calc(10px + min(env(safe-area-inset-top),24px));left:calc(12px + env(safe-area-inset-left));z-index:1000;display:inline-flex;align-items:center;height:32px;padding:0 14px;border:1px solid rgba(127,127,127,.28);border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;font-size:13px;line-height:1;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff">‹ 返回</a>
     <div id="barrage-box"></div>
     <div id="empty-hint">在下方输入弹幕内容</div>
 

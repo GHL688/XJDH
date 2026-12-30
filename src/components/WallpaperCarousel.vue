@@ -101,7 +101,7 @@ onUnmounted(() => { stopAutoplay(); document.removeEventListener('keydown', onKe
 <section class="wallpaper-section"><div class="container">
   <div class="wallpaper-container" id="wallpaperCarousel"
     @pointerdown="downX = $event.clientX; downY = $event.clientY" @click="onContainerClick"
-    @mouseenter="stopAutoplay" @mouseleave="startAutoplay">
+    @mouseenter="stopAutoplay" @mouseleave="lightbox || startAutoplay()">
     <div class="carousel-track" id="carouselTrack"
       :style="{ transform: `translateX(-${index * 100}%)`, transition: animate ? 'transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1.2)' : 'none' }"
       @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
@@ -156,7 +156,7 @@ onUnmounted(() => { stopAutoplay(); document.removeEventListener('keydown', onKe
 .wallpaper-lightbox.open{opacity:1;visibility:visible}
 .wallpaper-lightbox img{max-width:100vw;max-height:100vh;object-fit:contain;touch-action:pinch-zoom;user-select:none;-webkit-user-drag:none}
 .lb-btn{position:absolute;width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}
-.lb-close{top:max(14px,env(safe-area-inset-top));right:14px}
+.lb-close{top:max(14px,min(env(safe-area-inset-top),24px));right:14px}
 .lb-prev{left:10px;top:50%;transform:translateY(-50%)}
 .lb-next{right:10px;top:50%;transform:translateY(-50%)}
 .lb-title{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:0;width:100%;text-align:center;color:rgba(255,255,255,.85);font-size:13px;padding:0 16px;box-sizing:border-box;pointer-events:none}

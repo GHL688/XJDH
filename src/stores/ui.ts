@@ -9,6 +9,8 @@ export const useUiStore = defineStore('ui', () => {
   const dark = ref(saved === 'dark' || saved === 'light' ? saved === 'dark' : !!systemDark)
   const sidebarOpen = ref(false)
   const toast = ref('')
+  const toastType = ref<'success' | 'warning' | 'error' | ''>('')
+  let toastTimer: any = null
   function applyTheme(v: boolean) {
     if (typeof document === 'undefined') return
     document.documentElement.classList.toggle('dark', v)
@@ -49,8 +51,12 @@ export const useUiStore = defineStore('ui', () => {
     } else dark.value = next
     showToast(`已切换至 ${next ? '深色模式' : '亮色模式'}`)
   }
-  function showToast(msg: string) { toast.value = msg; setTimeout(() => toast.value = '', 2200) }
-  return { dark, sidebarOpen, toast, showToast, toggleTheme }
+  function showToast(msg: string, type: 'success' | 'warning' | 'error' | '' = '') {
+    // 旧站 toast 分成功/警告/错误色；未传类型时按文案推断
+    toastType.value = type || (/失败|错误|无法|频繁/.test(msg) ? 'error' : /请|暂无|失效|停止/.test(msg) ? 'warning' : /成功|已|完成|更新|切换/.test(msg) ? 'success' : '')
+    toast.value = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.value = '', 2200)
+  }
+  return { dark, sidebarOpen, toast, toastType, showToast, toggleTheme }
 })
 export interface Recent { title: string; url: string; icon?: string }
 // 与旧站一致：starlink_recent_sites（旧 Vue 版 recent_visits 兜底读，写入统一旧键）

@@ -72,13 +72,13 @@ function parse(d: any) {
   for (let i = 0; i < 6; i++) {
     const dd = d[`weatherday${i + 2}`]; if (!dd) continue
     const date = new Date(); date.setDate(date.getDate() + i + 1)
-    forecasts.push({ day: i === 0 ? '明天' : weekdays[date.getDay()], weather: dd.weather1 || '未知', iconUrl: iconUrl(dd.weather1 || '', true), dayTemp: clean(dd.wd1) ? clean(dd.wd1) + '°C' : '--', nightTemp: clean(dd.wd2) ? clean(dd.wd2) + '°C' : '--' })
+    forecasts.push({ day: i === 0 ? '明天' : weekdays[date.getDay()], weather: dd.weather1 || '未知', iconUrl: iconUrl(dd.weather1 || '', true), dayTemp: clean(dd.wd1) !== undefined ? clean(dd.wd1) + '°C' : '--', nightTemp: clean(dd.wd2) !== undefined ? clean(dd.wd2) + '°C' : '--' })
   }
   const precip = clean(now.precipitation)
   return {
     city, province: d.sheng || '', weather: d.weather1 || '未知', iconUrl: iconUrl(d.weather1 || '', isDay()),
-    currentTemp: clean(now.temperature) !== undefined ? clean(now.temperature) + '°C' : clean(d.wd1) ? clean(d.wd1) + '°C' : '--',
-    dayTemp: clean(d.wd1) ? clean(d.wd1) + '°C' : '--', nightTemp: clean(d.wd2) ? clean(d.wd2) + '°C' : '--',
+    currentTemp: clean(now.temperature) !== undefined ? clean(now.temperature) + '°C' : clean(d.wd1) !== undefined ? clean(d.wd1) + '°C' : '--',
+    dayTemp: clean(d.wd1) !== undefined ? clean(d.wd1) + '°C' : '--', nightTemp: clean(d.wd2) !== undefined ? clean(d.wd2) + '°C' : '--',
     updateTime: d.uptime || now.uptime || '刚刚',
     feelsLike: clean(now.feelst) !== undefined ? clean(now.feelst) + '°C' : '--',
     pressure: clean(now.pressure) !== undefined ? clean(now.pressure) + ' hPa' : '--',
@@ -123,7 +123,7 @@ async function tryGps(): Promise<boolean> {
   } catch {
     if (my !== seq) return false
     useAuto.value = false
-    ui.showToast('无法自动定位，请手动选择城市')
+    if (props.open) ui.showToast('无法自动定位，请手动选择城市')
     if (!manualCity.value && props.open) setTimeout(() => { cityInput.value = currentCity.value; cityPrompt.value = true }, 500)
     return false
   }
@@ -165,7 +165,7 @@ watch(() => props.open, v => { if (v) { loadSaved(); if (!data.value) load() } }
 onMounted(() => {
   loadSaved()
   document.addEventListener('keydown', onKey)
-  refreshTimer = setInterval(() => { load().catch(() => {}) }, 10 * 60 * 1000)
+  refreshTimer = setInterval(() => { if (props.open) load().catch(() => {}) }, 10 * 60 * 1000)
 })
 onUnmounted(() => { document.removeEventListener('keydown', onKey); clearInterval(refreshTimer) })
 </script>
@@ -266,8 +266,8 @@ onUnmounted(() => { document.removeEventListener('keydown', onKey); clearInterva
 </template>
 <style scoped>
 .ui-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
-.weather-modal-card{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:10002;padding:50px 12px 12px;box-sizing:border-box}
-.weather-modal-content{max-width:340px;width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 60px)}
+.weather-modal-card{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10002;padding:50px 12px 12px;box-sizing:border-box}
+.weather-modal-content{max-width:340px;width:100%;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 60px)}
 .weather-header{padding:10px 12px;background:var(--bg-2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
 .weather-title{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--text-1)}
 .weather-header-actions{display:flex;gap:4px}
@@ -327,8 +327,8 @@ onUnmounted(() => { document.removeEventListener('keydown', onKey); clearInterva
 .weather-action-btn:disabled{opacity:.6}
 .confirm-btn{background:var(--primary);color:#fff}
 .gps-locate{background:#10b981;color:#fff}
-.city-prompt-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:10005}
-.city-prompt-content{background:var(--bg-card);border-radius:10px;padding:16px;width:90%;max-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.2);box-sizing:border-box}
+.city-prompt-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10005}
+.city-prompt-content{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:10px;padding:16px;width:90%;max-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.2);box-sizing:border-box}
 .prompt-header{display:flex;align-items:center;gap:6px;margin-bottom:12px;color:var(--primary)}
 .prompt-header h3{margin:0;font-size:14px;color:var(--text-1)}
 .prompt-input-group{margin-bottom:12px}
@@ -341,7 +341,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKey); clearInterva
 .hot-city-btn{padding:4px 8px;background:var(--bg-2);border:1px solid var(--border);border-radius:4px;font-size:11px;color:var(--text-1);cursor:pointer}
 .prompt-actions{display:flex;gap:8px;justify-content:space-between}
 .weather-enter-active,.weather-leave-active{transition:opacity .3s}
-.weather-enter-active .weather-modal-content,.weather-leave-active .weather-modal-content{transition:transform .3s,opacity .3s}
+.weather-enter-active .weather-modal-content,.weather-leave-active .weather-modal-content,.weather-enter-active .city-prompt-content,.weather-leave-active .city-prompt-content{transition:transform .32s cubic-bezier(.2,.9,.4,1.1),opacity .28s ease;will-change:transform}
 .weather-enter-from,.weather-leave-to{opacity:0}
-.weather-enter-from .weather-modal-content,.weather-leave-to .weather-modal-content{transform:scale(.95);opacity:0}
+.weather-enter-from .weather-modal-content,.weather-leave-to .weather-modal-content,.weather-enter-from .city-prompt-content,.weather-leave-to .city-prompt-content{transform:scale(.85);opacity:0}
 </style>

@@ -125,7 +125,7 @@ async function handleSubmit() {
       <p v-if="check" class="check" :class="check.kind">{{ check.text }}</p></div>
     <div class="row"><label>网站名称 <span class="req">*</span></label>
       <input ref="titleEl" v-model="title" type="text" placeholder="例如：星聚导航" :class="{ err: errors.title }" @input="onInput('title')"></div>
-    <div class="row"><label>网站图标<span class="req">*</span></label>
+    <div class="row"><label>网站图标</label>
       <div class="inline"><input v-model="icon" type="text" placeholder="自动获取或手动输入图标URL" @input="onInput('icon')">
       <img v-if="icon.startsWith('http')" :src="icon" class="preview" alt="图标预览"></div></div>
     <div class="row"><label>简短描述</label>

@@ -231,7 +231,7 @@ onUnmounted(() => { removeEventListener('keydown', onKey); removeEventListener('
   </div>
 </template>
 <style scoped>
-.music-player{position:fixed;bottom:20px;right:20px;width:340px;max-height:calc(100dvh - 90px);overflow-y:auto;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:10000;transform:scale(.95);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility .3s ease,transform .3s ease}
+.music-player{position:fixed;bottom:20px;right:20px;width:340px;max-height:calc(100dvh - 90px);overflow-y:auto;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:10000;transform:scale(.85);will-change:transform;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s ease,transform .32s cubic-bezier(.2,.9,.4,1.1)}
 .music-player.show{transform:scale(1);opacity:1;visibility:visible;pointer-events:auto}
 .player-top{display:flex;padding:12px;border-bottom:1px solid var(--border)}
 .cover-section{display:flex;align-items:center;flex:1;min-width:0}
@@ -253,7 +253,7 @@ onUnmounted(() => { removeEventListener('keydown', onKey); removeEventListener('
 .play-btn:hover{background:#5578f2;color:#fff}
 .play-btn svg{width:16px;height:16px}
 .volume-control{position:relative;display:flex;align-items:center;justify-content:center}
-.volume-slider{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 12px;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:1000;width:100px;display:flex;align-items:center;justify-content:center}
+.volume-slider{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;padding:8px 12px;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:1000;width:100px;display:flex;align-items:center;justify-content:center}
 .volume-slider input{width:100%;accent-color:var(--primary);cursor:pointer}
 .progress-section{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
 .progress-container{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
@@ -267,7 +267,7 @@ onUnmounted(() => { removeEventListener('keydown', onKey); removeEventListener('
 .speed-btn{display:flex;align-items:center;justify-content:center;gap:1px;width:58px;height:24px;padding:2px 4px;background:var(--bg-2);border:1px solid var(--border);border-radius:4px;font-size:11px;color:var(--text-1);cursor:pointer;outline:none;box-sizing:border-box;transition:all .2s}
 .speed-btn:hover,.speed-btn.active{border-color:var(--primary);color:var(--primary)}
 .speed-btn svg{width:13px;height:13px;fill:currentColor;flex:none}
-.speed-menu{position:absolute;bottom:calc(100% + 6px);right:0;width:84px;padding:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);z-index:1000;box-sizing:border-box;animation:speed-pop .16s ease}
+.speed-menu{position:absolute;bottom:calc(100% + 6px);right:0;width:84px;padding:4px;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);transform-origin:bottom right;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);z-index:1000;box-sizing:border-box;animation:speed-pop .16s ease}
 @keyframes speed-pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .speed-item{display:flex;align-items:center;justify-content:space-between;width:100%;height:28px;padding:0 8px;background:none;border:none;border-radius:6px;font-size:12px;color:var(--text-1);cursor:pointer;box-sizing:border-box}
 .speed-item:hover{background:var(--bg-2)}

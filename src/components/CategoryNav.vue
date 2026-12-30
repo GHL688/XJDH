@@ -92,11 +92,11 @@ async function loadSubSites(subId: number, p: number): Promise<Site[]> {
   try { const d = await fetchJson(freshUrl(path), 10000); return d.sites || [] }
   catch { const d = await fetchJson(`https://xjdh688.ccwu.cc/api${path}`, 10000); return d.sites || [] }
 }
-function animateCardsIn() {
+function animateCardsIn(fromIndex = 0) {
   nextTick(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !gridEl.value) return
     const vh = innerHeight || 800
-    const cards = Array.from(gridEl.value.querySelectorAll<HTMLElement>('.site-card')).filter(c => c.getBoundingClientRect().top < vh).slice(0, 24)
+    const cards = Array.from(gridEl.value.querySelectorAll<HTMLElement>('.site-card')).slice(fromIndex).filter(c => c.getBoundingClientRect().top < vh + 200).slice(0, 24)
     cardAnims = cards.map((c, i) => c.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 420, delay: i * 18, easing: 'cubic-bezier(0.215,0.61,0.355,1)', fill: 'backwards' }))
   })
 }
@@ -124,8 +124,9 @@ async function loadMore() {
   try {
     let list = siteCache.get(key)
     if (!list) { list = await loadSubSites(subAtStart, nextPage); if (seq !== renderSeq || activeSub.value !== subAtStart || page.value !== nextPage - 1) return; siteCache.set(key, list) }
+    const before = sites.value.length
     sites.value = [...sites.value, ...list]; page.value = nextPage; hasMore.value = list.length >= PAGE_SIZE
-    emit('sitesChange', sites.value)
+    emit('sitesChange', sites.value); animateCardsIn(before)
   } catch { if (seq === renderSeq) loadMoreError.value = true }
   finally { if (seq === renderSeq) loadingMore.value = false; setupLoadObserver() }
 }
@@ -201,7 +202,7 @@ function onTouchEnd(e: TouchEvent) {
     setTimeout(() => { if (gridEl.value) gridEl.value.style.opacity = '1' }, 100)
   }, 100)
 }
-// 点击记录：最近访问（旧站上限 8）+ 访问计数（3 秒节流、乐观更新、失败回滚）
+// 点击记录：最近访问（上限 20）+ 访问计数（3 秒节流、乐观更新、失败回滚）
 function recordOpen(site: Site) {
   try {
     let recent: any[] = JSON.parse(localStorage.getItem('starlink_recent_sites') || '[]')
@@ -210,7 +211,7 @@ function recordOpen(site: Site) {
     let icon = site.icon?.startsWith('http') ? site.icon : ''
     if (!icon) { try { icon = `${apiBase()}/icon?domain=${encodeURIComponent(new URL(site.url).hostname)}` } catch {} }
     recent.unshift({ id: site.id || null, title: String(site.title), url: String(site.url), icon, ts: Date.now() })
-    recent = recent.slice(0, 8)
+    recent = recent.slice(0, 20)
     localStorage.setItem('starlink_recent_sites', JSON.stringify(recent))
     emit('recentChange', recent)
   } catch {}
@@ -447,7 +448,7 @@ onUnmounted(() => {
 .search-input-wrapper input{width:100%;height:32px;padding:4px 28px 4px 30px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--bg-card);color:var(--text-1);outline:none;box-sizing:border-box;font-family:inherit}
 .search-clear-btn{position:absolute;right:6px;width:20px;height:20px;font-size:10px;border:none;background:transparent;color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .search-result-hint{font-size:10px;color:var(--text-2);margin-top:4px;display:block}
-.navigation-body{display:flex;flex-direction:column;width:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;overflow:hidden;box-sizing:border-box}
+.navigation-body{display:flex;flex-direction:column;width:100%;background:var(--glass-bg-soft);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);border-radius:6px;overflow:hidden;box-sizing:border-box}
 .navigation-left,.navigation-middle{width:100%;border-bottom:1px solid var(--border);position:relative}
 .level1-nav,.level2-nav{display:flex;flex-direction:row;overflow-x:auto;white-space:nowrap;padding:4px 6px 6px;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;gap:10px;align-items:center;scrollbar-width:thin}
 .level1-nav::-webkit-scrollbar,.level2-nav::-webkit-scrollbar{display:block;height:3px;width:auto}
@@ -474,7 +475,7 @@ onUnmounted(() => {
 .site-detail-modal.active{background:rgba(8,10,18,.45)}
 .site-detail-content{position:relative;width:min(400px,100%);background:linear-gradient(to bottom,color-mix(in srgb,var(--bg-card) 94%,transparent),color-mix(in srgb,var(--bg-card) 88%,transparent));backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(12,14,22,.07);border-radius:20px;box-shadow:0 18px 48px rgba(12,14,22,.18);padding:16px;color:var(--text-1);will-change:transform,opacity;box-sizing:border-box}
 :global(.dark) .site-detail-content{border-color:rgba(255,255,255,.07);box-shadow:0 18px 48px rgba(0,0,0,.45)}
-.site-detail-content::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(255,122,0,.25) 6%,#ff7a00 12%,#ffcc00 17%,transparent 25%,transparent 50%,rgba(56,189,248,.25) 56%,#38bdf8 62%,#5578f2 67%,transparent 75%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam-spin 4.5s linear infinite;pointer-events:none}
+.site-detail-content::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(255,122,0,.25) 6%,#ff7a00 12%,#ffcc00 17%,transparent 25%,transparent 50%,rgba(56,189,248,.25) 56%,#38bdf8 62%,#5578f2 67%,transparent 75%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam-spin 7s linear infinite;pointer-events:none}
 :global(.dark) .site-detail-content::before{background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(204,92,0,.25) 6%,#cc5c00 12%,#ffaa00 17%,transparent 25%,transparent 50%,rgba(14,165,233,.25) 56%,#0ea5e9 62%,#4361ee 67%,transparent 75%)}
 @keyframes beam-spin{100%{--beam-angle:360deg}}
 .site-detail-close{position:absolute;top:10px;right:12px;width:30px;height:30px;border:none;border-radius:50%;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.6;padding:0;z-index:2}

@@ -16,6 +16,7 @@ import AnnouncementModal from '../components/AnnouncementModal.vue'
 import WallpaperCarousel from '../components/WallpaperCarousel.vue'
 import GreetingCard from '../components/GreetingCard.vue'
 import { apiGet, apiBase, TWIKOO_ENV_ID, type Site } from '../api/client'
+import { installMotionOrigin } from '../motion-origin'
 import { useUiStore, loadRecent, clearRecentStorage, type Recent } from '../stores/ui'
 const ui = useUiStore()
 const total = ref(0); const invalid = ref(0); const catCount = ref(0)
@@ -25,13 +26,25 @@ const announcement = ref<any>(null); const partners = ref<any[]>([]); const part
 function clearRecent() { recent.value = []; clearRecentStorage() }
 const annRead = ref(false)
 let annSeq = 0
+// 已读状态持久化：按公告 id+内容指纹存 localStorage，看过同一条公告刷新不再提示；
+// 公告被编辑（标题/内容/重要提示/日期变化）或换新公告时指纹变化，重新显示角标
+const ANN_READ_KEY = 'xjdh_announcement_read'
+function annFingerprint(d: any): string {
+  const s = [d?.id, d?.title, d?.content, d?.important, d?.date, d?.updated_at].join('|')
+  let h = 0
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0
+  return `${d?.id}:${h}`
+}
+function isAnnRead(d: any): boolean {
+  try { return !!d?.id && localStorage.getItem(ANN_READ_KEY) === annFingerprint(d) } catch { return false }
+}
 async function loadAnnouncement() {
   const seq = ++annSeq
   try {
     const d = await apiGet<any>(`/announcement/active?t=${Date.now()}`)
     if (seq !== annSeq) return
     announcement.value = d?.id ? d : null
-    if (d?.id) annRead.value = false
+    annRead.value = d?.id ? isAnnRead(d) : true
   } catch {}
 }
 function onAnnRefresh(e: Event) {
@@ -40,21 +53,26 @@ function onAnnRefresh(e: Event) {
 }
 function openAnnouncement() {
   if (!announcement.value) { ui.showToast('暂无最新公告'); return }
-  annRead.value = true; modal.value = 'announcement'
+  annRead.value = true
+  try { localStorage.setItem(ANN_READ_KEY, annFingerprint(announcement.value)) } catch {}
+  modal.value = 'announcement'
 }
 const showTop = ref(false)
 const scrollPct = ref(0)
 function onScroll() { showTop.value = window.scrollY > 400; const h = document.documentElement.scrollHeight - innerHeight; scrollPct.value = h > 0 ? Math.min(100, window.scrollY / h * 100) : 0 }
 const modal = ref('')
-const tools = ['本草药材','壁纸引擎','彩票开奖','查询工具','单词详解','短视频去水印','化学成分','吉日良辰','今日黄金','今日油价','聚合热搜','历史人物','铃声搜索','民间传统','命理运势','趣味挑战','生活技巧','图片工具','网站解析','文本工具','文字工具','性能排行','游戏攻略','一言合集','找表情包','转换格式','助眠声控'].sort((a,b)=>a.localeCompare(b,'zh'))
-// 网友评论对照旧站 comment.js：twikoo 2.0.18（integrity 校验）、按需加载、只初始化一次
+const tools = ['本草药材','壁纸引擎','找表情包','彩票开奖','查询工具','单词详解','短视频去水印','二维码工具','化学成分','吉日良辰','计算工具','今日黄金','今日油价','聚合热搜','开发工具','历史人物','铃声搜索','民间传统','命理运势','趣味挑战','图片工具','文本工具','文字工具','性能排行','一言合集','游戏攻略'].sort((a,b)=>a.localeCompare(b,'zh'))
+const toolHref = (t: string) => t === '聚合热搜' ? 'https://news.xjdh688.ccwu.cc' : t === '找表情包' ? '/pages/tools/表情包制作' : `/pages/tools/${t}`
+// 网友评论对照旧站 comment.js：twikoo 2.0.18（integrity 校验）、按需加载、只初始化一次。
+// 弹窗 keepAlive 保活 DOM；万一容器被销毁/清空，done 状态也要能自愈重挂，不能第二次打开空白。
 let twikooState: 'idle' | 'loading' | 'done' = 'idle'
 async function openComments() {
   modal.value = 'comments'
-  if (twikooState !== 'idle') return
-  twikooState = 'loading'
+  if (twikooState === 'loading') return
   await new Promise(r => setTimeout(r, 50))
   const container = document.getElementById('twikoo-comment')
+  if (twikooState === 'done' && container?.querySelector('.tk-comments, .tk-submit')) return
+  twikooState = 'loading'
   if (container) container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-2);font-size:13px"><i class="fas fa-spinner fa-spin"></i> 评论组件加载中...</div>'
   try {
     if (!(window as any).twikoo) await new Promise<void>((res, rej) => {
@@ -74,15 +92,26 @@ async function openComments() {
 function openMusic() { modal.value = modal.value === 'music' ? '' : 'music' }
 // 明月浩空脚本与旧站一致：页面加载即隔离挂载，与导航栏音乐播放器互不影响（计数逻辑不动）
 function mountMyhkw() {
-  try { if (!document.querySelector('script[data-myhkw]')) { const s = document.createElement('script'); s.src = 'https://myhkw.cn/api/player/178139989192'; s.dataset.myhkw = '1'; document.head.appendChild(s) } } catch {}
+  try {
+    if (document.querySelector('script[data-myhkw]')) return
+    const load = () => { const s = document.createElement('script'); s.id = 'myhk'; s.setAttribute('key', '178139989192'); s.setAttribute('m', '1'); s.src = 'https://myhkw.cn/api/player/178139989192'; s.dataset.myhkw = '1'; document.head.appendChild(s) }
+    if ((window as any).jQuery) load()
+    else { const j = document.createElement('script'); j.src = 'https://unpkg.com/jquery@3.6.1/dist/jquery.min.js'; j.onload = load; j.onerror = load; document.head.appendChild(j) }
+  } catch {}
 }
 onMounted(async () => {
+  installMotionOrigin()
   mountMyhkw()
   recent.value = loadRecent()
   window.addEventListener('scroll', onScroll, { passive: true })
   loadAnnouncement()
   window.addEventListener('storage', onAnnRefresh)
   document.addEventListener('navRefreshRequested', onAnnRefresh)
+  // PWA 快捷方式 /?open=weather|about|donate|privacy（旧站落地行为）
+  const openParam = new URLSearchParams(location.search).get('open')
+  if (openParam === 'weather' || openParam === 'about') modal.value = openParam
+  else if (openParam === 'donate') modal.value = 'donate'
+  else if (openParam === 'privacy') window.open('/pages/others/privacy-terms.html', '_blank')
   apiGet<any[]>('/partners').then(d => partners.value = d).catch(() => {})
   apiGet<any>('/partner-settings').then(d => partnerIntro.value = d.intro || '').catch(() => {})
 })
@@ -99,7 +128,7 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); window.remov
   <section class="minimal-tags-section"><div class="container">
     <div class="tags-header"><h2 class="tags-title">常用标签</h2><button class="partner-trigger-btn" @click="modal='partners'">🤝 合作伙伴</button></div>
     <div class="tags-grid">
-      <a v-for="(t, i) in tools" :key="t" class="minimal-tag" :class="`tag-color-${i % 7 + 1}`" :href="`/pages/tools/${t}`"><span class="tag-label">{{ t }}</span></a>
+      <a v-for="(t, i) in tools" :key="t" class="minimal-tag" :class="`tag-color-${i % 7 + 1}`" :href="toolHref(t)"><span class="tag-label">{{ t }}</span></a>
     </div>
   </div></section>
 
@@ -132,15 +161,15 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); window.remov
   </div></div>
 </FeedbackModal>
 <WeatherModal :open="modal==='weather'" @close="modal=''" />
-<FeedbackModal :open="modal==='comments'" @close="modal=''">
+<FeedbackModal :open="modal==='comments'" keep-alive @close="modal=''">
   <template #title><svg class="ui-svg ui-comments" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>网友评论</template>
   <div id="twikoo-comment"></div>
 </FeedbackModal>
 <MusicPlayer :open="modal==='music'" @close="modal=''" />
 <NotebookModal :open="modal==='notebook'" @close="modal=''" />
 <RankModal :open="modal==='rank'" @close="modal=''" />
-<AboutModal :open="modal==='about'" @close="modal=''" />
-<Transition name="toast"><div v-if="ui.toast" class="toast">{{ ui.toast }}</div></Transition>
+<AboutModal :open="modal==='about'" :donate="modal==='donate'" @close="modal=''" />
+<Transition name="toast"><div v-if="ui.toast" class="toast" :class="ui.toastType">{{ ui.toast }}</div></Transition>
 </template>
 <style scoped>
 .scroll-progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,#4361ee,#ef4444);z-index:100000;transition:width .1s ease-out}
@@ -161,7 +190,7 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); window.remov
 @media(min-width:992px) and (max-width:1199px){.tags-grid{grid-template-columns:repeat(7,1fr)}}
 @media(min-width:1200px){.tags-grid{grid-template-columns:repeat(8,1fr)}}
 @media(max-width:575px){.tags-grid{gap:6px;grid-template-columns:repeat(3,1fr)}}
-.minimal-tag{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:10px 12px;min-height:40px;border-radius:6px;background:var(--bg-card);border:1px solid var(--border);text-decoration:none;color:var(--text-1);position:relative;overflow:hidden;transition:all .2s;white-space:nowrap}
+.minimal-tag{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:10px 12px;min-height:40px;border-radius:6px;background:var(--glass-bg-soft);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);text-decoration:none;color:var(--text-1);position:relative;overflow:hidden;transition:all .2s;white-space:nowrap}
 .minimal-tag::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:2px;height:14px;background:var(--tag-color,var(--primary));border-radius:0 2px 2px 0;transition:all .2s;z-index:1}
 .minimal-tag:hover{transform:translateY(-2px);border-color:var(--tag-color,var(--primary));box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .minimal-tag:hover::before{width:3px;height:16px}
@@ -169,7 +198,7 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); window.remov
 .tag-color-1{--tag-color:#E57373}.tag-color-2{--tag-color:#F2A969}.tag-color-3{--tag-color:#E2D56E}.tag-color-4{--tag-color:#81C784}.tag-color-5{--tag-color:#64B5F6}.tag-color-6{--tag-color:#7986CB}.tag-color-7{--tag-color:#BA68C8}
 @media(max-width:575px){.minimal-tag{padding:8px;min-height:36px}.tag-label{font-size:10px}}
 .floating-buttons{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:100}
-.floating-btn{width:40px;height:40px;border:none;border-radius:50%;background:var(--bg-card);color:var(--text-2);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;padding:0}
+.floating-btn{width:40px;height:40px;border:1px solid var(--glass-border);border-radius:50%;background:var(--glass-bg);backdrop-filter:blur(8px) saturate(1.2);-webkit-backdrop-filter:blur(8px) saturate(1.2);color:var(--text-2);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;padding:0}
 .floating-btn:hover{box-shadow:0 4px 12px rgba(0,0,0,.2);transform:translateY(-2px)}
 .floating-btn:active{transform:scale(.93);transition:transform .08s}
 .minimal-tag:active{transform:scale(.98);transition:transform .08s}
@@ -194,7 +223,8 @@ onUnmounted(() => { window.removeEventListener('scroll', onScroll); window.remov
 .partner-name{flex:1;font-size:12px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .partner-link-btn{flex:none;display:inline-flex;align-items:center;padding:5px 14px;border-radius:999px;background:#5578f2;color:#fff;font-size:12px;font-weight:500;line-height:1.4;text-decoration:none}
 .partner-link-btn:hover{background:#4361ee}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(20,20,30,.85);color:#fff;padding:6px 12px;border-radius:16px;font-size:12px;z-index:100000}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(20,20,30,.88);backdrop-filter:blur(10px);color:#fff;padding:7px 14px;border-radius:999px;font-size:12px;z-index:100000;box-shadow:0 6px 20px rgba(0,0,0,.22);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.success{background:rgba(10,157,110,.92)}.toast.warning{background:rgba(217,119,6,.94)}.toast.error{background:rgba(229,72,77,.94)}
 .toast-enter-active,.toast-leave-active{transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
 .toast-enter-from,.toast-leave-to{opacity:0;transform:translate(-50%,6px)}
 </style>
