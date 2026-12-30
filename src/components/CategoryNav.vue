@@ -401,7 +401,7 @@ onUnmounted(() => {
     <div class="nav-search-box">
       <div class="search-input-wrapper">
         <i class="fas fa-search search-icon-prefix"></i>
-        <input type="text" placeholder="搜索本站链接（支持拼音首字母，如 bl）..." autocomplete="off" :value="query" @input="onSearchInput">
+        <input aria-label="搜索本站链接" type="text" placeholder="搜索本站链接（支持拼音首字母，如 bl）..." autocomplete="off" :value="query" @input="onSearchInput">
         <button v-show="query" class="search-clear-btn" aria-label="清除搜索" @click="clearSearch"><i class="fas fa-times"></i></button>
       </div>
       <span v-show="searchHint" class="search-result-hint">{{ searchHint }}</span>

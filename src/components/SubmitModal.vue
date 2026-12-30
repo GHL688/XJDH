@@ -120,18 +120,18 @@ async function handleSubmit() {
   <template #title><svg class="ui-svg ui-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg>网站投稿<span class="submission-stats-badge num">总投稿 {{ totalCount === null ? '加载中...' : totalCount + ' 次' }}</span></template>
   <form novalidate @submit.prevent="handleSubmit">
     <div class="row"><label>网站链接 <span class="req">*</span></label>
-      <div class="inline"><input ref="urlEl" v-model="url" type="url" placeholder="https://xjdh688.ccwu.cc" :class="{ err: errors.url }" @input="onInput('url')">
+      <div class="inline"><input aria-label="网站链接" ref="urlEl" v-model="url" type="url" placeholder="https://xjdh688.ccwu.cc" :class="{ err: errors.url }" @input="onInput('url')">
       <button type="button" class="mini" :disabled="fetching" @click="fetchInfo"><i class="fas fa-magic"></i> {{ fetching ? '获取中…' : '获取信息' }}</button></div>
       <p v-if="check" class="check" :class="check.kind">{{ check.text }}</p></div>
     <div class="row"><label>网站名称 <span class="req">*</span></label>
-      <input ref="titleEl" v-model="title" type="text" placeholder="例如：星聚导航" :class="{ err: errors.title }" @input="onInput('title')"></div>
+      <input aria-label="网站名称" ref="titleEl" v-model="title" type="text" placeholder="例如：星聚导航" :class="{ err: errors.title }" @input="onInput('title')"></div>
     <div class="row"><label>网站图标</label>
-      <div class="inline"><input v-model="icon" type="text" placeholder="自动获取或手动输入图标URL" @input="onInput('icon')">
+      <div class="inline"><input aria-label="图标链接" v-model="icon" type="text" placeholder="自动获取或手动输入图标URL" @input="onInput('icon')">
       <img v-if="icon.startsWith('http')" :src="icon" class="preview" alt="图标预览"></div></div>
     <div class="row"><label>简短描述</label>
-      <textarea v-model="desc" rows="2" maxlength="200" placeholder="介绍一下这个网站..." @input="onInput('desc')"></textarea></div>
+      <textarea aria-label="网站描述" v-model="desc" rows="2" maxlength="200" placeholder="介绍一下这个网站..." @input="onInput('desc')"></textarea></div>
     <div class="row"><label>联系方式<span class="req">*</span>（仅用于审核结果通知）</label>
-      <input ref="contactEl" v-model="contact" type="text" placeholder="QQ邮箱地址" :class="{ err: errors.contact }"
+      <input aria-label="联系邮箱" ref="contactEl" v-model="contact" type="text" placeholder="QQ邮箱地址" :class="{ err: errors.contact }"
         @input="onInput('contact'); localStorage.setItem('submit_contact', contact)"></div>
     <p class="draft-hint">填写内容会自动保存草稿（保留 7 天），误关弹窗不会丢。</p>
     <TurnstileBox ref="tsBox" :active="open" />

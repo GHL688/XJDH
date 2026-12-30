@@ -248,7 +248,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKey); clearInterva
     <div v-if="cityPrompt" class="city-prompt-modal" @click.self="cityPrompt = false">
       <div class="city-prompt-content" role="dialog" aria-modal="true" aria-label="选择城市">
         <div class="prompt-header"><svg class="ui-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><h3>选择城市</h3></div>
-        <div class="prompt-input-group"><label>请输入城市名称</label><input v-model="cityInput" type="text" placeholder="例如：北京、上海..." @keyup.enter="confirmCity"><p class="prompt-hint">请输入完整的城市名</p></div>
+        <div class="prompt-input-group"><label>请输入城市名称</label><input aria-label="城市名称" v-model="cityInput" type="text" placeholder="例如：北京、上海..." @keyup.enter="confirmCity"><p class="prompt-hint">请输入完整的城市名</p></div>
         <div class="hot-cities"><p>热门城市：</p><div class="hot-city-buttons">
           <button v-for="c in ['北京市','上海市','广州市','深圳市','杭州市','南京市','成都市','武汉市']" :key="c" type="button" class="hot-city-btn" @click="cityInput = c">{{ c }}</button>
         </div></div>

@@ -244,16 +244,16 @@ onUnmounted(() => {
     <div class="profile-body">
       <div class="profile-field">
         <label>QQ号码（自动获取头像）</label>
-        <input v-model="form.qq" type="text" placeholder="输入QQ号" @blur="onQqBlur">
+        <input aria-label="QQ号码" v-model="form.qq" type="text" placeholder="输入QQ号" @blur="onQqBlur">
         <div class="qq-status" :style="{ color: qqStatusColor }">{{ qqStatus }}</div>
       </div>
       <div class="profile-field">
         <label>昵称</label>
-        <input v-model="form.nickname" type="text" placeholder="昵称">
+        <input aria-label="昵称" v-model="form.nickname" type="text" placeholder="昵称">
       </div>
       <div class="profile-field">
         <label>个性签名</label>
-        <input v-model="form.signature" type="text" placeholder="个性签名">
+        <input aria-label="个性签名" v-model="form.signature" type="text" placeholder="个性签名">
       </div>
       <div class="profile-actions">
         <div class="profile-tip"><i class="fas fa-info-circle"></i> QQ号仅供获取头像！</div>

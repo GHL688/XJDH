@@ -8,7 +8,8 @@
     "build": "vite-ssg build && vite build --config vite.admin.config.ts",
     "preview": "vite preview",
     "build:admin": "vite build --config vite.admin.config.ts",
-    "prebuild": "node scripts/gen-site-index.mjs && node scripts/gen-sitemap.mjs && node scripts/gen-fa-subset.mjs && node -e \"const fs=require('fs');const t='public/assets/logo-maskable-512.png';if(!fs.existsSync(t))fs.copyFileSync('public/assets/logo-512.png',t)\""
+    "prebuild": "node scripts/gen-site-index.mjs && node scripts/gen-sitemap.mjs && node scripts/gen-fa-subset.mjs && node -e \"const fs=require('fs');const t='public/assets/logo-maskable-512.png';if(!fs.existsSync(t))fs.copyFileSync('public/assets/logo-512.png',t)\"",
+    "check:deps": "npm outdated || true"
   },
   "dependencies": {
     "@fontsource/maple-mono": "^6.0.1",

@@ -133,7 +133,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 <div class="scroll-progress" :style="{ width: scrollPct + '%' }"></div>
 <AppHeader :active="modal" :announcement-unread="!!announcement?.id && !annRead" @search="modal='search'" @music="openMusic" @announcement="openAnnouncement" />
 <AppSidebar :recent="recent" @submit="modal='submit'" @about="modal='about'" @clear-recent="clearRecent" @notebook="modal='notebook'" @recent-change="recent = $event" />
-<main class="main-content">
+<main id="main" class="main-content" tabindex="-1">
   <WallpaperCarousel />
   <GreetingCard />
 
@@ -181,7 +181,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 <NotebookModal v-if="openedModals.notebook" :open="modal==='notebook'" @close="modal=''" />
 <RankModal v-if="openedModals.rank" :open="modal==='rank'" @close="modal=''" />
 <AboutModal v-if="openedModals.about" :open="modal==='about'" :donate="modal==='donate'" @close="modal=''" />
-<Transition name="toast"><div v-if="ui.toast" class="toast" :class="ui.toastType">{{ ui.toast }}</div></Transition>
+<Transition name="toast"><div v-if="ui.toast" class="toast" :class="ui.toastType" role="status" aria-live="polite">{{ ui.toast }}</div></Transition>
 </template>
 <style scoped>
 .scroll-progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,#4361ee,#ef4444);z-index:100000;transition:width .1s ease-out}
@@ -239,4 +239,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 .toast.success{background:rgba(10,157,110,.92)}.toast.warning{background:rgba(217,119,6,.94)}.toast.error{background:rgba(229,72,77,.94)}
 .toast-enter-active,.toast-leave-active{transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
 .toast-enter-from,.toast-leave-to{opacity:0;transform:translate(-50%,6px)}
+@media(min-width:600px) and (max-width:900px){.tags-grid{grid-template-columns:repeat(5,1fr)}}
+@media(max-height:500px) and (orientation:landscape){.floating-buttons{gap:6px;bottom:10px}.floating-btn{width:36px;height:36px}.main-content{margin-top:44px}}
+@media(max-width:360px){.tags-grid{grid-template-columns:repeat(2,1fr)}}
 </style>

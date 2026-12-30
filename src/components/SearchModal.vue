@@ -176,7 +176,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKeydown); document
   <div class="modal-content" role="dialog" aria-modal="true" aria-label="搜索">
     <div class="search-bar">
       <button class="engine-trigger-btn" title="选择搜索引擎" @click.stop="dropdownOpen = !dropdownOpen"><i :class="currentEngine.icon"></i></button>
-      <input ref="inputEl" v-model="query" type="text" class="search-input" placeholder="输入搜索内容..." autocomplete="off" @input="onQuery" @keydown.enter="submitSearch()">
+      <input aria-label="搜索内容" ref="inputEl" v-model="query" type="text" class="search-input" placeholder="输入搜索内容..." autocomplete="off" @input="onQuery" @keydown.enter="submitSearch()">
       <button class="search-submit-btn" @click="submitSearch()">搜索</button>
     </div>
     <div class="engine-dropdown" :class="{ active: dropdownOpen }">

@@ -1,6 +1,6 @@
 :root{
 --primary:#4361ee;--capsule:#5578f2;--badge-l2:#f87171;
---text-1:#2b2d42;--text-2:#6c757d;--bg-1:#ffffff;--bg-2:#f8f9fa;--bg-card:#ffffff;
+--text-1:#2b2d42;--text-2:#5f6b7a;--bg-1:#ffffff;--bg-2:#f8f9fa;--bg-card:#ffffff;
 --border:#e9ecef;--shadow:0 2px 4px rgba(0,0,0,.05);--radius:6px;--radius-lg:10px;
 --ease:cubic-bezier(.22,1,.36,1);--dur:.22s;
 --font-num:'Maple Mono',ui-monospace,monospace;
@@ -48,3 +48,28 @@ html:not(.dark) .navigation-stats .green{color:#2e7d0e}
 html:not(.dark) .navigation-stats .red{color:#d92d20}
 html:not(.dark) .n-online{color:#b45309}
 html:not(.dark) .n-today{color:#15803d}
+
+/* 第三批18-21：无障碍/触摸热区/对比度/工具状态/断点/打印 */
+.skip-link{position:fixed;left:12px;top:-60px;z-index:100001;background:var(--primary);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;text-decoration:none;transition:top .2s}
+.skip-link:focus{top:12px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(pointer:coarse){
+ .level-btn{position:relative}
+ .level-btn::after{content:'';position:absolute;inset:-8px -2px}
+ .partner-trigger-btn,.partner-link-btn{position:relative}
+ .partner-trigger-btn::after,.partner-link-btn::after{content:'';position:absolute;inset:-10px -4px}
+}
+html:not(.dark) .text-gray-500{color:#5b6b82!important}
+html.dark .text-gray-400{color:#a8b0bd!important}
+html.dark .text-gray-500{color:#9aa3b2!important}
+.tool-page .loading-text,.tool-page .empty-state,.tool-page .no-data,.tool-page .error-state,.tool-page .load-error{text-align:center;padding:24px 16px;color:var(--text-2);font-size:13px;line-height:1.6}
+.tool-page .error-state,.tool-page .load-error{color:#d92d20}
+html.dark .tool-page .error-state,html.dark .tool-page .load-error{color:#f87171}
+img,video,canvas,table{max-width:100%}
+h1,h2,h3,p{overflow-wrap:break-word}
+@media print{
+ .floating-buttons,.scroll-progress,.skip-link{display:none!important}
+ body{background:#fff!important;color:#000!important}
+ .main-content{margin-top:0!important}
+ a{color:#000!important;text-decoration:none!important}
+}
