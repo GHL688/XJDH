@@ -492,7 +492,7 @@ onUnmounted(() => {
 .navigation-left::before,.navigation-left::after,.navigation-middle::before,.navigation-middle::after{content:'';position:absolute;top:0;bottom:0;width:22px;z-index:3;pointer-events:none}
 .navigation-left::before,.navigation-middle::before{left:0;background:linear-gradient(90deg,var(--bg-card),transparent)}
 .navigation-left::after,.navigation-middle::after{right:0;background:linear-gradient(-90deg,var(--bg-card),transparent)}
-.level1-nav,.level2-nav{display:flex;flex-direction:row;overflow-x:auto;white-space:nowrap;padding:4px 6px 6px;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;gap:10px;align-items:center;scrollbar-width:none;-ms-overflow-style:none}
+.level1-nav,.level2-nav{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:4px 6px 6px;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y;gap:10px;align-items:center;scrollbar-width:none;-ms-overflow-style:none}
 .level1-nav::-webkit-scrollbar,.level2-nav::-webkit-scrollbar{display:none;width:0;height:0}
 .level1-nav :deep(.nav-indicator),.level2-nav :deep(.nav-indicator){position:absolute;top:0;left:0;height:28px;background:#5578f2;border-radius:999px;box-shadow:0 2px 8px rgba(85,120,242,.32);z-index:1;pointer-events:none;opacity:0;transition:opacity .2s;will-change:transform,width}
 .no-subs{padding:16px;color:var(--text-2);font-size:11px;text-align:center;width:100%}
