@@ -80,7 +80,7 @@
 
 3. 部署前端（二选一）：
    - **Cloudflare Workers 静态资源**（本仓库自带 `wrangler.jsonc`）：在仓库根目录执行 `npx wrangler deploy`
-   - **Cloudflare 控制台关联仓库**：开启自动构建部署，构建命令 `npm run build`，部署命令 `npx wrangler deploy`
+   - **Cloudflare 控制台关联仓库**：开启自动构建部署（本仓库已接入：推送 `main` 自动构建上线），构建命令 `npm run build`，部署命令 `npx wrangler deploy`
 4. 部署后端 **Cloudflare Workers**（独立项目）：
    - 创建 D1 数据库和 KV 命名空间
    - 在 Workers 设置中绑定 `DB`（D1）和 `STATS_KV`（KV）
