@@ -436,11 +436,11 @@ onUnmounted(() => {
 .header-content{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-left:6px}
 .header-content::before{content:'';position:absolute;left:0;width:2px;height:14px;background:var(--primary)}
 .navigation-title{font-size:13px;font-weight:700;margin:0}
-.navigation-stats{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
-.stat-item{display:flex;align-items:center;gap:2px;font-size:12px;color:var(--text-2)}
-.navigation-stats .stat-number{font-size:16px;font-weight:700}
+.navigation-stats{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+.stat-item{display:flex;align-items:center;gap:1px;font-size:11px;color:var(--text-2)}
+.navigation-stats .stat-number{font-size:13px;font-weight:700}
 .green{color:#52c41a}.red{color:#ff4d4f}
-.repo-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:2px 8px;font-size:13px;height:24px;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-2);text-decoration:none;transition:all .2s;box-sizing:border-box}
+.repo-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:1px 6px;font-size:11px;height:20px;border-radius:5px;border:1px solid var(--border);background:var(--bg-card);color:var(--text-2);text-decoration:none;transition:all .2s;box-sizing:border-box}
 .repo-btn:hover{background:var(--bg-2);color:var(--primary);border-color:var(--primary)}
 .nav-search-box{display:block;width:100%;margin-top:8px}
 .search-input-wrapper{position:relative;display:flex;align-items:center;width:100%}
