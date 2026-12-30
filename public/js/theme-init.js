@@ -4,8 +4,7 @@
     var isDark = saved === 'dark' || saved === 'light' ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
     if (isDark) document.documentElement.classList.add('dark', 'dark-mode');
     document.addEventListener('DOMContentLoaded', function () {
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', isDark ? '#121212' : '#ffffff');
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute('content', isDark ? '#121212' : '#ffffff')});
     });
   } catch (e) {}
   // 白屏自愈：8 秒未挂载（多为旧 SW 缓存指向已删 chunk）则清 SW/缓存重载一次

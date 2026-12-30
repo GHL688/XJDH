@@ -15,7 +15,7 @@ export const useUiStore = defineStore('ui', () => {
     if (typeof document === 'undefined') return
     document.documentElement.classList.toggle('dark', v)
     document.documentElement.classList.toggle('dark-mode', v)
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v ? '#121212' : '#ffffff')
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content', v ? '#121212' : '#ffffff'))
   }
   watch(dark, applyTheme, { immediate: true })
   if (typeof window !== 'undefined' && window.matchMedia) {

@@ -4,6 +4,8 @@ import App from './App.vue'
 import HomeView from './views/HomeView.vue'
 import '@fontsource/maple-mono/400.css'
 import './styles/tokens.css'
+import './styles/fa-subset.css'
+import { initFocusTrap } from './focus-trap'
 // 工具页路由保持旧站中文 URL 原样（/pages/tools/中文名，无扩展名）
 const toolRoutes = [
   { path: '/pages/tools/一言合集', alias: '/pages/tools/%E4%B8%80%E8%A8%80%E5%90%88%E9%9B%86', component: () => import('./tools/一言合集.vue') },
@@ -53,4 +55,4 @@ const gameRoutes = [
   { path: '/pages/chl/飞行棋', alias: '/pages/chl/%E9%A3%9E%E8%A1%8C%E6%A3%8B', component: () => import('./games/FlightChess.vue') },
   { path: '/pages/chl/象棋', alias: '/pages/chl/%E8%B1%A1%E6%A3%8B', component: () => import('./games/Xiangqi.vue') },
 ]
-export const createApp = ViteSSG(App, { routes: [{ path: '/', component: HomeView }, ...toolRoutes, ...gameRoutes] }, ({ app }) => { app.use(createPinia()) })
+export const createApp = ViteSSG(App, { routes: [{ path: '/', component: HomeView }, ...toolRoutes, ...gameRoutes] }, ({ app, isClient }) => { app.use(createPinia()); if (isClient) initFocusTrap() })

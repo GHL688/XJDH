@@ -9,8 +9,6 @@
     <link rel="icon" type="image/png" href="/assets/logo-512.png">
 
     <!-- ===== FontAwesome（用于图标） ===== -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/fontawesome.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/solid.min.css">
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -302,7 +300,8 @@
         }
     html.dark a{color:#93a8ff}html.dark .effective-date,html.dark .badge{color:#aebfff}
 html.dark .back-link{background:#4361ee;color:#fff}html.dark footer a,html.dark .footer a{color:#93a8ff}
-</style>
+.fa-chevron-down::before{content:"▾"}.fa-chevron-up::before{content:"▴"}
+    </style>
 <script>(function(){try{var t=localStorage.getItem('starlink_theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark')}catch(e){}})();</script></head>
 <body>
     <div class="container">
