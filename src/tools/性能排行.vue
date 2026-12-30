@@ -128,7 +128,7 @@ onMounted(async () => {
         }.tool-page :deep(footer){
             text-align: center;
             margin-top: 40px;
-            color: #999;
+            color: #6b7280;
             font-size: 14px;
         }
         @media (max-width: 480px) {.tool-page :deep(header h1){

@@ -39,3 +39,12 @@ input,textarea,select{font-family:inherit}
 html.dark .email-text{color:#93a8ff}
 html.dark input::placeholder,html.dark textarea::placeholder{color:#a8b0bd;opacity:1}
 html.dark .xjdh-back-btn,html.dark a.back{background:rgba(255,255,255,.08)!important;color:#e5e7eb!important;border-color:rgba(255,255,255,.28)!important}
+/* 浅色对比度兜底（2026-12-30 全站浅色逐页核查）：副标题/占位符/灰字/统计彩字 */
+html:not(.dark) .xjdh-subtitle,html:not(.dark) .tool-page .subtitle,html:not(.dark) .tool-page .header p{color:#5b6b82!important}
+html:not(.dark) input::placeholder,html:not(.dark) textarea::placeholder{color:#6b7280!important;opacity:1}
+html:not(.dark) .text-gray-400{color:#6b7280!important}
+html:not(.dark) .empty{color:#6b7280!important}
+html:not(.dark) .navigation-stats .green{color:#2e7d0e}
+html:not(.dark) .navigation-stats .red{color:#d92d20}
+html:not(.dark) .n-online{color:#b45309}
+html:not(.dark) .n-today{color:#15803d}

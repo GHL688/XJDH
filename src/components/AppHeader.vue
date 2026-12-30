@@ -61,7 +61,7 @@ defineEmits<{ search: []; music: []; announcement: [] }>()
 .logo-fallback{width:20px;height:20px;fill:var(--primary);display:block}
 .brand-text-container{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;line-height:1}
 .brand-text{margin:0;font-weight:800;font-size:15px;color:var(--text-1);white-space:nowrap;line-height:1.1;letter-spacing:1px;transition:all .3s ease}
-.brand-subtitle{font-size:10px;color:var(--text-2);font-weight:500;letter-spacing:1.5px;white-space:nowrap;opacity:.7;line-height:1.1;transition:all .3s ease}
+.brand-subtitle{font-size:10px;color:var(--text-2);font-weight:500;letter-spacing:1.5px;white-space:nowrap;line-height:1.1;transition:all .3s ease}
 .nav-brand:hover .brand-text{color:var(--primary);text-shadow:0 0 10px rgba(67,97,238,.4)}
 .nav-brand:hover .brand-subtitle{opacity:1;color:var(--primary)}
 @supports (-webkit-background-clip:text){
