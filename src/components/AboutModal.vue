@@ -6,34 +6,6 @@ const props = defineProps<{ open: boolean; donate?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const donateOpen = ref(false)
 const donateType = ref<'qq' | 'wechat' | 'alipay' | 'help'>('qq')
-const qrBroken = ref(false)
-const qrSrc = ref('https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=4&data=https%3A%2F%2Fxjdh688.ccwu.cc')
-function onQrError() { if (!qrSrc.value.includes('zxki')) qrSrc.value = 'https://api.zxki.cn/api/qr?text=https%3A%2F%2Fxjdh688.ccwu.cc'; else qrBroken.value = true }
-const fileEl = ref<HTMLInputElement | null>(null)
-const backupMsg = ref('')
-// 本地数据备份/恢复：白名单键，排除 device_id、submit_contact 与各类缓存
-const BACKUP_KEYS = ['starlink_theme','theme','starlink_recent_sites','recent_visits','search_history','submit_draft','musicPlayer.playMode','musicPlayer.volume','weather_city','weather_manual_city','weather_manual_province','weather_use_auto_location','userLocation','xjdh-hot-platform','xjdh_gomoku_stats','fish_counts','uploadHistory']
-const BACKUP_PREFIX = ['starlink_']
-const BACKUP_EXCLUDE = ['starlink_nav_data_','device_id','submit_contact','nav_icon_cache','sidebar_wallpaper_cache','holidayDataCache','nav_refresh_required']
-function backupAllowed(k: string) { return !BACKUP_EXCLUDE.some(x => k.startsWith(x)) && (BACKUP_KEYS.includes(k) || BACKUP_PREFIX.some(x => k.startsWith(x))) }
-function exportLocal() {
-  const data: Record<string, string> = {}
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && backupAllowed(k)) data[k] = localStorage.getItem(k) || '' }
-  const blob = new Blob([JSON.stringify({ app: 'xjdh', version: 1, exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' })
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '星聚导航本地备份.json'; a.click(); URL.revokeObjectURL(a.href)
-  backupMsg.value = `已导出 ${Object.keys(data).length} 项`
-}
-async function importLocal(e: Event) {
-  const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return
-  try {
-    const j = JSON.parse(await f.text())
-    if (j.app !== 'xjdh' || !j.data || typeof j.data !== 'object') throw new Error('bad')
-    let n = 0
-    for (const [k, v] of Object.entries(j.data)) if (backupAllowed(k) && typeof v === 'string') { localStorage.setItem(k, v); n++ }
-    backupMsg.value = `已恢复 ${n} 项，即将刷新…`
-    setTimeout(() => location.reload(), 800)
-  } catch { backupMsg.value = '导入失败：不是有效的星聚导航备份文件' }
-}
 const supporters = ['凪💭','Aurora叙','하늘별','屿风眠','月见·凛','星落6秒','雾栖鹤','Luna禾','云隙光','달빛','晚舟载梦行','橘色风','诗藏雾里','风渡Aurora','安☆','星野の信','山茶吻风','云禾向晚','夏·星眠','雾漫屿','凪の彼方','月叙温柔','光','橘光映雪','星河赴','屿安岁静','风禾叙','晚叙·雪','严一','星落指尖','雾里寻星','하늘길','月见山青','云间藏月','梦渡星河','星眠序','风吻麦','雾屿栖鹤','凪风·夏','晚舟归港']
 const qr: Record<string, string> = { qq: '/assets/images/qq.png', wechat: '/assets/images/wx.png', alipay: '/assets/images/zfb.png' }
 function openDonate() { emit('close'); setTimeout(() => { donateType.value = 'qq'; donateOpen.value = true }, 300) }
@@ -72,26 +44,6 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
             <div class="card-icon intro-icon"><i class="fas fa-info-circle"></i></div>
             <div class="card-content"><h3>简介</h3>
               <p>星聚导航是免费的个人导航站，前端开源（MIT）、后端私有，自部署需自备接口。汇聚 750+ 精选网站，每日巡检标注失效；集成搜索、音乐、天气、壁纸与工具，支持投稿、深浅色和 PWA。个人持续维护，优化改良、迭代更新中。</p>
-            </div>
-          </div>
-          <div class="about-card">
-            <div class="card-icon qr-icon"><i class="fas fa-qrcode"></i></div>
-            <div class="card-content"><h3>扫码访问</h3>
-              <p>手机扫码打开星聚导航，或分享给朋友。</p>
-              <img v-if="!qrBroken" class="site-qr" :src="qrSrc" alt="星聚导航二维码" width="112" height="112" loading="lazy" @error="onQrError">
-              <p v-else>https://xjdh688.ccwu.cc</p>
-            </div>
-          </div>
-          <div class="about-card">
-            <div class="card-icon backup-icon"><i class="fas fa-database"></i></div>
-            <div class="card-content"><h3>本地数据备份</h3>
-              <p>最近访问、主题、搜索记录、投稿草稿、游戏进度等只存在本机浏览器。导出 JSON 可换机恢复（不含设备标识与联系邮箱）。</p>
-              <div class="backup-btns">
-                <button class="backup-btn" @click="exportLocal">导出备份</button>
-                <button class="backup-btn" @click="fileEl?.click()">导入恢复</button>
-                <input ref="fileEl" type="file" accept="application/json,.json" hidden @change="importLocal">
-              </div>
-              <p v-if="backupMsg" class="backup-msg">{{ backupMsg }}</p>
             </div>
           </div>
           <div class="about-card">
@@ -159,9 +111,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 .about-cards{display:flex;flex-direction:column;gap:8px}
 .about-card{display:flex;align-items:flex-start;gap:10px;padding:10px;background:var(--bg-2);border-radius:8px;border:1px solid var(--border)}
 .card-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;color:#fff}
-.intro-icon{background:var(--primary)}.disclaimer-icon{background:#ef4444}.qr-icon{background:#0ea5e9}.backup-icon{background:#10b981}
-.site-qr{display:block;margin-top:8px;border-radius:8px;background:#fff;padding:4px}
-.backup-btns{display:flex;gap:8px;margin-top:8px}.backup-btn{padding:5px 14px;border:1px solid var(--border);border-radius:999px;background:var(--bg-card);color:var(--text-1);font-size:12px;cursor:pointer}.backup-btn:hover{border-color:var(--primary);color:var(--primary)}.backup-msg{margin-top:6px!important;color:var(--primary)!important}
+.intro-icon{background:var(--primary)}.disclaimer-icon{background:#ef4444}
 .card-content{flex:1;min-width:0}
 .card-content h3{font-size:12px;margin-bottom:4px;color:var(--text-1);font-weight:700}
 .card-content p{font-size:11px;line-height:1.5;color:var(--text-2);margin:0}
