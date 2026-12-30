@@ -10,9 +10,9 @@ defineEmits<{ select: [] }>()
 </button>
 </template>
 <style scoped>
-.level-btn{flex:0 0 auto;padding:6px;font-size:12px;line-height:16px;border:none;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:999px;position:relative;z-index:2;color:var(--text-1);display:inline-flex;align-items:center;transition:color .25s,background .2s;font-family:inherit}
+.level-btn{flex:0 0 auto;padding:6px;font-size:12px;line-height:16px;border:none;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:999px;position:relative;z-index:2;color:var(--text-1);display:inline-flex;align-items:center;transition:color .25s,background .2s,transform .18s cubic-bezier(.34,1.4,.64,1);font-family:inherit}
 .level-btn:hover{background:rgba(67,97,238,.08)}
-.level-btn:active{transform:scale(.94);transition:transform .08s}
+.level-btn:active{transform:scale(.94)}
 @media(prefers-reduced-motion:reduce){.level-btn:active{transform:none}}
 .level-btn.active{color:#fff;font-weight:700}
 .level-btn.active:hover{background:transparent}

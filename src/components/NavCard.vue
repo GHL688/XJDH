@@ -60,8 +60,8 @@ function onLoad(e: Event) {
 .card-top-bar{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:flex-end;align-items:center;z-index:3;pointer-events:none}
 .view-count{pointer-events:auto;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:10px;font-variant-numeric:tabular-nums}
 .view-count.high-views{background:rgba(255,77,79,.85)}
-.card-info{position:absolute;bottom:0;left:0;right:0;height:28px;background:linear-gradient(to top,rgba(12,14,22,.72),rgba(12,14,22,.42));display:flex;align-items:center;justify-content:center;padding:0 3px;z-index:3}
-.site-title{font-size:10px;letter-spacing:.02em;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;flex:1}
+.card-info{position:absolute;bottom:0;left:0;right:0;height:28px;background:linear-gradient(to top,rgba(12,14,22,.72),rgba(12,14,22,.42));display:flex;align-items:center;justify-content:center;padding:0 10px;z-index:3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.site-title{font-size:11px;letter-spacing:.02em;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;flex:1}
 .site-card.invalid{opacity:.75}
 .site-card.invalid .site-logo-wrap{filter:grayscale(1);opacity:.55}
 .site-card.invalid::after{content:'已失效';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;font-size:16px;font-weight:700;letter-spacing:2px;text-indent:2px;color:#ff2d2d;-webkit-text-stroke:1px #fff;paint-order:stroke fill;text-shadow:0 1px 4px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.7);pointer-events:none;white-space:nowrap}
@@ -69,5 +69,6 @@ function onLoad(e: Event) {
 @media(min-width:1024px){.site-card.invalid::after{font-size:20px}}
 @media(min-width:1440px){.site-card.invalid::after{font-size:22px}}
 .site-card.invalid .site-title{text-decoration:line-through;text-decoration-color:#ff4d4f;text-decoration-thickness:2px}
+@media(hover:none) and (pointer:coarse){.site-card:active{transform:scale(.98)}}
 @media(prefers-reduced-motion:reduce){.site-card,.site-card:hover,.site-card:active{transition:none;transform:none}.site-card::before{animation:none;background:#ff7a00}}
 </style>
