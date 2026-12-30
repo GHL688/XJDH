@@ -223,10 +223,10 @@ onUnmounted(() => {
   </div>
   <button v-if="installPrompt" class="install-btn" @click="installApp"><i class="fas fa-download"></i> 安装星聚导航到桌面</button>
   <div class="sidebar-footer">
-    <button class="footer-btn" data-action="notebook" :class="{ 'show-tooltip': longPressed === 'notebook' }" aria-label="星聚笔记" data-tooltip="星聚笔记" @touchstart.passive="pressStart('notebook')" @touchend.passive="pressEnd" @touchcancel.passive="pressEnd" @click="footer('notebook')"><svg class="ui-svg ui-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4 4L8 20H4v-4z"/><path d="m13 7 4 4"/></svg></button>
-    <button class="footer-btn" data-action="submit" :class="{ 'show-tooltip': longPressed === 'submit' }" aria-label="网站投稿" data-tooltip="网站投稿" @touchstart.passive="pressStart('submit')" @touchend.passive="pressEnd" @touchcancel.passive="pressEnd" @click="footer('submit')"><svg class="ui-svg ui-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg></button>
-    <button class="footer-btn" data-action="about" :class="{ 'show-tooltip': longPressed === 'about' }" aria-label="关于网站" data-tooltip="关于网站" @touchstart.passive="pressStart('about')" @touchend.passive="pressEnd" @touchcancel.passive="pressEnd" @click="footer('about')"><svg class="ui-svg ui-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg></button>
-    <a class="footer-btn" data-action="qq" :class="{ 'show-tooltip': longPressed === 'qq' }" href="https://qm.qq.com/q/HxcjhEclyM" target="_blank" rel="noopener" aria-label="加入QQ群" data-tooltip="加入QQ群" @touchstart.passive="pressStart('qq')" @touchend.passive="pressEnd" @touchcancel.passive="pressEnd" @click="ui.sidebarOpen = false"><svg class="ui-svg ui-qq" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z"/><circle cx="8.5" cy="12" r=".7" fill="currentColor"/><circle cx="12" cy="12" r=".7" fill="currentColor"/><circle cx="15.5" cy="12" r=".7" fill="currentColor"/></svg></a>
+    <button class="footer-btn" data-action="notebook" :class="{ 'show-tooltip': longPressed === 'notebook' }" aria-label="星聚笔记" data-tooltip="星聚笔记" @touchstart.passive="pressStart('notebook')" @touchend.passive="pressEnd" @touchcancel.passive="pressEnd" @click="footer('notebook')"><svg class="ui-svg ui-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5 4 4L8 20H4v-4z"/><path class="cut" d="m13 7 4 4"/></svg></button>
+    <button class="footer-btn" data-action="submit" :class="{ 'show-tooltip': longPressed === 'submit' }" aria-label="网站投稿" data-tooltip="网站投稿" @touchstart.passive="pressStart('submit')" @touchend.passive="pressEnd" @touchcancel.passive="pressEnd" @click="footer('submit')"><svg class="ui-svg ui-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/><path class="cut" d="M10.5 13.5 21 3"/></svg></button>
+    <button class="footer-btn" data-action="about" :class="{ 'show-tooltip': longPressed === 'about' }" aria-label="关于网站" data-tooltip="关于网站" @touchstart.passive="pressStart('about')" @touchend.passive="pressEnd" @touchcancel.passive="pressEnd" @click="footer('about')"><svg class="ui-svg ui-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="cut" d="M12 11v5"/><circle class="cutdot" cx="12" cy="8" r="1.1"/></svg></button>
+    <a class="footer-btn" data-action="qq" :class="{ 'show-tooltip': longPressed === 'qq' }" href="https://qm.qq.com/q/HxcjhEclyM" target="_blank" rel="noopener" aria-label="加入QQ群" data-tooltip="加入QQ群" @touchstart.passive="pressStart('qq')" @touchend.passive="pressEnd" @touchcancel.passive="pressEnd" @click="ui.sidebarOpen = false"><svg class="ui-svg ui-qq" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-5A8 8 0 1 1 21 12z"/><circle class="cutdot" cx="8.5" cy="12" r="1.1"/><circle class="cutdot" cx="12" cy="12" r="1.1"/><circle class="cutdot" cx="15.5" cy="12" r="1.1"/></svg></a>
   </div>
 </aside>
 <div v-if="profileOpen" class="profile-modal" @click.self="profileOpen = false">
@@ -313,20 +313,28 @@ onUnmounted(() => {
 @media(prefers-reduced-motion:reduce){.category-group.expanded .category-item{animation:none}}
 .category-item:hover i{color:var(--primary)}
 .install-btn{margin:0 10px 8px;padding:9px;border:none;border-radius:8px;background:#5578f2;color:#fff;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;transition:transform .15s,filter .15s}.install-btn:hover{filter:brightness(1.06)}.install-btn:active{transform:scale(.97)}
-.sidebar-footer{padding:10px 12px;gap:8px;border-top:1px solid var(--border);display:flex;justify-content:space-around;background:var(--bg-card);flex-shrink:0}
-.footer-btn{flex:1;display:flex;justify-content:center;align-items:center;padding:9px 0;border-radius:6px;border:1px solid var(--border);background:var(--bg-2);cursor:pointer;transition:all .2s;position:relative;text-decoration:none}
-.footer-btn i{font-size:15px}
-.footer-btn[data-action="notebook"]{color:#8b5cf6}
-.footer-btn[data-action="notebook"]:hover{background:rgba(139,92,246,.15);color:#7c3aed}
+.sidebar-footer{padding:8px 12px;gap:6px;border-top:1px solid var(--border);display:flex;justify-content:space-around;background:linear-gradient(120deg,rgba(243,232,255,.55),rgba(207,250,254,.45) 40%,rgba(252,231,243,.5) 70%,rgba(219,234,254,.55));flex-shrink:0}
+.footer-btn{flex:1;display:flex;justify-content:center;align-items:center;padding:6px 0;border-radius:9px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.45);backdrop-filter:blur(8px) saturate(1.3);-webkit-backdrop-filter:blur(8px) saturate(1.3);box-shadow:0 4px 14px rgba(80,90,160,.18),inset 0 1px 0 #fff;cursor:pointer;transition:all .2s;position:relative;text-decoration:none}
+.footer-btn:active{transform:scale(.94)}
+:global(.dark) .sidebar-footer{background:linear-gradient(120deg,rgba(88,28,135,.35),rgba(8,145,178,.3) 40%,rgba(190,24,93,.3) 70%,rgba(37,99,235,.35))}
+:global(.dark) .footer-btn{background:rgba(30,34,58,.5);border-color:rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+.footer-btn[data-action="notebook"]{color:#a855f7}
+.footer-btn[data-action="notebook"]:hover{background:rgba(168,85,247,.18)}
 .footer-btn[data-action="submit"]{color:#06b6d4}
-.footer-btn[data-action="submit"]:hover{background:rgba(6,182,212,.15);color:#0891b2}
+.footer-btn[data-action="submit"]:hover{background:rgba(6,182,212,.18)}
 .footer-btn[data-action="about"]{color:#ec4899}
-.footer-btn[data-action="about"]:hover{background:rgba(236,72,153,.15);color:#db2777}
+.footer-btn[data-action="about"]:hover{background:rgba(236,72,153,.18)}
 .footer-btn[data-action="qq"]{color:#3b82f6}
-.footer-btn[data-action="qq"]:hover{background:rgba(59,130,246,.15);color:#2563eb}
+.footer-btn[data-action="qq"]:hover{background:rgba(59,130,246,.18)}
 .footer-btn::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translate(-50%,4px);padding:4px 9px;border-radius:6px;background:rgba(15,23,42,.92);color:#fff;font-size:11px;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .18s,transform .18s;z-index:20}
 .footer-btn:hover::after,.footer-btn:focus-visible::after,.footer-btn.show-tooltip::after{opacity:1;transform:translate(-50%,0)}
 .ui-svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none}
+.footer-btn .ui-svg{width:17px;height:17px}
+.footer-btn .ui-svg path,.footer-btn .ui-svg circle{fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.footer-btn .ui-svg .cut{fill:none;stroke:rgba(255,255,255,.92);stroke-width:1.8}
+.footer-btn .ui-svg .cutdot{fill:rgba(255,255,255,.92);stroke:none}
+:global(.dark) .footer-btn .ui-svg .cut{stroke:rgba(30,34,58,.9)}
+:global(.dark) .footer-btn .ui-svg .cutdot{fill:rgba(30,34,58,.9)}
 .footer-btn .ui-pen{color:#a855f7}.footer-btn .ui-plane{color:#06b6d4}.footer-btn .ui-info{color:#ec4899}.footer-btn .ui-qq{color:#3b82f6}
 .profile-modal{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.15);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:profile-fade .2s ease;padding:0 12px;box-sizing:border-box}
 @keyframes profile-fade{from{opacity:0}to{opacity:1}}
