@@ -1,0 +1,200 @@
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue'
+import AppHeader from '../components/AppHeader.vue'
+import AppSidebar from '../components/AppSidebar.vue'
+import CategoryNav from '../components/CategoryNav.vue'
+import FeedbackModal from '../components/FeedbackModal.vue'
+import FooterStats from '../components/FooterStats.vue'
+import NotebookModal from '../components/NotebookModal.vue'
+import RankModal from '../components/RankModal.vue'
+import AboutModal from '../components/AboutModal.vue'
+import WeatherModal from '../components/WeatherModal.vue'
+import SubmitModal from '../components/SubmitModal.vue'
+import SearchModal from '../components/SearchModal.vue'
+import MusicPlayer from '../components/MusicPlayer.vue'
+import AnnouncementModal from '../components/AnnouncementModal.vue'
+import WallpaperCarousel from '../components/WallpaperCarousel.vue'
+import GreetingCard from '../components/GreetingCard.vue'
+import { apiGet, apiBase, TWIKOO_ENV_ID, type Site } from '../api/client'
+import { useUiStore, loadRecent, clearRecentStorage, type Recent } from '../stores/ui'
+const ui = useUiStore()
+const total = ref(0); const invalid = ref(0); const catCount = ref(0)
+const navSites = ref<Site[]>([])
+const recent = ref<Recent[]>([])
+const announcement = ref<any>(null); const partners = ref<any[]>([]); const partnerIntro = ref('')
+function clearRecent() { recent.value = []; clearRecentStorage() }
+const annRead = ref(false)
+let annSeq = 0
+async function loadAnnouncement() {
+  const seq = ++annSeq
+  try {
+    const d = await apiGet<any>(`/announcement/active?t=${Date.now()}`)
+    if (seq !== annSeq) return
+    announcement.value = d?.id ? d : null
+    if (d?.id) annRead.value = false
+  } catch {}
+}
+function onAnnRefresh(e: Event) {
+  if (e.type === 'storage' && (e as StorageEvent).key !== 'nav_refresh_required') return
+  loadAnnouncement()
+}
+function openAnnouncement() {
+  if (!announcement.value) { ui.showToast('暂无最新公告'); return }
+  annRead.value = true; modal.value = 'announcement'
+}
+const showTop = ref(false)
+const scrollPct = ref(0)
+function onScroll() { showTop.value = window.scrollY > 400; const h = document.documentElement.scrollHeight - innerHeight; scrollPct.value = h > 0 ? Math.min(100, window.scrollY / h * 100) : 0 }
+const modal = ref('')
+const tools = ['本草药材','壁纸引擎','彩票开奖','查询工具','单词详解','短视频去水印','化学成分','吉日良辰','今日黄金','今日油价','聚合热搜','历史人物','铃声搜索','民间传统','命理运势','趣味挑战','生活技巧','图片工具','网站解析','文本工具','文字工具','性能排行','游戏攻略','一言合集','找表情包','转换格式','助眠声控'].sort((a,b)=>a.localeCompare(b,'zh'))
+// 网友评论对照旧站 comment.js：twikoo 2.0.18（integrity 校验）、按需加载、只初始化一次
+let twikooState: 'idle' | 'loading' | 'done' = 'idle'
+async function openComments() {
+  modal.value = 'comments'
+  if (twikooState !== 'idle') return
+  twikooState = 'loading'
+  await new Promise(r => setTimeout(r, 50))
+  const container = document.getElementById('twikoo-comment')
+  if (container) container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-2);font-size:13px"><i class="fas fa-spinner fa-spin"></i> 评论组件加载中...</div>'
+  try {
+    if (!(window as any).twikoo) await new Promise<void>((res, rej) => {
+      const s = document.createElement('script')
+      s.src = 'https://cdn.jsdelivr.net/npm/twikoo@2.0.18/dist/twikoo.min.js'
+      s.integrity = 'sha256-YX+dFE3BW0AovOmoUq2NKjNszyMtAmVLT5lRBqUmmN4='
+      s.crossOrigin = 'anonymous'; s.onload = () => res(); s.onerror = () => rej()
+      document.head.appendChild(s)
+    })
+    await (window as any).twikoo.init({ envId: TWIKOO_ENV_ID, el: '#twikoo-comment' })
+    twikooState = 'done'
+  } catch {
+    twikooState = 'idle'
+    if (container) container.innerHTML = '<div style="text-align:center;padding:20px;color:#e5484d">加载评论组件失败，请检查网络</div>'
+  }
+}
+function openMusic() { modal.value = modal.value === 'music' ? '' : 'music' }
+// 明月浩空脚本与旧站一致：页面加载即隔离挂载，与导航栏音乐播放器互不影响（计数逻辑不动）
+function mountMyhkw() {
+  try { if (!document.querySelector('script[data-myhkw]')) { const s = document.createElement('script'); s.src = 'https://myhkw.cn/api/player/178139989192'; s.dataset.myhkw = '1'; document.head.appendChild(s) } } catch {}
+}
+onMounted(async () => {
+  mountMyhkw()
+  recent.value = loadRecent()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  loadAnnouncement()
+  window.addEventListener('storage', onAnnRefresh)
+  document.addEventListener('navRefreshRequested', onAnnRefresh)
+  apiGet<any[]>('/partners').then(d => partners.value = d).catch(() => {})
+  apiGet<any>('/partner-settings').then(d => partnerIntro.value = d.intro || '').catch(() => {})
+})
+onUnmounted(() => { window.removeEventListener('scroll', onScroll); window.removeEventListener('storage', onAnnRefresh); document.removeEventListener('navRefreshRequested', onAnnRefresh) })
+</script>
+<template>
+<div class="scroll-progress" :style="{ width: scrollPct + '%' }"></div>
+<AppHeader :active="modal" :announcement-unread="!!announcement?.id && !annRead" @search="modal='search'" @music="openMusic" @announcement="openAnnouncement" />
+<AppSidebar :recent="recent" @submit="modal='submit'" @about="modal='about'" @clear-recent="clearRecent" @notebook="modal='notebook'" @recent-change="recent = $event" />
+<main class="main-content">
+  <WallpaperCarousel />
+  <GreetingCard />
+
+  <section class="minimal-tags-section"><div class="container">
+    <div class="tags-header"><h2 class="tags-title">常用标签</h2><button class="partner-trigger-btn" @click="modal='partners'">🤝 合作伙伴</button></div>
+    <div class="tags-grid">
+      <a v-for="(t, i) in tools" :key="t" class="minimal-tag" :class="`tag-color-${i % 7 + 1}`" :href="`/pages/tools/${t}`"><span class="tag-label">{{ t }}</span></a>
+    </div>
+  </div></section>
+
+  <CategoryNav @stats="total = $event.total; invalid = $event.invalid; catCount = $event.cats" @recent-change="recent = $event" @sites-change="navSites = $event" />
+
+  <FooterStats />
+</main>
+
+<div class="floating-buttons">
+  <button class="floating-btn back-to-top" :class="{ visible: showTop }" aria-label="返回顶部" @click="window.scrollTo({top:0,behavior:'smooth'})"><svg class="float-svg float-top" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+  <button class="floating-btn theme-btn" :aria-label="ui.dark ? '切换到亮色模式' : '切换到深色模式'" @click="ui.toggleTheme($event)"><svg v-if="!ui.dark" class="float-svg float-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><svg v-else class="float-svg float-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M19.5 4.5l-1.4 1.4M5.9 18.1l-1.4 1.4"/></svg></button>
+  <button class="floating-btn rank-btn" aria-label="访问排行榜" @click="modal = modal === 'rank' ? '' : 'rank'"><svg class="float-svg float-rank" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v3M8.5 20h7M12 17l-1.5 3h3z"/></svg></button>
+  <button class="floating-btn comment-btn" aria-label="评论" @click="openComments"><svg class="float-svg float-comment" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><circle class="float-dot d1" cx="8.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle class="float-dot d2" cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle class="float-dot d3" cx="15.5" cy="12" r="1" fill="currentColor" stroke="none"/></svg></button>
+  <button class="floating-btn weather-btn" aria-label="天气预报" @click="modal = modal === 'weather' ? '' : 'weather'"><svg class="float-svg float-weather" viewBox="0 0 24 24" aria-hidden="true"><circle class="float-wsun" cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1"/><path d="M7 20h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.2 14 3.5 3.5 0 0 0 7 20z"/></svg></button>
+</div>
+
+<SearchModal :open="modal==='search'" @close="modal=''" />
+
+<SubmitModal :open="modal==='submit'" @close="modal=''" />
+<AnnouncementModal :open="modal==='announcement'" :data="announcement" @close="modal=''" />
+<FeedbackModal :open="modal==='partners'" @close="modal=''">
+  <template #title><i class="fas fa-handshake" style="color:#4361ee"></i>合作伙伴</template>
+  <div><div v-if="partnerIntro" class="partner-intro"><p>{{ partnerIntro }}</p></div>
+  <div class="partner-list">
+    <div v-for="p in partners" :key="p.id" class="partner-item">
+      <span class="partner-icon"><img :src="p.icon" :alt="p.name" loading="lazy" @error="($event.target as HTMLImageElement).src='/assets/logo-192.png'"></span>
+      <span class="partner-name">{{ p.name }}</span>
+      <a class="partner-link-btn" :href="p.url" target="_blank" rel="noopener">访问</a>
+    </div>
+  </div></div>
+</FeedbackModal>
+<WeatherModal :open="modal==='weather'" @close="modal=''" />
+<FeedbackModal :open="modal==='comments'" @close="modal=''">
+  <template #title><svg class="ui-svg ui-comments" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>网友评论</template>
+  <div id="twikoo-comment"></div>
+</FeedbackModal>
+<MusicPlayer :open="modal==='music'" @close="modal=''" />
+<NotebookModal :open="modal==='notebook'" @close="modal=''" />
+<RankModal :open="modal==='rank'" @close="modal=''" />
+<AboutModal :open="modal==='about'" @close="modal=''" />
+<Transition name="toast"><div v-if="ui.toast" class="toast">{{ ui.toast }}</div></Transition>
+</template>
+<style scoped>
+.scroll-progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,#4361ee,#ef4444);z-index:100000;transition:width .1s ease-out}
+.container{width:100%;max-width:1000px;margin:0 auto;padding:0 12px;box-sizing:border-box}
+@media(min-width:576px){.container{padding:0 16px}}
+@media(min-width:768px){.container{padding:0 20px}}
+@media(min-width:992px){.container{padding:0 24px}}
+@media(min-width:1200px){.container{padding:0 28px}}
+.main-content{margin-top:50px;padding-top:12px}
+.minimal-tags-section{margin-bottom:12px}
+.tags-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-left:6px;position:relative}
+.tags-header::before{content:'';position:absolute;left:0;width:2px;height:14px;background:var(--primary);border-radius:0 2px 2px 0}
+.tags-title{font-size:13px;font-weight:700}
+.partner-trigger-btn{font-size:10px;padding:3px 8px;border-radius:12px;background:rgba(67,97,238,.08);border:none;cursor:pointer;color:var(--text-2)}
+.tags-grid{display:grid;width:100%;gap:8px;grid-template-columns:repeat(6,1fr)}
+@media(min-width:576px) and (max-width:767px){.tags-grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:768px) and (max-width:991px){.tags-grid{grid-template-columns:repeat(6,1fr)}}
+@media(min-width:992px) and (max-width:1199px){.tags-grid{grid-template-columns:repeat(7,1fr)}}
+@media(min-width:1200px){.tags-grid{grid-template-columns:repeat(8,1fr)}}
+@media(max-width:575px){.tags-grid{gap:6px;grid-template-columns:repeat(3,1fr)}}
+.minimal-tag{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:6px;padding:10px 12px;min-height:40px;border-radius:6px;background:var(--bg-card);border:1px solid var(--border);text-decoration:none;color:var(--text-1);position:relative;overflow:hidden;transition:all .2s;white-space:nowrap}
+.minimal-tag::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:2px;height:14px;background:var(--tag-color,var(--primary));border-radius:0 2px 2px 0;transition:all .2s;z-index:1}
+.minimal-tag:hover{transform:translateY(-2px);border-color:var(--tag-color,var(--primary));box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.minimal-tag:hover::before{width:3px;height:16px}
+.tag-label{font-size:11px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.tag-color-1{--tag-color:#E57373}.tag-color-2{--tag-color:#F2A969}.tag-color-3{--tag-color:#E2D56E}.tag-color-4{--tag-color:#81C784}.tag-color-5{--tag-color:#64B5F6}.tag-color-6{--tag-color:#7986CB}.tag-color-7{--tag-color:#BA68C8}
+@media(max-width:575px){.minimal-tag{padding:8px;min-height:36px}.tag-label{font-size:10px}}
+.floating-buttons{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:100}
+.floating-btn{width:40px;height:40px;border:none;border-radius:50%;background:var(--bg-card);color:var(--text-2);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;padding:0}
+.floating-btn:hover{box-shadow:0 4px 12px rgba(0,0,0,.2);transform:translateY(-2px)}
+.floating-btn:active{transform:scale(.93);transition:transform .08s}
+.minimal-tag:active{transform:scale(.98);transition:transform .08s}
+.partner-trigger-btn{transition:background .2s,color .2s,transform .08s}.partner-trigger-btn:hover{background:rgba(67,97,238,.16);color:var(--primary)}.partner-trigger-btn:active{transform:scale(.96)}
+.back-to-top{color:#ef4444;opacity:0;visibility:hidden}
+.back-to-top.visible{opacity:1;visibility:visible}
+.theme-btn{color:#f59e0b}.rank-btn{color:#FFD700}.comment-btn{color:#07C160}.weather-btn{color:#3764f4}
+.float-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.float-top{animation:float-bob 2.4s ease-in-out infinite}
+@keyframes float-bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-2px)}}
+.float-dot{animation:float-typing 1.8s ease-in-out infinite}.float-dot.d2{animation-delay:.2s}.float-dot.d3{animation-delay:.4s}
+@keyframes float-typing{0%,100%{opacity:.35}50%{opacity:1}}
+.float-wsun{transform-origin:8px 8px;animation:float-pulse 3s ease-in-out infinite}
+@keyframes float-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.float-top,.float-dot,.float-wsun{animation:none}}
+.partner-intro{padding:10px;margin-bottom:10px;border-radius:6px;background:rgba(67,97,238,.06);border-left:3px solid var(--primary)}
+.partner-intro p{font-size:12px;color:var(--text-2)}
+.partner-list{display:flex;flex-direction:column;gap:6px}
+.partner-item{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:6px;background:var(--bg-2)}
+.partner-icon{width:32px;height:32px;flex:none;border-radius:8px;background:#fff;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.partner-icon img{width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box}
+.partner-name{flex:1;font-size:12px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.partner-link-btn{flex:none;display:inline-flex;align-items:center;padding:5px 14px;border-radius:999px;background:#5578f2;color:#fff;font-size:12px;font-weight:500;line-height:1.4;text-decoration:none}
+.partner-link-btn:hover{background:#4361ee}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(20,20,30,.85);color:#fff;padding:6px 12px;border-radius:16px;font-size:12px;z-index:100000}
+.toast-enter-active,.toast-leave-active{transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.toast-enter-from,.toast-leave-to{opacity:0;transform:translate(-50%,6px)}
+</style>

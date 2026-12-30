@@ -1,0 +1,213 @@
+# 本文件前半段原为 Cloudflare Managed Content 自动生成，因其把 Baiduspider 误归训练爬虫全站禁止，
+# 2026-12-27 关闭 Bot Preference Sync 后将策略原样固化于此（仅移除 Baiduspider 一条），
+# 训练爬虫与 AI 搜索爬虫策略保持不变。
+
+# As a condition of accessing this website, you agree to abide by the following
+# content signals:
+
+# (a)  If a Content-Signal = yes, you may collect content for the corresponding
+#      use.
+# (b)  If a Content-Signal = no, you may not collect content for the
+#      corresponding use.
+# (c)  If the website operator does not include a Content-Signal for a
+#      corresponding use, the website operator neither grants nor restricts
+#      permission via Content-Signal with respect to the corresponding use.
+
+# The content signals and their meanings are:
+
+# search:   building a search index and providing search results (e.g., returning
+#           hyperlinks and short excerpts from your website's contents). Search does not
+#           include providing AI-generated search summaries.
+# ai-input: inputting content into one or more AI models (e.g., retrieval
+#           augmented generation, grounding, or other real-time taking of content for
+#           generative AI search answers).
+# ai-train: training or fine-tuning AI models.
+# use:      how AI systems may consume the content (immediate, reference, or full).
+
+# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF
+# RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT
+# AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
+
+# BEGIN Cloudflare Managed content
+
+
+User-agent: *
+Content-Signal: search=yes,ai-train=no,use=reference
+Allow: /
+
+# Training crawlers
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Diffbot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: omgili
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: MistralAI-Training
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: GoogleOther
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
+
+User-agent: AwarioSmartBot
+User-agent: AwarioRssBot
+Disallow: /
+
+User-agent: Google-CloudVertexBot
+Disallow: /
+
+User-agent: QualifiedBot
+Disallow: /
+
+User-agent: Cotoyogi
+Disallow: /
+
+User-agent: ICC-Crawler
+Disallow: /
+
+User-agent: atlassian-bot
+Disallow: /
+
+User-agent: FishBot
+Disallow: /
+
+User-agent: BorderxBot
+Disallow: /
+
+User-agent: NavuBot
+Disallow: /
+
+User-agent: SemrushBot-SWA
+Disallow: /
+
+User-agent: WARDBot
+Disallow: /
+
+User-agent: magpie-crawler
+Disallow: /
+
+User-agent: KimiBot
+Disallow: /
+
+User-agent: CitibotSiteCrawler
+Disallow: /
+
+# AI Search crawlers
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: YouBot
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: Applebot
+Disallow: /
+
+User-agent: Amzn-SearchBot
+Disallow: /
+
+User-agent: MistralAI-Index
+Disallow: /
+
+User-agent: Kimi-SearchBot
+Disallow: /
+
+User-agent: ShapBot
+Disallow: /
+
+User-agent: Bravebot
+Disallow: /
+
+User-agent: Anomura
+Disallow: /
+
+User-agent: Element451Bot
+Disallow: /
+
+User-agent: alphalens-bot
+Disallow: /
+
+# END Cloudflare Managed Content (固化副本)
+
+
+# robots.txt - 星聚导航爬虫规则
+
+User-agent: *
+Allow: /
+
+# 禁止爬取后台管理页面
+Disallow: /admin.html
+Disallow: /admin/
+
+# 禁止爬取敏感页面（放行站点 logo 供分享/搜索图标抓取）
+Disallow: /assets/
+Allow: /assets/logo-512.png
+Allow: /assets/logo-512.webp
+
+# 禁止爬取动态API
+Disallow: /api/
+Disallow: /log
+
+# 禁止爬取临时文件和备份
+Disallow: /*.tmp$
+Disallow: /*.bak$
+Disallow: /*.old$
+
+# 允许爬取核心内容
+Allow: /pages/tools/
+Allow: /pages/chl/
+
+# 指定Sitemap位置
+Sitemap: https://xjdh688.ccwu.cc/sitemap.xml
+
+# 爬取延迟
+Crawl-delay: 1
+
+User-agent: Googlebot
+Crawl-delay: 2
+
+User-agent: Baiduspider
+Crawl-delay: 2
+
+User-agent: Bingbot
+Crawl-delay: 2

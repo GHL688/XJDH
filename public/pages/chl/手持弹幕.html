@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <title>手持弹幕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        /* 全局滚动条隐藏 */
+        *::-webkit-scrollbar {
+            display: none;
+        }
+        * {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 全局统一字体 */
+        html {
+            font-size: 14px;
+            height: 100%;
+        }
+        body {
+            font-family: "PingFang SC", "Microsoft Yahei", sans-serif;
+            background: #000;
+            overflow: hidden;
+            height: 100%;
+            min-height: 100vh;
+            transition: background 0.3s ease;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        /* 弹幕容器 - 修复横屏裁剪：移除可能的高度限制 */
+        #barrage-box {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 弹幕外层容器 - 尺寸完全跟随内容，无裁剪 */
+        .barrage-wrap {
+            position: absolute;
+            left: 0;
+            top: 0;
+            /* 滚动只动这一层：GPU 合成层位移，子像素连续移动，不触发重排版/重绘 */
+            will-change: transform;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            line-height: 1;
+            width: max-content;
+            height: max-content;
+            max-width: none;
+            max-height: none;
+            overflow: visible !important;
+        }
+
+        /* 弹幕内容容器 - 核心修复：统一安全内边距，防止emoji裁剪 */
+        .barrage-content {
+            font-weight: bold;
+            line-height: 1.1; /* 修复：从1改为1.1，给emoji预留垂直渲染空间 */
+            font-family: "PingFang SC", "Microsoft Yahei", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            font-kerning: none;
+            word-break: keep-all;
+            word-wrap: normal;
+            -webkit-user-select: none;
+            user-select: none;
+            display: inline-block;
+            width: max-content;
+            max-width: none;
+            overflow: visible !important; /* 修复：禁止内部裁剪 */
+            /* 核心修复：统一上下左右20px安全内边距，横竖屏都有足够空间 */
+            padding: 20px;
+            /* 横屏默认横向排版，强制单行 */
+            white-space: nowrap;
+            writing-mode: horizontal-tb;
+        }
+        /* 竖屏专用竖向排版，保留安全内边距 */
+        .barrage-content.vertical {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            white-space: nowrap;
+            padding: 20px; /* 修复：统一安全内边距，不再覆盖为20px 0 */
+        }
+
+        /* emoji样式优化：防止下沉、裁剪，和文字完美对齐 */
+        .emoji {
+            font-size: 0.75em;
+            vertical-align: middle;
+            display: inline-block;
+            line-height: 1;
+            margin: 0 2px; /* 增加微小间距，防止和文字挤压导致裁剪 */
+            overflow: visible !important;
+        }
+
+        /* 动画预设 - 原版彩虹渐变动画 */
+        @keyframes breathe {
+            0%,100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        @keyframes blink {
+            0%,49% { opacity: 1; }
+            50%,100% { opacity: 0; }
+        }
+        @keyframes pulse {
+            0%,100% { transform: scale(1) translate3d(0, 0, 0); }
+            50% { transform: scale(1.05) translate3d(0, 0, 0); }
+        }
+        /* 原版彩虹渐变动画，优化渲染性能 */
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+        .rainbow {
+            background: linear-gradient(90deg, #ff0000, #ff9900, #ffff00, #33ff33, #33ccff, #6633ff, #cc33ff, #ff0000);
+            background-size: 200% 100%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            animation: rainbow 3s linear infinite;
+            /* 修复：彩虹模式下强制可见，禁止裁剪 */
+            overflow: visible !important;
+        }
+        @keyframes shake {
+            0%,100% { transform: translateX(0) translate3d(0, 0, 0); }
+            25% { transform: translateX(-3px) translate3d(0, 0, 0); }
+            75% { transform: translateX(3px) translate3d(0, 0, 0); }
+        }
+        @keyframes fadeInUp {
+            from { transform: translate(-50%, 20px); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        @keyframes fadeOutDown {
+            from { transform: translate(-50%, 0); opacity: 1; }
+            to { transform: translate(-50%, 20px); opacity: 0; }
+        }
+        @keyframes dropdownFadeIn {
+            from { max-height: 0; opacity: 0; }
+            to { max-height: 220px; opacity: 1; }
+        }
+        @keyframes dropdownFadeOut {
+            from { max-height: 220px; opacity: 1; }
+            to { max-height: 0; opacity: 0; }
+        }
+
+        /* 动画类 */
+        .breathe { animation: breathe 2s ease-in-out infinite; }
+        .blink { animation: blink 1s step-end infinite; }
+        .pulse { animation: pulse 1.5s ease-in-out infinite; }
+        .shake { animation: shake 0.5s ease-in-out infinite; }
+
+        /* 自定义Toast组件 */
+        .toast {
+            position: fixed;
+            top: calc(20px + env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            padding: 8px 16px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            color: #fff;
+            font-size: 12px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+        }
+        .toast.show {
+            animation: fadeInUp 0.3s ease forwards;
+        }
+        .toast.hide {
+            animation: fadeOutDown 0.3s ease forwards;
+        }
+
+        /* 控制面板 */
+        #control-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 75vh;
+            max-height: 75vh;
+            min-height: 75vh;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px 16px 0 0;
+            z-index: 999;
+            transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow: hidden;
+            touch-action: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: none;
+        }
+        #control-panel.hidden {
+            transform: translateY(100%);
+        }
+        #control-panel.locked {
+            pointer-events: none;
+            opacity: 0.3;
+        }
+        /* 滚动播放时关掉面板毛玻璃，避免每帧对移动文字做模糊重绘导致掉帧 */
+        body.playing #control-panel {
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            background: rgba(10, 10, 10, 0.88);
+        }
+        .panel-handle {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.35);
+            z-index: 2;
+            pointer-events: none;
+        }
+        #back-btn { transition: opacity 0.25s ease; }
+        body.panel-hidden #back-btn {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #empty-hint {
+            position: fixed;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 15px;
+            letter-spacing: 2px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 1;
+            display: none;
+        }
+        /* 样式预设 */
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .preset-chip {
+            flex: 1;
+            min-width: 60px;
+            min-height: 36px;
+            padding: 8px 4px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(42, 42, 42, 0.6);
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+            font-family: "PingFang SC", "Microsoft Yahei", sans-serif;
+        }
+        .preset-chip:active { transform: scale(0.96); }
+        .preset-chip.active {
+            background: rgba(255, 51, 0, 0.85);
+            border-color: rgba(255, 51, 0, 0.85);
+        }
+
+        /* 控制面板滚动容器 */
+        .panel-scroll-wrap {
+            width: 100%;
+            height: 100%;
+            max-height: 100%;
+            overflow-y: auto !important;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch !important;
+            touch-action: pan-y !important;
+            transform: translateZ(0);
+            -webkit-transform: translateZ(0);
+            padding: 22px 16px 16px;
+            padding-bottom: calc(40px + env(safe-area-inset-bottom));
+        }
+
+        /* 输入组 */
+        .input-group {
+            margin-bottom: 15px;
+        }
+        #text-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            background: rgba(31, 31, 31, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            -webkit-user-select: text;
+            user-select: text;
+            transition: background 0.2s ease;
+            touch-action: auto;
+            font-family: "PingFang SC", "Microsoft Yahei", sans-serif;
+        }
+        #text-input:focus {
+            background: rgba(42, 42, 42, 0.7);
+        }
+        /* 温馨提示样式 */
+        .tip-text {
+            color: #aaaaaa;
+            font-size: 11px;
+            margin-top: 4px;
+            padding-left: 4px;
+            line-height: 1.2;
+        }
+
+        /* 栅格布局 */
+        .grid-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .grid-row-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .grid-row-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        /* 设置项 */
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+        .setting-item label {
+            color: #fff;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .setting-item label .value {
+            color: #ddd;
+            font-weight: normal;
+        }
+
+        /* 美化颜色选择器 */
+        .color-picker-wrap {
+            position: relative;
+            width: 100%;
+            height: 34px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+        .color-picker-wrap:hover {
+            transform: scale(0.98);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .color-preview {
+            width: 100%;
+            height: 100%;
+            border-radius: 6px;
+            pointer-events: none;
+        }
+        .color-picker-wrap input[type="color"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            margin: 0;
+            padding: 0;
+            border: none;
+            cursor: pointer;
+        }
+
+        .setting-item input[type="range"] {
+            width: 100%;
+            height: 4px;
+            padding: 12px 0;
+            background-clip: content-box;
+            box-sizing: content-box;
+            border-radius: 2px;
+            background: rgba(31, 31, 31, 0.6);
+            outline: none;
+            accent-color: #ff3300;
+            cursor: pointer;
+            touch-action: pan-y;
+        }
+
+        /* 自定义下拉选择器 */
+        .custom-select {
+            position: relative;
+            width: 100%;
+        }
+        .select-header {
+            width: 100%;
+            padding: 8px 10px;
+            padding-right: 28px;
+            border-radius: 6px;
+            background: rgba(31, 31, 31, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-family: "PingFang SC", "Microsoft Yahei", sans-serif;
+        }
+        .select-header:hover {
+            background: rgba(42, 42, 42, 0.7);
+        }
+        .select-header::after {
+            content: '';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%) rotate(0deg);
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 5px solid #aaa;
+            transition: transform 0.25s ease;
+        }
+        .select-header.open::after {
+            transform: translateY(-50%) rotate(180deg);
+        }
+        .select-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            width: 100%;
+            max-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background: rgba(26, 26, 26, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            touch-action: pan-y;
+        }
+        .select-dropdown.open {
+            max-height: 220px;
+            opacity: 1;
+            animation: dropdownFadeIn 0.3s ease forwards;
+        }
+        .select-dropdown.close {
+            animation: dropdownFadeOut 0.3s ease forwards;
+        }
+        .select-option {
+            padding: 8px 10px;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            white-space: nowrap;
+            font-family: "PingFang SC", "Microsoft Yahei", sans-serif;
+        }
+        .select-option:hover {
+            background: rgba(42, 42, 42, 0.8);
+        }
+        .select-option.selected {
+            background: #ff3300;
+            color: #fff;
+        }
+
+        /* 开关行 */
+        .switch-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .switch-item {
+            flex: 1;
+            min-width: 70px;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #fff;
+            font-size: 11px;
+        }
+        .switch-item label { cursor: pointer; padding: 8px 0; }
+        .switch-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #ff3300;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        /* 渐变设置 */
+        .gradient-setting {
+            display: none;
+            margin-top: 8px;
+        }
+        .gradient-setting.show {
+            display: grid;
+        }
+
+        /* 按钮组 */
+        .btn-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .btn-row-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .btn {
+            min-height: 44px;
+            padding: 10px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-family: "PingFang SC", "Microsoft Yahei", sans-serif;
+        }
+        .btn:hover {
+            opacity: 0.85;
+            transform: scale(0.97);
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background: rgba(255, 51, 0, 0.8);
+            color: #fff;
+        }
+        .btn-secondary {
+            background: rgba(42, 42, 42, 0.6);
+            color: #fff;
+        }
+        .btn-lock {
+            background: rgba(255, 170, 0, 0.8);
+            color: #fff;
+        }
+
+        /* 响应式适配 */
+        @media screen and (min-width: 768px) {
+            html {
+                font-size: 15px;
+            }
+            #control-panel {
+                height: 70vh;
+                max-height: 70vh;
+                min-height: 70vh;
+            }
+            .panel-scroll-wrap {
+                padding: 20px;
+                padding-bottom: calc(20px + env(safe-area-inset-bottom));
+            }
+            .grid-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .btn {
+                padding: 12px 0;
+                font-size: 14px;
+            }
+            .select-header, .select-option {
+                font-size: 13px;
+                padding: 9px 12px;
+            }
+            .setting-item label {
+                font-size: 12px;
+            }
+        }
+        @media screen and (min-width: 1200px) {
+            #control-panel {
+                height: 65vh;
+                max-height: 65vh;
+                min-height: 65vh;
+                max-width: 800px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-radius: 16px 16px 0 0;
+                }
+            #control-panel.hidden {
+                transform: translateX(-50%) translateY(100%);
+            }
+            .grid-row {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .btn-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+    <link rel="icon" type="image/png" href="/assets/logo-512.png">
+</head>
+<body>
+    <a id="back-btn" href="/" style="position:fixed;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:1000;display:inline-flex;align-items:center;height:32px;padding:0 14px;border:1px solid rgba(127,127,127,.28);border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;font-size:13px;line-height:1;white-space:nowrap;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff">‹ 返回</a>
+    <div id="barrage-box"></div>
+    <div id="empty-hint">在下方输入弹幕内容</div>
+
+    <!-- 全局Toast容器 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 主控制面板 -->
+    <div id="control-panel">
+        <div class="panel-handle"></div>
+        <div class="panel-scroll-wrap">
+            <div class="input-group">
+                <input type="text" id="text-input" placeholder="输入弹幕内容，支持emoji" value="">
+                <p class="tip-text">输入后实时预览，点「全屏展示」举起手机；播放时点屏幕开关面板，空格暂停</p>
+            </div>
+            
+            <!-- 样式预设 -->
+            <div class="preset-row" id="preset-row">
+                <button type="button" class="preset-chip" data-preset="classic">经典</button>
+                <button type="button" class="preset-chip" data-preset="led">红色LED</button>
+                <button type="button" class="preset-chip" data-preset="neon">霓虹</button>
+                <button type="button" class="preset-chip" data-preset="gold">金色</button>
+                <button type="button" class="preset-chip" data-preset="rainbow">彩虹</button>
+            </div>
+
+            <!-- 基础颜色设置 -->
+            <div class="grid-row">
+                <div class="setting-item">
+                    <label>文字颜色</label>
+                    <div class="color-picker-wrap">
+                        <div class="color-preview" id="color-preview"></div>
+                        <input type="color" id="color-input" value="#ffffff">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label>背景颜色</label>
+                    <div class="color-picker-wrap">
+                        <div class="color-preview" id="bg-color-preview"></div>
+                        <input type="color" id="bg-color-input" value="#000000">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 功能开关 -->
+            <div class="switch-row">
+                <div class="switch-item">
+                    <input type="checkbox" id="gradient-input">
+                    <label for="gradient-input">开启渐变文字</label>
+                </div>
+            </div>
+
+            <!-- 渐变颜色设置 -->
+            <div class="grid-row gradient-setting" id="gradient-setting">
+                <div class="setting-item">
+                    <label>渐变起始色</label>
+                    <div class="color-picker-wrap">
+                        <div class="color-preview" id="gradient-start-preview"></div>
+                        <input type="color" id="gradient-start-input" value="#ff0000">
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label>渐变结束色</label>
+                    <div class="color-picker-wrap">
+                        <div class="color-preview" id="gradient-end-preview"></div>
+                        <input type="color" id="gradient-end-input" value="#ffff00">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 字体设置 - 字体间距范围0-200px -->
+            <div class="grid-row grid-row-3">
+                <div class="setting-item">
+                    <label>字体大小 <span class="value" id="font-size-value">150</span>px</label>
+                    <input type="range" id="font-size-input" min="50" max="500" value="150">
+                </div>
+                <div class="setting-item">
+                    <label>字体间距 <span class="value" id="letter-spacing-value">0</span>px</label>
+                    <input type="range" id="letter-spacing-input" min="0" max="200" value="0">
+                </div>
+                <div class="setting-item">
+                    <label>文字透明度 <span class="value" id="opacity-value">100</span>%</label>
+                    <input type="range" id="opacity-input" min="10" max="100" value="100">
+                </div>
+            </div>
+
+            <!-- 滚动与位置设置 -->
+            <div class="grid-row">
+                <div class="setting-item">
+                    <label>滚动速度 <span class="value" id="speed-value">100</span>px/s</label>
+                    <input type="range" id="speed-input" min="20" max="500" value="100">
+                </div>
+                <div class="setting-item">
+                    <label>位置 <span class="value" id="position-value">50</span>%</label>
+                    <input type="range" id="position-input" min="0" max="100" value="50">
+                </div>
+            </div>
+
+            <!-- 模式与效果设置 -->
+            <div class="grid-row grid-row-3">
+                <div class="setting-item">
+                    <label>显示模式</label>
+                    <div class="custom-select" id="mode-select">
+                        <div class="select-header" data-value="static">静态居中</div>
+                        <div class="select-dropdown">
+                            <div class="select-option selected" data-value="static">静态居中</div>
+                            <div class="select-option" data-value="scroll">滚动弹幕</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label>滚动方向</label>
+                    <div class="custom-select" id="direction-select">
+                        <div class="select-header" data-value="rtl">右→左（横滚）</div>
+                        <div class="select-dropdown">
+                            <div class="select-option selected" data-value="rtl">右→左（横滚）</div>
+                            <div class="select-option" data-value="ltr">左→右（横滚）</div>
+                            <div class="select-option" data-value="ttb">上→下（竖滚）</div>
+                            <div class="select-option" data-value="btt">下→上（竖滚）</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label>发光强度</label>
+                    <div class="custom-select" id="glow-select">
+                        <div class="select-header" data-value="0">无发光</div>
+                        <div class="select-dropdown">
+                            <div class="select-option selected" data-value="0">无发光</div>
+                            <div class="select-option" data-value="5">轻微发光</div>
+                            <div class="select-option" data-value="15">中等发光</div>
+                            <div class="select-option" data-value="30">强发光</div>
+                            <div class="select-option" data-value="50">超强发光</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-row grid-row-2">
+                <div class="setting-item">
+                    <label>镜像模式</label>
+                    <div class="custom-select" id="mirror-select">
+                        <div class="select-header" data-value="none">无镜像</div>
+                        <div class="select-dropdown">
+                            <div class="select-option selected" data-value="none">无镜像</div>
+                            <div class="select-option" data-value="horizontal">水平镜像</div>
+                            <div class="select-option" data-value="vertical">垂直镜像</div>
+                            <div class="select-option" data-value="both">双向镜像</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="setting-item">
+                    <label>动画模式</label>
+                    <div class="custom-select" id="animation-select">
+                        <div class="select-header" data-value="none">无动画</div>
+                        <div class="select-dropdown">
+                            <div class="select-option selected" data-value="none">无动画</div>
+                            <div class="select-option" data-value="breathe">呼吸渐变</div>
+                            <div class="select-option" data-value="blink">快速闪烁</div>
+                            <div class="select-option" data-value="pulse">脉冲缩放</div>
+                            <div class="select-option" data-value="rainbow">彩虹渐变</div>
+                            <div class="select-option" data-value="shake">左右抖动</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 基础开关设置 -->
+            <div class="switch-row">
+                <div class="switch-item">
+                    <input type="checkbox" id="loop-input" checked>
+                    <label for="loop-input">循环播放</label>
+                </div>
+                <div class="switch-item">
+                    <input type="checkbox" id="bold-input" checked>
+                    <label for="bold-input">文字加粗</label>
+                </div>
+                <div class="switch-item">
+                    <input type="checkbox" id="wake-lock-input">
+                    <label for="wake-lock-input">屏幕常亮</label>
+                </div>
+            </div>
+
+            <!-- 按钮组 -->
+            <div class="btn-row">
+                <button class="btn btn-primary" id="send-btn">应用弹幕</button>
+                <button class="btn btn-secondary" id="clear-btn">清空弹幕</button>
+            </div>
+            <div class="btn-row btn-row-2">
+                <button class="btn btn-primary" id="fullscreen-btn">全屏展示</button>
+                <button class="btn btn-secondary" id="pause-btn">暂停</button>
+            </div>
+            <div class="btn-row btn-row-2">
+                <button class="btn btn-lock" id="lock-btn">锁定防误触</button>
+                <button class="btn btn-secondary" id="hide-panel-btn">收起面板</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 核心元素获取
+        const box = document.getElementById('barrage-box');
+        const textInput = document.getElementById('text-input');
+        const colorInput = document.getElementById('color-input');
+        const bgColorInput = document.getElementById('bg-color-input');
+        const fontSizeInput = document.getElementById('font-size-input');
+        const fontSizeValue = document.getElementById('font-size-value');
+        // 字体间距元素
+        const letterSpacingInput = document.getElementById('letter-spacing-input');
+        const letterSpacingValue = document.getElementById('letter-spacing-value');
+        const opacityInput = document.getElementById('opacity-input');
+        const opacityValue = document.getElementById('opacity-value');
+        const speedInput = document.getElementById('speed-input');
+        const speedValue = document.getElementById('speed-value');
+        const positionInput = document.getElementById('position-input');
+        const positionValue = document.getElementById('position-value');
+        const loopInput = document.getElementById('loop-input');
+        const boldInput = document.getElementById('bold-input');
+        const wakeLockInput = document.getElementById('wake-lock-input');
+        const gradientInput = document.getElementById('gradient-input');
+        const gradientSetting = document.getElementById('gradient-setting');
+        const gradientStartInput = document.getElementById('gradient-start-input');
+        const gradientEndInput = document.getElementById('gradient-end-input');
+        const sendBtn = document.getElementById('send-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const lockBtn = document.getElementById('lock-btn');
+        const hidePanelBtn = document.getElementById('hide-panel-btn');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const emptyHint = document.getElementById('empty-hint');
+        const presetRow = document.getElementById('preset-row');
+        const controlPanel = document.getElementById('control-panel');
+        const toast = document.getElementById('toast');
+        const panelScrollWrap = document.querySelector('.panel-scroll-wrap');
+
+        // 颜色预览元素
+        const colorPreview = document.getElementById('color-preview');
+        const bgColorPreview = document.getElementById('bg-color-preview');
+        const gradientStartPreview = document.getElementById('gradient-start-preview');
+        const gradientEndPreview = document.getElementById('gradient-end-preview');
+
+        // 自定义下拉元素
+        const modeSelect = document.getElementById('mode-select');
+        const directionSelect = document.getElementById('direction-select');
+        const glowSelect = document.getElementById('glow-select');
+        const mirrorSelect = document.getElementById('mirror-select');
+        const animationSelect = document.getElementById('animation-select');
+
+        // 全局变量
+        let wakeLock = null;
+        let animationId = null;
+        let lastTime = 0;
+        let isLocked = false;
+        let toastTimer = null;
+        let activeDropdown = null;
+        let resizeTimer = null;
+        let isLandscape = window.innerWidth > window.innerHeight;
+        let isPaused = false;
+        let wasPlayingBeforeHidden = false;
+        let currentWrap = null;
+        let currentContent = null;
+        let restoring = false;
+        let saveTimer = null;
+        let inputTimer = null;
+        let longPressTimer = null;
+        let suppressClickUntil = 0;
+        // emoji匹配正则
+        const emojiRegex = /([\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}])/gu;
+        let animConfig = {
+            direction: 'rtl',
+            speed: 0,
+            loop: true,
+            boxWidth: 0,
+            boxHeight: 0,
+            barrageWidth: 0,
+            barrageHeight: 0,
+            positionAcc: 0,
+            baseTransform: '',
+            isHorizontalScroll: true,
+            wrapElement: null,
+            directionConfig: {
+                rtl: {
+                    isHorizontal: true,
+                    initPosition: (boxW, barrageW) => boxW,
+                    outCondition: (pos, boxW, barrageW) => pos <= -barrageW,
+                    resetPosition: (boxW, barrageW) => boxW,
+                    speedSign: -1
+                },
+                ltr: {
+                    isHorizontal: true,
+                    initPosition: (boxW, barrageW) => -barrageW,
+                    outCondition: (pos, boxW, barrageW) => pos >= boxW,
+                    resetPosition: (boxW, barrageW) => -barrageW,
+                    speedSign: 1
+                },
+                ttb: {
+                    isHorizontal: false,
+                    initPosition: (boxH, barrageH) => -barrageH,
+                    outCondition: (pos, boxH, barrageH) => pos >= boxH,
+                    resetPosition: (boxH, barrageH) => -barrageH,
+                    speedSign: 1
+                },
+                btt: {
+                    isHorizontal: false,
+                    initPosition: (boxH, barrageH) => boxH,
+                    outCondition: (pos, boxH, barrageH) => pos <= -barrageH,
+                    resetPosition: (boxH, barrageH) => boxH,
+                    speedSign: -1
+                }
+            }
+        };
+
+        // HTML转义函数，防止XSS
+        function escapeHtml(text) {
+            return text.replace(/&/g, '&amp;')
+                       .replace(/</g, '&lt;')
+                       .replace(/>/g, '&gt;')
+                       .replace(/"/g, '&quot;')
+                       .replace(/'/g, '&#039;');
+        }
+
+        // 处理文本：转义HTML + 包裹emoji
+        function processText(text) {
+            const escaped = escapeHtml(text);
+            return escaped.replace(emojiRegex, '<span class="emoji">$1</span>');
+        }
+
+        // ========== 全屏工具函数 ==========
+        function getFullscreenElement() {
+            return document.fullscreenElement || document.webkitFullscreenElement;
+        }
+        async function requestFullscreen() {
+            const docEl = document.documentElement;
+            if (docEl.requestFullscreen) {
+                await docEl.requestFullscreen();
+            } else if (docEl.webkitRequestFullscreen) {
+                await docEl.webkitRequestFullscreen();
+            }
+        }
+
+        // ========== 屏幕方向检测与滚动方向对应适配 ==========
+        function updateScreenOrientation() {
+            const newIsLandscape = window.innerWidth > window.innerHeight;
+            const orientationChanged = newIsLandscape !== isLandscape;
+            if (!orientationChanged) return;
+
+            stopAnimation();
+            const currentDirection = directionSelect.getValue();
+
+            if (newIsLandscape) {
+                if (currentDirection === 'btt') directionSelect.setValue('rtl');
+                else if (currentDirection === 'ttb') directionSelect.setValue('ltr');
+                else directionSelect.setValue('rtl');
+            } else {
+                if (currentDirection === 'rtl') directionSelect.setValue('btt');
+                else if (currentDirection === 'ltr') directionSelect.setValue('ttb');
+                else directionSelect.setValue('btt');
+            }
+
+            isLandscape = newIsLandscape;
+            renderBarrage();
+        }
+
+        // ========== 滚动事件优化 ==========
+        function isScrollableElement(el) {
+            if (!el) return false;
+            const isScrollContainer = el.classList.contains('panel-scroll-wrap') || el.classList.contains('select-dropdown');
+            const hasScrollParent = el.closest('.panel-scroll-wrap') || el.closest('.select-dropdown');
+            return isScrollContainer || !!hasScrollParent;
+        }
+        document.addEventListener('touchmove', (e) => {
+            const target = e.target;
+            if (target === textInput || isScrollableElement(target)) return;
+            e.preventDefault();
+        }, { passive: false });
+        panelScrollWrap.addEventListener('touchstart', function(e) {
+            const scrollTop = this.scrollTop;
+            const scrollHeight = this.scrollHeight;
+            const clientHeight = this.clientHeight;
+            if (scrollTop === 0) this.scrollTop = 1;
+            else if (scrollTop + clientHeight >= scrollHeight) this.scrollTop = scrollHeight - clientHeight - 1;
+        }, { passive: true });
+
+        // ========== Toast工具函数 ==========
+        function showToast(message, duration = 2000) {
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+                toast.classList.remove('show');
+                toast.classList.add('hide');
+            }
+            toast.textContent = message;
+            toast.classList.remove('hide');
+            toast.classList.add('show');
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+                toast.classList.add('hide');
+                toastTimer = null;
+            }, duration);
+        }
+
+        // ========== 自定义下拉选择器 ==========
+        function closeDropdown(targetDropdown) {
+            if (!targetDropdown) return;
+            targetDropdown.classList.remove('open');
+            targetDropdown.classList.add('close');
+            targetDropdown.previousElementSibling.classList.remove('open');
+            if (activeDropdown === targetDropdown) activeDropdown = null;
+        }
+        function openDropdown(targetDropdown) {
+            if (!targetDropdown) return;
+            if (activeDropdown && activeDropdown !== targetDropdown) closeDropdown(activeDropdown);
+            targetDropdown.classList.remove('close');
+            targetDropdown.classList.add('open');
+            targetDropdown.previousElementSibling.classList.add('open');
+            activeDropdown = targetDropdown;
+        }
+        function initCustomSelect(selectElement, onChange) {
+            const header = selectElement.querySelector('.select-header');
+            const dropdown = selectElement.querySelector('.select-dropdown');
+            const options = selectElement.querySelectorAll('.select-option');
+
+            function toggleDropdown(e) {
+                e.stopPropagation();
+                dropdown.classList.contains('open') ? closeDropdown(dropdown) : openDropdown(dropdown);
+            }
+            function selectOption(option) {
+                const value = option.dataset.value;
+                const text = option.textContent;
+                options.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                header.dataset.value = value;
+                header.textContent = text;
+                closeDropdown(dropdown);
+                if (onChange) onChange(value, text);
+            }
+
+            header.addEventListener('click', toggleDropdown);
+            options.forEach(option => option.addEventListener('click', () => selectOption(option)));
+            selectElement.getValue = () => header.dataset.value;
+            selectElement.setValue = (value) => {
+                const targetOption = Array.from(options).find(opt => opt.dataset.value === value);
+                if (targetOption) selectOption(targetOption);
+            };
+        }
+        document.addEventListener('click', () => activeDropdown && closeDropdown(activeDropdown));
+        document.querySelectorAll('.select-dropdown').forEach(dropdown => {
+            dropdown.addEventListener('click', (e) => e.stopPropagation());
+        });
+
+        // ========== 工具函数 ==========
+        function getMirrorTransform() {
+            const mode = mirrorSelect.getValue();
+            const transformMap = {
+                none: '',
+                horizontal: 'scaleX(-1)',
+                vertical: 'scaleY(-1)',
+                both: 'scaleX(-1) scaleY(-1)'
+            };
+            return transformMap[mode] || '';
+        }
+        function getAnimationClass() {
+            const animation = animationSelect.getValue();
+            return animation === 'none' ? '' : animation;
+        }
+
+        // ========== 核心渲染逻辑 ==========
+        function getContentBaseStyle() {
+            const glow = glowSelect.getValue();
+            const mirrorTransform = getMirrorTransform();
+            const animation = animationSelect.getValue();
+            const letterSpacing = letterSpacingInput.value;
+
+            // 彩虹动画单独处理
+            if (animation === 'rainbow') {
+                return {
+                    fontSize: `${fontSizeInput.value}px`,
+                    fontWeight: boldInput.checked ? 'bold' : 'normal',
+                    opacity: opacityInput.value / 100,
+                    textShadow: glow > 0 ? `0 0 ${glow}px rgba(255,255,255,0.8)` : 'none',
+                    transform: mirrorTransform,
+                    lineHeight: '1.1',
+                    wordBreak: 'keep-all',
+                    wordWrap: 'normal',
+                    whiteSpace: 'nowrap',
+                    letterSpacing: `${letterSpacing}px`
+                };
+            }
+
+            // 非彩虹动画，正常渐变/纯色逻辑
+            const gradientStyle = gradientInput.checked ? {
+                color: 'transparent',
+                background: `linear-gradient(to right, ${gradientStartInput.value}, ${gradientEndInput.value})`,
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text'
+            } : {
+                color: colorInput.value,
+                background: 'none'
+            };
+
+            return {
+                ...gradientStyle,
+                fontSize: `${fontSizeInput.value}px`,
+                fontWeight: boldInput.checked ? 'bold' : 'normal',
+                opacity: opacityInput.value / 100,
+                textShadow: glow > 0 ? `0 0 ${glow}px ${colorInput.value}` : 'none',
+                transform: mirrorTransform,
+                lineHeight: '1.1',
+                wordBreak: 'keep-all',
+                wordWrap: 'normal',
+                whiteSpace: 'nowrap',
+                letterSpacing: `${letterSpacing}px`
+            };
+        }
+
+        // 渲染静态弹幕
+        function renderStatic() {
+            stopAnimation();
+            box.innerHTML = '';
+
+            const wrap = document.createElement('div');
+            wrap.className = 'barrage-wrap';
+            const content = document.createElement('div');
+            content.className = `barrage-content ${getAnimationClass()} ${isLandscape ? '' : 'vertical'}`;
+            // 处理文本，包裹emoji
+            content.innerHTML = processText(textInput.value);
+            
+            const contentStyle = getContentBaseStyle();
+            Object.keys(contentStyle).forEach(key => content.style[key] = contentStyle[key]);
+            
+            if (isLandscape) {
+                wrap.style.top = `${positionInput.value}%`;
+                wrap.style.left = '50%';
+            } else {
+                wrap.style.top = '50%';
+                wrap.style.left = `${positionInput.value}%`;
+            }
+            wrap.style.transform = 'translate3d(-50%, -50%, 0)';
+
+            wrap.appendChild(content);
+            box.appendChild(wrap);
+            currentWrap = wrap;
+            currentContent = content;
+            document.body.classList.remove('playing');
+        }
+
+        // ========== 停止动画函数 ==========
+        function stopAnimation() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+            lastTime = 0;
+            document.body.classList.remove('playing');
+        }
+
+        // 暂停/继续：保留当前位置，继续时从原地走，不跳不重开
+        function setPaused(paused) {
+            isPaused = paused;
+            pauseBtn.textContent = paused ? '继续' : '暂停';
+            if (paused) {
+                if (animationId) cancelAnimationFrame(animationId);
+                animationId = null;
+                lastTime = 0;
+                document.body.classList.remove('playing');
+            } else if (modeSelect.getValue() === 'scroll' && currentWrap && textInput.value.trim()) {
+                lastTime = 0;
+                document.body.classList.add('playing');
+                animationId = requestAnimationFrame(animateFrame);
+            }
+        }
+
+        // ========== 滚动弹幕逻辑 ==========
+        function renderScroll() {
+            stopAnimation();
+            box.innerHTML = '';
+
+            const wrap = document.createElement('div');
+            wrap.className = 'barrage-wrap';
+            const content = document.createElement('div');
+            const animationClass = getAnimationClass();
+            content.className = `barrage-content ${animationClass} ${isLandscape ? '' : 'vertical'}`;
+            // 处理文本，包裹emoji
+            content.innerHTML = processText(textInput.value);
+            
+            const contentStyle = getContentBaseStyle();
+            Object.keys(contentStyle).forEach(key => content.style[key] = contentStyle[key]);
+            wrap.appendChild(content);
+            box.appendChild(wrap);
+
+            const direction = directionSelect.getValue();
+            const config = animConfig.directionConfig[direction];
+            const baseSpeed = Number(speedInput.value);
+            const loop = loopInput.checked;
+            const boxWidth = box.offsetWidth;
+            const boxHeight = box.offsetHeight;
+            const barrageWidth = content.offsetWidth;
+            const barrageHeight = content.offsetHeight;
+            const positionPercent = positionInput.value;
+
+            let baseTransform = '';
+            if (config.isHorizontal) {
+                wrap.style.top = `${positionPercent}%`;
+                wrap.style.left = '0';
+                baseTransform = 'translateY(-50%)';
+            } else {
+                wrap.style.left = `${positionPercent}%`;
+                wrap.style.top = '0';
+                baseTransform = 'translateX(-50%)';
+            }
+            wrap.style.transform = baseTransform;
+
+            const initPosition = config.isHorizontal 
+                ? config.initPosition(boxWidth, barrageWidth)
+                : config.initPosition(boxHeight, barrageHeight);
+            const finalSpeed = baseSpeed * config.speedSign;
+
+            animConfig = {
+                ...animConfig,
+                direction,
+                speed: finalSpeed,
+                loop,
+                boxWidth,
+                boxHeight,
+                barrageWidth,
+                barrageHeight,
+                positionAcc: initPosition,
+                baseTransform,
+                isHorizontalScroll: config.isHorizontal,
+                wrapElement: wrap,
+                directionConfig: animConfig.directionConfig
+            };
+
+            currentWrap = wrap;
+            currentContent = content;
+            // 先把首帧摆到起始位置，避免暂停状态下文字停在左上角
+            wrap.style.transform = config.isHorizontal
+                ? `translate3d(${initPosition}px, 0, 0) ${baseTransform}`
+                : `translate3d(0, ${initPosition}px, 0) ${baseTransform}`;
+            if (!isPaused) {
+                document.body.classList.add('playing');
+                animationId = requestAnimationFrame(animateFrame);
+            }
+        }
+
+        // 滚动核心：rAF 按真实时间积分（px/秒），子像素 transform 位移。
+        // 不取整、不改 left/top、不读布局，GPU 合成层连续移动，无一帧一帧感。
+        function animateFrame(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            // 单帧时间封顶：切后台/卡顿回来不瞬移一大截
+            const deltaTime = Math.min((timestamp - lastTime) / 1000, 0.1);
+            lastTime = timestamp;
+
+            animConfig.positionAcc += animConfig.speed * deltaTime;
+            const pos = animConfig.positionAcc;
+
+            const currentConfig = animConfig.directionConfig[animConfig.direction];
+            const isOut = currentConfig.isHorizontal
+                ? currentConfig.outCondition(pos, animConfig.boxWidth, animConfig.barrageWidth)
+                : currentConfig.outCondition(pos, animConfig.boxHeight, animConfig.barrageHeight);
+
+            if (animConfig.isHorizontalScroll) {
+                animConfig.wrapElement.style.transform = `translate3d(${pos}px, 0, 0) ${animConfig.baseTransform}`;
+            } else {
+                animConfig.wrapElement.style.transform = `translate3d(0, ${pos}px, 0) ${animConfig.baseTransform}`;
+            }
+
+            if (isOut) {
+                if (animConfig.loop) {
+                    // 带上越界的余量，循环衔接不跳帧
+                    const span = currentConfig.isHorizontal
+                        ? animConfig.boxWidth + animConfig.barrageWidth
+                        : animConfig.boxHeight + animConfig.barrageHeight;
+                    animConfig.positionAcc += currentConfig.speedSign < 0 ? span : -span;
+                } else {
+                    stopAnimation();
+                    return;
+                }
+            }
+            animationId = requestAnimationFrame(animateFrame);
+        }
+
+        // 样式类设置实时生效：原地改样式，不重建 DOM、不重置滚动位置
+        function updateLiveStyle() {
+            document.body.style.background = bgColorInput.value;
+            if (!currentContent) { renderBarrage(); return; }
+            currentContent.className = `barrage-content ${getAnimationClass()} ${isLandscape ? '' : 'vertical'}`;
+            const contentStyle = getContentBaseStyle();
+            // 清掉旧的渐变/颜色残留再套新样式
+            currentContent.style.background = '';
+            currentContent.style.backgroundClip = '';
+            currentContent.style.webkitBackgroundClip = '';
+            currentContent.style.color = '';
+            Object.keys(contentStyle).forEach(key => currentContent.style[key] = contentStyle[key]);
+            // 字号/间距变了只需更新越界判定尺寸，位置不动
+            requestAnimationFrame(() => {
+                if (currentContent) {
+                    animConfig.barrageWidth = currentContent.offsetWidth;
+                    animConfig.barrageHeight = currentContent.offsetHeight;
+                }
+            });
+        }
+
+        // 统一渲染入口
+        function renderBarrage() {
+            if (restoring) return;
+            const text = textInput.value.trim();
+            emptyHint.style.display = text ? 'none' : 'block';
+            if (!text) {
+                stopAnimation();
+                box.innerHTML = '';
+                currentWrap = null;
+                currentContent = null;
+                return;
+            }
+            modeSelect.getValue() === 'static' ? renderStatic() : renderScroll();
+        }
+
+        // ========== 事件绑定 ==========
+        // 滑块数值实时显示
+        fontSizeInput.addEventListener('input', () => {
+            fontSizeValue.textContent = fontSizeInput.value;
+            updateLiveStyle();
+            saveSettings();
+        });
+        // 字体间距实时生效
+        letterSpacingInput.addEventListener('input', () => {
+            letterSpacingValue.textContent = letterSpacingInput.value;
+            updateLiveStyle();
+            saveSettings();
+        });
+        opacityInput.addEventListener('input', () => {
+            opacityValue.textContent = opacityInput.value;
+            updateLiveStyle();
+            saveSettings();
+        });
+        speedInput.addEventListener('input', () => {
+            speedValue.textContent = speedInput.value;
+            if (animConfig && animConfig.direction) {
+                const baseSpeed = Number(speedInput.value);
+                animConfig.speed = baseSpeed * animConfig.directionConfig[animConfig.direction].speedSign;
+            }
+            saveSettings();
+        });
+        positionInput.addEventListener('input', () => {
+            positionValue.textContent = positionInput.value;
+            if (currentWrap) {
+                if (modeSelect.getValue() === 'static') {
+                    if (isLandscape) currentWrap.style.top = `${positionInput.value}%`;
+                    else currentWrap.style.left = `${positionInput.value}%`;
+                } else if (animConfig.isHorizontalScroll) {
+                    currentWrap.style.top = `${positionInput.value}%`;
+                } else {
+                    currentWrap.style.left = `${positionInput.value}%`;
+                }
+            }
+            saveSettings();
+        });
+
+        // 颜色选择器预览更新
+        colorInput.addEventListener('input', () => {
+            colorPreview.style.background = colorInput.value;
+            clearPresetActive();
+            updateLiveStyle();
+            saveSettings();
+        });
+        bgColorInput.addEventListener('input', () => {
+            bgColorPreview.style.background = bgColorInput.value;
+            document.body.style.background = bgColorInput.value;
+            clearPresetActive();
+            saveSettings();
+        });
+        gradientStartInput.addEventListener('input', () => {
+            gradientStartPreview.style.background = gradientStartInput.value;
+            clearPresetActive();
+            updateLiveStyle();
+            saveSettings();
+        });
+        gradientEndInput.addEventListener('input', () => {
+            gradientEndPreview.style.background = gradientEndInput.value;
+            clearPresetActive();
+            updateLiveStyle();
+            saveSettings();
+        });
+
+        // 渐变开关
+        gradientInput.addEventListener('change', () => {
+            gradientSetting.classList.toggle('show', gradientInput.checked);
+            updateLiveStyle();
+            saveSettings();
+        });
+
+        // 加粗开关
+        boldInput.addEventListener('change', () => { updateLiveStyle(); saveSettings(); });
+
+        // 循环开关切换时重新滚动
+        loopInput.addEventListener('change', () => {
+            animConfig.loop = loopInput.checked;
+            showToast(loopInput.checked ? '已开启循环播放' : '已关闭循环播放');
+            saveSettings();
+        });
+
+        // 初始化自定义下拉
+        initCustomSelect(modeSelect, () => { renderBarrage(); saveSettings(); });
+        initCustomSelect(directionSelect, () => { renderBarrage(); saveSettings(); });
+        initCustomSelect(glowSelect, () => { updateLiveStyle(); saveSettings(); });
+        initCustomSelect(mirrorSelect, () => { updateLiveStyle(); saveSettings(); });
+        initCustomSelect(animationSelect, (value) => {
+            // 彩虹动画自动隐藏手动渐变设置，避免冲突
+            if (value === 'rainbow') {
+                gradientInput.checked = false;
+                gradientSetting.classList.remove('show');
+            }
+            updateLiveStyle();
+            saveSettings();
+        });
+
+        // ========== 样式预设 ==========
+        const PRESETS = {
+            classic: { color: '#ffffff', bg: '#000000', glow: '0', animation: 'none' },
+            led:     { color: '#ff2a1a', bg: '#120000', glow: '15', animation: 'none' },
+            neon:    { color: '#00e5ff', bg: '#050014', glow: '30', animation: 'none' },
+            gold:    { color: '#ffd54a', bg: '#1a1200', glow: '15', animation: 'none' },
+            rainbow: { color: '#ffffff', bg: '#000000', glow: '5', animation: 'rainbow' }
+        };
+        function clearPresetActive() {
+            presetRow.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('active'));
+        }
+        presetRow.addEventListener('click', (e) => {
+            const chip = e.target.closest('.preset-chip');
+            if (!chip) return;
+            const preset = PRESETS[chip.dataset.preset];
+            if (!preset) return;
+            clearPresetActive();
+            chip.classList.add('active');
+            colorInput.value = preset.color;
+            colorPreview.style.background = preset.color;
+            bgColorInput.value = preset.bg;
+            bgColorPreview.style.background = preset.bg;
+            gradientInput.checked = false;
+            gradientSetting.classList.remove('show');
+            glowSelect.setValue(preset.glow);
+            animationSelect.setValue(preset.animation);
+            updateLiveStyle();
+            saveSettings();
+        });
+
+        // ========== 设置记忆（本机，下次打开恢复） ==========
+        const SETTINGS_KEY = 'starlink_danmaku_settings';
+        function saveSettings() {
+            if (restoring) return;
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                try {
+                    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+                        text: textInput.value,
+                        color: colorInput.value,
+                        bg: bgColorInput.value,
+                        gradient: gradientInput.checked,
+                        gradientStart: gradientStartInput.value,
+                        gradientEnd: gradientEndInput.value,
+                        fontSize: fontSizeInput.value,
+                        letterSpacing: letterSpacingInput.value,
+                        opacity: opacityInput.value,
+                        speed: speedInput.value,
+                        position: positionInput.value,
+                        mode: modeSelect.getValue(),
+                        direction: directionSelect.getValue(),
+                        glow: glowSelect.getValue(),
+                        mirror: mirrorSelect.getValue(),
+                        animation: animationSelect.getValue(),
+                        loop: loopInput.checked,
+                        bold: boldInput.checked,
+                        wakeLock: wakeLockInput.checked
+                    }));
+                } catch (err) {}
+            }, 300);
+        }
+        function restoreSettings() {
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); } catch (err) {}
+            if (!saved) return;
+            restoring = true;
+            if (typeof saved.text === 'string') textInput.value = saved.text;
+            if (saved.color) colorInput.value = saved.color;
+            if (saved.bg) bgColorInput.value = saved.bg;
+            gradientInput.checked = !!saved.gradient;
+            gradientSetting.classList.toggle('show', gradientInput.checked);
+            if (saved.gradientStart) gradientStartInput.value = saved.gradientStart;
+            if (saved.gradientEnd) gradientEndInput.value = saved.gradientEnd;
+            if (saved.fontSize) { fontSizeInput.value = saved.fontSize; fontSizeValue.textContent = saved.fontSize; }
+            if (saved.letterSpacing) { letterSpacingInput.value = saved.letterSpacing; letterSpacingValue.textContent = saved.letterSpacing; }
+            if (saved.opacity) { opacityInput.value = saved.opacity; opacityValue.textContent = saved.opacity; }
+            if (saved.speed) { speedInput.value = saved.speed; speedValue.textContent = saved.speed; }
+            if (saved.position) { positionInput.value = saved.position; positionValue.textContent = saved.position; }
+            if (saved.mode) modeSelect.setValue(saved.mode);
+            if (saved.direction) directionSelect.setValue(saved.direction);
+            if (saved.glow) glowSelect.setValue(saved.glow);
+            if (saved.mirror) mirrorSelect.setValue(saved.mirror);
+            if (saved.animation) animationSelect.setValue(saved.animation);
+            if (typeof saved.loop === 'boolean') loopInput.checked = saved.loop;
+            if (typeof saved.bold === 'boolean') boldInput.checked = saved.bold;
+            if (typeof saved.wakeLock === 'boolean') wakeLockInput.checked = saved.wakeLock;
+            restoring = false;
+        }
+
+        // 面板显隐同步到 body（返回按钮随面板一起隐藏，展示时画面干净）
+        new MutationObserver(() => {
+            document.body.classList.toggle('panel-hidden', controlPanel.classList.contains('hidden'));
+        }).observe(controlPanel, { attributes: true, attributeFilter: ['class'] });
+
+        // 按钮事件
+        sendBtn.addEventListener('click', () => {
+            if (!textInput.value.trim()) { showToast('先输入弹幕内容'); textInput.focus(); return; }
+            setPaused(false);
+            renderBarrage();
+            controlPanel.classList.add('hidden');
+            saveSettings();
+        });
+        textInput.addEventListener('keydown', (e) => e.key === 'Enter' && sendBtn.click());
+        // 输入实时预览（停顿 400ms 后刷新，不逐字重启滚动）
+        textInput.addEventListener('input', () => {
+            clearTimeout(inputTimer);
+            inputTimer = setTimeout(() => { renderBarrage(); saveSettings(); }, 400);
+        });
+
+        clearBtn.addEventListener('click', () => {
+            textInput.value = '';
+            renderBarrage();
+            saveSettings();
+            showToast('弹幕已清空');
+        });
+
+        fullscreenBtn.addEventListener('click', async () => {
+            try {
+                if (getFullscreenElement()) {
+                    await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen());
+                } else {
+                    await requestFullscreen();
+                    controlPanel.classList.add('hidden');
+                    showToast('点屏幕可呼出控制面板');
+                }
+            } catch (err) {
+                // iPhone Safari 不支持网页全屏：收起面板铺满窗口代替
+                controlPanel.classList.add('hidden');
+                showToast('当前浏览器不支持全屏，已铺满窗口展示');
+            }
+        });
+        pauseBtn.addEventListener('click', () => {
+            setPaused(!isPaused);
+            showToast(isPaused ? '已暂停' : '继续播放');
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.target === textInput) return;
+            if (e.code === 'Space') { e.preventDefault(); setPaused(!isPaused); }
+            else if (e.key === 'f' || e.key === 'F') fullscreenBtn.click();
+        });
+
+        hidePanelBtn.addEventListener('click', () => {
+            controlPanel.classList.add('hidden');
+            showToast('点击屏幕可呼出控制面板');
+        });
+
+        // 锁定防误触功能
+        lockBtn.addEventListener('click', () => {
+            isLocked = !isLocked;
+            if (isLocked) {
+                controlPanel.classList.add('locked');
+                controlPanel.classList.add('hidden');
+                lockBtn.textContent = '长按解锁';
+                showToast('已锁定，长按屏幕解锁', 3000);
+            } else {
+                controlPanel.classList.remove('locked');
+                controlPanel.classList.remove('hidden');
+                lockBtn.textContent = '锁定防误触';
+                showToast('已解锁');
+            }
+        });
+
+        // 点击屏幕切换控制面板（全屏与否都能开关，不会收起后呼不出来）
+        box.addEventListener('click', () => {
+            if (isLocked || Date.now() < suppressClickUntil) return;
+            controlPanel.classList.toggle('hidden');
+        });
+
+        // 长按屏幕解锁
+        box.addEventListener('touchstart', () => {
+            if (!isLocked) return;
+            longPressTimer = setTimeout(() => {
+                isLocked = false;
+                suppressClickUntil = Date.now() + 400;
+                controlPanel.classList.remove('locked');
+                controlPanel.classList.remove('hidden');
+                lockBtn.textContent = '锁定防误触';
+                showToast('已解锁');
+            }, 800);
+        }, { passive: true });
+        ['touchend', 'touchmove', 'touchcancel'].forEach(evt =>
+            box.addEventListener(evt, () => clearTimeout(longPressTimer), { passive: true }));
+
+        // ========== 屏幕常亮优化 ==========
+        wakeLockInput.addEventListener('change', async () => {
+            if (wakeLockInput.checked) {
+                try {
+                    if (!navigator.wakeLock) throw new Error('unsupported');
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    showToast('屏幕常亮已开启');
+                } catch (err) {
+                    wakeLockInput.checked = false;
+                    showToast('当前浏览器不支持屏幕常亮功能');
+                }
+            } else {
+                if (wakeLock) {
+                    await wakeLock.release();
+                    wakeLock = null;
+                    showToast('屏幕常亮已关闭');
+                }
+            }
+            saveSettings();
+        });
+
+        // ========== 页面可见性与屏幕旋转适配 ==========
+        document.addEventListener('visibilitychange', async () => {
+            if (document.hidden) {
+                wasPlayingBeforeHidden = !!animationId;
+                if (animationId) cancelAnimationFrame(animationId);
+                animationId = null;
+                lastTime = 0;
+                document.body.classList.remove('playing');
+                if (wakeLock) {
+                    try { await wakeLock.release(); } catch (err) {}
+                    wakeLock = null;
+                }
+            } else {
+                if (wakeLockInput.checked && !wakeLock && navigator.wakeLock) {
+                    try { wakeLock = await navigator.wakeLock.request('screen'); } catch (err) {}
+                }
+                // 从原位置继续，不从头滚、不强行全屏
+                if (wasPlayingBeforeHidden && !isPaused && currentWrap) {
+                    lastTime = 0;
+                    document.body.classList.add('playing');
+                    animationId = requestAnimationFrame(animateFrame);
+                }
+                wasPlayingBeforeHidden = false;
+            }
+        });
+
+        // 屏幕旋转/尺寸变化自动适配
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                const wasLandscape = isLandscape;
+                updateScreenOrientation();
+                if (wasLandscape === isLandscape && currentContent) {
+                    // 进出全屏等尺寸变化：更新边界即可，滚动位置不动
+                    animConfig.boxWidth = box.offsetWidth;
+                    animConfig.boxHeight = box.offsetHeight;
+                    animConfig.barrageWidth = currentContent.offsetWidth;
+                    animConfig.barrageHeight = currentContent.offsetHeight;
+                }
+            }, 120);
+        });
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                updateScreenOrientation();
+            }, 100);
+        });
+
+        // ========== 页面初始化 ==========
+        window.addEventListener('load', () => {
+            restoreSettings();
+            // 初始化颜色预览
+            colorPreview.style.background = colorInput.value;
+            bgColorPreview.style.background = bgColorInput.value;
+            gradientStartPreview.style.background = gradientStartInput.value;
+            gradientEndPreview.style.background = gradientEndInput.value;
+            document.body.style.background = bgColorInput.value;
+            isLandscape = window.innerWidth > window.innerHeight;
+            panelScrollWrap.scrollTop = 0;
+            renderBarrage();
+        });
+
+        // 页面卸载清理
+        window.addEventListener('beforeunload', async () => {
+            stopAnimation();
+            if (wakeLock) await wakeLock.release();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# 星聚导航
+
+> 星聚导航（Starlink）是一个中文网址导航站，副标题「聚散落星光，抵达每一站」。收录按分类整理的网站导航与常用在线小工具，首页可搜索、按分类浏览，并提供站点投稿入口。
+
+Base URL: https://xjdh688.ccwu.cc/
+
+本站为个人维护的导航站，分类导航管网站、常用标签管 API/本地工具。前端开源（MIT），后端不提供。页面内容以中文为主。
+
+## 主要页面
+
+- [首页](https://xjdh688.ccwu.cc/): 分类网址导航、搜索与常用工具入口
+- [聚合热搜](https://xjdh688.ccwu.cc/pages/tools/%E8%81%9A%E5%90%88%E7%83%AD%E6%90%9C): 各平台热搜聚合
+- [隐私与条款](https://xjdh688.ccwu.cc/pages/others/privacy-terms): 隐私政策与使用条款
+
+## 工具页（节选）
+
+- [二维码工具](https://xjdh688.ccwu.cc/pages/tools/%E4%BA%8C%E7%BB%B4%E7%A0%81%E5%B7%A5%E5%85%B7): 二维码生成与识别
+- [计算工具](https://xjdh688.ccwu.cc/pages/tools/%E8%AE%A1%E7%AE%97%E5%B7%A5%E5%85%B7): 常用计算器集合
+- [开发工具](https://xjdh688.ccwu.cc/pages/tools/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7): 开发者常用小工具
+- [图片工具](https://xjdh688.ccwu.cc/pages/tools/%E5%9B%BE%E7%89%87%E5%B7%A5%E5%85%B7): 图片处理工具
+- [文字工具](https://xjdh688.ccwu.cc/pages/tools/%E6%96%87%E5%AD%97%E5%B7%A5%E5%85%B7): 文字处理工具
+- [查询工具](https://xjdh688.ccwu.cc/pages/tools/%E6%9F%A5%E8%AF%A2%E5%B7%A5%E5%85%B7): 生活查询工具
+
+## Optional
+
+- [Sitemap](https://xjdh688.ccwu.cc/sitemap.xml): 全站页面清单
