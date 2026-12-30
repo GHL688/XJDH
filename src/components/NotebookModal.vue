@@ -31,7 +31,7 @@ watch(() => props.open, v => { if (v) load() })
   <template #title><svg class="ui-svg ui-nib" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 5-9.5 9.5L5 19l.5-4.5L15 5z"/><path d="m15 5 4 4M5 19c2 .5 5-.5 7-2.5"/></svg>星聚笔记</template>
   <div class="notebook-list">
     <template v-if="state === 'loading'"><div v-for="i in 5" :key="i" class="skeleton-notebook-item"></div></template>
-    <div v-else-if="state === 'empty'" class="empty">暂无笔记记录<br><small style="color:#999">请稍后刷新页面或联系管理员</small></div>
+    <div v-else-if="state === 'empty'" class="empty">暂无笔记记录<br><small style="color:var(--text-2)">请稍后刷新页面或联系管理员</small></div>
     <div v-else-if="state === 'error'" class="error">加载失败：{{ errMsg }}<br><small>可尝试刷新页面</small></div>
     <div v-else v-for="item in items" :key="item.numid" class="notebook-item">
       <div class="notebook-header">

@@ -151,4 +151,8 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 .about-enter-active .about-modal-content,.about-leave-active .about-modal-content,.about-enter-active .donate-modal-content,.about-leave-active .donate-modal-content{transition:transform .32s cubic-bezier(.2,.9,.4,1.1),opacity .28s ease;will-change:transform}
 .about-enter-from,.about-leave-to{opacity:0}
 .about-enter-from .about-modal-content,.about-leave-to .about-modal-content,.about-enter-from .donate-modal-content,.about-leave-to .donate-modal-content{transform:scale(.85);opacity:0}
+
+.about-close-btn{background:#0b8a5f}
+:global(.dark .about-card a){color:#93a8ff}
+
 </style>

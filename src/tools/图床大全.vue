@@ -66,4 +66,14 @@ onMounted(async () => {
 @media (min-width:1025px){.tool-page{font-size:13px}}.tool-page :deep(.xjdh-title-row){display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;box-sizing:border-box;margin:2px 0 8px;padding-top:min(env(safe-area-inset-top),24px)}.tool-page :deep(.xjdh-title-left){justify-self:start;min-width:0}.tool-page :deep(.xjdh-title-mid){justify-self:center;text-align:center;min-width:0;max-width:62vw}.tool-page :deep(.xjdh-title-mid h1){margin:0!important;text-align:center}.tool-page :deep(.xjdh-back-btn){white-space:nowrap}
 @media(max-width:480px){.tool-page :deep(.xjdh-title-mid){max-width:56vw}}
 
+
+/* 深色补齐（跟随站内 html.dark） */
+html.dark .tool-page{background:#111827;color:#e5e7eb}
+html.dark .tool-page :deep(.bg-neutral),html.dark .tool-page :deep(.card){background:#1f2937;color:#e5e7eb}
+html.dark .tool-page :deep(.text-lightText){color:#aeb8c6}
+html.dark .tool-page :deep(.text-text){color:#e5e7eb}
+html.dark .tool-page :deep(.bg-gray-50),html.dark .tool-page :deep(.bg-gray-100){background:#273449;color:#e5e7eb}
+html.dark .tool-page :deep(.border-gray-100),html.dark .tool-page :deep(.border-gray-200){border-color:#374151}
+html.dark .tool-page :deep(input),html.dark .tool-page :deep(textarea),html.dark .tool-page :deep(select){background:#111827;color:#e5e7eb;border-color:#374151}
+html.dark .tool-page :deep(.url-type-btn){background:#273449;color:#d1d5db}
 </style>

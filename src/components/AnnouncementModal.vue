@@ -108,4 +108,8 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 .announcement-date{color:var(--text-2);font-size:11px;display:flex;align-items:center;gap:4px}
 .announcement-ack-btn{background:var(--primary);border:none;color:#fff;font-size:12px;font-weight:500;padding:6px 16px;border-radius:16px;cursor:pointer;transition:background .2s}
 .announcement-ack-btn:hover{background:#5578f2}
+
+:global(.dark .ann-updates li),:global(.dark .ann-updates p),:global(.dark .focus-content li){color:#d7dee9!important}
+:global(.dark .ann-updates a),:global(.dark .focus-content a){color:#93a8ff!important}
+
 </style>

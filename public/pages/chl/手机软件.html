@@ -35,7 +35,17 @@
         }
     </style>
     <link rel="icon" type="image/png" href="/assets/logo-512.png">
-<style>body{margin:0}h1{margin:0}</style></head>
+<style>body{margin:0}h1{margin:0}</style><script>(function(){try{var t=localStorage.getItem('starlink_theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark')}catch(e){}})();</script><style>
+/* 深色补齐：跟随站内选择，无选择跟随系统 */
+html.dark body{background:#111827!important;color:#e5e7eb!important}
+html.dark .bg-gray-50{background:#111827!important;border-color:#374151!important}
+html.dark .app-card{background:#1f2937!important;border-color:#374151!important;color:#e5e7eb}
+html.dark .text-gray-500{color:#aeb8c6!important}
+html.dark .search-input,html.dark input{background:#1f2937!important;color:#e5e7eb!important;border-color:#374151!important}
+html.dark input::placeholder{color:#8b96a8;opacity:1}
+html.dark .tag-btn{background:#273449!important;color:#d1d5db!important;border-color:#374151!important}
+html.dark .tag-btn.active{background:#2563eb!important;color:#fff!important}
+</style></head>
 <body class="bg-gray-50 text-gray-800 text-xs flex flex-col h-screen">
     <!-- 固定头部区域 -->
     <div class="bg-gray-50 border-b border-gray-200 sticky top-0 z-10">

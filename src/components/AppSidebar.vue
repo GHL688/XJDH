@@ -340,18 +340,18 @@ onUnmounted(() => {
 @keyframes profile-fade{from{opacity:0}to{opacity:1}}
 .profile-modal-card{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.12);width:360px;max-width:100%;padding:0;overflow:hidden;animation:profile-scale .3s cubic-bezier(.2,.9,.4,1.1);will-change:transform;box-sizing:border-box}
 @keyframes profile-scale{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
-.profile-head{padding:10px 14px 8px;border-bottom:1px solid rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-between}
+.profile-head{padding:10px 14px 8px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
 .profile-head h3{margin:0;font-size:16px;font-weight:600;color:var(--text-1)}
 .profile-avatar-preview{width:32px;height:32px;border-radius:8px;overflow:hidden;background:#f0f0f0;flex-shrink:0}
 .profile-avatar-preview img{width:100%;height:100%;object-fit:cover;display:block}
 .profile-body{padding:16px 20px}
 .profile-field{margin-bottom:16px}
 .profile-field label{display:block;font-size:12px;margin-bottom:6px;color:var(--text-2)}
-.profile-field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #e0e0e0;background:#fff;font-size:13px;box-sizing:border-box;color:#1e293b}
+.profile-field input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg-1);font-size:13px;box-sizing:border-box;color:var(--text-1)}
 .qq-status{font-size:11px;margin-top:6px}
 .profile-actions{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap}
 .profile-tip{font-size:11px;color:#ef4444;background:rgba(239,68,68,.1);padding:4px 8px;border-radius:6px}
 .profile-btns{display:flex;gap:12px;margin-left:auto}
-.profile-cancel{padding:8px 20px;background:#f8f9fa;border:1px solid #e0e0e0;border-radius:30px;cursor:pointer;font-size:13px;color:#1e293b}
+.profile-cancel{padding:8px 20px;background:var(--bg-2);border:1px solid var(--border);border-radius:30px;cursor:pointer;font-size:13px;color:var(--text-1)}
 .profile-save{padding:8px 20px;background:#4361ee;color:#fff;border:none;border-radius:30px;cursor:pointer;font-size:13px}
 </style>

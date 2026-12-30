@@ -322,12 +322,12 @@ h1 { font-size: 19px; text-align: center; margin: 0; }
 .controls button { min-height: 38px; padding: 7px 22px; border-radius: 999px; border: 1px solid rgba(127,127,127,.3); background: #fff; color: inherit; font: inherit; font-size: 13.5px; cursor: pointer; touch-action: manipulation; }
 .controls button:disabled { opacity: .45; cursor: default; }
 .hint { text-align: center; color: #6b7280; font-size: 11.5px; margin-top: 10px; }
-@media (prefers-color-scheme: dark) {
-  .page { background: #17181a; color: #eee; }
-  .back { background: rgba(36,37,40,.7); }
-  .chips button, .controls button { background: #242528; }
-  .chips button.on { background: #2563eb; }
-  .panel { background: rgba(36,37,40,.97); color: #eee; }
-}
+
+  html.dark .page{ background: #17181a; color: #eee; }
+  html.dark .back{ background: rgba(36,37,40,.7); }
+  html.dark .chips button,html.dark .controls button{ background: #242528; }
+  html.dark .chips button.on{ background: #2563eb; }
+  html.dark .panel{ background: rgba(36,37,40,.97); color: #eee; }
+
 .stats{text-align:center;color:#6b7280;font-size:12px;margin-bottom:6px}
 </style>

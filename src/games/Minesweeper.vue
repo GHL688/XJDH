@@ -308,7 +308,7 @@ onUnmounted(stopTimer)
 .cell.wrong { background: #fecaca; color: #b91c1c; }
 .overlay {
   position: absolute; inset: 0; border-radius: 12px; z-index: 2;
-  background: rgba(248, 249, 250, .84); backdrop-filter: blur(3px);
+  background: color-mix(in srgb, var(--bg-card, #fff) 88%, transparent); color: var(--text-1, #2b2d42); backdrop-filter: blur(3px);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
 }
 .overlay-title { font-size: 24px; font-weight: 700; }
@@ -318,7 +318,10 @@ onUnmounted(stopTimer)
   padding: 9px 22px; border-radius: 999px; font-size: 14px; cursor: pointer; font-family: inherit;
 }
 .overlay .primary { border: 0; background: var(--capsule, #5578f2); color: #fff; }
-.overlay .ghost { border: 1px solid var(--border, #e9ecef); background: #fff; color: inherit; }
+.overlay .ghost { border: 1px solid var(--border, #e9ecef); background: var(--bg-card, #fff); color: var(--text-1, #2b2d42); }
 .hint { margin-top: 14px; font-size: 12px; color: var(--text-2, #6c757d); text-align: center; max-width: 92vw; }
-.sub{text-align:center;color:#6b7280;font-size:12px;margin:0 0 8px}
+.sub{text-align:center;color:var(--text-2,#6c757d);font-size:12px;margin:0 0 8px}
+
+.face{color:var(--text-1)}
+
 </style>

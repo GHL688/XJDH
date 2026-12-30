@@ -157,4 +157,14 @@ onMounted(async () => {
 @media (prefers-reduced-motion:reduce){.tool-page :deep(*){transition:none!important;animation-duration:.01ms!important}}.tool-page{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important;font-size:13px;line-height:1.5}.tool-page :deep(button),.tool-page :deep(input),.tool-page :deep(select),.tool-page :deep(textarea){font-family:inherit}
 @media (min-width:1025px){.tool-page{font-size:13px}}.tool-page :deep(.xjdh-title-row){display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;box-sizing:border-box;margin:0 0 2px;padding-top:0}.tool-page :deep(.xjdh-title-left){justify-self:start;min-width:0}.tool-page :deep(.xjdh-title-mid){justify-self:center;text-align:center;min-width:0;max-width:62vw}.tool-page :deep(.xjdh-title-mid h1){margin:0!important;text-align:center}.tool-page :deep(.xjdh-back-btn){white-space:nowrap}
 @media(max-width:480px){.tool-page :deep(.xjdh-title-mid){max-width:56vw}}.tool-page :deep(/* 顶部留白统一收紧：安全区只在body计一次 */.tool-page){padding-top:calc(4px + min(env(safe-area-inset-top),24px))!important}.tool-page :deep(.xjdh-title-row){margin-top:0!important;margin-bottom:2px!important;padding-top:0!important}.tool-page :deep(.top),.tool-page :deep(.toprow),.tool-page :deep(.trow){margin-top:0!important;margin-bottom:2px!important}.tool-page :deep(.sub),.tool-page :deep(.subtitle),.tool-page :deep(.xjdh-subtitle),.tool-page :deep(.hot-sub){margin-top:0!important;margin-bottom:8px!important}.tool-page :deep(h1){margin-top:0!important}.tool-page :deep(.container){padding-top:2px!important}.tool-page :deep(header){margin-bottom:6px!important}
+
+/* 深色补齐（跟随站内 html.dark） */
+html.dark .tool-page{background:#111827;color:#e5e7eb}
+html.dark .tool-page :deep(header h1),html.dark .tool-page :deep(.hardware-name){color:#f3f4f6}
+html.dark .tool-page :deep(.tab-btn),html.dark .tool-page :deep(.rank-item){background:#1f2937;color:#d1d5db;box-shadow:none}
+html.dark .tool-page :deep(.tab-btn:hover:not(.active)){background:#273449}
+html.dark .tool-page :deep(.tab-btn.active){background:#2563eb;color:#fff}
+html.dark .tool-page :deep(.update-time),html.dark .tool-page :deep(.loading),html.dark .tool-page :deep(footer){color:#aeb8c6}
+html.dark .tool-page :deep(.rank-other){background:#374151;color:#e5e7eb}
+html.dark .tool-page :deep(.rank-1),html.dark .tool-page :deep(.rank-2),html.dark .tool-page :deep(.rank-3){color:#111827}
 </style>

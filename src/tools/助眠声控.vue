@@ -284,4 +284,17 @@ onMounted(async () => {
 @media(max-width:480px){.tool-page :deep(.xjdh-title-mid){max-width:56vw}}
 
 .tool-page{padding-top:6px!important}.tool-page :deep(.container){margin-top:0!important}.tool-page :deep(header){padding-top:0!important}
+
+/* 深色补齐（跟随站内 html.dark） */
+html.dark .tool-page{background:linear-gradient(135deg,#111827 0%,#1e293b 100%);color:#e5e7eb}
+html.dark .tool-page :deep(.container){background:rgba(30,34,45,.96)}
+html.dark .tool-page :deep(header),html.dark .tool-page :deep(.settings-container){background:rgba(30,34,45,.75);border-color:rgba(255,255,255,.1)}
+html.dark .tool-page :deep(h1){color:#93c5fd}
+html.dark .tool-page :deep(.subtitle),html.dark .tool-page :deep(.audio-author),html.dark .tool-page :deep(.time),html.dark .tool-page :deep(footer),html.dark .tool-page :deep(.loading){color:#aeb8c6}
+html.dark .tool-page :deep(.api-select){background:#242a38;color:#e5e7eb;border-color:#3a4356}
+html.dark .tool-page :deep(.progress-bar){background:#374151}
+html.dark .tool-page :deep(footer){border-color:rgba(255,255,255,.1)}
+
+html.dark .tool-page :deep(#play){background:#2e7d32}
+
 </style>

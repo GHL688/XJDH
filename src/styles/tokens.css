@@ -34,3 +34,8 @@ img{-webkit-user-drag:none;user-select:none}
 input,textarea,select{font-family:inherit}
 .dark img{filter:brightness(.96)}
 @media(pointer:coarse){button{min-height:28px}}
+
+/* 深色对比度兜底：邮箱/占位符/返回按钮 */
+html.dark .email-text{color:#93a8ff}
+html.dark input::placeholder,html.dark textarea::placeholder{color:#a8b0bd;opacity:1}
+html.dark .xjdh-back-btn,html.dark a.back{background:rgba(255,255,255,.08)!important;color:#e5e7eb!important;border-color:rgba(255,255,255,.28)!important}

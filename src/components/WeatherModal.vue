@@ -344,4 +344,5 @@ onUnmounted(() => { document.removeEventListener('keydown', onKey); clearInterva
 .weather-enter-active .weather-modal-content,.weather-leave-active .weather-modal-content,.weather-enter-active .city-prompt-content,.weather-leave-active .city-prompt-content{transition:transform .32s cubic-bezier(.2,.9,.4,1.1),opacity .28s ease;will-change:transform}
 .weather-enter-from,.weather-leave-to{opacity:0}
 .weather-enter-from .weather-modal-content,.weather-leave-to .weather-modal-content,.weather-enter-from .city-prompt-content,.weather-leave-to .city-prompt-content{transform:scale(.85);opacity:0}
+.gps-locate{background:#0b8a5f}
 </style>

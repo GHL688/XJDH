@@ -71,4 +71,14 @@ onMounted(async () => {
 @media(max-width:480px){.tool-page :deep(.xjdh-title-mid){max-width:56vw}}
 
 .tool-page :deep(.max-w-6xl){padding-top:8px!important}
+
+/* 深色补齐（跟随站内 html.dark） */
+html.dark .tool-page{background:#111827;color:#e5e7eb}
+html.dark .tool-page :deep(.bg-white),html.dark .tool-page :deep(.link-card){background:#1f2937;color:#e5e7eb}
+html.dark .tool-page :deep(.text-gray-800),html.dark .tool-page :deep(.text-gray-700){color:#f3f4f6}
+html.dark .tool-page :deep(.text-gray-500),html.dark .tool-page :deep(.text-gray-400){color:#aeb8c6}
+html.dark .tool-page :deep(.bg-gray-50){background:#273449;color:#e5e7eb}
+html.dark .tool-page :deep(.border-gray-100),html.dark .tool-page :deep(.border-gray-300){border-color:#374151}
+html.dark .tool-page :deep(.input-style),html.dark .tool-page :deep(input),html.dark .tool-page :deep(textarea),html.dark .tool-page :deep(select){background:#111827;color:#e5e7eb;border-color:#374151}
+html.dark .tool-page :deep(.tab-btn-inactive){background:#273449;color:#d1d5db}
 </style>
