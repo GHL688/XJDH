@@ -15,10 +15,14 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        runtimeCaching: [{ urlPattern: /\/api\//, handler: 'NetworkOnly' }],
+        runtimeCaching: [
+          { urlPattern: /\/api\//, handler: 'NetworkOnly' },
+          // 离线兜底：导航请求网络优先，断网时回退预缓存的 offline.html（不劫持在线导航）
+          { urlPattern: ({ request }: any) => request.mode === 'navigate', handler: 'NetworkFirst', options: { cacheName: 'pages', networkTimeoutSeconds: 4, precacheFallback: { fallbackURL: '/offline.html' } } },
+        ],
         navigateFallback: null as any,
         // HTML 不预缓存、不做导航回退：频繁部署时旧 SW 预缓存的 index 会指向已删 chunk 导致白屏
-        globPatterns: ['**/*.{js,css,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,png,svg,woff2}', 'offline.html'],
         globIgnores: ['**/pages/chl/fireworks/sounds.js'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },

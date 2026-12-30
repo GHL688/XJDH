@@ -24,7 +24,7 @@ async function load() {
     errMsg.value = e?.message || '网络错误'; state.value = 'error'
   }
 }
-watch(() => props.open, v => { if (v) load() })
+watch(() => props.open, v => { if (v) load() }, { immediate: true })
 </script>
 <template>
 <FeedbackModal :open="open" :max-width="520" max-height="75vh" @close="$emit('close')">

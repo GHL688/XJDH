@@ -81,7 +81,7 @@ watch(() => props.open, async (open) => {
   } else {
     clearSuggestions(); dropdownOpen.value = false
   }
-})
+}, { immediate: true })
 
 function setEngine(key: string) {
   engine.value = key

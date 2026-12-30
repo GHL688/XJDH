@@ -161,7 +161,7 @@ function onKey(e: KeyboardEvent) {
   if (cityPrompt.value) cityPrompt.value = false
   else if (props.open) emit('close')
 }
-watch(() => props.open, v => { if (v) { loadSaved(); if (!data.value) load() } })
+watch(() => props.open, v => { if (v) { loadSaved(); if (!data.value) load() } }, { immediate: true })
 onMounted(() => {
   loadSaved()
   document.addEventListener('keydown', onKey)

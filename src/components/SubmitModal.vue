@@ -32,7 +32,7 @@ function scheduleDraft() { clearTimeout(draftTimer); draftTimer = setTimeout(sav
 function loadDraft() {
   try {
     const d = JSON.parse(localStorage.getItem('submit_draft') || 'null')
-    if (!d || Date.now() - d.timestamp > 24 * 3600 * 1000) { localStorage.removeItem('submit_draft'); return }
+    if (!d || Date.now() - d.timestamp > 7 * 24 * 3600 * 1000) { localStorage.removeItem('submit_draft'); return }
     url.value = d.url || ''; title.value = d.title || ''; icon.value = d.icon || ''; desc.value = d.description || ''
   } catch {}
 }
@@ -45,7 +45,7 @@ watch(() => props.open, (v) => {
   loadDraft()
   if (!contact.value) contact.value = localStorage.getItem('submit_contact') || ''
   loadCount()
-})
+}, { immediate: true })
 function onInput(field: string) { errors.value[field] = false; if (field !== 'contact') scheduleDraft() }
 async function fetchInfo() {
   const u = url.value.trim()
@@ -133,6 +133,7 @@ async function handleSubmit() {
     <div class="row"><label>联系方式<span class="req">*</span>（仅用于审核结果通知）</label>
       <input ref="contactEl" v-model="contact" type="text" placeholder="QQ邮箱地址" :class="{ err: errors.contact }"
         @input="onInput('contact'); localStorage.setItem('submit_contact', contact)"></div>
+    <p class="draft-hint">填写内容会自动保存草稿（保留 7 天），误关弹窗不会丢。</p>
     <TurnstileBox ref="tsBox" :active="open" />
     <div class="buttons">
       <button type="button" class="btn" @click="emit('close')">取消</button>
@@ -155,6 +156,7 @@ async function handleSubmit() {
 .mini:disabled{opacity:.6}
 .preview{width:32px;height:32px;border-radius:6px;flex-shrink:0}
 .check{font-size:12px;margin-top:6px}.check.safe{color:#16a34a}.check.unsafe{color:#ef4444}.check.checking{color:var(--text-2)}
+.draft-hint{font-size:11px;color:var(--text-2);margin:0 0 8px}
 .buttons{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
 .btn{padding:6px 12px;font-size:12px;border-radius:6px;background:var(--bg-2);color:var(--text-2);border:1px solid var(--border);cursor:pointer}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}

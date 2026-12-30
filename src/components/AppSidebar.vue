@@ -109,7 +109,13 @@ async function loadWallpaper() {
     if (r.ok) { const d = await r.json(); if (d.url) { wallpaperBg.value = d.url; localStorage.setItem('sidebar_wallpaper_cache', JSON.stringify({ url: d.url, timestamp: Date.now() })) } }
   } catch { wallpaperBg.value = '' }
 }
-function openProfile() { loadUserData(); qqStatus.value = ''; profileOpen.value = true }
+function openProfile() {
+  loadUserData(); qqStatus.value = ''
+  // 资料草稿：上次误关未保存的输入优先恢复
+  try { const d = storageGet('profile_draft'); if (d && (d.qq || d.nickname || d.signature)) form.value = { qq: d.qq || '', nickname: d.nickname || '', signature: d.signature || '' } } catch {}
+  profileOpen.value = true
+}
+watch(form, v => { if (profileOpen.value) storageSet('profile_draft', { ...v }) }, { deep: true })
 function onQqBlur() {
   const qq = form.value.qq.trim()
   if (qq && /^[1-9][0-9]{4,11}$/.test(qq)) {
@@ -127,7 +133,7 @@ function saveProfile() {
   cfg.signature = form.value.signature.trim() || '聚散落星光，抵达每一站'
   cfg.qq = form.value.qq.trim()
   if (avatar.value && !avatar.value.startsWith('/assets/')) cfg.avatar = avatar.value
-  storageSet('userConfig', cfg)
+  storageSet('userConfig', cfg); try { localStorage.removeItem('starlink_profile_draft') } catch {}
   loadUserData(); profileOpen.value = false; ui.showToast('个人信息已保存')
 }
 function footer(action: 'notebook' | 'submit' | 'about') { ui.sidebarOpen = false; emit(action) }

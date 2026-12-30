@@ -19,7 +19,7 @@ async function load() {
     state.value = items.value.length ? 'ok' : 'empty'
   } catch { if (my === seq) state.value = 'error' }
 }
-watch(() => props.open, v => { if (v) load() })
+watch(() => props.open, v => { if (v) load() }, { immediate: true })
 const medal = (i: number) => i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`
 </script>
 <template>

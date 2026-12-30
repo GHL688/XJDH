@@ -46,11 +46,24 @@ const modePaths = [
 function fmt(s: number) { if (!isFinite(s) || s < 0) return '00:00'; const m = Math.floor(s / 60), ss = Math.floor(s % 60); return `${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}` }
 const pct = computed(() => dur.value > 0 ? Math.min(100, cur.value / dur.value * 100) : 0)
 
+function syncPlaybackState() { try { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = playing.value ? 'playing' : 'paused' } catch {} }
+function updateMediaSession() {
+  try {
+    if (!('mediaSession' in navigator)) return
+    navigator.mediaSession.metadata = new MediaMetadata({ title: song.value.title, artist: song.value.artist, album: '星聚导航', artwork: song.value.cover ? [{ src: song.value.cover, sizes: '512x512' }] : [] })
+    navigator.mediaSession.setActionHandler('play', () => { if (!playing.value) togglePlay() })
+    navigator.mediaSession.setActionHandler('pause', () => { if (playing.value) togglePlay() })
+    navigator.mediaSession.setActionHandler('previoustrack', () => step(-1))
+    navigator.mediaSession.setActionHandler('nexttrack', () => step(1))
+    navigator.mediaSession.setActionHandler('seekto', (d: any) => { const a = audio.value; if (a && d.seekTime != null) { a.currentTime = d.seekTime; cur.value = d.seekTime } })
+  } catch {}
+}
 function load(i: number, autoplay: boolean) {
   index.value = (i + songs.length) % songs.length
   loaded.value = true
   cur.value = 0; dur.value = 0; coverOk.value = true
   wantPlay = autoplay
+  updateMediaSession()
   const a = audio.value; if (!a) return
   a.src = song.value.src
   a.playbackRate = speed.value
@@ -79,6 +92,7 @@ async function loadLyrics() {
   } catch { if (song.value === s) lyric.value = '歌词加载失败' }
 }
 function togglePlay() {
+  updateMediaSession()
   const a = audio.value; if (!a) return
   if (!loaded.value) { load(index.value, true); return }
   if (a.paused) { wantPlay = true; a.play().catch(() => ui.showToast('播放失败')) }
@@ -120,6 +134,7 @@ function seek(e: PointerEvent) {
   addEventListener('pointermove', move); addEventListener('pointerup', up)
 }
 function onTime() {
+  updateMediaSession()
   const a = audio.value; if (!a) return
   cur.value = a.currentTime
   if (!lyrics.length) return
@@ -154,8 +169,10 @@ function onDocClick(e: PointerEvent) {
   if (showSpeed.value && !t.closest('.speed-control')) showSpeed.value = false
   if (showVolume.value && !t.closest('.volume-control')) showVolume.value = false
 }
-watch(() => props.open, (o) => { if (o && !loaded.value) load(index.value, false); if (!o) { showSpeed.value = false; showVolume.value = false } })
+watch(() => props.open, (o) => { if (o && !loaded.value) load(index.value, false); if (!o) { showSpeed.value = false; showVolume.value = false } }, { immediate: true })
 onMounted(() => {
+  // 懒加载首开时 watch(immediate) 在挂载前执行、audio ref 尚为空，挂载后补上音源
+  if (props.open && loaded.value && audio.value && !audio.value.src) { audio.value.src = song.value.src; audio.value.playbackRate = speed.value; audio.value.volume = volume.value; loadLyrics(); updateMediaSession() }
   try {
     const m = JSON.parse(localStorage.getItem('musicPlayer.playMode') || '0'); if ([0, 1, 2].includes(m)) mode.value = m
     const v = JSON.parse(localStorage.getItem('musicPlayer.volume') || '0.5'); if (typeof v === 'number') volume.value = Math.min(1, Math.max(0, v))
@@ -223,7 +240,7 @@ onUnmounted(() => { removeEventListener('keydown', onKey); removeEventListener('
       </button>
     </div>
     <audio ref="audio" preload="metadata" style="display:none"
-      @play="playing = true" @pause="playing = false"
+      @play="playing = true; syncPlaybackState()" @pause="playing = false; syncPlaybackState()"
       @canplay="consecutiveErrors = 0"
       @loadedmetadata="dur = audio?.duration || 0"
       @durationchange="dur = audio?.duration || 0"

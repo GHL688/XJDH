@@ -165,15 +165,45 @@ function onSearchInput(e: Event) {
   if (!q) { clearSearch(); return }
   searchTimer = setTimeout(() => performSearch(q), 300)
 }
+// 拼音首字母：用浏览器内置拼音排序推导（哔哩哔哩→blbl），索引构建时生成、输入字母时才懒加载
+let pinyinIndex: Site[] | null = null
+const pyCollator = typeof Intl !== 'undefined' ? new Intl.Collator('zh-u-co-pinyin') : null
+const PY_BOUNDS = '啊八嚓搭蛾发噶哈击喀垃妈拿哦啪期然撒塌挖夕压匝'
+const PY_LETTERS = 'abcdefghjklmnopqrstwxyz'
+function pinyinInitials(text: string): string {
+  if (!pyCollator) return ''
+  let out = ''
+  for (const ch of text) {
+    if (/[a-z0-9]/i.test(ch)) { out += ch.toLowerCase(); continue }
+    if (!/[\u4e00-\u9fff]/.test(ch)) continue
+    let letter = ''
+    for (let i = 0; i < PY_BOUNDS.length; i++) if (pyCollator.compare(ch, PY_BOUNDS[i]) >= 0) letter = PY_LETTERS[i]
+    out += letter
+  }
+  return out
+}
+async function pinyinMatches(q: string): Promise<Site[]> {
+  if (!/^[a-z0-9]+$/i.test(q) || q.length < 2) return []
+  try {
+    if (!pinyinIndex) pinyinIndex = (await import('../data/site-index.json')).default as unknown as Site[]
+    const needle = q.toLowerCase()
+    return pinyinIndex.map(site => ({ site, ini: pinyinInitials(site.title) })).filter(x => x.ini.includes(needle)).sort((a, b) => Number(b.ini.startsWith(needle)) - Number(a.ini.startsWith(needle))).map(x => x.site).slice(0, 30)
+  } catch { return [] }
+}
 async function performSearch(q: string) {
   if (!q.trim()) return
   const seq = beginRender(q)
   searchAbort = new AbortController()
   loading.value = true; loadError.value = ''
   try {
-    const results = await fetchJson(`${apiBase()}/search?q=${encodeURIComponent(q)}`, 10000, searchAbort.signal)
+    const [results, py] = await Promise.all([
+      fetchJson(`${apiBase()}/search?q=${encodeURIComponent(q)}`, 10000, searchAbort.signal).catch(() => []),
+      pinyinMatches(q.trim()),
+    ])
     if (seq !== renderSeq) return
-    sites.value = Array.isArray(results) ? results : []
+    const merged = [...py]
+    for (const r of (Array.isArray(results) ? results : [])) if (!merged.some(m => m.id === r.id)) merged.push(r)
+    sites.value = merged
     searchHint.value = `找到 ${sites.value.length} 个结果`
     emit('sitesChange', sites.value); animateCardsIn()
   } catch { if (seq === renderSeq) { sites.value = []; loadError.value = '搜索失败，请重试' } }
@@ -288,6 +318,12 @@ async function copyLink() {
 }
 function openFromDetail() { if (!detail.value) return; justViewedId.value = null; recordOpen(detail.value); closeDetail(false) }
 function reportFromDetail() { const s = detail.value; closeDetail(); if (s) reportSite.value = s }
+async function shareDetail() {
+  if (!detail.value) return
+  const data = { title: detail.value.title, text: detail.value.description || detail.value.title, url: detail.value.url }
+  try { if (navigator.share) { await navigator.share(data); return } throw new Error('no-share') }
+  catch (e: any) { if (e?.name === 'AbortError') return; await copyLink() }
+}
 function onReported(s: Site) { s.valid = false; s.is_valid = 0; invalid.value++; emitStats() }
 
 async function init() {
@@ -332,8 +368,10 @@ function onRefreshSignal(e: Event) {
   refreshAll()
 }
 watch([activeCat, activeSub, subCounts], refreshIndicators)
-onMounted(() => {
-  init()
+onMounted(async () => {
+  await init()
+  const q = new URLSearchParams(location.search).get('q')?.trim()
+  if (q) performSearch(q)
   window.addEventListener('resize', onResize)
   document.addEventListener('keydown', onDetailKey)
   window.addEventListener('storage', onRefreshSignal)
@@ -363,7 +401,7 @@ onUnmounted(() => {
     <div class="nav-search-box">
       <div class="search-input-wrapper">
         <i class="fas fa-search search-icon-prefix"></i>
-        <input type="text" placeholder="搜索本站链接..." autocomplete="off" :value="query" @input="onSearchInput">
+        <input type="text" placeholder="搜索本站链接（支持拼音首字母，如 bl）..." autocomplete="off" :value="query" @input="onSearchInput">
         <button v-show="query" class="search-clear-btn" aria-label="清除搜索" @click="clearSearch"><i class="fas fa-times"></i></button>
       </div>
       <span v-show="searchHint" class="search-result-hint">{{ searchHint }}</span>
@@ -412,6 +450,7 @@ onUnmounted(() => {
           <button v-if="detailInvalid" class="site-detail-open" disabled>链接已失效</button>
           <a v-else class="site-detail-open" :href="detail.url" target="_blank" rel="noopener noreferrer" @click="openFromDetail">打开网站</a>
           <button class="site-detail-copy" @click="copyLink">复制链接</button>
+          <button class="site-detail-share" @click="shareDetail">分享</button>
           <button class="site-detail-report" @click="reportFromDetail">报告死链</button>
         </div>
       </div>
@@ -450,6 +489,9 @@ onUnmounted(() => {
 .search-result-hint{font-size:10px;color:var(--text-2);margin-top:4px;display:block}
 .navigation-body{display:flex;flex-direction:column;width:100%;background:var(--glass-bg-soft);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);border-radius:6px;overflow:hidden;box-sizing:border-box}
 .navigation-left,.navigation-middle{width:100%;border-bottom:1px solid var(--border);position:relative}
+.navigation-left::before,.navigation-left::after,.navigation-middle::before,.navigation-middle::after{content:'';position:absolute;top:0;bottom:0;width:22px;z-index:3;pointer-events:none}
+.navigation-left::before,.navigation-middle::before{left:0;background:linear-gradient(90deg,var(--bg-card),transparent)}
+.navigation-left::after,.navigation-middle::after{right:0;background:linear-gradient(-90deg,var(--bg-card),transparent)}
 .level1-nav,.level2-nav{display:flex;flex-direction:row;overflow-x:auto;white-space:nowrap;padding:4px 6px 6px;position:relative;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;gap:10px;align-items:center;scrollbar-width:none;-ms-overflow-style:none}
 .level1-nav::-webkit-scrollbar,.level2-nav::-webkit-scrollbar{display:none;width:0;height:0}
 .level1-nav :deep(.nav-indicator),.level2-nav :deep(.nav-indicator){position:absolute;top:0;left:0;height:28px;background:#5578f2;border-radius:999px;box-shadow:0 2px 8px rgba(85,120,242,.32);z-index:1;pointer-events:none;opacity:0;transition:opacity .2s;will-change:transform,width}
@@ -486,11 +528,13 @@ onUnmounted(() => {
 .site-detail-titles h3{margin:0;font-size:19px;line-height:1.3;word-break:break-all}
 .site-detail-invalid{color:#e5484d}
 .site-detail-actions{display:flex;flex-wrap:nowrap;gap:6px;margin-top:8px}
-.site-detail-open,.site-detail-copy,.site-detail-report{flex:none;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:none;white-space:nowrap;transition:transform .16s cubic-bezier(.22,1.2,.36,1),box-shadow .16s,filter .16s;-webkit-tap-highlight-color:transparent;cursor:pointer;font-family:inherit;text-decoration:none;text-align:center}
+.site-detail-open,.site-detail-copy,.site-detail-report,.site-detail-share{flex:none;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:none;white-space:nowrap;transition:transform .16s cubic-bezier(.22,1.2,.36,1),box-shadow .16s,filter .16s;-webkit-tap-highlight-color:transparent;cursor:pointer;font-family:inherit;text-decoration:none;text-align:center}
 .site-detail-open{background:#5578f2;color:#fff;box-shadow:0 4px 12px rgba(85,120,242,.35)}
 .site-detail-copy{background:rgba(16,185,129,.14);color:#0a9d6e}
 .site-detail-report{background:rgba(229,72,77,.12);color:#e5484d}
-.site-detail-open:hover,.site-detail-copy:hover,.site-detail-report:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.site-detail-share{background:rgba(85,120,242,.13);color:#4361ee}
+:global(.dark .site-detail-share){color:#93a8ff}
+.site-detail-open:hover,.site-detail-copy:hover,.site-detail-report:hover,.site-detail-share:hover{transform:translateY(-2px);filter:brightness(1.06)}
 .site-detail-open:hover{box-shadow:0 8px 18px rgba(85,120,242,.42)}
 .site-detail-copy:hover{box-shadow:0 6px 14px rgba(16,185,129,.28)}
 .site-detail-report:hover{box-shadow:0 6px 14px rgba(229,72,77,.26)}

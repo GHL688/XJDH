@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, defineAsyncComponent, watch } from 'vue'
 import AppHeader from '../components/AppHeader.vue'
 import AppSidebar from '../components/AppSidebar.vue'
 import CategoryNav from '../components/CategoryNav.vue'
 import FeedbackModal from '../components/FeedbackModal.vue'
 import FooterStats from '../components/FooterStats.vue'
-import NotebookModal from '../components/NotebookModal.vue'
-import RankModal from '../components/RankModal.vue'
-import AboutModal from '../components/AboutModal.vue'
-import WeatherModal from '../components/WeatherModal.vue'
-import SubmitModal from '../components/SubmitModal.vue'
-import SearchModal from '../components/SearchModal.vue'
-import MusicPlayer from '../components/MusicPlayer.vue'
-import AnnouncementModal from '../components/AnnouncementModal.vue'
+const NotebookModal = defineAsyncComponent(() => import('../components/NotebookModal.vue'))
+const RankModal = defineAsyncComponent(() => import('../components/RankModal.vue'))
+const AboutModal = defineAsyncComponent(() => import('../components/AboutModal.vue'))
+const WeatherModal = defineAsyncComponent(() => import('../components/WeatherModal.vue'))
+const SubmitModal = defineAsyncComponent(() => import('../components/SubmitModal.vue'))
+const SearchModal = defineAsyncComponent(() => import('../components/SearchModal.vue'))
+const MusicPlayer = defineAsyncComponent(() => import('../components/MusicPlayer.vue'))
+const AnnouncementModal = defineAsyncComponent(() => import('../components/AnnouncementModal.vue'))
 import WallpaperCarousel from '../components/WallpaperCarousel.vue'
 import GreetingCard from '../components/GreetingCard.vue'
 import { apiGet, apiBase, TWIKOO_ENV_ID, type Site } from '../api/client'
@@ -62,6 +62,15 @@ const scrollPct = ref(0)
 let scrollRaf = 0
 function onScroll() { if (scrollRaf) return; scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; showTop.value = window.scrollY > 400; const h = document.documentElement.scrollHeight - innerHeight; scrollPct.value = h > 0 ? Math.min(100, window.scrollY / h * 100) : 0 }) }
 const modal = ref('')
+// 弹窗懒加载：首次打开才下载对应 chunk，打开过保持挂载（音乐关窗继续播、评论保活不受影响）
+const openedModals = ref<Record<string, boolean>>({})
+watch(modal, m => { if (m) openedModals.value[m === 'donate' ? 'about' : m] = true })
+function onShortcut(e: KeyboardEvent) {
+  const t = e.target as HTMLElement
+  const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); modal.value = 'search' }
+  else if (e.key === '/' && !typing && !modal.value) { e.preventDefault(); modal.value = 'search' }
+}
 function scrollTop() { window.scrollTo({ top: 0, behavior: 'smooth' }) }
 const tools = ['本草药材','壁纸引擎','找表情包','彩票开奖','查询工具','单词详解','短视频去水印','二维码工具','化学成分','吉日良辰','计算工具','今日黄金','今日油价','聚合热搜','开发工具','历史人物','铃声搜索','民间传统','命理运势','趣味挑战','图片工具','文本工具','文字工具','性能排行','一言合集','游戏攻略'].sort((a,b)=>a.localeCompare(b,'zh'))
 const toolHref = (t: string) => t === '聚合热搜' ? 'https://news.xjdh688.ccwu.cc' : t === '找表情包' ? '/pages/tools/表情包制作' : `/pages/tools/${t}`
@@ -106,18 +115,19 @@ onMounted(async () => {
   mountMyhkw()
   recent.value = loadRecent()
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll()
+  window.addEventListener('keydown', onShortcut)
   loadAnnouncement()
   window.addEventListener('storage', onAnnRefresh)
   document.addEventListener('navRefreshRequested', onAnnRefresh)
   // PWA 快捷方式 /?open=weather|about|donate|privacy（旧站落地行为）
   const openParam = new URLSearchParams(location.search).get('open')
-  if (openParam === 'weather' || openParam === 'about') modal.value = openParam
+  if (openParam === 'weather' || openParam === 'about' || openParam === 'search') modal.value = openParam
   else if (openParam === 'donate') modal.value = 'donate'
   else if (openParam === 'privacy') window.open('/pages/others/privacy-terms.html', '_blank')
   apiGet<any[]>('/partners').then(d => partners.value = d).catch(() => {})
   apiGet<any>('/partner-settings').then(d => partnerIntro.value = d.intro || '').catch(() => {})
 })
-onUnmounted(() => { if (scrollRaf) cancelAnimationFrame(scrollRaf); window.removeEventListener('scroll', onScroll); window.removeEventListener('storage', onAnnRefresh); document.removeEventListener('navRefreshRequested', onAnnRefresh) })
+onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrollRaf) cancelAnimationFrame(scrollRaf); window.removeEventListener('scroll', onScroll); window.removeEventListener('storage', onAnnRefresh); document.removeEventListener('navRefreshRequested', onAnnRefresh) })
 </script>
 <template>
 <div class="scroll-progress" :style="{ width: scrollPct + '%' }"></div>
@@ -147,10 +157,10 @@ onUnmounted(() => { if (scrollRaf) cancelAnimationFrame(scrollRaf); window.remov
   <button class="floating-btn weather-btn" aria-label="天气预报" @click="modal = modal === 'weather' ? '' : 'weather'"><svg class="float-svg float-weather" viewBox="0 0 24 24" aria-hidden="true"><circle class="float-wsun" cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1"/><path d="M7 20h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.2 14 3.5 3.5 0 0 0 7 20z"/></svg></button>
 </div>
 
-<SearchModal :open="modal==='search'" @close="modal=''" />
+<SearchModal v-if="openedModals.search" :open="modal==='search'" @close="modal=''" />
 
-<SubmitModal :open="modal==='submit'" @close="modal=''" />
-<AnnouncementModal :open="modal==='announcement'" :data="announcement" @close="modal=''" />
+<SubmitModal v-if="openedModals.submit" :open="modal==='submit'" @close="modal=''" />
+<AnnouncementModal v-if="openedModals.announcement" :open="modal==='announcement'" :data="announcement" @close="modal=''" />
 <FeedbackModal :open="modal==='partners'" @close="modal=''">
   <template #title><i class="fas fa-handshake" style="color:#4361ee"></i>合作伙伴</template>
   <div><div v-if="partnerIntro" class="partner-intro"><p>{{ partnerIntro }}</p></div>
@@ -162,15 +172,15 @@ onUnmounted(() => { if (scrollRaf) cancelAnimationFrame(scrollRaf); window.remov
     </div>
   </div></div>
 </FeedbackModal>
-<WeatherModal :open="modal==='weather'" @close="modal=''" />
+<WeatherModal v-if="openedModals.weather" :open="modal==='weather'" @close="modal=''" />
 <FeedbackModal :open="modal==='comments'" keep-alive @close="modal=''">
   <template #title><svg class="ui-svg ui-comments" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg>网友评论</template>
   <div id="twikoo-comment"></div>
 </FeedbackModal>
-<MusicPlayer :open="modal==='music'" @close="modal=''" />
-<NotebookModal :open="modal==='notebook'" @close="modal=''" />
-<RankModal :open="modal==='rank'" @close="modal=''" />
-<AboutModal :open="modal==='about'" :donate="modal==='donate'" @close="modal=''" />
+<MusicPlayer v-if="openedModals.music" :open="modal==='music'" @close="modal=''" />
+<NotebookModal v-if="openedModals.notebook" :open="modal==='notebook'" @close="modal=''" />
+<RankModal v-if="openedModals.rank" :open="modal==='rank'" @close="modal=''" />
+<AboutModal v-if="openedModals.about" :open="modal==='about'" :donate="modal==='donate'" @close="modal=''" />
 <Transition name="toast"><div v-if="ui.toast" class="toast" :class="ui.toastType">{{ ui.toast }}</div></Transition>
 </template>
 <style scoped>
