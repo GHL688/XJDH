@@ -500,8 +500,8 @@ onUnmounted(() => {
 @media(min-width:640px){.level3-content{gap:10px;padding:12px;grid-template-columns:repeat(7,1fr)}}
 @media(min-width:1024px){.level3-content{gap:12px;padding:14px;grid-template-columns:repeat(9,1fr)}}
 @media(min-width:1440px){.level3-content{gap:14px;padding:14px;grid-template-columns:repeat(10,1fr)}}
-.skeleton-card{background:linear-gradient(100deg,var(--bg-2) 40%,rgba(255,255,255,.55) 50%,var(--bg-2) 60%);background-size:200% 100%;animation:uiverse-shimmer 1.4s ease-in-out infinite;border-radius:6px;aspect-ratio:1/1}
-@keyframes uiverse-shimmer{0%{background-position:120% 0}100%{background-position:-80% 0}}
+.skeleton-card{background:var(--bg-2);border-radius:6px;aspect-ratio:1/1;animation:skeleton-loading 1s infinite alternate}
+@keyframes skeleton-loading{0%{opacity:.6}100%{opacity:1}}
 .empty-state{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 0;color:var(--text-2)}
 .empty-icon{font-size:24px;margin-bottom:8px}
 .empty-title{font-size:13px;font-weight:500;margin:0}
