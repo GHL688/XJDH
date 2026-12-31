@@ -2,7 +2,7 @@
 import { ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import { loadTurnstile, TURNSTILE_SITEKEY } from './turnstile'
 // active=true（弹窗已显示）后才渲染验证框，规避历史 bug：弹窗动效/隐藏状态下渲染不出框
-const props = defineProps<{ active: boolean }>()
+const props = defineProps<{ active: boolean; size?: 'normal'|'compact'|'flexible' }>()
 const emit = defineEmits<{ verified: [boolean] }>()
 function setToken(t: string) { token = t; emit('verified', !!t) }
 const box = ref<HTMLElement | null>(null)
@@ -18,6 +18,7 @@ async function render() {
   widgetId = ts.render(box.value, {
     sitekey: TURNSTILE_SITEKEY,
     appearance: 'always',
+    size: props.size || 'normal',
     theme: 'auto',
     callback: (t: string) => { error.value=''; setToken(t) },
     'expired-callback': () => { setToken('') },
