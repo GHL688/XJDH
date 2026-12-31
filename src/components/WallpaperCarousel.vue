@@ -2,16 +2,19 @@
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 // 旧站 wallpaper.js 复刻：7 天必应壁纸轮播、5 秒自动播放、克隆首尾无缝循环、
 // 箭头/圆点/触摸滑动、悬停暂停、点击看大图（lightbox）、暗色遮罩
-interface Slide { url: string; title: string }
+interface Slide { url: string; bigUrl: string; title: string }
 const slides = ref<Slide[]>([])
 const index = ref(1) // 克隆轨道中的位置（1..n 为真实图）
 const animate = ref(false)
 const lightbox = ref(false)
 const lbActive = ref(false) // 背景/按钮淡入（与原位放大同步）
+const lbSrc = ref('')
 const containerEl = ref<HTMLElement | null>(null)
 const frameEl = ref<HTMLElement | null>(null)
 const frameStyle = ref<Record<string, string>>({})
 let lbClosing = false
+let inView = true, hovering = false
+let io: IntersectionObserver | null = null
 let timer: any = null
 let transitionLock = false
 let downX = 0, downY = 0, touchX = 0, touchY = 0, lbTouchX = 0
@@ -39,7 +42,10 @@ async function fetchDay(i: number): Promise<Slide | null> {
     if (!d?.url) return null
     let title = (d.copyright || '').replace(/^必应壁纸\s*·\s*/i, '').trim()
     if (!title) title = i === 0 ? '今日壁纸' : `${i}天前壁纸`
-    return { url: sanitize(d.url), title }
+    const bigUrl = sanitize(d.url)
+    // 手机轮播用800小图（约70KB，原1920约336KB），大图查看仍用1920原图
+    const url = innerWidth <= 768 ? bigUrl.replace('_1920x1080', '_800x480') : bigUrl
+    return { url, bigUrl, title }
   } catch { return null }
 }
 const naturalSize = new Map<string, number>() // url -> 宽高比
@@ -51,10 +57,7 @@ function preload(url: string) {
 }
 function preloadNearby() {
   const n = slides.value.length; if (n <= 1) return
-  for (let i = 1; i <= 3; i++) {
-    preload(slides.value[(realIndex.value + i) % n].url)
-    preload(slides.value[(realIndex.value - i + n) % n].url)
-  }
+  preload(slides.value[(realIndex.value + 1) % n].url) // 只预加载下一张
 }
 function goTo(i: number, anim = true) {
   if (slides.value.length <= 1 || transitionLock) return
@@ -69,9 +72,19 @@ function goTo(i: number, anim = true) {
     else if (i === track.value.length - 1) { animate.value = false; index.value = 1 }
   }, anim ? 500 : 0)
 }
-const next = () => { goTo((index.value + 1) % track.value.length); if (lightbox.value) nextTick(onResize) }
-const prev = () => { goTo((index.value - 1 + track.value.length) % track.value.length); if (lightbox.value) nextTick(onResize) }
-function startAutoplay() { if (slides.value.length <= 1) return; stopAutoplay(); timer = setInterval(next, 5000) }
+function syncLbSrc() {
+  const cur = slides.value[realIndex.value]; if (!cur) return
+  lbSrc.value = cur.url
+  if (cur.bigUrl && cur.bigUrl !== cur.url) {
+    const img = new Image()
+    img.onload = () => { if (lightbox.value && slides.value[realIndex.value] === cur) lbSrc.value = cur.bigUrl }
+    img.src = cur.bigUrl
+  }
+}
+const next = () => { goTo((index.value + 1) % track.value.length); if (lightbox.value) { syncLbSrc(); nextTick(onResize) } }
+const prev = () => { goTo((index.value - 1 + track.value.length) % track.value.length); if (lightbox.value) { syncLbSrc(); nextTick(onResize) } }
+function canAutoplay() { return slides.value.length > 1 && inView && !hovering && !lightbox.value && !document.hidden }
+function startAutoplay() { stopAutoplay(); if (!canAutoplay()) return; timer = setInterval(next, 5000) }
 function stopAutoplay() { if (timer) { clearInterval(timer); timer = null } }
 function resetAutoplay() { stopAutoplay(); startAutoplay() }
 function onArrow(dir: 1 | -1) { dir > 0 ? next() : prev(); resetAutoplay() }
@@ -118,6 +131,7 @@ function onContainerClick(e: MouseEvent) {
   const radius = containerEl.value ? getComputedStyle(containerEl.value).borderRadius : '12px'
   frameStyle.value = rectStyle(origin, radius)
   lbClosing = false
+  syncLbSrc()
   lightbox.value = true
   document.body.style.overflow = 'hidden'
   nextTick(() => requestAnimationFrame(() => {
@@ -145,27 +159,33 @@ function onKey(e: KeyboardEvent) {
   else if (e.key === 'ArrowLeft') prev()
   else if (e.key === 'ArrowRight') next()
 }
+function onVisibility() { document.hidden ? stopAutoplay() : startAutoplay() }
 onMounted(async () => {
   document.addEventListener('keydown', onKey)
+  document.addEventListener('visibilitychange', onVisibility)
+  if (containerEl.value && 'IntersectionObserver' in window) {
+    io = new IntersectionObserver(es => { inView = es[0].isIntersecting; inView ? startAutoplay() : stopAutoplay() }, { threshold: 0.1 })
+    io.observe(containerEl.value)
+  }
   addEventListener('resize', onResize)
   const results = await Promise.allSettled([0, 1, 2, 3, 4, 5, 6].map(fetchDay))
   const images = results.flatMap(r => r.status === 'fulfilled' && r.value ? [r.value] : [])
-  slides.value = images.length ? images : [{ url: '', title: '星聚导航' }]
+  slides.value = images.length ? images : [{ url: '', bigUrl: '', title: '星聚导航' }]
   index.value = slides.value.length <= 1 ? 0 : 1
   if (slides.value.length > 1) { preloadNearby(); startAutoplay() }
 })
-onUnmounted(() => { stopAutoplay(); document.removeEventListener('keydown', onKey); removeEventListener('resize', onResize); document.body.style.overflow = '' })
+onUnmounted(() => { stopAutoplay(); io?.disconnect(); document.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVisibility); removeEventListener('resize', onResize); document.body.style.overflow = '' })
 </script>
 <template>
 <section class="wallpaper-section"><div class="container">
   <div ref="containerEl" class="wallpaper-container" id="wallpaperCarousel"
     @pointerdown="downX = $event.clientX; downY = $event.clientY" @click="onContainerClick"
-    @mouseenter="stopAutoplay" @mouseleave="lightbox || startAutoplay()">
+    @mouseenter="hovering = true; stopAutoplay()" @mouseleave="hovering = false; startAutoplay()">
     <div class="carousel-track" id="carouselTrack"
       :style="{ transform: `translateX(-${index * 100}%)`, transition: animate ? 'transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1.2)' : 'none' }"
       @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
       <div v-for="(s, i) in track" :key="i" class="carousel-slide"
-        :style="s.url ? { backgroundImage: `url('${s.url}')` } : {}"></div>
+        :style="s.url && Math.abs(i - index) <= 1 ? { backgroundImage: `url('${s.url}')` } : {}"></div>
     </div>
     <template v-if="slides.length > 1">
       <button class="carousel-arrow carousel-arrow-left" aria-label="上一张" @click.stop="onArrow(-1)"><i class="fas fa-chevron-left"></i></button>
@@ -182,7 +202,7 @@ onUnmounted(() => { stopAutoplay(); document.removeEventListener('keydown', onKe
 <div v-if="lightbox" class="wallpaper-lightbox" :class="{ open: lbActive }" @click.self="closeLightbox"
   @touchstart.passive="lbTouchX = $event.touches[0].clientX"
   @touchend.passive="Math.abs($event.changedTouches[0].clientX - lbTouchX) > 50 && ($event.changedTouches[0].clientX > lbTouchX ? prev() : next())">
-  <div ref="frameEl" class="lb-frame" :style="frameStyle"><img :src="slides[realIndex]?.url" alt="壁纸大图"></div>
+  <div ref="frameEl" class="lb-frame" :style="frameStyle"><img :src="lbSrc || slides[realIndex]?.url" alt="壁纸大图" decoding="async"></div>
   <button class="lb-btn lb-close" aria-label="关闭" @click="closeLightbox"><i class="fas fa-times"></i></button>
   <template v-if="slides.length > 1">
     <button class="lb-btn lb-prev" aria-label="上一张" @click="prev"><i class="fas fa-chevron-left"></i></button>

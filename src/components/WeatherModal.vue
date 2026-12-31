@@ -266,7 +266,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKey); clearInterva
 </template>
 <style scoped>
 .ui-svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
-.weather-modal-card{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10002;padding:50px 12px 12px;box-sizing:border-box}
+.weather-modal-card{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:10002;padding:50px 12px 12px;box-sizing:border-box}
 .weather-modal-content{max-width:340px;width:100%;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 60px)}
 .weather-header{padding:10px 12px;background:var(--bg-2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
 .weather-title{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--text-1)}
@@ -327,7 +327,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKey); clearInterva
 .weather-action-btn:disabled{opacity:.6}
 .confirm-btn{background:var(--primary);color:#fff}
 .gps-locate{background:#10b981;color:#fff}
-.city-prompt-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10005}
+.city-prompt-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:10005}
 .city-prompt-content{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:10px;padding:16px;width:90%;max-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.2);box-sizing:border-box}
 .prompt-header{display:flex;align-items:center;gap:6px;margin-bottom:12px;color:var(--primary)}
 .prompt-header h3{margin:0;font-size:14px;color:var(--text-1)}

@@ -202,7 +202,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKeydown); document
 </template>
 <style scoped>
 /* 旧站 css/modules/search.css 原样，变量名映射到 Vue tokens */
-.search-modal{position:fixed;top:0;left:0;width:100%;height:100%;z-index:10002;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .2s ease,visibility .2s ease;display:flex;align-items:flex-start;justify-content:center;padding:calc(50px + 8vh) 12px 12px;box-sizing:border-box}
+.search-modal{position:fixed;top:0;left:0;width:100%;height:100%;z-index:10002;background:rgba(0,0,0,.4);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .2s ease,visibility .2s ease;display:flex;align-items:flex-start;justify-content:center;padding:calc(50px + 8vh) 12px 12px;box-sizing:border-box}
 .search-modal.active{visibility:visible;opacity:1;pointer-events:auto}
 .modal-content{width:100%;max-width:500px;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:10px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);transform:scale(.85);opacity:0;transition:transform .3s cubic-bezier(.2,.9,.4,1.1),opacity .25s ease;will-change:transform;box-sizing:border-box;position:relative}
 .search-modal.active .modal-content{transform:scale(1);opacity:1}

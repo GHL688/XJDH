@@ -94,7 +94,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 </Teleport>
 </template>
 <style scoped>
-.about-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:10000;padding:12px;box-sizing:border-box}
+.about-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:10000;padding:12px;box-sizing:border-box}
 .about-modal-content{display:flex;flex-direction:column;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);max-width:420px;width:100%;max-height:90vh}
 .about-header{position:relative;padding:12px;min-height:100px;display:flex;align-items:stretch;overflow:hidden}
 .about-header-bg{position:absolute;inset:0;background-image:url('/assets/images/wallpaper-about.webp');background-size:cover;background-position:center;z-index:1}

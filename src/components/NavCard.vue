@@ -184,7 +184,7 @@ function onLoad(e: Event) {
 <template>
 <a class="site-card" :class="{ invalid, 'just-viewed': justViewed }" :href="site.url" target="_blank" rel="noopener noreferrer" :title="site.title" :aria-label="site.title" @click="$emit('click', $event)">
   <span class="site-logo-wrap" :style="wrapStyle">
-    <img v-if="imgSrc && imgOk" class="site-logo" :src="imgSrc" :alt="site.title" :loading="eager ? 'eager' : 'lazy'" @load="onLoad" @error="imgOk = false">
+    <img v-if="imgSrc && imgOk" class="site-logo" :src="imgSrc" :alt="site.title" :loading="eager ? 'eager' : 'lazy'" decoding="async" @load="onLoad" @error="imgOk = false">
     <span v-else class="site-logo-fallback">{{ site.title.charAt(0) }}</span>
   </span>
   <span class="card-top-bar"><span class="view-count num" :class="{ 'high-views': (site.views || 0) >= 100 }">{{ formatViews(site.views || 0) }}</span></span>

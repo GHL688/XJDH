@@ -101,12 +101,12 @@ async function loadQuote() {
 async function loadWallpaper() {
   try {
     const cached = JSON.parse(localStorage.getItem('sidebar_wallpaper_cache') || 'null')
-    if (cached?.url && Date.now() - cached.timestamp < 3600000) { wallpaperBg.value = cached.url; return }
+    if (cached?.url && Date.now() - cached.timestamp < 3600000) { wallpaperBg.value = cached.url.replace(/_\d+x\d+/, '_800x480'); return }
   } catch {}
   try {
     const c = new AbortController(); const t = setTimeout(() => c.abort(), 3000)
     const r = await fetch('https://bing.biturl.top/?resolution=1366&format=json&index=0', { signal: c.signal }); clearTimeout(t)
-    if (r.ok) { const d = await r.json(); if (d.url) { wallpaperBg.value = d.url; localStorage.setItem('sidebar_wallpaper_cache', JSON.stringify({ url: d.url, timestamp: Date.now() })) } }
+    if (r.ok) { const d = await r.json(); if (d.url) { wallpaperBg.value = d.url.replace(/_\d+x\d+/, '_800x480'); localStorage.setItem('sidebar_wallpaper_cache', JSON.stringify({ url: d.url, timestamp: Date.now() })) } }
   } catch { wallpaperBg.value = '' }
 }
 function openProfile() {
@@ -267,9 +267,9 @@ onUnmounted(() => {
 </div>
 </template>
 <style scoped>
-.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:1000;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
 .sidebar-overlay.active{opacity:1;visibility:visible}
-.sidebar{position:fixed;left:12px;top:60px;width:240px;max-height:calc(100vh - 76px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px));background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:1001;transform:translateX(calc(-100% - 12px));transition:transform .35s cubic-bezier(.2,.9,.4,1.1);display:flex;flex-direction:column;overflow:hidden;will-change:transform;box-sizing:border-box}
+.sidebar{position:fixed;left:12px;top:60px;width:240px;max-height:calc(100vh - 76px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px));background:var(--glass-bg-soft);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:1001;transform:translateX(calc(-100% - 12px));transition:transform .35s cubic-bezier(.2,.9,.4,1.1);display:flex;flex-direction:column;overflow:hidden;will-change:transform;box-sizing:border-box}
 .sidebar.active{transform:translateX(0)}
 .sidebar-wallpaper{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px 10px 0 0;overflow:hidden;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);background-size:cover;background-position:center;flex-shrink:0}
 .sidebar-wallpaper-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.1) 0%,rgba(0,0,0,.3) 100%)}
@@ -320,10 +320,10 @@ onUnmounted(() => {
 .category-item:hover i{color:var(--primary)}
 .install-btn{margin:0 10px 8px;padding:9px;border:none;border-radius:8px;background:#5578f2;color:#fff;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;transition:transform .15s,filter .15s}.install-btn:hover{filter:brightness(1.06)}.install-btn:active{transform:scale(.97)}
 .sidebar-footer{padding:8px 12px;gap:6px;border-top:1px solid var(--border);display:flex;justify-content:space-around;background:linear-gradient(120deg,rgba(243,232,255,.55),rgba(207,250,254,.45) 40%,rgba(252,231,243,.5) 70%,rgba(219,234,254,.55));flex-shrink:0}
-.footer-btn{flex:1;display:flex;justify-content:center;align-items:center;padding:6px 0;border-radius:9px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.45);backdrop-filter:blur(8px) saturate(1.3);-webkit-backdrop-filter:blur(8px) saturate(1.3);box-shadow:0 4px 14px rgba(80,90,160,.18),inset 0 1px 0 #fff;cursor:pointer;transition:all .2s;position:relative;text-decoration:none}
+.footer-btn{flex:1;display:flex;justify-content:center;align-items:center;padding:6px 0;border-radius:9px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.78);box-shadow:0 4px 14px rgba(80,90,160,.18),inset 0 1px 0 #fff;cursor:pointer;transition:all .2s;position:relative;text-decoration:none}
 .footer-btn:active{transform:scale(.94)}
 :global(.dark .sidebar-footer){background:linear-gradient(120deg,rgba(88,28,135,.35),rgba(8,145,178,.3) 40%,rgba(190,24,93,.3) 70%,rgba(37,99,235,.35))}
-:global(.dark .footer-btn){background:rgba(30,34,58,.5);border-color:rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+:global(.dark .footer-btn){background:rgba(30,34,58,.78);border-color:rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25)}
 .footer-btn[data-action="notebook"]{color:#a855f7}
 .footer-btn[data-action="notebook"]:hover{background:rgba(168,85,247,.18)}
 .footer-btn[data-action="submit"]{color:#06b6d4}
@@ -342,7 +342,7 @@ onUnmounted(() => {
 :global(.dark .footer-btn .ui-svg .cut){stroke:rgba(30,34,58,.9)}
 :global(.dark .footer-btn .ui-svg .cutdot){fill:rgba(30,34,58,.9)}
 .footer-btn .ui-pen{color:#a855f7}.footer-btn .ui-plane{color:#06b6d4}.footer-btn .ui-info{color:#ec4899}.footer-btn .ui-qq{color:#3b82f6}
-.profile-modal{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.15);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:profile-fade .2s ease;padding:0 12px;box-sizing:border-box}
+.profile-modal{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.15);animation:profile-fade .2s ease;padding:0 12px;box-sizing:border-box}
 @keyframes profile-fade{from{opacity:0}to{opacity:1}}
 .profile-modal-card{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.12);width:360px;max-width:100%;padding:0;overflow:hidden;animation:profile-scale .3s cubic-bezier(.2,.9,.4,1.1);will-change:transform;box-sizing:border-box}
 @keyframes profile-scale{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
