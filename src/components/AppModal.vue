@@ -23,8 +23,10 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 .panel{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:0 10px 30px rgba(0,0,0,.15);will-change:transform;padding:18px;max-width:480px;width:100%}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .x{background:none;border:none;cursor:pointer;color:var(--text-2);font-size:15px}
-.modal-enter-active,.modal-leave-active{transition:opacity .28s ease}
-.modal-enter-active .panel,.modal-leave-active .panel{transition:transform .32s cubic-bezier(.2,.9,.4,1.1),opacity .28s ease}
-.modal-enter-from .panel,.modal-leave-to .panel{transform:scale(.85);opacity:0}
+.modal-enter-active{transition:opacity var(--modal-in) var(--modal-ease-out)}
+.modal-leave-active{transition:opacity var(--modal-out) var(--modal-ease-in)}
+.modal-enter-active .panel{transition:transform var(--modal-in) var(--modal-ease-out),opacity var(--modal-in) var(--modal-ease-out);will-change:transform}
+.modal-leave-active .panel{transition:transform var(--modal-out) var(--modal-ease-in),opacity var(--modal-out) var(--modal-ease-in);will-change:transform}
+.modal-enter-from .panel,.modal-leave-to .panel{transform:scale(.9);opacity:0}
 .modal-enter-from,.modal-leave-to{opacity:0}
 </style>

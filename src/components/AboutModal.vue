@@ -147,10 +147,12 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 .supporter-name{background:var(--bg-card);color:var(--text-1);padding:4px 8px;border-radius:6px;font-size:10px;text-align:center;white-space:nowrap;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.05);overflow:hidden;text-overflow:ellipsis}
 .donate-close-btn{margin-top:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 @media(max-width:480px){.supporters-list{max-height:90px;grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}.left-buttons-grid{gap:8px;padding:8px}.help-title{font-size:13px}.help-steps{font-size:10px}}
-.about-enter-active,.about-leave-active{transition:opacity .3s ease}
-.about-enter-active .about-modal-content,.about-leave-active .about-modal-content,.about-enter-active .donate-modal-content,.about-leave-active .donate-modal-content{transition:transform .32s cubic-bezier(.2,.9,.4,1.1),opacity .28s ease;will-change:transform}
+.about-enter-active{transition:opacity var(--modal-in) var(--modal-ease-out)}
+.about-leave-active{transition:opacity var(--modal-out) var(--modal-ease-in)}
+.about-enter-active .about-modal-content,.about-leave-active .about-modal-content,.about-enter-active .donate-modal-content{transition:transform var(--modal-in) var(--modal-ease-out),opacity var(--modal-in) var(--modal-ease-out);will-change:transform}
+.about-leave-active .donate-modal-content{transition:transform var(--modal-out) var(--modal-ease-in),opacity var(--modal-out) var(--modal-ease-in);will-change:transform}
 .about-enter-from,.about-leave-to{opacity:0}
-.about-enter-from .about-modal-content,.about-leave-to .about-modal-content,.about-enter-from .donate-modal-content,.about-leave-to .donate-modal-content{transform:scale(.85);opacity:0}
+.about-enter-from .about-modal-content,.about-leave-to .about-modal-content,.about-enter-from .donate-modal-content,.about-leave-to .donate-modal-content{transform:scale(.9);opacity:0}
 
 .about-close-btn{background:#0b8a5f}
 :global(.dark .about-card a){color:#93a8ff}

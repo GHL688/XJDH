@@ -272,7 +272,7 @@ function onLoad(e: Event) {
 .view-count{pointer-events:auto;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:10px;font-variant-numeric:tabular-nums}
 .view-count.high-views{background:rgba(255,77,79,.85)}
 .card-info{position:relative;height:var(--title-h);width:100%;flex:none;display:flex;align-items:center;justify-content:center;z-index:3}
-.site-title-measure{position:absolute;visibility:hidden;white-space:nowrap;font-size:clamp(13px,17cqw,14px);line-height:1.25;letter-spacing:0;font-weight:700;pointer-events:none}
+.site-title-measure{position:absolute;visibility:hidden;white-space:nowrap;font-size:clamp(11.5px,15cqw,12.5px);line-height:1.25;letter-spacing:0;font-weight:700;pointer-events:none}
 .site-title-svg{display:block;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.28))}
 .site-title-text{font-weight:700;letter-spacing:0;font-family:inherit}
 .site-title-capsule{fill:#fff}

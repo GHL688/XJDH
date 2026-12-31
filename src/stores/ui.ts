@@ -41,10 +41,10 @@ export const useUiStore = defineStore('ui', () => {
       vt.ready.then(() => {
         document.documentElement.animate(
           { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-          { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' }
+          { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' }
         )
       }).catch(() => {})
-      setTimeout(() => { switching = false }, 780)
+      setTimeout(() => { switching = false }, 680)
     }
     showToast(`已切换至 ${next ? '深色模式' : '亮色模式'}`)
   }

@@ -153,7 +153,6 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 
 <div class="floating-buttons">
   <button class="floating-btn back-to-top" :class="{ visible: showTop }" aria-label="返回顶部" @click="scrollTop"><svg class="float-svg float-top" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
-  <button class="floating-btn theme-btn" :aria-label="ui.dark ? '切换到亮色模式' : '切换到深色模式'" @click="ui.toggleTheme($event)"><svg v-if="!ui.dark" class="float-svg float-moon theme-icon-morph" key="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><svg v-else class="float-svg float-sun theme-icon-morph" key="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M19.5 4.5l-1.4 1.4M5.9 18.1l-1.4 1.4"/></svg></button>
   <button class="floating-btn rank-btn" aria-label="访问排行榜" @click="modal = modal === 'rank' ? '' : 'rank'"><svg class="float-svg float-rank" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v3M8.5 20h7M12 17l-1.5 3h3z"/></svg></button>
   <button class="floating-btn comment-btn" aria-label="评论" @click="openComments"><svg class="float-svg float-comment" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><circle class="float-dot d1" cx="8.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle class="float-dot d2" cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle class="float-dot d3" cx="15.5" cy="12" r="1" fill="currentColor" stroke="none"/></svg></button>
   <button class="floating-btn weather-btn" aria-label="天气预报" @click="modal = modal === 'weather' ? '' : 'weather'"><svg class="float-svg float-weather" viewBox="0 0 24 24" aria-hidden="true"><circle class="float-wsun" cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1"/><path d="M7 20h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 7.2 14 3.5 3.5 0 0 0 7 20z"/></svg></button>
@@ -221,7 +220,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 .partner-trigger-btn{transition:background .2s,color .2s,border-color .2s,transform .08s}.partner-trigger-btn:hover{background:#f4f6fa;border-color:#c3cad8;color:#2f3a4a}:global(.dark .partner-trigger-btn:hover){background:rgba(255,255,255,.08);border-color:#5b6577;color:#fff}.partner-trigger-btn:active{transform:scale(.96)}
 .back-to-top{color:#ef4444;opacity:0;visibility:hidden;transform:translateY(6px) scale(.9);pointer-events:none}
 .back-to-top.visible{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-.theme-btn{color:#f59e0b}.rank-btn{color:var(--float-rank)}.comment-btn{color:var(--float-comment)}.weather-btn{color:var(--float-weather)}
+.rank-btn{color:var(--float-rank)}.comment-btn{color:var(--float-comment)}.weather-btn{color:var(--float-weather)}
 .float-svg{width:21px;height:21px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .float-top{fill:none;stroke-width:3}
 /* 细节19：新图标在场景淡出时形变入场（换色1.05s挂载+1.42s延迟≈2.47s淡出开始），用户看得见 */

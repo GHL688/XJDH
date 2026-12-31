@@ -340,9 +340,11 @@ onUnmounted(() => { document.removeEventListener('keydown', onKey); clearInterva
 .hot-city-buttons{display:flex;gap:4px;flex-wrap:wrap}
 .hot-city-btn{padding:4px 8px;background:var(--bg-2);border:1px solid var(--border);border-radius:4px;font-size:11px;color:var(--text-1);cursor:pointer}
 .prompt-actions{display:flex;gap:8px;justify-content:space-between}
-.weather-enter-active,.weather-leave-active{transition:opacity .3s}
-.weather-enter-active .weather-modal-content,.weather-leave-active .weather-modal-content,.weather-enter-active .city-prompt-content,.weather-leave-active .city-prompt-content{transition:transform .32s cubic-bezier(.2,.9,.4,1.1),opacity .28s ease;will-change:transform}
+.weather-enter-active{transition:opacity var(--modal-in) var(--modal-ease-out)}
+.weather-leave-active{transition:opacity var(--modal-out) var(--modal-ease-in)}
+.weather-enter-active .weather-modal-content,.weather-leave-active .weather-modal-content,.weather-enter-active .city-prompt-content{transition:transform var(--modal-in) var(--modal-ease-out),opacity var(--modal-in) var(--modal-ease-out);will-change:transform}
+.weather-leave-active .city-prompt-content{transition:transform var(--modal-out) var(--modal-ease-in),opacity var(--modal-out) var(--modal-ease-in);will-change:transform}
 .weather-enter-from,.weather-leave-to{opacity:0}
-.weather-enter-from .weather-modal-content,.weather-leave-to .weather-modal-content,.weather-enter-from .city-prompt-content,.weather-leave-to .city-prompt-content{transform:scale(.85);opacity:0}
+.weather-enter-from .weather-modal-content,.weather-leave-to .weather-modal-content,.weather-enter-from .city-prompt-content,.weather-leave-to .city-prompt-content{transform:scale(.9);opacity:0}
 .gps-locate{background:#0b8a5f}
 </style>

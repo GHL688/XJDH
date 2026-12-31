@@ -295,7 +295,7 @@ function openDetail(site: Site, e: MouseEvent) {
     const c = detailContent.value
     if (c && !matchMedia('(prefers-reduced-motion: reduce)').matches && c.animate) {
       const f = flipOf(c)
-      c.animate([{ transform: `translate(${f.dx}px,${f.dy}px) scale(${f.sx},${f.sy})`, opacity: 0.5, borderRadius: '16px' }, { transform: 'translate(0,0) scale(1,1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(0.22,1.2,0.36,1)' })
+      c.animate([{ transform: `translate(${f.dx}px,${f.dy}px) scale(${f.sx},${f.sy})`, opacity: 0.5, borderRadius: '16px' }, { transform: 'translate(0,0) scale(1,1)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(0.22,1,0.36,1)' })
     }
   }))
 }
@@ -308,7 +308,7 @@ function closeDetail(markViewed = true) {
   const done = () => { detail.value = null; detailClosing = false }
   if (c && !reduced && c.animate && detailCardEl?.isConnected) {
     const f = flipOf(c)
-    const anim = c.animate([{ transform: 'translate(0,0) scale(1,1)', opacity: 1 }, { transform: `translate(${f.dx}px,${f.dy}px) scale(${f.sx},${f.sy})`, opacity: 0.4 }], { duration: 320, easing: 'cubic-bezier(0.55,0,0.55,0.2)', fill: 'forwards' })
+    const anim = c.animate([{ transform: 'translate(0,0) scale(1,1)', opacity: 1 }, { transform: `translate(${f.dx}px,${f.dy}px) scale(${f.sx},${f.sy})`, opacity: 0.4 }], { duration: 180, easing: 'cubic-bezier(0.55,0,1,0.45)', fill: 'forwards' })
     anim.onfinish = done; setTimeout(done, 400)
   } else setTimeout(done, reduced ? 0 : 200)
 }
@@ -512,8 +512,8 @@ onUnmounted(() => {
 .load-more-trigger.is-end::before,.load-more-trigger.is-end::after{content:'';flex:1;height:1px;background:var(--border)}
 /* 详情弹窗（旧站 motion.css 最终态） */
 @property --beam-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-.site-detail-modal{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:14px 12px;background:rgba(8,10,18,0);transition:background .3s;box-sizing:border-box}
-.site-detail-modal.active{background:rgba(8,10,18,.45)}
+.site-detail-modal{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:14px 12px;background:rgba(8,10,18,0);transition:background var(--modal-out) var(--modal-ease-in);box-sizing:border-box}
+.site-detail-modal.active{background:rgba(8,10,18,.45);transition:background var(--modal-in) var(--modal-ease-out)}
 .site-detail-content{position:relative;width:min(400px,100%);background:linear-gradient(to bottom,color-mix(in srgb,var(--bg-card) 100%,transparent),color-mix(in srgb,var(--bg-card) 98%,transparent));border:1px solid rgba(12,14,22,.07);border-radius:20px;box-shadow:0 18px 48px rgba(12,14,22,.18);padding:16px;color:var(--text-1);will-change:transform,opacity;box-sizing:border-box}
 :global(.dark .site-detail-content){border-color:rgba(255,255,255,.07);box-shadow:0 18px 48px rgba(0,0,0,.45)}
 .site-detail-content::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(255,122,0,.25) 6%,#ff7a00 12%,#ffcc00 17%,transparent 25%,transparent 50%,rgba(56,189,248,.25) 56%,#38bdf8 62%,#5578f2 67%,transparent 75%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam-spin 7s linear infinite;pointer-events:none}

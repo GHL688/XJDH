@@ -248,8 +248,8 @@ onUnmounted(() => { removeEventListener('keydown', onKey); removeEventListener('
   </div>
 </template>
 <style scoped>
-.music-player{position:fixed;bottom:20px;right:20px;width:340px;max-height:calc(100dvh - 90px);overflow-y:auto;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:10000;transform:scale(.85);will-change:transform;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s ease,transform .32s cubic-bezier(.2,.9,.4,1.1)}
-.music-player.show{transform:scale(1);opacity:1;visibility:visible;pointer-events:auto}
+.music-player{position:fixed;bottom:20px;right:20px;width:340px;max-height:calc(100dvh - 90px);overflow-y:auto;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:10000;transform:scale(.9);will-change:transform;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--modal-out) var(--modal-ease-in),visibility var(--modal-out),transform var(--modal-out) var(--modal-ease-in)}
+.music-player.show{transform:scale(1);opacity:1;visibility:visible;pointer-events:auto;transition:opacity var(--modal-in) var(--modal-ease-out),visibility 0s,transform var(--modal-in) var(--modal-ease-out)}
 .player-top{display:flex;padding:12px;border-bottom:1px solid var(--border)}
 .cover-section{display:flex;align-items:center;flex:1;min-width:0}
 .album-cover{position:relative;width:44px;height:44px;border-radius:50%;overflow:hidden;margin-right:10px;box-shadow:0 4px 10px rgba(0,0,0,.1);flex:none}

@@ -288,10 +288,11 @@ onUnmounted(() => {
 </div>
 </template>
 <style scoped>
-.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;opacity:0;visibility:hidden;transition:opacity var(--modal-out) var(--modal-ease-in),visibility var(--modal-out)}
 .sidebar-overlay.active{opacity:1;visibility:visible}
-.sidebar{position:fixed;left:12px;top:60px;width:240px;max-height:calc(100vh - 76px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px));background:var(--glass-bg-soft);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:1001;transform:translateX(calc(-100% - 12px));transition:transform .35s cubic-bezier(.2,.9,.4,1.1);display:flex;flex-direction:column;overflow:hidden;will-change:transform;box-sizing:border-box}
-.sidebar.active{transform:translateX(0)}
+.sidebar{position:fixed;left:12px;top:60px;width:240px;max-height:calc(100vh - 76px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px));background:var(--glass-bg-soft);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:1001;transform:translateX(calc(-100% - 12px));transition:transform var(--modal-out) var(--modal-ease-in);display:flex;flex-direction:column;overflow:hidden;will-change:transform;box-sizing:border-box}
+.sidebar.active{transform:translateX(0);transition:transform var(--modal-in) var(--modal-ease-out)}
+.sidebar-overlay.active{transition:opacity var(--modal-in) var(--modal-ease-out),visibility 0s}
 .sidebar-wallpaper{position:relative;width:100%;aspect-ratio:15/8; /* 侧栏240px宽->128px高：壁纸画面舒展，头像/昵称/签名完整 */border-radius:10px 10px 0 0;overflow:hidden;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);background-size:cover;background-position:center;flex-shrink:0}
 .sidebar-wallpaper-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.1) 0%,rgba(0,0,0,.3) 100%)}
 .sidebar-wallpaper-user-info{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:10px;color:#fff;z-index:2;max-width:calc(100% - 24px)}
@@ -364,10 +365,10 @@ onUnmounted(() => {
 :global(.dark .footer-btn .ui-svg .cut){stroke:rgba(30,34,58,.9)}
 :global(.dark .footer-btn .ui-svg .cutdot){fill:rgba(30,34,58,.9)}
 .footer-btn .ui-pen{color:#a855f7}.footer-btn .ui-plane{color:#06b6d4}.footer-btn .ui-info{color:#ec4899}.footer-btn .ui-qq{color:#3b82f6}
-.profile-modal{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.15);animation:profile-fade .2s ease;padding:0 12px;box-sizing:border-box}
+.profile-modal{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.15);animation:profile-fade var(--modal-in) var(--modal-ease-out);padding:0 12px;box-sizing:border-box}
 @keyframes profile-fade{from{opacity:0}to{opacity:1}}
-.profile-modal-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.12);width:360px;max-width:100%;padding:0;overflow:hidden;animation:profile-scale .3s cubic-bezier(.2,.9,.4,1.1);will-change:transform;box-sizing:border-box}
-@keyframes profile-scale{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.profile-modal-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.12);width:360px;max-width:100%;padding:0;overflow:hidden;animation:profile-scale var(--modal-in) var(--modal-ease-out);will-change:transform;box-sizing:border-box}
+@keyframes profile-scale{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 .profile-head{padding:10px 14px 8px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
 .profile-head h3{margin:0;font-size:16px;font-weight:600;color:var(--text-1)}
 .profile-avatar-preview{width:32px;height:32px;border-radius:8px;overflow:hidden;background:#f0f0f0;flex-shrink:0}

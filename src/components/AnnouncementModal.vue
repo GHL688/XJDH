@@ -81,10 +81,11 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 <style scoped>
 .announcement-modal-simple{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:10002;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .announcement-modal-container{width:100%;max-width:420px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
-.ann-enter-active,.ann-leave-active{transition:opacity .3s ease}
-.ann-enter-active .announcement-modal-container,.ann-leave-active .announcement-modal-container{transition:transform .3s cubic-bezier(.2,.9,.4,1.1),opacity .3s ease}
-.ann-enter-from,.ann-leave-to{opacity:0}
-.ann-enter-from .announcement-modal-container,.ann-leave-to .announcement-modal-container{transform:scale(.85);opacity:0}
+.ann-enter-active{transition:opacity var(--modal-in) var(--modal-ease-out)}
+.ann-leave-active{transition:opacity var(--modal-out) var(--modal-ease-in)}
+.ann-enter-active .announcement-modal-container{transition:transform var(--modal-in) var(--modal-ease-elastic),opacity var(--modal-in) var(--modal-ease-out);will-change:transform}
+.ann-leave-active .announcement-modal-container{transition:transform var(--modal-out) var(--modal-ease-in),opacity var(--modal-out) var(--modal-ease-in);will-change:transform}
+.ann-enter-from .announcement-modal-container,.ann-leave-to .announcement-modal-container{transform:scale(.9);opacity:0}
 .announcement-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text-1)}
 .announcement-title{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin:0}
 .announcement-title i{font-size:1rem}

@@ -37,8 +37,10 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 .feedback-modal-body>:deep(*){flex:1;overflow-y:auto;overflow-x:hidden;min-height:0}
 .feedback-modal-body>:deep(*)::-webkit-scrollbar{width:4px}
 .feedback-modal-body>:deep(*)::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
-.fb-enter-active,.fb-leave-active{transition:opacity .3s ease}
-.fb-enter-active .feedback-modal-content,.fb-leave-active .feedback-modal-content{transition:transform .32s cubic-bezier(.2,.9,.4,1.1),opacity .28s ease;will-change:transform}
+.fb-enter-active{transition:opacity var(--modal-in) var(--modal-ease-out)}
+.fb-leave-active{transition:opacity var(--modal-out) var(--modal-ease-in)}
+.fb-enter-active .feedback-modal-content{transition:transform var(--modal-in) var(--modal-ease-out),opacity var(--modal-in) var(--modal-ease-out);will-change:transform}
+.fb-leave-active .feedback-modal-content{transition:transform var(--modal-out) var(--modal-ease-in),opacity var(--modal-out) var(--modal-ease-in);will-change:transform}
 .fb-enter-from,.fb-leave-to{opacity:0}
-.fb-enter-from .feedback-modal-content,.fb-leave-to .feedback-modal-content{transform:scale(.85);opacity:0}
+.fb-enter-from .feedback-modal-content,.fb-leave-to .feedback-modal-content{transform:scale(.9);opacity:0}
 </style>
