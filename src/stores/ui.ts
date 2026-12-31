@@ -23,7 +23,7 @@ export const useUiStore = defineStore('ui', () => {
       if (!localStorage.getItem('starlink_theme')) dark.value = e.matches
     })
   }
-  // 主题切换：从主题按钮圆形扩散揭示新主题（View Transitions），简约流畅约0.7s
+  // 主题切换：从屏幕顶部中央圆形扩散揭示新主题（View Transitions），1000ms ease-in-out
   let switching = false
   function toggleTheme(e?: MouseEvent) {
     if (switching) return
@@ -34,17 +34,17 @@ export const useUiStore = defineStore('ui', () => {
     if (reduced || !startVT) { dark.value = next }
     else {
       switching = true
-      const x = e?.clientX ?? innerWidth - 44
-      const y = e?.clientY ?? innerHeight - 120
-      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+      const x = innerWidth / 2
+      const y = 0
+      const r = Math.hypot(innerWidth / 2, innerHeight)
       const vt = startVT(() => { dark.value = next; applyTheme(next) })
       vt.ready.then(() => {
         document.documentElement.animate(
           { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-          { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' }
+          { duration: 1000, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
         )
       }).catch(() => {})
-      setTimeout(() => { switching = false }, 680)
+      setTimeout(() => { switching = false }, 1080)
     }
     showToast(`已切换至 ${next ? '深色模式' : '亮色模式'}`)
   }

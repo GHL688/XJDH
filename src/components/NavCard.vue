@@ -197,7 +197,7 @@ function onLoad(e: Event) {
 </template>
 <style scoped>
 @property --beam-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-.site-card{position:relative;display:flex;flex-direction:column;aspect-ratio:4/5;container-type:inline-size;background:var(--bg-card);border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:6px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .35s cubic-bezier(.25,1,.5,1),box-shadow .35s cubic-bezier(.25,1,.5,1),border-color .35s;padding:0;min-width:0;will-change:transform,box-shadow}
+.site-card{position:relative;display:flex;flex-direction:column;aspect-ratio:1/1;container-type:inline-size;background:var(--bg-card);border:0;box-shadow:inset 0 0 0 1px var(--border);border-radius:6px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .35s cubic-bezier(.25,1,.5,1),box-shadow .35s cubic-bezier(.25,1,.5,1),border-color .35s;padding:0;min-width:0;will-change:transform,box-shadow}
 .site-card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 4px 6px -1px rgba(0,0,0,.05),0 12px 20px -5px rgba(0,0,0,.1),0 0 15px rgba(255,122,0,.15)}
 .site-card:active{transform:translateY(-2px) scale(.99);transition:transform .1s}
 .site-card::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(255,122,0,.25) 6%,#ff7a00 12%,#ffcc00 17%,transparent 25%,transparent 50%,rgba(56,189,248,.25) 56%,#38bdf8 62%,#5578f2 67%,transparent 75%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:10;opacity:0;transition:opacity .3s}
@@ -207,11 +207,11 @@ function onLoad(e: Event) {
 :global(.dark .site-card::before){background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(204,92,0,.25) 6%,#cc5c00 12%,#ffaa00 17%,transparent 25%,transparent 50%,rgba(14,165,233,.25) 56%,#0ea5e9 62%,#4361ee 67%,transparent 75%)}
 .site-logo-wrap{position:absolute;inset:0;background:var(--logo-bg,hsl(220 14% 42%));transition:background-color .35s ease;display:flex;flex-direction:column;overflow:hidden}
 :global(.dark .site-logo-wrap){background:var(--logo-bg-dark,hsl(220 14% 30%))}
-.logo-area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:9cqw 11cqw 5cqw;box-sizing:border-box}
+.logo-area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:7cqw 13cqw 3cqw;box-sizing:border-box}
 .site-logo{max-width:100%;max-height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.25));animation:logo-fade .35s ease both}
 @keyframes logo-fade{from{opacity:0}to{opacity:1}}
 .site-logo-fallback{display:flex;align-items:center;justify-content:center;font-size:34cqw;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.35)}
-.card-info{flex:none;height:35cqw;min-height:26px;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;background:color-mix(in srgb,var(--logo-bg,hsl(220 14% 42%)) 52%,#000)}
+.card-info{flex:none;height:32cqw;min-height:24px;display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box;background:color-mix(in srgb,var(--logo-bg,hsl(220 14% 42%)) 52%,#000)}
 :global(.dark .card-info){background:color-mix(in srgb,var(--logo-bg-dark,hsl(220 14% 30%)) 58%,#000)}
 .site-title{color:#fff;font-size:clamp(11px,13.5cqw,13px);line-height:1.25;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .site-title.invalid{text-decoration:line-through;text-decoration-color:#ff4d4f;text-decoration-thickness:2px}
