@@ -5,9 +5,11 @@
   <button type="button" @click="reload">刷新页面</button>
 </div>
 <RouterView v-else />
+<DayNightScene />
 </template>
 <script setup lang="ts">
 import { onMounted, onErrorCaptured, ref, watch } from 'vue'
+import DayNightScene from './components/DayNightScene.vue'
 import { useRoute } from 'vue-router'
 const route = useRoute()
 const crashed = ref(false)

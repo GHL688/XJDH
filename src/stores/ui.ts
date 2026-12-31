@@ -23,32 +23,21 @@ export const useUiStore = defineStore('ui', () => {
       if (!localStorage.getItem('starlink_theme')) dark.value = e.matches
     })
   }
+  // 日夜切换全屏海面场景：仅手动点切换时播，系统跟随不播；播完移除 DOM
+  const themeScene = ref<'' | 'to-night' | 'to-day'>('')
   let switching = false
-  function toggleTheme(e?: MouseEvent) {
+  function toggleTheme(_e?: MouseEvent) {
     if (switching) return
     const next = !dark.value
     localStorage.setItem('starlink_theme', next ? 'dark' : 'light')
-    const btn = (e?.currentTarget as HTMLElement) || null
-    const rect = btn?.getBoundingClientRect()
-    const x = rect ? rect.left + rect.width / 2 : (e?.clientX || innerWidth / 2)
-    const y = rect ? rect.top + rect.height / 2 : (e?.clientY || innerHeight / 2)
-    const endRadius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const doc: any = document
-    if (doc.startViewTransition && !reduced) {
+    if (reduced) { dark.value = next }
+    else {
       switching = true
-      document.documentElement.classList.add('is-theme-transitioning')
-      try {
-        const transition = doc.startViewTransition(() => { dark.value = next })
-        transition.ready.then(() => {
-          document.documentElement.animate(
-            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
-            { duration: 800, easing: 'cubic-bezier(0.37, 0, 0.63, 1)', pseudoElement: '::view-transition-new(root)' } as any)
-          document.documentElement.animate({ opacity: [1, 0.9] }, { duration: 800, easing: 'cubic-bezier(0.37, 0, 0.63, 1)', pseudoElement: '::view-transition-old(root)' } as any)
-        }).catch(() => {})
-        transition.finished.finally(() => { document.documentElement.classList.remove('is-theme-transitioning'); switching = false }).catch(() => { switching = false })
-      } catch { dark.value = next; document.documentElement.classList.remove('is-theme-transitioning'); switching = false }
-    } else dark.value = next
+      themeScene.value = next ? 'to-night' : 'to-day'
+      setTimeout(() => { dark.value = next }, 820)
+      setTimeout(() => { themeScene.value = ''; switching = false }, 1650)
+    }
     showToast(`已切换至 ${next ? '深色模式' : '亮色模式'}`)
   }
   function showToast(msg: string, type: 'success' | 'warning' | 'error' | '' = '') {
@@ -56,7 +45,7 @@ export const useUiStore = defineStore('ui', () => {
     toastType.value = type || (/失败|错误|无法|频繁/.test(msg) ? 'error' : /请|暂无|失效|停止/.test(msg) ? 'warning' : /成功|已|完成|更新|切换/.test(msg) ? 'success' : '')
     toast.value = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.value = '', 2200)
   }
-  return { dark, sidebarOpen, toast, toastType, showToast, toggleTheme }
+  return { dark, sidebarOpen, toast, toastType, showToast, toggleTheme, themeScene }
 })
 export interface Recent { title: string; url: string; icon?: string }
 // 与旧站一致：starlink_recent_sites（旧 Vue 版 recent_visits 兜底读，写入统一旧键）
