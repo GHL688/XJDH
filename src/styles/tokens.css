@@ -13,9 +13,9 @@
 --float-bg:linear-gradient(145deg,rgba(255,255,255,.90),rgba(255,255,255,.78));--float-border:rgba(255,255,255,.65);--float-shadow:0 4px 16px rgba(31,38,135,.14),inset 0 1px 0 rgba(255,255,255,.75);--float-dot:rgba(255,255,255,.95);--float-rank:#d97706;--float-comment:#07a653;--float-weather:#3764f4;
 }
 .dark,.dark-mode{--float-bg:linear-gradient(145deg,rgba(45,50,80,.88),rgba(30,34,58,.80));--float-border:rgba(255,255,255,.32);--float-shadow:0 4px 16px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.22);--float-dot:rgba(30,34,58,.92);--float-rank:#fbbf24;--float-comment:#22c55e;--float-weather:#60a5fa;--text-1:#f8f9fa;--text-2:#adb5bd;--bg-1:#121212;--bg-2:#1e1e1e;--bg-card:#2d2d2d;--border:#404040}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-::view-transition-old(root){z-index:1}
-::view-transition-new(root){z-index:2}
+/* 主题交叉淡入：只过渡颜色类属性，无快照无残影 */
+html.theme-fading *,html.theme-fading *::before,html.theme-fading *::after{transition:background-color .7s ease,color .7s ease,border-color .7s ease,fill .7s ease,stroke .7s ease,box-shadow .7s ease!important}
+html.theme-fading body{transition:background-color .7s ease,color .7s ease!important}
 *{margin:0;padding:0;box-sizing:border-box}
 html{font-size:13px;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-y:none}
 ::-webkit-scrollbar{display:none;width:0;height:0}

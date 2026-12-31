@@ -23,28 +23,21 @@ export const useUiStore = defineStore('ui', () => {
       if (!localStorage.getItem('starlink_theme')) dark.value = e.matches
     })
   }
-  // 主题切换：从屏幕顶部中央圆形扩散揭示新主题（View Transitions），1000ms ease-in-out
+  // 主题切换：全页柔和交叉淡入（真机 View Transition 快照残影/重影，已降级不用快照）
   let switching = false
   function toggleTheme(e?: MouseEvent) {
     if (switching) return
     const next = !dark.value
     localStorage.setItem('starlink_theme', next ? 'dark' : 'light')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const startVT = (document as any).startViewTransition?.bind(document)
-    if (reduced || !startVT) { dark.value = next }
+    if (reduced) { dark.value = next }
     else {
       switching = true
-      const x = innerWidth / 2
-      const y = 0
-      const r = Math.hypot(innerWidth / 2, innerHeight)
-      const vt = startVT(() => { dark.value = next; applyTheme(next) })
-      vt.ready.then(() => {
-        document.documentElement.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-          { duration: 1000, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
-        )
-      }).catch(() => {})
-      setTimeout(() => { switching = false }, 1080)
+      const root = document.documentElement
+      root.classList.add('theme-fading')
+      // 先让 transition 生效再换色，避免首帧跳变
+      requestAnimationFrame(() => requestAnimationFrame(() => { dark.value = next; applyTheme(next) }))
+      setTimeout(() => { root.classList.remove('theme-fading'); switching = false }, 780)
     }
     showToast(`已切换至 ${next ? '深色模式' : '亮色模式'}`)
   }
