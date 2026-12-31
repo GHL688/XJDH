@@ -84,10 +84,15 @@ function openRecent(r: Recent) {
   ui.sidebarOpen = false
 }
 const brokenIcons = ref<Record<string, boolean>>({})
+function qqAvatarUrls(qq: string) {
+  return [`https://q1.qlogo.cn/g?b=qq&nk=${qq}&s=100`, `https://q2.qlogo.cn/headimg_dl?dst_uin=${qq}&spec=100`]
+}
 function loadUserData() {
   const cfg = storageGet('userConfig') || {}
   nickname.value = cfg.nickname || '访客用户'
   signature.value = cfg.signature || '聚散落星光，抵达每一站'
+  // 旧版第三方头像接口已失效（301 到 http 被 CSP 拦），存量数据迁移到官方 qlogo
+  if (cfg.avatar?.includes('kuleu.com') && cfg.qq) cfg.avatar = qqAvatarUrls(cfg.qq)[0]
   avatar.value = cfg.avatar || '/assets/logo-512.png'
   form.value = { qq: cfg.qq || '', nickname: cfg.nickname || '', signature: cfg.signature || '' }
 }
@@ -116,15 +121,20 @@ function openProfile() {
   profileOpen.value = true
 }
 watch(form, v => { if (profileOpen.value) storageSet('profile_draft', { ...v }) }, { deep: true })
+let qqFetchToken = 0
 function onQqBlur() {
   const qq = form.value.qq.trim()
   if (qq && /^[1-9][0-9]{4,11}$/.test(qq)) {
     qqStatus.value = '获取头像中...'; qqStatusColor.value = '#666'
-    const url = `https://api.kuleu.com/api/qqimg?qq=${qq}`
-    const img = new Image()
-    img.onload = () => { avatar.value = url; qqStatus.value = '头像获取成功'; qqStatusColor.value = '#10b981' }
-    img.onerror = () => { qqStatus.value = '获取头像失败，请检查QQ号'; qqStatusColor.value = '#ef4444' }
-    img.src = url
+    const token = ++qqFetchToken
+    const urls = qqAvatarUrls(qq)
+    const tryUrl = (i: number) => {
+      const img = new Image()
+      img.onload = () => { if (token !== qqFetchToken) return; avatar.value = urls[i]; qqStatus.value = '头像获取成功'; qqStatusColor.value = '#10b981' }
+      img.onerror = () => { if (token !== qqFetchToken) return; if (i + 1 < urls.length) tryUrl(i + 1); else { qqStatus.value = '获取头像失败，请检查QQ号'; qqStatusColor.value = '#ef4444' } }
+      img.src = urls[i]
+    }
+    tryUrl(0)
   } else if (qq) { qqStatus.value = 'QQ号格式不正确'; qqStatusColor.value = '#ef4444' } else qqStatus.value = ''
 }
 function saveProfile() {
@@ -132,7 +142,9 @@ function saveProfile() {
   cfg.nickname = form.value.nickname.trim() || '访客用户'
   cfg.signature = form.value.signature.trim() || '聚散落星光，抵达每一站'
   cfg.qq = form.value.qq.trim()
-  if (avatar.value && !avatar.value.startsWith('/assets/')) cfg.avatar = avatar.value
+  // 没触发 blur 就点保存时，按 QQ 号直接拼官方头像地址
+  if (/^[1-9][0-9]{4,11}$/.test(cfg.qq)) cfg.avatar = qqAvatarUrls(cfg.qq)[0]
+  else if (avatar.value && !avatar.value.startsWith('/assets/') && !avatar.value.includes('kuleu.com')) cfg.avatar = avatar.value
   storageSet('userConfig', cfg); try { localStorage.removeItem('starlink_profile_draft') } catch {}
   loadUserData(); profileOpen.value = false; ui.showToast('个人信息已保存')
 }
