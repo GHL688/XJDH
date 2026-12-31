@@ -4,7 +4,7 @@
 --border:#e9ecef;--shadow:0 2px 4px rgba(0,0,0,.05);--radius:6px;--radius-lg:10px;
 --ease:cubic-bezier(.22,1,.36,1);--dur:.22s;
 /* 弹窗动效参数（2026-12-31）：入场0.3s先快后慢、出场0.18s ease-in更快、高频小弹窗0.15s干脆无回弹、弹性1.05只弹一次 */
---modal-in:.3s;--modal-out:.18s;--pop-in:.15s;--modal-ease-out:cubic-bezier(.22,1,.36,1);--modal-ease-in:cubic-bezier(.55,0,1,.45);--modal-ease-elastic:cubic-bezier(.34,1.4,.64,1);
+--modal-in:.35s;--modal-out:.18s;--pop-in:.15s;--modal-ease-out:cubic-bezier(.34,1.2,.64,1);--modal-ease-in:cubic-bezier(.55,0,1,.45);--modal-ease-elastic:cubic-bezier(.34,1.4,.64,1);
 --font-num:'Maple Mono',ui-monospace,monospace;
 --glass-bg:linear-gradient(to bottom,color-mix(in srgb,var(--bg-card) 100%,transparent),color-mix(in srgb,var(--bg-card) 98%,transparent));
 --glass-bg-soft:linear-gradient(to bottom,color-mix(in srgb,var(--bg-card) 100%,transparent),color-mix(in srgb,var(--bg-card) 98%,transparent));

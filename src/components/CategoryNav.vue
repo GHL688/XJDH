@@ -295,7 +295,7 @@ function openDetail(site: Site, e: MouseEvent) {
     const c = detailContent.value
     if (c && !matchMedia('(prefers-reduced-motion: reduce)').matches && c.animate) {
       const f = flipOf(c)
-      c.animate([{ transform: `translate(${f.dx}px,${f.dy}px) scale(${f.sx},${f.sy})`, opacity: 0.5, borderRadius: '16px' }, { transform: 'translate(0,0) scale(1,1)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(0.22,1,0.36,1)' })
+      c.animate([{ transform: `translate(${f.dx}px,${f.dy}px) scale(${f.sx},${f.sy})`, opacity: 0.5, borderRadius: '16px' }, { transform: 'translate(0,0) scale(1,1)', opacity: 1 }], { duration: 350, easing: 'cubic-bezier(0.34,1.15,0.64,1)' })
     }
   }))
 }
