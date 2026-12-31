@@ -1,7 +1,7 @@
 <template>
 <div v-if="ui.themeScene" class="dn-scene" :class="'dn-' + ui.themeScene" aria-hidden="true">
-  <div class="dn-sky dn-sky-day"></div><div class="dn-sky dn-sky-dawn"></div><div class="dn-sky dn-sky-night"></div>
-  <div class="dn-stars"><i v-for="(s,i) in stars" :key="i" :style="s"></i></div>
+  <div class="dn-phase dn-phase-day"></div><div class="dn-phase dn-phase-dawn"></div><div class="dn-phase dn-phase-night"></div>
+  <div class="dn-stars"><i v-for="(s,i) in stars" :key="i" :class="s.c" :style="s.s"></i></div>
   <div class="dn-shoot"></div><div class="dn-shoot dn-s2"></div>
   <div class="dn-birds"><svg width="96" height="30" viewBox="0 0 96 30" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
     <g transform="translate(2,10) scale(1.15)"><path class="dn-wing-l" d="M0 6 Q6 0 12 6"/><path class="dn-wing-r" d="M12 6 Q18 0 24 6"/></g>
@@ -12,7 +12,6 @@
   <!-- 三朵云不同轮廓：远云长扁 / 中云高积云 / 近云宽波浪底 -->
   <div class="dn-cloud dn-c-far"><svg width="128" height="44" viewBox="0 0 220 76"><path class="dn-shade" d="M14 58 a16 13 0 0 1 8-31 a24 18 0 0 1 40-12 a28 20 0 0 1 48-4 a24 17 0 0 1 44 8 a18 14 0 0 1 34 14 q14 4 12 15 q-2 12-20 12 q-30 4-58 1 q-44 3-74-1 q-26 1-34-2 Z"/><path class="dn-body" d="M18 54 a15 12 0 0 1 8-28 a22 16 0 0 1 37-11 a26 18 0 0 1 44-3 a22 15 0 0 1 40 7 a16 12 0 0 1 30 12 q12 4 10 13 q-2 10-18 10 q-28 3-54 1 q-40 2-68-1 q-22 1-29-0 Z"/><path class="dn-rim" d="M22 58 q50 8 96 4 q44 3 72-4 q-6 8-24 8 q-52 5-104 1 q-30 0-40-9 Z" opacity=".6"/></svg></div>
   <svg class="dn-mountains" viewBox="0 0 430 46" preserveAspectRatio="none"><path class="dn-m-back" d="M0 46 L52 20 L104 34 L168 12 L232 30 L298 16 L362 32 L430 22 L430 46 Z"/><path class="dn-m-front" d="M0 46 L74 28 L138 40 L214 24 L292 38 L366 27 L430 38 L430 46 Z"/></svg>
-  <div class="dn-sea dn-sea-day"></div><div class="dn-sea dn-sea-dawn"></div><div class="dn-sea dn-sea-night"></div>
   <div class="dn-wave-glow"></div>
   <div class="dn-glitter dn-glitter-sun"><i v-for="(g,i) in glitSun" :key="i" :style="g"></i></div>
   <div class="dn-glitter dn-glitter-moon"><i v-for="(g,i) in glitMoon" :key="i" :style="g"></i></div>
@@ -35,29 +34,29 @@
 import { useUiStore } from '../stores/ui'
 const ui = useUiStore()
 // 海面日夜左升右落·细节1-17：星分层/波纹短纹/光柱/光粒固定生成一次，播完 DOM 移除
-const stars = Array.from({ length: 56 }, () => {
+const stars = Array.from({ length: 48 }, () => {
   const top = Math.random() * 94
   const tier = Math.random() // 大小亮度分层：少量亮星带光晕，多数小暗星
   const sz = tier > .92 ? (2.6 + Math.random()).toFixed(1) : tier > .7 ? (1.7 + Math.random() * .7).toFixed(1) : (0.8 + Math.random() * .8).toFixed(1)
   const o = tier > .92 ? 1 : tier > .7 ? .75 : .42
   const glow = tier > .92 ? 'box-shadow:0 0 8px 2px rgba(210,225,255,.85);' : tier > .7 ? 'box-shadow:0 0 4px 1px rgba(210,225,255,.5);' : ''
   const delay = (0.35 + top / 94 * 0.55 + Math.random() * 0.2).toFixed(2)
-  return `left:${(Math.random()*100).toFixed(1)}%;top:${top.toFixed(1)}%;width:${sz}px;height:${sz}px;--o:${o};${glow}animation-delay:${delay}s,${(Math.random()*1.8).toFixed(2)}s`
+  return { c: tier > .7 ? 'dn-tw' : '', s: `left:${(Math.random()*100).toFixed(1)}%;top:${top.toFixed(1)}%;width:${sz}px;height:${sz}px;--o:${o};${glow}animation-delay:${delay}s,${(Math.random()*1.8).toFixed(2)}s` }
 })
 function glitter(scale: number) {
-  return Array.from({ length: 16 }, (_, i) => {
-    const y = 2 + i * 6, w = (14 + Math.random() * (26 + i * 2.6)) * scale
-    return `top:${y}%;width:${w.toFixed(0)}px;margin-left:${(Math.random()*16-8).toFixed(0)}px;animation-delay:${(Math.random()*1.1).toFixed(2)}s`
+  return Array.from({ length: 13 }, (_, i) => {
+    const y = 2 + i * 7.4, w = (14 + Math.random() * (26 + i * 2.6)) * scale
+    return `top:${y}%;width:${w.toFixed(0)}px;margin-left:${(Math.random()*16-8).toFixed(0)}px;--o:${(1-i/13*0.78).toFixed(2)};animation-delay:${(Math.random()*1.1).toFixed(2)}s`
   })
 }
 const glitSun = glitter(1), glitMoon = glitter(0.85)
 // 海面波纹：短横纹分段错落，远密淡近疏宽
-const dashes = Array.from({ length: 30 }, () => {
+const dashes = Array.from({ length: 22 }, () => {
   const depth = Math.pow(Math.random(), 1.4) // 0远 1近
   const w = 9 + depth * 52 + Math.random() * 14
   return `left:${(Math.random()*96).toFixed(1)}%;top:${(3 + depth * 92).toFixed(1)}%;width:${w.toFixed(0)}px;opacity:${(0.05 + depth * 0.17).toFixed(2)};--dx:${(6 + Math.random() * 14).toFixed(0)}px;animation-duration:${(1.6 + Math.random() * 1.6).toFixed(2)}s;animation-delay:${(Math.random() * 1.4).toFixed(2)}s`
 })
-const particles = Array.from({ length: 26 }, () => {
+const particles = Array.from({ length: 18 }, () => {
   const sz = (Math.random() * 7 + 3).toFixed(0)
   return `left:${(6+Math.random()*88).toFixed(1)}%;bottom:${(Math.random()*22).toFixed(0)}%;width:${sz}px;height:${sz}px;--px:${(Math.random()*36-18).toFixed(0)}px;animation-delay:${(0.25+Math.random()*1.05).toFixed(2)}s`
 })
@@ -71,21 +70,17 @@ const particles = Array.from({ length: 26 }, () => {
   animation:dn-sceneLife 2.9s ease-in-out both}
 @keyframes dn-sceneLife{0%{opacity:0}15.5%{opacity:1}84.5%{opacity:1}100%{opacity:0}}
 
-/* 天空/海面三层色阶，过渡拉长同步 */
-.dn-sky{position:absolute;left:0;right:0;top:0;height:58.5%}
-.dn-sky-day{background:linear-gradient(180deg,#3f8fd8 0%,#6db3ee 30%,#a5d6f8 56%,#d9efff 78%,#fdf0d2 93%,#ffe6bf 100%)}
-.dn-sky-dawn{background:linear-gradient(180deg,#35448c 0%,#6558a8 26%,#ad679c 48%,#e87f7d 66%,#f7a56b 83%,#ffc98a 94%,#ffeabd 100%)}
-.dn-sky-night{background:linear-gradient(180deg,#02051a 0%,#08102e 32%,#14204c 56%,#272a5c 77%,#46336a 91%,#65426f 100%)}
-.dn-sea{position:absolute;left:0;right:0;top:58%;bottom:0}
-.dn-sea-day{background:linear-gradient(180deg,#c9e7fa 0%,#93c8f0 20%,#5ea4de 52%,#3d83c6 82%,#2f6fb2 100%)}
-.dn-sea-dawn{background:linear-gradient(180deg,#f8c184 0%,#d98a7e 24%,#8a6a9e 55%,#474786 85%,#33356e 100%)}
-.dn-sea-night{background:linear-gradient(180deg,#54457a 0%,#30346c 28%,#171f4c 60%,#0a1030 88%,#060a24 100%)}
-.dn-scene.dn-to-day .dn-sky-night,.dn-scene.dn-to-day .dn-sea-night{animation:dn-fadeOut 1.05s ease-in-out .1s both}
-.dn-scene.dn-to-day .dn-sky-dawn,.dn-scene.dn-to-day .dn-sea-dawn{animation:dn-dawnArc 2.7s ease-in-out both}
-.dn-scene.dn-to-day .dn-sky-day,.dn-scene.dn-to-day .dn-sea-day{animation:dn-fadeIn 1.5s ease-in-out .8s both}
-.dn-scene.dn-to-night .dn-sky-day,.dn-scene.dn-to-night .dn-sea-day{animation:dn-fadeOut 1.05s ease-in-out .1s both}
-.dn-scene.dn-to-night .dn-sky-dawn,.dn-scene.dn-to-night .dn-sea-dawn{animation:dn-dawnArc 2.7s ease-in-out both}
-.dn-scene.dn-to-night .dn-sky-night,.dn-scene.dn-to-night .dn-sea-night{animation:dn-fadeIn 1.5s ease-in-out .8s both}
+/* 天空+海面合并为三层全屏色阶（原六层半屏），opacity交叉淡入只走合成 */
+.dn-phase{position:absolute;inset:0;will-change:opacity}
+.dn-phase-day{background:linear-gradient(180deg,#3f8fd8 0%,#6db3ee 17.4%,#a5d6f8 32.5%,#d9efff 45.2%,#fdf0d2 53.9%,#ffe6bf 58%,#c9e7fa 58%,#93c8f0 66.4%,#5ea4de 79.8%,#3d83c6 92.4%,#2f6fb2 100%)}
+.dn-phase-dawn{background:linear-gradient(180deg,#35448c 0%,#6558a8 15.1%,#ad679c 27.8%,#e87f7d 38.3%,#f7a56b 48.1%,#ffc98a 54.5%,#ffeabd 58%,#f8c184 58%,#d98a7e 68.1%,#8a6a9e 81.1%,#474786 93.7%,#33356e 100%)}
+.dn-phase-night{background:linear-gradient(180deg,#02051a 0%,#08102e 18.6%,#14204c 32.5%,#272a5c 44.7%,#46336a 52.8%,#65426f 58%,#54457a 58%,#30346c 69.8%,#171f4c 83.2%,#0a1030 95%,#060a24 100%)}
+.dn-scene.dn-to-day .dn-phase-night{animation:dn-fadeOut 1.05s ease-in-out .1s both}
+.dn-scene.dn-to-day .dn-phase-dawn{animation:dn-dawnArc 2.7s ease-in-out both}
+.dn-scene.dn-to-day .dn-phase-day{animation:dn-fadeIn 1.5s ease-in-out .8s both}
+.dn-scene.dn-to-night .dn-phase-day{animation:dn-fadeOut 1.05s ease-in-out .1s both}
+.dn-scene.dn-to-night .dn-phase-dawn{animation:dn-dawnArc 2.7s ease-in-out both}
+.dn-scene.dn-to-night .dn-phase-night{animation:dn-fadeIn 1.5s ease-in-out .8s both}
 @keyframes dn-fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes dn-fadeOut{from{opacity:1}to{opacity:0}}
 @keyframes dn-dawnArc{0%{opacity:0}30%{opacity:1}74%{opacity:1}100%{opacity:0}}
@@ -100,29 +95,30 @@ const particles = Array.from({ length: 26 }, () => {
 @keyframes dn-hull{from{fill:#3a4a73}to{fill:#26304f}}
 @keyframes dn-sail{from{fill:#5a6fa8}to{fill:#3c4a75}}
 @keyframes dn-sail2{from{fill:#7d94c4}to{fill:#54679c}}
-.dn-scene.dn-to-night .dn-cloud .dn-body{animation:dn-cBody 2.1s ease-in-out .15s both}
-.dn-scene.dn-to-night .dn-cloud .dn-shade{animation:dn-cShade 2.1s ease-in-out .15s both}
-.dn-scene.dn-to-night .dn-cloud .dn-rim{animation:dn-cRim 2.1s ease-in-out .15s both}
-.dn-scene.dn-to-night .dn-m-back{animation:dn-mBack 2.1s ease-in-out .15s both}
-.dn-scene.dn-to-night .dn-m-front{animation:dn-mFront 2.1s ease-in-out .15s both}
-.dn-scene.dn-to-night .dn-tower{animation:dn-tower 2.1s ease-in-out .15s both}
-.dn-scene.dn-to-night .dn-hull{animation:dn-hull 2.1s ease-in-out .15s both}
-.dn-scene.dn-to-night .dn-sail{animation:dn-sail 2.1s ease-in-out .15s both}
-.dn-scene.dn-to-night .dn-sail2{animation:dn-sail2 2.1s ease-in-out .15s both}
-.dn-scene.dn-to-day .dn-cloud .dn-body{animation:dn-cBody 2.1s ease-in-out .15s both reverse}
-.dn-scene.dn-to-day .dn-cloud .dn-shade{animation:dn-cShade 2.1s ease-in-out .15s both reverse}
-.dn-scene.dn-to-day .dn-cloud .dn-rim{animation:dn-cRim 2.1s ease-in-out .15s both reverse}
-.dn-scene.dn-to-day .dn-m-back{animation:dn-mBack 2.1s ease-in-out .15s both reverse}
-.dn-scene.dn-to-day .dn-m-front{animation:dn-mFront 2.1s ease-in-out .15s both reverse}
-.dn-scene.dn-to-day .dn-tower{animation:dn-tower 2.1s ease-in-out .15s both reverse}
-.dn-scene.dn-to-day .dn-hull{animation:dn-hull 2.1s ease-in-out .15s both reverse}
-.dn-scene.dn-to-day .dn-sail{animation:dn-sail 2.1s ease-in-out .15s both reverse}
-.dn-scene.dn-to-day .dn-sail2{animation:dn-sail2 2.1s ease-in-out .15s both reverse}
+.dn-scene.dn-to-night .dn-cloud .dn-body{animation:dn-cBody 2.1s steps(18) .15s both}
+.dn-scene.dn-to-night .dn-cloud .dn-shade{animation:dn-cShade 2.1s steps(18) .15s both}
+.dn-scene.dn-to-night .dn-cloud .dn-rim{animation:dn-cRim 2.1s steps(18) .15s both}
+.dn-scene.dn-to-night .dn-m-back{animation:dn-mBack 2.1s steps(18) .15s both}
+.dn-scene.dn-to-night .dn-m-front{animation:dn-mFront 2.1s steps(18) .15s both}
+.dn-scene.dn-to-night .dn-tower{animation:dn-tower 2.1s steps(18) .15s both}
+.dn-scene.dn-to-night .dn-hull{animation:dn-hull 2.1s steps(18) .15s both}
+.dn-scene.dn-to-night .dn-sail{animation:dn-sail 2.1s steps(18) .15s both}
+.dn-scene.dn-to-night .dn-sail2{animation:dn-sail2 2.1s steps(18) .15s both}
+.dn-scene.dn-to-day .dn-cloud .dn-body{animation:dn-cBody 2.1s steps(18) .15s both reverse}
+.dn-scene.dn-to-day .dn-cloud .dn-shade{animation:dn-cShade 2.1s steps(18) .15s both reverse}
+.dn-scene.dn-to-day .dn-cloud .dn-rim{animation:dn-cRim 2.1s steps(18) .15s both reverse}
+.dn-scene.dn-to-day .dn-m-back{animation:dn-mBack 2.1s steps(18) .15s both reverse}
+.dn-scene.dn-to-day .dn-m-front{animation:dn-mFront 2.1s steps(18) .15s both reverse}
+.dn-scene.dn-to-day .dn-tower{animation:dn-tower 2.1s steps(18) .15s both reverse}
+.dn-scene.dn-to-day .dn-hull{animation:dn-hull 2.1s steps(18) .15s both reverse}
+.dn-scene.dn-to-day .dn-sail{animation:dn-sail 2.1s steps(18) .15s both reverse}
+.dn-scene.dn-to-day .dn-sail2{animation:dn-sail2 2.1s steps(18) .15s both reverse}
 
 /* 星星分层渐现+opacity闪烁 */
 .dn-stars{position:absolute;left:0;right:0;top:0;height:56%}
 .dn-stars i{position:absolute;background:#fff;border-radius:50%;opacity:0}
-.dn-scene.dn-to-night .dn-stars i{animation:dn-starIn 1s ease both,dn-tw 1.8s ease-in-out infinite alternate}
+.dn-scene.dn-to-night .dn-stars i{animation:dn-starIn 1s ease both}
+.dn-scene.dn-to-night .dn-stars i.dn-tw{animation:dn-starIn 1s ease both,dn-tw 1.8s ease-in-out infinite alternate}
 .dn-scene.dn-to-day .dn-stars i{opacity:var(--o,1);animation:dn-starOut .85s ease both}
 @keyframes dn-starIn{from{opacity:0;transform:scale(.4)}to{opacity:var(--o,1);transform:scale(1)}}
 @keyframes dn-starOut{to{opacity:0;transform:scale(.5)}}
@@ -190,10 +186,10 @@ const particles = Array.from({ length: 26 }, () => {
   40%{opacity:1;transform:translate(calc(var(--arc-x)*1.05),calc(var(--arc-y)*.02)) scale(.95)}
   75%{opacity:1;transform:translate(calc(var(--arc-x)*1.08),calc(var(--arc-y)*.18)) scale(.92)}
   100%{opacity:0;transform:translate(calc(var(--arc-x)*1.1),calc(var(--arc-y)*.38)) scale(.9)}}
-@keyframes dn-sunBreath{0%,100%{opacity:.82;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+@keyframes dn-sunBreath{0%,100%{opacity:.82}50%{opacity:1}}
 
 /* 云层三层视差漂移，近云避开天体轨迹区降低不透明度 */
-.dn-cloud{position:absolute;opacity:0}
+.dn-cloud{position:absolute;opacity:0;will-change:transform,opacity}
 .dn-cloud svg{display:block;overflow:visible}
 @keyframes dn-cloudIn{0%{opacity:0}34%{opacity:var(--co,.9)}100%{opacity:var(--co,.9)}}
 .dn-c-far{top:12%;left:4%;--co:.42}
@@ -209,12 +205,10 @@ const particles = Array.from({ length: 26 }, () => {
 
 /* 海面光柱：升起/落下双光柱交叉淡入，与天体同轨迹关键帧+斜向透视 */
 .dn-glitter{position:absolute;left:50%;top:58%;height:42%;width:120px;margin-left:-60px;opacity:0;
-  transform-origin:50% 0;will-change:transform,opacity;
-  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 96%);
-  mask-image:linear-gradient(180deg,#000 0%,transparent 96%)}
+  transform-origin:50% 0;will-change:transform,opacity}
 .dn-glitter i{position:absolute;left:50%;height:2px;border-radius:2px;transform:translateX(-50%);
   animation:dn-glit 1.1s ease-in-out infinite alternate}
-@keyframes dn-glit{from{opacity:.25}to{opacity:1}}
+@keyframes dn-glit{from{opacity:calc(var(--o,1)*.25)}to{opacity:var(--o,1)}}
 .dn-glitter-sun i{background:linear-gradient(90deg,transparent,rgba(255,240,190,.95),transparent);
   }
 .dn-glitter-moon i{background:linear-gradient(90deg,transparent,rgba(232,240,255,.95),transparent);
@@ -243,13 +237,11 @@ const particles = Array.from({ length: 26 }, () => {
 .dn-dashes i{position:absolute;height:2px;border-radius:2px;background:#fff;
   animation:dn-dashDrift ease-in-out infinite alternate}
 @keyframes dn-dashDrift{from{transform:translateX(calc(var(--dx,10px)*-.5))}to{transform:translateX(calc(var(--dx,10px)*.5))}}
-.dn-wave-glow{position:absolute;left:0;right:0;top:58%;height:44px;opacity:0;
+.dn-wave-glow{position:absolute;left:0;right:0;top:58%;height:44px;
   background:linear-gradient(180deg,rgba(255,255,255,.32),transparent)}
-.dn-scene.dn-to-day .dn-wave-glow,.dn-scene.dn-to-night .dn-wave-glow{animation:dn-fadeIn 1.4s ease-in-out .35s both}
 
 /* 灯塔+光束扫海面+海面光斑同步，光束末段自然减弱 */
-.dn-lighthouse{position:absolute;right:7%;top:calc(58% - 74px);opacity:0}
-.dn-scene.dn-to-day .dn-lighthouse,.dn-scene.dn-to-night .dn-lighthouse{animation:dn-fadeIn 1.1s ease-in-out .25s both}
+.dn-lighthouse{position:absolute;right:7%;top:calc(58% - 74px)}
 .dn-lighthouse .dn-lamp{fill:#ffe9a8;opacity:.25}
 .dn-scene.dn-to-night .dn-lighthouse .dn-lamp{animation:dn-lampOn .9s ease-in-out 1s both}
 @keyframes dn-lampOn{from{opacity:.25}to{opacity:1}}
@@ -268,8 +260,7 @@ const particles = Array.from({ length: 26 }, () => {
   26%{opacity:.95}62%{opacity:.95;transform:translate(38px,10px) scale(1.08)}
   84%{opacity:.45;transform:translate(22px,6px) scale(1)}100%{opacity:0;transform:translate(14px,4px) scale(.96)}}
 /* 小船+倒影同步晃动：外层翻转，内层晃动，倒影轻微错位模糊 */
-.dn-boat-wrap{position:absolute;left:16%;top:calc(58% - 17px);opacity:0}
-.dn-scene.dn-to-day .dn-boat-wrap,.dn-scene.dn-to-night .dn-boat-wrap{animation:dn-fadeIn 1.1s ease-in-out .3s both}
+.dn-boat-wrap{position:absolute;left:16%;top:calc(58% - 17px)}
 .dn-boat{animation:dn-boatBob 2.4s ease-in-out infinite alternate;transform-origin:50% 90%}
 @keyframes dn-boatBob{from{transform:rotate(-1.6deg) translateY(0)}to{transform:rotate(1.6deg) translateY(1.5px)}}
 .dn-boat-reflect{transform:scaleY(-1) translateX(2px);opacity:.2;margin-top:3px}

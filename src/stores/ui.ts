@@ -34,10 +34,12 @@ export const useUiStore = defineStore('ui', () => {
     if (reduced) { dark.value = next }
     else {
       switching = true
+      // 场景播放期间冻结页面过渡/动画：换色只重绘一次，避免场景下页面过渡逐帧重绘掉帧
+      document.documentElement.classList.add('is-theme-transitioning')
       themeScene.value = next ? 'to-night' : 'to-day'
       // 场景2.55s：1.05s全覆盖时换色（页面过渡在淡出前稳定），2.58s移除解锁
       setTimeout(() => { dark.value = next }, 1050)
-      setTimeout(() => { themeScene.value = ''; switching = false }, 2930)
+      setTimeout(() => { themeScene.value = ''; switching = false; document.documentElement.classList.remove('is-theme-transitioning') }, 2930)
     }
     showToast(`已切换至 ${next ? '深色模式' : '亮色模式'}`)
   }
