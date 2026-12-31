@@ -321,12 +321,6 @@ async function copyLink() {
 }
 function openFromDetail() { if (!detail.value) return; justViewedId.value = null; recordOpen(detail.value); closeDetail(false) }
 function reportFromDetail() { const s = detail.value; closeDetail(); if (s) reportSite.value = s }
-async function shareDetail() {
-  if (!detail.value) return
-  const data = { title: detail.value.title, text: detail.value.description || detail.value.title, url: detail.value.url }
-  try { if (navigator.share) { await navigator.share(data); return } throw new Error('no-share') }
-  catch (e: any) { if (e?.name === 'AbortError') return; await copyLink() }
-}
 function onReported(s: Site) { s.valid = false; s.is_valid = 0; invalid.value++; emitStats() }
 
 async function init() {
@@ -453,7 +447,6 @@ onUnmounted(() => {
           <button v-if="detailInvalid" class="site-detail-open" disabled>链接已失效</button>
           <a v-else class="site-detail-open" :href="detail.url" target="_blank" rel="noopener noreferrer" @click="openFromDetail">打开网站</a>
           <button class="site-detail-copy" @click="copyLink">复制链接</button>
-          <button class="site-detail-share" @click="shareDetail">分享</button>
           <button class="site-detail-report" @click="reportFromDetail">报告死链</button>
         </div>
       </div>
@@ -530,13 +523,11 @@ onUnmounted(() => {
 .site-detail-titles h3{margin:0;font-size:19px;line-height:1.3;word-break:break-all}
 .site-detail-invalid{color:#e5484d}
 .site-detail-actions{display:flex;flex-wrap:nowrap;gap:6px;margin-top:8px}
-.site-detail-open,.site-detail-copy,.site-detail-report,.site-detail-share{flex:none;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:none;white-space:nowrap;transition:transform .16s cubic-bezier(.22,1.2,.36,1),box-shadow .16s,filter .16s;-webkit-tap-highlight-color:transparent;cursor:pointer;font-family:inherit;text-decoration:none;text-align:center}
+.site-detail-open,.site-detail-copy,.site-detail-report{flex:none;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:none;white-space:nowrap;transition:transform .16s cubic-bezier(.22,1.2,.36,1),box-shadow .16s,filter .16s;-webkit-tap-highlight-color:transparent;cursor:pointer;font-family:inherit;text-decoration:none;text-align:center}
 .site-detail-open{background:#5578f2;color:#fff;box-shadow:0 4px 12px rgba(85,120,242,.35)}
 .site-detail-copy{background:rgba(16,185,129,.14);color:#0a9d6e}
 .site-detail-report{background:rgba(229,72,77,.12);color:#e5484d}
-.site-detail-share{background:rgba(85,120,242,.13);color:#4361ee}
-:global(.dark .site-detail-share){color:#93a8ff}
-.site-detail-open:hover,.site-detail-copy:hover,.site-detail-report:hover,.site-detail-share:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.site-detail-open:hover,.site-detail-copy:hover,.site-detail-report:hover{transform:translateY(-2px);filter:brightness(1.06)}
 .site-detail-open:hover{box-shadow:0 8px 18px rgba(85,120,242,.42)}
 .site-detail-copy:hover{box-shadow:0 6px 14px rgba(16,185,129,.28)}
 .site-detail-report:hover{box-shadow:0 6px 14px rgba(229,72,77,.26)}

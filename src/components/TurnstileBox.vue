@@ -3,6 +3,8 @@ import { ref, watch, nextTick, onBeforeUnmount } from 'vue'
 import { loadTurnstile, TURNSTILE_SITEKEY } from './turnstile'
 // active=true（弹窗已显示）后才渲染验证框，规避历史 bug：弹窗动效/隐藏状态下渲染不出框
 const props = defineProps<{ active: boolean }>()
+const emit = defineEmits<{ verified: [boolean] }>()
+function setToken(t: string) { token = t; emit('verified', !!t) }
 const box = ref<HTMLElement | null>(null)
 const error = ref('')
 let widgetId: string | null = null
@@ -12,17 +14,18 @@ async function render() {
   try { await loadTurnstile() } catch { error.value = '人机验证加载失败（脚本被拦截）'; return }
   if (!props.active || !box.value) return
   const ts = (window as any).turnstile
-  if (widgetId !== null) { token = ''; try { ts.reset(widgetId) } catch {} return }
+  if (widgetId !== null) { setToken(''); try { ts.reset(widgetId) } catch {} return }
   widgetId = ts.render(box.value, {
     sitekey: TURNSTILE_SITEKEY,
     appearance: 'always',
-    callback: (t: string) => { token = t },
-    'expired-callback': () => { token = '' },
-    'error-callback': (code: string) => { token = ''; error.value = '人机验证出错：' + code },
+    theme: 'auto',
+    callback: (t: string) => { error.value=''; setToken(t) },
+    'expired-callback': () => { setToken('') },
+    'error-callback': (code: string) => { setToken(''); error.value = '人机验证出错：' + code },
   })
 }
 watch(() => props.active, async (v) => {
-  if (!v) return
+  if (!v) { setToken(''); return }
   await nextTick()
   requestAnimationFrame(() => { if (props.active) render() })
 }, { immediate: true })
@@ -31,7 +34,7 @@ onBeforeUnmount(() => {
 })
 defineExpose({
   getToken: () => token,
-  reset: () => { token = ''; if (widgetId !== null) { try { (window as any).turnstile?.reset(widgetId) } catch {} } },
+  reset: () => { setToken(''); if (widgetId !== null) { try { (window as any).turnstile?.reset(widgetId) } catch {} } },
 })
 </script>
 <template>

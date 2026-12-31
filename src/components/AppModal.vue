@@ -20,9 +20,9 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 </template>
 <style scoped>
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px}
-.panel{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:0 10px 30px rgba(0,0,0,.15);will-change:transform;padding:18px;max-width:480px;width:100%}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.x{background:none;border:none;cursor:pointer;color:var(--text-2);font-size:15px}
+.panel{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:18px;box-shadow:0 18px 48px rgba(12,14,22,.18);will-change:transform;padding:20px;max-width:440px;box-sizing:border-box;width:100%}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.head strong{font-size:16px;color:var(--text-1)}
+.x{position:relative;background:none;border:none;cursor:pointer;color:var(--text-2);font-size:15px;padding:4px;line-height:1}.x::after{content:'';position:absolute;inset:-10px}
 .modal-enter-active{transition:opacity var(--modal-in) var(--modal-ease-out)}
 .modal-leave-active{transition:opacity var(--modal-out) var(--modal-ease-in)}
 .modal-enter-active .panel{transition:transform var(--modal-in) var(--modal-ease-out),opacity var(--modal-in) var(--modal-ease-out);will-change:transform}
