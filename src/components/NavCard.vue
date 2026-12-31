@@ -22,7 +22,7 @@ const imgSrc = computed(() => {
 
 // ---- 主色提取（F方案）----
 // 缓存：域名 -> [浅色底, 深色底] 或 null（提取失败/兜底），7天有效、上限300条
-const COLOR_KEY = 'nav_logo_color_v1'
+const COLOR_KEY = 'nav_logo_color_v2'
 type ColorPair = [string, string] | null
 function readColorCache(): Record<string, ColorPair> {
   try {
@@ -96,7 +96,7 @@ function computeBg(data: Uint8ClampedArray, size: number): ColorPair {
       v.w += w; v.r += r * w; v.g += g * w; v.b += b * w; vivid.set(hk, v)
     }
   }
-  if (opaque < 20) return null
+  if (opaque < 20) return ['hsl(220 14% 38%)', 'hsl(220 14% 26%)'] // 透明占位图标：中性底保证白标题可读
   const total = size * size
   const transp = 1 - opaque / total
   const edgeRatio = edgeTotal ? edgeOpaque / edgeTotal : 0
@@ -205,11 +205,13 @@ function onLoad(e: Event) {
 :global(.dark .site-logo-wrap){background:var(--logo-bg-dark,var(--bg-2))}
 .site-logo{width:100%;height:100%;object-fit:contain;display:block;animation:logo-fade .35s ease both}
 @keyframes logo-fade{from{opacity:0}to{opacity:1}}
-.site-logo-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--primary);background:rgba(67,97,238,.08)}
+.site-logo-wrap:has(.site-logo-fallback){background:var(--logo-bg,hsl(220 14% 38%))}
+:global(.dark .site-logo-wrap:has(.site-logo-fallback)){background:var(--logo-bg-dark,hsl(220 14% 26%))}
+.site-logo-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 .card-top-bar{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:flex-end;align-items:center;z-index:3;pointer-events:none}
 .view-count{pointer-events:auto;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:10px;font-variant-numeric:tabular-nums}
 .view-count.high-views{background:rgba(255,77,79,.85)}
-.card-info{position:absolute;bottom:0;left:0;right:0;height:28px;background:linear-gradient(to top,rgba(12,14,22,.72),rgba(12,14,22,.42));display:flex;align-items:center;justify-content:center;padding:0 10px;z-index:3;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card-info{position:absolute;bottom:0;left:0;right:0;height:28px;background:linear-gradient(to top,rgba(12,14,22,.30),rgba(12,14,22,0));display:flex;align-items:center;justify-content:center;padding:0 10px;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.45)}
 .site-title{font-size:11px;letter-spacing:.02em;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;flex:1}
 .site-card.invalid{opacity:.75}
 .site-card.invalid .site-logo-wrap{filter:grayscale(1);opacity:.55}
