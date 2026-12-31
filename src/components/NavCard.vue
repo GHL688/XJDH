@@ -49,9 +49,16 @@ try {
   const cache = readColorCache()
   if (cacheKey.value in cache) { logoBg.value = cache[cacheKey.value]; colorDone = true }
 } catch {}
+// 名称胶囊文字色：用卡片主色（白底镂空透色），明度压到45%以内保证白底可读
+function titleColor(bg: string): string {
+  const m = bg.match(/hsl\((\d+) (\d+)% (\d+)%\)/)
+  if (!m) return bg
+  return `hsl(${m[1]} ${Math.max(+m[2], 45)}% ${Math.min(+m[3], 42)}%)`
+}
 const wrapStyle = computed(() => logoBg.value
-  ? { '--logo-bg': logoBg.value[0], '--logo-bg-dark': logoBg.value[1] } as Record<string, string>
+  ? { '--logo-bg': logoBg.value[0], '--logo-bg-dark': logoBg.value[1], '--title-color': titleColor(logoBg.value[0]), '--title-color-dark': titleColor(logoBg.value[1]) } as Record<string, string>
   : undefined)
+const titleLong = computed(() => props.site.title.length > 11)
 
 type RGB = [number, number, number]
 function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
@@ -189,7 +196,7 @@ function onLoad(e: Event) {
   <span class="site-logo-wrap" :style="wrapStyle">
     <img v-if="imgSrc && imgOk" class="site-logo" :src="imgSrc" :alt="site.title" :loading="eager ? 'eager' : 'lazy'" decoding="async" @load="onLoad" @error="imgOk = false">
     <span v-else class="site-logo-fallback">{{ site.title.charAt(0) }}</span>
-    <span class="card-info"><strong class="site-title">{{ site.title }}</strong></span>
+    <span class="card-info"><strong class="site-title" :class="{ long: titleLong }">{{ site.title }}</strong></span>
   </span>
   <span v-if="(site.views || 0) > 0" class="card-top-bar"><span class="view-count num" :class="{ 'high-views': (site.views || 0) >= 100 }">{{ formatViews(site.views || 0) }}</span></span>
 </a>
@@ -214,9 +221,10 @@ function onLoad(e: Event) {
 .card-top-bar{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:flex-end;align-items:center;z-index:3;pointer-events:none}
 .view-count{pointer-events:auto;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:10px;font-variant-numeric:tabular-nums}
 .view-count.high-views{background:rgba(255,77,79,.85)}
-.card-info{height:var(--title-h);width:100%;flex:none;display:flex;align-items:center;justify-content:center;z-index:3}
-.site-title{font-size:clamp(10px,11cqw,14px);line-height:1.2;letter-spacing:.04em;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;flex:1;text-shadow:0 1px 3px rgba(0,0,0,.65)}
-@supports(-webkit-text-stroke:1px #fff){.site-title{color:transparent;-webkit-text-stroke:.85px rgba(255,255,255,.95);paint-order:stroke fill;text-shadow:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}}
+.card-info{height:var(--title-h);max-width:100%;flex:none;display:flex;align-items:center;justify-content:center;z-index:3}
+.site-title{font-size:clamp(10px,11cqw,14px);line-height:1.25;letter-spacing:.02em;font-weight:700;color:var(--title-color,hsl(220 20% 36%));background:#fff;border-radius:999px;padding:.6cqw 4cqw;box-shadow:0 1px 3px rgba(0,0,0,.28);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;max-width:100%;box-sizing:border-box}
+.site-title.long{font-size:clamp(8.5px,9.3cqw,12px);padding:.6cqw 3cqw}
+:global(.dark .site-title){color:var(--title-color-dark,hsl(220 20% 32%));background:#f4f6fa}
 .site-card.invalid{opacity:.75}
 .site-card.invalid .site-logo-wrap{filter:grayscale(1);opacity:.55}
 .site-card.invalid::after{content:'已失效';position:absolute;top:39.5%;left:50%;transform:translate(-50%,-50%);z-index:4;font-size:16px;font-weight:700;letter-spacing:2px;text-indent:2px;color:#ff2d2d;-webkit-text-stroke:1px #fff;paint-order:stroke fill;text-shadow:0 1px 4px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.7);pointer-events:none;white-space:nowrap}
