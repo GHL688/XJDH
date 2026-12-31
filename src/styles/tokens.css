@@ -68,7 +68,7 @@ html.dark .tool-page .error-state,html.dark .tool-page .load-error{color:#f87171
 img,video,canvas,table{max-width:100%}
 h1,h2,h3,p{overflow-wrap:break-word}
 @media print{
- .floating-buttons,.scroll-progress,.skip-link{display:none!important}
+ .floating-buttons,.skip-link{display:none!important}
  body{background:#fff!important;color:#000!important}
  .main-content{margin-top:0!important}
  a{color:#000!important;text-decoration:none!important}

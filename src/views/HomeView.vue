@@ -58,9 +58,8 @@ function openAnnouncement() {
   modal.value = 'announcement'
 }
 const showTop = ref(false)
-const scrollPct = ref(0)
 let scrollRaf = 0
-function onScroll() { if (scrollRaf) return; scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; showTop.value = window.scrollY > 400; const h = document.documentElement.scrollHeight - innerHeight; scrollPct.value = h > 0 ? Math.min(100, window.scrollY / h * 100) : 0 }) }
+function onScroll() { if (scrollRaf) return; scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; showTop.value = window.scrollY > 400 }) }
 const modal = ref('')
 // 弹窗懒加载：首次打开才下载对应 chunk，打开过保持挂载（音乐关窗继续播、评论保活不受影响）
 const openedModals = ref<Record<string, boolean>>({})
@@ -132,7 +131,6 @@ onMounted(async () => {
 onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrollRaf) cancelAnimationFrame(scrollRaf); window.removeEventListener('scroll', onScroll); window.removeEventListener('storage', onAnnRefresh); document.removeEventListener('navRefreshRequested', onAnnRefresh) })
 </script>
 <template>
-<div class="scroll-progress" :style="{ transform: `scaleX(${scrollPct / 100})` }"></div><div v-show="scrollPct > 0" class="scroll-progress-head" :style="{ left: scrollPct + '%' }"></div>
 <AppHeader :active="modal" :announcement-unread="!!announcement?.id && !annRead" @search="modal='search'" @music="openMusic" @announcement="openAnnouncement" />
 <AppSidebar :recent="recent" @submit="modal='submit'" @about="modal='about'" @clear-recent="clearRecent" @notebook="modal='notebook'" @recent-change="recent = $event" />
 <main id="main" class="main-content" tabindex="-1">
@@ -186,9 +184,6 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 <Transition name="toast"><div v-if="ui.toast" class="toast" :class="ui.toastType" role="status" aria-live="polite">{{ ui.toast }}</div></Transition>
 </template>
 <style scoped>
-.scroll-progress{position:fixed;top:4px;left:0;width:100%;height:2px;background:linear-gradient(90deg,#4361ee,#7c3aed 60%,#c026d3);transform-origin:0 50%;z-index:100000;transition:transform .1s ease-out;will-change:transform}
-.scroll-progress-head{position:fixed;top:1.5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,#e9d5ff 42%,rgba(192,38,211,.85) 68%,rgba(124,58,237,0) 100%);box-shadow:0 0 8px 2px rgba(167,139,250,.75),0 0 16px 5px rgba(124,58,237,.35);z-index:100001;pointer-events:none;transition:left .1s ease-out}
-:global(.dark .scroll-progress){background:linear-gradient(90deg,#60a5fa,#a78bfa 60%,#e879f9)}
 .container{width:100%;max-width:1000px;margin:0 auto;padding:0 12px;box-sizing:border-box}
 @media(min-width:576px){.container{padding:0 16px}}
 @media(min-width:768px){.container{padding:0 20px}}
