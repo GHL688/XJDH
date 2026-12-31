@@ -53,7 +53,7 @@ function onLoad(e: Event) {
 @keyframes beam-spin{100%{--beam-angle:360deg}}
 :global(.dark .site-card:hover){box-shadow:0 4px 10px -2px rgba(0,0,0,.5),0 15px 25px -5px rgba(0,0,0,.6),0 0 18px rgba(255,122,0,.2)}
 :global(.dark .site-card::before){background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(204,92,0,.25) 6%,#cc5c00 12%,#ffaa00 17%,transparent 25%,transparent 50%,rgba(14,165,233,.25) 56%,#0ea5e9 62%,#4361ee 67%,transparent 75%)}
-.site-logo-wrap{position:absolute;inset:0;background:var(--bg-2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.site-logo-wrap{position:absolute;inset:0;background:var(--bg-2);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6% 6% calc(28px + 3%);box-sizing:border-box}
 .site-logo{width:100%;height:100%;object-fit:contain;display:block;animation:logo-fade .35s ease both}
 @keyframes logo-fade{from{opacity:0}to{opacity:1}}
 .site-logo-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--primary);background:rgba(67,97,238,.08)}
