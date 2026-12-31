@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "zh-CN"
+tone_instructions: "简洁直接，只指出 bug、逻辑错误、安全、数据丢失和明显性能问题；不要评论代码风格、命名、格式和审美布局。"
+early_access: false
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  auto_approvals:
+    enabled: false
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+  path_filters:
+    - "!dist/**"
+    - "!package-lock.json"
+    - "!public/assets/**"
+    - "!public/sitemap.xml"
+    - "!**/*.min.js"
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.webp"
+    - "!**/*.ico"
+  path_instructions:
+    - path: "src/**"
+      instructions: |
+        这是星聚导航的 Vue 3 前端。重点检查：弹窗/动效的状态管理（快速连点、来回切换弹窗后状态是否卡死或打不开）、
+        Service Worker 缓存逻辑（sw.js 文件名不可改、HTML 不可预缓存、缓存版本更新是否会导致白屏或旧页面残留）、
+        投稿/评论等提交链路（Turnstile 验证框渲染、重复提交、失败重试）、移动端与横屏适配（触摸事件、布局溢出）。
+        不要建议修改布局、配色、字体等视觉审美，站长已定版。
+    - path: "public/**"
+      instructions: |
+        public 下是旧版遗留页面与静态资源。只报功能性 bug 和安全问题，不要建议重构或改样式；
+        注意 _headers 里的 CSP 修改可能拦截脚本或播放器。
+chat:
+  auto_reply: true
