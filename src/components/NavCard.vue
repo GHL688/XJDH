@@ -60,23 +60,33 @@ const infoRef = ref<HTMLElement | null>(null)
 const measureRef = ref<HTMLElement | null>(null)
 const titleW = ref(60)
 const titleH = ref(16)
-const titleFont = ref(11)
+const titleFont = ref(17)
+const displayTitle = ref(props.site.title)
 function measureTitle() {
   const info = infoRef.value, probe = measureRef.value
   if (!info || !probe) return
   const cardW = info.closest('.site-card')?.clientWidth || info.clientWidth
   if (!cardW) return
-  const padX = cardW * (titleLong.value ? 0.03 : 0.04)
+  const padX = cardW * 0.035
   const avail = info.clientWidth
-  let font = parseFloat(getComputedStyle(probe).fontSize) || 11
-  let textW = probe.offsetWidth
-  if (textW + padX * 2 > avail && textW > 0) { // 长标题超宽时等比缩字号，保证完整显示
-    const scale = (avail - padX * 2) / textW
-    font *= scale; textW *= scale
+  const font = parseFloat(getComputedStyle(probe).fontSize) || 17
+  // 字号固定加大（约16-18px粗体），超宽部分省略号截断，不再缩字
+  let text = props.site.title
+  probe.textContent = text
+  if (probe.offsetWidth + padX * 2 > avail) {
+    let lo = 1, hi = text.length
+    while (lo < hi) {
+      const mid = Math.ceil((lo + hi) / 2)
+      probe.textContent = text.slice(0, mid) + '…'
+      if (probe.offsetWidth + padX * 2 <= avail) lo = mid; else hi = mid - 1
+    }
+    text = text.slice(0, lo) + '…'
+    probe.textContent = text
   }
+  displayTitle.value = text
   titleFont.value = font
-  titleW.value = Math.ceil(textW + padX * 2)
-  titleH.value = Math.round(cardW * 0.135)
+  titleW.value = Math.min(avail, Math.ceil(probe.offsetWidth + padX * 2))
+  titleH.value = Math.round(cardW * 0.24)
 }
 let titleRO: ResizeObserver | null = null
 onMounted(() => {
@@ -230,7 +240,7 @@ function onLoad(e: Event) {
         <defs>
           <mask :id="maskId" maskUnits="userSpaceOnUse" x="0" y="0" :width="titleW" :height="titleH">
             <rect x="0" y="0" :width="titleW" :height="titleH" fill="#fff"/>
-            <text class="site-title-text" :x="titleW / 2" :y="titleH / 2" text-anchor="middle" dominant-baseline="central" fill="#000" :font-size="titleFont">{{ site.title }}</text>
+            <text class="site-title-text" :x="titleW / 2" :y="titleH / 2" text-anchor="middle" dominant-baseline="central" fill="#000" :font-size="titleFont">{{ displayTitle }}</text>
           </mask>
         </defs>
         <rect class="site-title-capsule" x="0" y="0" :width="titleW" :height="titleH" :rx="titleH / 2" :mask="`url(#${maskId})`"/>
@@ -251,21 +261,20 @@ function onLoad(e: Event) {
 @keyframes beam-spin{100%{--beam-angle:360deg}}
 :global(.dark .site-card:hover){box-shadow:0 4px 10px -2px rgba(0,0,0,.5),0 15px 25px -5px rgba(0,0,0,.6),0 0 18px rgba(255,122,0,.2)}
 :global(.dark .site-card::before){background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(204,92,0,.25) 6%,#cc5c00 12%,#ffaa00 17%,transparent 25%,transparent 50%,rgba(14,165,233,.25) 56%,#0ea5e9 62%,#4361ee 67%,transparent 75%)}
-.site-logo-wrap{--gap:7cqw;--title-h:14cqw;position:absolute;inset:0;background:var(--logo-bg,hsl(220 14% 42%));transition:background-color .35s ease;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;padding:var(--gap) 3cqw;gap:var(--gap);box-sizing:border-box}
+.site-logo-wrap{--gap:7cqw;--title-h:24cqw;position:absolute;inset:0;background:var(--logo-bg,hsl(220 14% 42%));transition:background-color .35s ease;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;padding:var(--gap) 3cqw;gap:var(--gap);box-sizing:border-box}
 :global(.dark .site-logo-wrap){background:var(--logo-bg-dark,hsl(220 14% 30%))}
-.site-logo{width:86cqw;height:65cqw;flex:none;object-fit:contain;display:block;padding:4cqw;box-sizing:border-box;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35));animation:logo-fade .35s ease both}
+.site-logo{width:86cqw;height:55cqw;flex:none;object-fit:contain;display:block;padding:4cqw;box-sizing:border-box;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35));animation:logo-fade .35s ease both}
 @keyframes logo-fade{from{opacity:0}to{opacity:1}}
 .site-logo-wrap:has(.site-logo-fallback){background:var(--logo-bg,hsl(220 14% 38%))}
 :global(.dark .site-logo-wrap:has(.site-logo-fallback)){background:var(--logo-bg-dark,hsl(220 14% 26%))}
-.site-logo-fallback{width:86cqw;height:65cqw;flex:none;display:flex;align-items:center;justify-content:center;font-size:30cqw;font-weight:700;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.92);paint-order:stroke fill;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.site-logo-fallback{width:86cqw;height:55cqw;flex:none;display:flex;align-items:center;justify-content:center;font-size:30cqw;font-weight:700;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.92);paint-order:stroke fill;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
 .card-top-bar{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:flex-end;align-items:center;z-index:3;pointer-events:none}
 .view-count{pointer-events:auto;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:10px;font-variant-numeric:tabular-nums}
 .view-count.high-views{background:rgba(255,77,79,.85)}
 .card-info{position:relative;height:var(--title-h);width:100%;flex:none;display:flex;align-items:center;justify-content:center;z-index:3}
-.site-title-measure{position:absolute;visibility:hidden;white-space:nowrap;font-size:clamp(10px,11cqw,14px);line-height:1.25;letter-spacing:.02em;font-weight:700;pointer-events:none}
-.site-title-measure.long{font-size:clamp(8.5px,9.3cqw,12px)}
+.site-title-measure{position:absolute;visibility:hidden;white-space:nowrap;font-size:clamp(16px,21cqw,18px);line-height:1.25;letter-spacing:0;font-weight:700;pointer-events:none}
 .site-title-svg{display:block;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.28))}
-.site-title-text{font-weight:700;letter-spacing:.02em;font-family:inherit}
+.site-title-text{font-weight:700;letter-spacing:0;font-family:inherit}
 .site-title-capsule{fill:#fff}
 :global(.dark .site-title-capsule){fill:#f4f6fa}
 .site-card.invalid{opacity:.75}
