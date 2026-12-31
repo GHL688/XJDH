@@ -15,6 +15,7 @@ const MusicPlayer = defineAsyncComponent(() => import('../components/MusicPlayer
 const AnnouncementModal = defineAsyncComponent(() => import('../components/AnnouncementModal.vue'))
 import WallpaperCarousel from '../components/WallpaperCarousel.vue'
 import GreetingCard from '../components/GreetingCard.vue'
+import PullTheme from '../components/PullTheme.vue'
 import { apiGet, apiBase, TWIKOO_ENV_ID, type Site } from '../api/client'
 import { installMotionOrigin } from '../motion-origin'
 import { useUiStore, loadRecent, clearRecentStorage, type Recent } from '../stores/ui'
@@ -131,6 +132,7 @@ onMounted(async () => {
 onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrollRaf) cancelAnimationFrame(scrollRaf); window.removeEventListener('scroll', onScroll); window.removeEventListener('storage', onAnnRefresh); document.removeEventListener('navRefreshRequested', onAnnRefresh) })
 </script>
 <template>
+<PullTheme :disabled="!!modal" />
 <AppHeader :active="modal" :announcement-unread="!!announcement?.id && !annRead" @search="modal='search'" @music="openMusic" @announcement="openAnnouncement" />
 <AppSidebar :recent="recent" @submit="modal='submit'" @about="modal='about'" @clear-recent="clearRecent" @notebook="modal='notebook'" @recent-change="recent = $event" />
 <main id="main" class="main-content" tabindex="-1">
