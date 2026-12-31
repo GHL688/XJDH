@@ -23,7 +23,7 @@ export const useUiStore = defineStore('ui', () => {
       if (!localStorage.getItem('starlink_theme')) dark.value = e.matches
     })
   }
-  // 主题切换：全页柔和交叉淡入（真机 View Transition 快照残影/重影，已降级不用快照）
+  // 主题切换：灯光式明暗过渡（像开关灯，整页先暗/先亮再落定；不用扩散/快照，无残影）
   let switching = false
   function toggleTheme(e?: MouseEvent) {
     if (switching) return
@@ -35,9 +35,18 @@ export const useUiStore = defineStore('ui', () => {
       switching = true
       const root = document.documentElement
       root.classList.add('theme-fading')
+      // 明暗罩层：关灯先压暗、开灯先提亮，与颜色过渡同步，600ms 落定
+      const veil = document.createElement('div')
+      veil.setAttribute('aria-hidden', 'true')
+      veil.style.cssText = `position:fixed;inset:0;z-index:9999;pointer-events:none;background:${next ? '#000' : '#fff8e7'};opacity:0`
+      document.body.appendChild(veil)
+      veil.animate(
+        [{ opacity: 0 }, { opacity: next ? 0.5 : 0.55, offset: 0.38 }, { opacity: 0 }],
+        { duration: 600, easing: 'ease-in-out' }
+      ).onfinish = () => veil.remove()
       // 先让 transition 生效再换色，避免首帧跳变
       requestAnimationFrame(() => requestAnimationFrame(() => { dark.value = next; applyTheme(next) }))
-      setTimeout(() => { root.classList.remove('theme-fading'); switching = false }, 780)
+      setTimeout(() => { root.classList.remove('theme-fading'); switching = false }, 680)
     }
     showToast(`已切换至 ${next ? '深色模式' : '亮色模式'}`)
   }
