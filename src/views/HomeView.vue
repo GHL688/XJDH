@@ -186,8 +186,8 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 <Transition name="toast"><div v-if="ui.toast" class="toast" :class="ui.toastType" role="status" aria-live="polite">{{ ui.toast }}</div></Transition>
 </template>
 <style scoped>
-.scroll-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,#4361ee,#7c3aed 60%,#c026d3);transform-origin:0 50%;z-index:100000;transition:transform .1s ease-out;will-change:transform}
-.scroll-progress-head{position:fixed;top:-2px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,#e9d5ff 42%,rgba(192,38,211,.85) 68%,rgba(124,58,237,0) 100%);box-shadow:0 0 8px 2px rgba(167,139,250,.75),0 0 16px 5px rgba(124,58,237,.35);z-index:100001;pointer-events:none;transition:left .1s ease-out}
+.scroll-progress{position:fixed;top:4px;left:0;width:100%;height:2px;background:linear-gradient(90deg,#4361ee,#7c3aed 60%,#c026d3);transform-origin:0 50%;z-index:100000;transition:transform .1s ease-out;will-change:transform}
+.scroll-progress-head{position:fixed;top:1.5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,#e9d5ff 42%,rgba(192,38,211,.85) 68%,rgba(124,58,237,0) 100%);box-shadow:0 0 8px 2px rgba(167,139,250,.75),0 0 16px 5px rgba(124,58,237,.35);z-index:100001;pointer-events:none;transition:left .1s ease-out}
 :global(.dark .scroll-progress){background:linear-gradient(90deg,#60a5fa,#a78bfa 60%,#e879f9)}
 .container{width:100%;max-width:1000px;margin:0 auto;padding:0 12px;box-sizing:border-box}
 @media(min-width:576px){.container{padding:0 16px}}
