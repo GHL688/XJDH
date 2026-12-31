@@ -23,23 +23,28 @@ export const useUiStore = defineStore('ui', () => {
       if (!localStorage.getItem('starlink_theme')) dark.value = e.matches
     })
   }
-  // 日夜切换全屏海面场景：仅手动点切换时播，系统跟随不播；播完移除 DOM
-  const themeScene = ref<'' | 'to-night' | 'to-day'>('')
+  // 主题切换：从主题按钮圆形扩散揭示新主题（View Transitions），简约流畅约0.7s
   let switching = false
-  function toggleTheme(_e?: MouseEvent) {
+  function toggleTheme(e?: MouseEvent) {
     if (switching) return
     const next = !dark.value
     localStorage.setItem('starlink_theme', next ? 'dark' : 'light')
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) { dark.value = next }
+    const startVT = (document as any).startViewTransition?.bind(document)
+    if (reduced || !startVT) { dark.value = next }
     else {
       switching = true
-      // 场景播放期间冻结页面过渡/动画：换色只重绘一次，避免场景下页面过渡逐帧重绘掉帧
-      document.documentElement.classList.add('is-theme-transitioning')
-      themeScene.value = next ? 'to-night' : 'to-day'
-      // 场景2.55s：1.05s全覆盖时换色（页面过渡在淡出前稳定），2.58s移除解锁
-      setTimeout(() => { dark.value = next }, 1050)
-      setTimeout(() => { themeScene.value = ''; switching = false; document.documentElement.classList.remove('is-theme-transitioning') }, 2930)
+      const x = e?.clientX ?? innerWidth - 44
+      const y = e?.clientY ?? innerHeight - 120
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+      const vt = startVT(() => { dark.value = next; applyTheme(next) })
+      vt.ready.then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+          { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' }
+        )
+      }).catch(() => {})
+      setTimeout(() => { switching = false }, 780)
     }
     showToast(`已切换至 ${next ? '深色模式' : '亮色模式'}`)
   }
@@ -48,7 +53,7 @@ export const useUiStore = defineStore('ui', () => {
     toastType.value = type || (/失败|错误|无法|频繁/.test(msg) ? 'error' : /请|暂无|失效|停止/.test(msg) ? 'warning' : /成功|已|完成|更新|切换/.test(msg) ? 'success' : '')
     toast.value = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.value = '', 2200)
   }
-  return { dark, sidebarOpen, toast, toastType, showToast, toggleTheme, themeScene }
+  return { dark, sidebarOpen, toast, toastType, showToast, toggleTheme }
 })
 export interface Recent { title: string; url: string; icon?: string }
 // 与旧站一致：starlink_recent_sites（旧 Vue 版 recent_visits 兜底读，写入统一旧键）
