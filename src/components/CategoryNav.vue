@@ -19,6 +19,9 @@ const subs = computed(() => structure.value[activeCat.value]?.subcategories || [
 const subCounts = ref<Record<string, number>>({})
 const sites = ref<Site[]>([])
 const loading = ref(true)
+const showSkeleton = ref(false)
+let skeletonTimer: any = null
+watch(loading, v => { clearTimeout(skeletonTimer); if (v) { skeletonTimer = setTimeout(() => { if (loading.value) showSkeleton.value = true }, 300) } else showSkeleton.value = false }, { immediate: true })
 const loadError = ref('')
 const total = ref(0); const invalid = ref(0)
 const page = ref(1); const hasMore = ref(true); const loadingMore = ref(false); const loadMoreError = ref(false)
@@ -96,8 +99,8 @@ function animateCardsIn(fromIndex = 0) {
   nextTick(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !gridEl.value) return
     const vh = innerHeight || 800
-    const cards = Array.from(gridEl.value.querySelectorAll<HTMLElement>('.site-card')).slice(fromIndex).filter(c => c.getBoundingClientRect().top < vh + 200).slice(0, 24)
-    cardAnims = cards.map((c, i) => c.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 420, delay: i * 18, easing: 'cubic-bezier(0.215,0.61,0.355,1)', fill: 'backwards' }))
+    const cards = Array.from(gridEl.value.querySelectorAll<HTMLElement>('.site-card')).slice(fromIndex).filter(c => c.getBoundingClientRect().top < vh + 200).slice(0, 12)
+    cardAnims = cards.map((c, i) => c.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 420, delay: i * 9, easing: 'cubic-bezier(0.215,0.61,0.355,1)', fill: 'backwards' }))
   })
 }
 async function selectSub(subId: number, force = false) {
@@ -132,7 +135,7 @@ async function loadMore() {
 }
 function setupLoadObserver() {
   nextTick(() => nextTick(() => {
-    loadObserver?.disconnect(); loadObserver = null
+    clearTimeout(skeletonTimer); loadObserver?.disconnect(); loadObserver = null
     if (!triggerEl.value || searching.value || !hasMore.value) return
     const seq = renderSeq
     loadObserver = new IntersectionObserver(entries => { if (seq !== renderSeq) return; entries.forEach(e => { if (e.isIntersecting) loadMore() }) }, { rootMargin: '0px 0px 200px 0px', threshold: 0.1 })
@@ -419,7 +422,7 @@ onUnmounted(() => {
     </div></div>
     <div class="navigation-right">
       <div ref="gridEl" class="level3-content" @touchstart.passive="onTouchStart" @touchmove.passive="onTouchMove" @touchend.passive="onTouchEnd">
-        <template v-if="loading"><div v-for="i in 18" :key="i" class="skeleton-card"></div></template>
+        <template v-if="loading"><template v-if="showSkeleton"><div v-for="i in 8" :key="i" class="skeleton-card"></div></template></template>
         <template v-else-if="loadError">
           <div class="empty-state"><div class="empty-icon"><i class="fas fa-exclamation-triangle"></i></div><h3 class="empty-title">{{ loadError }}</h3><button class="retry-btn" @click="searching ? performSearch(query) : (activeSub ? selectSub(activeSub, true) : init())">重试</button></div>
         </template>
