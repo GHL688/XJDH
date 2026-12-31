@@ -3,37 +3,14 @@ import { ref } from 'vue'
 import { useUiStore } from '../stores/ui'
 const ui = useUiStore()
 const logoOk = ref(true)
-let eggBusy = false
-// 旧站彩蛋：点 logo/站名 礼花 + 声音 + toast（本地 canvas，不依赖外链）
-function easterEgg(e: MouseEvent) {
-  if (eggBusy) return; eggBusy = true
-  ui.showToast('🎉 聚散落星光，抵达每一站', 'success')
-  try {
-    const AC = window.AudioContext || (window as any).webkitAudioContext
-    if (AC) { const ac = new AC(); const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(520, ac.currentTime); o.frequency.exponentialRampToValueAtTime(980, ac.currentTime + .18); g.gain.setValueAtTime(.12, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .35); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .36) }
-  } catch {}
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { eggBusy = false; return }
-  const cv = document.createElement('canvas'); cv.style.cssText = 'position:fixed;inset:0;z-index:100001;pointer-events:none'
-  cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; document.body.appendChild(cv)
-  const ctx = cv.getContext('2d')!; ctx.scale(devicePixelRatio, devicePixelRatio)
-  const colors = ['#5578f2', '#ff7a00', '#ffcc00', '#38bdf8', '#34d399', '#f87171']
-  const ps = Array.from({ length: 90 }, () => ({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * 11, vy: -Math.random() * 9 - 3, s: Math.random() * 6 + 3, r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3, c: colors[Math.floor(Math.random() * colors.length)] }))
-  const t0 = performance.now()
-  const tick = (t: number) => {
-    ctx.clearRect(0, 0, innerWidth, innerHeight)
-    for (const p of ps) { p.x += p.vx; p.y += p.vy; p.vy += .28; p.vx *= .99; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore() }
-    if (t - t0 < 1600) requestAnimationFrame(tick); else { cv.remove(); eggBusy = false }
-  }
-  requestAnimationFrame(tick)
-}
 defineProps<{ active?: string; announcementUnread?: boolean }>()
 defineEmits<{ search: []; music: []; announcement: [] }>()
 </script>
 <template>
 <header class="navbar">
   <div class="nav-container">
-    <div class="nav-brand" role="button" aria-label="星聚导航" @click="easterEgg">
-      <div class="logo"><img v-if="logoOk" src="/assets/logo-192.png" alt="星聚导航Logo" width="32" height="32" @error="logoOk = false"><svg v-else class="logo-fallback" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 2.2 4.8 5.6 4.8 9.5l2.7 3.5-3.8-.7c-.6 1.3-1.4 2.5-2.4 3.5H10.7c-1-1-1.8-2.2-2.4-3.5l-3.8.7 2.7-3.5C7.2 7.6 9 4.2 12 2zm0 5.5a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM9.5 19.5c.8 1 1.6 1.8 2.5 2.5.9-.7 1.7-1.5 2.5-2.5h-5z"/></svg></div>
+    <div class="nav-brand">
+      <a class="logo" href="https://xjdh688.ccwu.cc/admin" target="_blank" rel="noopener noreferrer" aria-label="后台管理" title="后台管理"><img v-if="logoOk" src="/assets/logo-192.png" alt="星聚导航Logo" width="32" height="32" @error="logoOk = false"><svg v-else class="logo-fallback" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 2.2 4.8 5.6 4.8 9.5l2.7 3.5-3.8-.7c-.6 1.3-1.4 2.5-2.4 3.5H10.7c-1-1-1.8-2.2-2.4-3.5l-3.8.7 2.7-3.5C7.2 7.6 9 4.2 12 2zm0 5.5a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6zM9.5 19.5c.8 1 1.6 1.8 2.5 2.5.9-.7 1.7-1.5 2.5-2.5h-5z"/></svg></a>
       <div class="brand-text-container"><h1 class="brand-text">星聚导航</h1><span class="brand-subtitle">聚散落星光，抵达每一站</span></div>
     </div>
     <div class="nav-actions">
@@ -53,9 +30,9 @@ defineEmits<{ search: []; music: []; announcement: [] }>()
 @media(min-width:768px){.nav-container{padding:0 20px}}
 @media(min-width:992px){.nav-container{padding:0 24px}}
 @media(min-width:1200px){.nav-container{padding:0 28px}}
-.nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.logo{width:30px;height:30px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-1);font-size:14px;transition:transform .2s ease;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.1);overflow:hidden;padding:2px;box-sizing:border-box}
-.nav-brand:hover .logo{transform:scale(1.05)}
+.nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;cursor:default;-webkit-tap-highlight-color:transparent}
+.logo{cursor:pointer;-webkit-tap-highlight-color:transparent;width:30px;height:30px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-1);font-size:14px;transition:transform .25s cubic-bezier(.34,1.56,.64,1);border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.1);overflow:hidden;padding:2px;box-sizing:border-box}
+.logo:active{transform:scale(.86);transition:transform .08s ease}
 .logo img{width:100%;height:100%;object-fit:contain;display:block;border-radius:4px}
 .logo-fallback{width:20px;height:20px;fill:var(--primary);display:block}
 .brand-text-container{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;line-height:1}

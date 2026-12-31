@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 // 旧站 greeting.js 复刻：时段问候+emoji、节日倒计时（xiaodi 接口+公历兜底+24h 缓存）、
-// 时钟日期、摸鱼四按钮（starlink_woodenFish 键、木鱼音效、+1 飘字、震动、Alt+1~4）、后台管理入口
+// 时钟日期、摸鱼四按钮（starlink_woodenFish 键、木鱼音效、+1 飘字、震动、Alt+1~4）
 interface Holiday { name: string; days: number | null; icon: string; is_today: boolean; date?: string }
 const now = ref(new Date())
 const todayHolidays = ref<Holiday[]>([])
@@ -174,9 +174,6 @@ onUnmounted(() => { clearInterval(clockTimer); clearInterval(holidayTimer); docu
       </button>
     </div>
   </div>
-  <a href="https://xjdh688.ccwu.cc/admin" class="bookmark-btn" aria-label="后台管理" target="_blank" rel="noopener noreferrer">
-    <i class="fas fa-cog"></i><span>后台管理</span>
-  </a>
 </div></section>
 </template>
 <style scoped>
@@ -224,12 +221,8 @@ onUnmounted(() => { clearInterval(clockTimer); clearInterval(holidayTimer); docu
 :global(.dark .holiday-countdown.active-countdown){background:#10b981;color:#fff}
 :global(.dark .expand-holiday-btn){color:#7b9cff}
 :global(.dark .secondary-holiday-item){background:rgba(123,156,255,.15)}
-.bookmark-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px 16px;text-decoration:none;color:#9575CD;width:100%;font-size:13px;font-weight:500;margin-top:12px;transition:all .2s ease;box-sizing:border-box}
-.bookmark-btn:hover{background:var(--bg-2)}
-.bookmark-btn i{font-size:16px}
-:global(.dark .bookmark-btn){background:var(--bg-2);color:#a78bfa}
 @media(max-width:768px){.greeting-main-card{padding:10px;gap:10px}.greeting-top-row{gap:8px}.greeting-text #greeting{font-size:1.2rem}.primary-holiday{font-size:1.2rem}.datetime{padding:10px 14px;gap:6px;min-width:135px}#currentTime{font-size:1.15rem}#currentDate{font-size:.8rem}.expand-holiday-btn{font-size:9px;padding:2px 6px}.fish-section{gap:8px}.fish-btn{padding:6px 8px;min-height:40px}.fish-btn i{font-size:14px}.fish-count{font-size:.8rem}}
-@media(max-width:480px){.greeting-main-card{padding:8px;gap:8px}.greeting-text #greeting{font-size:1.1rem}.primary-holiday{font-size:1.1rem}.datetime{padding:8px 10px;gap:5px;min-width:120px}#currentTime{font-size:1.05rem}#currentDate{font-size:.75rem}.expand-holiday-btn{font-size:8px;padding:2px 4px}.fish-section{gap:6px}.fish-btn{padding:4px 6px;min-height:36px}.fish-btn i{font-size:13px}.fish-count{font-size:.75rem;min-width:22px}.bookmark-btn{padding:10px;font-size:12px}}
+@media(max-width:480px){.greeting-main-card{padding:8px;gap:8px}.greeting-text #greeting{font-size:1.1rem}.primary-holiday{font-size:1.1rem}.datetime{padding:8px 10px;gap:5px;min-width:120px}#currentTime{font-size:1.05rem}#currentDate{font-size:.75rem}.expand-holiday-btn{font-size:8px;padding:2px 4px}.fish-section{gap:6px}.fish-btn{padding:4px 6px;min-height:36px}.fish-btn i{font-size:13px}.fish-count{font-size:.75rem;min-width:22px}}
 </style>
 <style>
 @keyframes floatUp{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-100px) scale(1.3)}}
