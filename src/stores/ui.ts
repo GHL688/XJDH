@@ -35,8 +35,8 @@ export const useUiStore = defineStore('ui', () => {
     else {
       switching = true
       themeScene.value = next ? 'to-night' : 'to-day'
-      setTimeout(() => { dark.value = next }, 820)
-      setTimeout(() => { themeScene.value = ''; switching = false }, 1650)
+      setTimeout(() => { dark.value = next }, 860)
+      setTimeout(() => { themeScene.value = ''; switching = false }, 1780)
     }
     showToast(`已切换至 ${next ? '深色模式' : '亮色模式'}`)
   }
