@@ -208,7 +208,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 .minimal-tag:hover::before{width:3px;height:16px}
 .tag-label{font-size:11px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .tag-color-1{--tag-color:#E57373}.tag-color-2{--tag-color:#F2A969}.tag-color-3{--tag-color:#E2D56E}.tag-color-4{--tag-color:#81C784}.tag-color-5{--tag-color:#64B5F6}.tag-color-6{--tag-color:#7986CB}.tag-color-7{--tag-color:#BA68C8}
-@media(max-width:575px){.minimal-tag{padding:8px;min-height:36px}.tag-label{font-size:10px}}
+@media(max-width:575px){.minimal-tag{padding:8px;min-height:36px}.tag-label{font-size:11px}}
 .floating-buttons{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));right:calc(20px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px;z-index:100;pointer-events:none}
 .floating-btn{pointer-events:auto;position:relative;width:40px;height:40px;border:1px solid var(--float-border);border-radius:50%;background:var(--float-bg);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);color:var(--text-2);cursor:pointer;box-shadow:var(--float-shadow);display:flex;align-items:center;justify-content:center;font-size:16px;transition:transform .2s var(--ease),box-shadow .2s,opacity .25s,visibility .25s;padding:0}
 .floating-btn::before{content:'';position:absolute;inset:-4px;border-radius:50%}
@@ -241,5 +241,5 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 .toast-enter-from,.toast-leave-to{opacity:0;transform:translate(-50%,6px)}
 @media(min-width:600px) and (max-width:900px){.tags-grid{grid-template-columns:repeat(5,1fr)}}
 @media(max-height:500px) and (orientation:landscape){.floating-buttons{gap:6px;bottom:10px}.floating-btn{width:36px;height:36px}.main-content{margin-top:44px}}
-@media(max-width:360px){.tags-grid{gap:5px;grid-template-columns:repeat(4,1fr)}.minimal-tag{padding:8px 6px}.tag-label{font-size:9px}}
+@media(max-width:360px){.tags-grid{gap:5px;grid-template-columns:repeat(4,1fr)}.minimal-tag{padding:8px 3px}.tag-label{font-size:11px;letter-spacing:-.5px}}
 </style>
