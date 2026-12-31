@@ -76,17 +76,6 @@ const tools = ['本草药材','壁纸引擎','找表情包','彩票开奖','查�
 const toolLabels: Record<string, string> = { '短视频去水印': '短视去印', '二维码工具': '扫码工具' }
 const toolLabel = (t: string) => toolLabels[t] ?? t
 const toolHref = (t: string) => t === '聚合热搜' ? 'https://news.xjdh688.ccwu.cc' : t === '找表情包' ? '/pages/tools/表情包制作' : `/pages/tools/${t}`
-const toolIcons: Record<string, string> = {
-  '本草药材': 'fas fa-leaf', '壁纸引擎': 'fas fa-image', '找表情包': 'fas fa-face-smile',
-  '彩票开奖': 'fas fa-ticket', '查询工具': 'fas fa-magnifying-glass', '单词详解': 'fas fa-book-open',
-  '短视频去水印': 'fas fa-video', '二维码工具': 'fas fa-qrcode', '化学成分': 'fas fa-flask',
-  '吉日良辰': 'fas fa-calendar-check', '计算工具': 'fas fa-calculator', '今日黄金': 'fas fa-coins',
-  '今日油价': 'fas fa-gas-pump', '聚合热搜': 'fas fa-fire', '开发工具': 'fas fa-code',
-  '历史人物': 'fas fa-landmark', '铃声搜索': 'fas fa-bell', '民间传统': 'fas fa-dragon',
-  '命理运势': 'fas fa-yin-yang', '趣味挑战': 'fas fa-puzzle-piece', '图片工具': 'fas fa-crop',
-  '文本工具': 'fas fa-file-lines', '文字工具': 'fas fa-font', '性能排行': 'fas fa-gauge-high',
-  '一言合集': 'fas fa-quote-left', '游戏攻略': 'fas fa-gamepad'
-}
 // 网友评论对照旧站 comment.js：twikoo 2.0.18（integrity 校验）、按需加载、只初始化一次。
 // 弹窗 keepAlive 保活 DOM；万一容器被销毁/清空，done 状态也要能自愈重挂，不能第二次打开空白。
 let twikooState: 'idle' | 'loading' | 'done' = 'idle'
@@ -153,7 +142,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
   <section class="minimal-tags-section"><div class="container">
     <div class="tags-header"><h2 class="tags-title">常用标签</h2><button class="partner-trigger-btn" @click="modal='partners'">🤝 合作伙伴</button></div>
     <div class="tags-grid">
-      <a v-for="(t, i) in tools" :key="t" class="minimal-tag" :class="`tag-color-${i % 7 + 1}`" :href="toolHref(t)"><i class="tag-icon" :class="toolIcons[t]" aria-hidden="true"></i><span class="tag-label">{{ toolLabel(t) }}</span></a>
+      <a v-for="(t, i) in tools" :key="t" class="minimal-tag" :class="`tag-color-${i % 7 + 1}`" :href="toolHref(t)"><span class="tag-label">{{ toolLabel(t) }}</span></a>
     </div>
   </div></section>
 
@@ -208,21 +197,20 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 .tags-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-left:6px;position:relative}
 .tags-header::before{content:'';position:absolute;left:0;width:2px;height:14px;background:var(--primary);border-radius:0 2px 2px 0}
 .tags-title{font-size:13px;font-weight:700}
-.partner-trigger-btn{font-size:10px;padding:3px 8px;border-radius:12px;background:rgba(67,97,238,.08);border:none;cursor:pointer;color:var(--text-2)}
+.partner-trigger-btn{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:20px;box-sizing:border-box;font-size:10px;line-height:1;padding:0 8px;border-radius:12px;background:rgba(67,97,238,.08);border:none;cursor:pointer;color:var(--text-2)}
 .tags-grid{display:grid;width:100%;gap:8px;grid-template-columns:repeat(6,1fr)}
 @media(min-width:576px) and (max-width:767px){.tags-grid{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:768px) and (max-width:991px){.tags-grid{grid-template-columns:repeat(6,1fr)}}
 @media(min-width:992px) and (max-width:1199px){.tags-grid{grid-template-columns:repeat(7,1fr)}}
 @media(min-width:1200px){.tags-grid{grid-template-columns:repeat(8,1fr)}}
 @media(max-width:575px){.tags-grid{gap:6px;grid-template-columns:repeat(4,1fr)}}
-.minimal-tag{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;min-height:34px;border-radius:6px;background:var(--glass-bg-soft);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);text-decoration:none;color:var(--text-1);position:relative;overflow:hidden;transition:all .2s;white-space:nowrap}
+.minimal-tag{box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:7px 12px;min-height:34px;border-radius:6px;background:var(--glass-bg-soft);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);text-decoration:none;color:var(--text-1);position:relative;overflow:hidden;transition:all .2s;white-space:nowrap}
 .minimal-tag::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:2px;height:12px;background:var(--tag-color,var(--primary));border-radius:0 2px 2px 0;transition:all .2s;z-index:1}
 .minimal-tag:hover{transform:translateY(-2px);border-color:var(--tag-color,var(--primary));box-shadow:0 4px 12px rgba(0,0,0,.08)}
 .minimal-tag:hover::before{width:3px;height:14px}
-.tag-icon{flex:none;width:11px;text-align:center;font-size:11px;line-height:1;color:var(--tag-icon-color,var(--primary))}
 .tag-label{font-size:11px;font-weight:500;letter-spacing:.5px;margin-right:-.5px;overflow:hidden;text-overflow:ellipsis}
-.tag-color-1{--tag-color:#E57373;--tag-icon-color:#D95F5B}.tag-color-2{--tag-color:#F2A969;--tag-icon-color:#DD8438}.tag-color-3{--tag-color:#E2D56E;--tag-icon-color:#BE9A1F}.tag-color-4{--tag-color:#81C784;--tag-icon-color:#4CA866}.tag-color-5{--tag-color:#64B5F6;--tag-icon-color:#4A90D9}.tag-color-6{--tag-color:#7986CB;--tag-icon-color:#5C6BC0}.tag-color-7{--tag-color:#BA68C8;--tag-icon-color:#A64FA8}
-@media(max-width:575px){.minimal-tag{padding:5px 0;min-height:31px;gap:6px}.tag-icon{width:9px;font-size:9px}.tag-label{font-size:11px;letter-spacing:.5px}}
+.tag-color-1{--tag-color:#E57373}.tag-color-2{--tag-color:#F2A969}.tag-color-3{--tag-color:#E2D56E}.tag-color-4{--tag-color:#81C784}.tag-color-5{--tag-color:#64B5F6}.tag-color-6{--tag-color:#7986CB}.tag-color-7{--tag-color:#BA68C8}
+@media(max-width:575px){.minimal-tag{padding:5px 0;min-height:31px}.tag-label{font-size:11px;letter-spacing:.5px}}
 .floating-buttons{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));right:calc(20px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:10px;z-index:100;pointer-events:none}
 .floating-btn{pointer-events:auto;position:relative;width:40px;height:40px;border:1px solid var(--float-border);border-radius:50%;background:var(--float-bg);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);color:var(--text-2);cursor:pointer;box-shadow:var(--float-shadow);display:flex;align-items:center;justify-content:center;font-size:16px;transition:transform .2s var(--ease),box-shadow .2s,opacity .25s,visibility .25s;padding:0}
 .floating-btn::before{content:'';position:absolute;inset:-4px;border-radius:50%}
@@ -255,5 +243,5 @@ onUnmounted(() => { window.removeEventListener('keydown', onShortcut); if (scrol
 .toast-enter-from,.toast-leave-to{opacity:0;transform:translate(-50%,6px)}
 @media(min-width:600px) and (max-width:900px){.tags-grid{grid-template-columns:repeat(5,1fr)}}
 @media(max-height:500px) and (orientation:landscape){.floating-buttons{gap:6px;bottom:10px}.floating-btn{width:36px;height:36px}.main-content{margin-top:44px}}
-@media(max-width:360px){.minimal-tags-section .container{padding:0 6px}.tags-grid{gap:3px;grid-template-columns:repeat(4,1fr)}.minimal-tag{padding:5px 0;min-height:31px;gap:6px}.tag-icon{width:9px;font-size:9px}.tag-label{font-size:11px;letter-spacing:.5px}}
+@media(max-width:360px){.tags-grid{gap:3px;grid-template-columns:repeat(4,1fr)}.minimal-tag{padding:5px 0;min-height:31px}.tag-label{font-size:11px;letter-spacing:.5px}}
 </style>
