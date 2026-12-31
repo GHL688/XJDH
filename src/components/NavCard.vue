@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, useId } from 'vue'
 import { apiBase, formatViews, type Site } from '../api/client'
 // 卡片：图标居中完整显示 + 主色背景（F方案）+ 右上角访问量角标 + 底部标题条；点击由父级开详情弹窗
 const props = defineProps<{ site: Site; eager?: boolean; justViewed?: boolean }>()
@@ -49,16 +49,44 @@ try {
   const cache = readColorCache()
   if (cacheKey.value in cache) { logoBg.value = cache[cacheKey.value]; colorDone = true }
 } catch {}
-// 名称胶囊文字色：用卡片主色（白底镂空透色），明度压到45%以内保证白底可读
-function titleColor(bg: string): string {
-  const m = bg.match(/hsl\((\d+) (\d+)% (\d+)%\)/)
-  if (!m) return bg
-  return `hsl(${m[1]} ${Math.max(+m[2], 45)}% ${Math.min(+m[3], 42)}%)`
-}
 const wrapStyle = computed(() => logoBg.value
-  ? { '--logo-bg': logoBg.value[0], '--logo-bg-dark': logoBg.value[1], '--title-color': titleColor(logoBg.value[0]), '--title-color-dark': titleColor(logoBg.value[1]) } as Record<string, string>
+  ? { '--logo-bg': logoBg.value[0], '--logo-bg-dark': logoBg.value[1] } as Record<string, string>
   : undefined)
 const titleLong = computed(() => props.site.title.length > 11)
+
+// 名称真镂空：白色胶囊用 SVG mask 把文字挖成透明洞，透出卡片主色底（不是文字染色）
+const maskId = `title-knockout-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+const infoRef = ref<HTMLElement | null>(null)
+const measureRef = ref<HTMLElement | null>(null)
+const titleW = ref(60)
+const titleH = ref(16)
+const titleFont = ref(11)
+function measureTitle() {
+  const info = infoRef.value, probe = measureRef.value
+  if (!info || !probe) return
+  const cardW = info.closest('.site-card')?.clientWidth || info.clientWidth
+  if (!cardW) return
+  const padX = cardW * (titleLong.value ? 0.03 : 0.04)
+  const avail = info.clientWidth
+  let font = parseFloat(getComputedStyle(probe).fontSize) || 11
+  let textW = probe.offsetWidth
+  if (textW + padX * 2 > avail && textW > 0) { // 长标题超宽时等比缩字号，保证完整显示
+    const scale = (avail - padX * 2) / textW
+    font *= scale; textW *= scale
+  }
+  titleFont.value = font
+  titleW.value = Math.ceil(textW + padX * 2)
+  titleH.value = Math.round(cardW * 0.135)
+}
+let titleRO: ResizeObserver | null = null
+onMounted(() => {
+  measureTitle()
+  if (infoRef.value && typeof ResizeObserver !== 'undefined') {
+    titleRO = new ResizeObserver(() => measureTitle())
+    titleRO.observe(infoRef.value)
+  }
+})
+onBeforeUnmount(() => titleRO?.disconnect())
 
 type RGB = [number, number, number]
 function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
@@ -196,7 +224,19 @@ function onLoad(e: Event) {
   <span class="site-logo-wrap" :style="wrapStyle">
     <img v-if="imgSrc && imgOk" class="site-logo" :src="imgSrc" :alt="site.title" :loading="eager ? 'eager' : 'lazy'" decoding="async" @load="onLoad" @error="imgOk = false">
     <span v-else class="site-logo-fallback">{{ site.title.charAt(0) }}</span>
-    <span class="card-info"><strong class="site-title" :class="{ long: titleLong }">{{ site.title }}</strong></span>
+    <span class="card-info" ref="infoRef">
+      <span class="site-title-measure" :class="{ long: titleLong }" ref="measureRef" aria-hidden="true">{{ site.title }}</span>
+      <svg class="site-title-svg" :width="titleW" :height="titleH" :viewBox="`0 0 ${titleW} ${titleH}`" aria-hidden="true" focusable="false">
+        <defs>
+          <mask :id="maskId" maskUnits="userSpaceOnUse" x="0" y="0" :width="titleW" :height="titleH">
+            <rect x="0" y="0" :width="titleW" :height="titleH" fill="#fff"/>
+            <text class="site-title-text" :x="titleW / 2" :y="titleH / 2" text-anchor="middle" dominant-baseline="central" fill="#000" :font-size="titleFont">{{ site.title }}</text>
+          </mask>
+        </defs>
+        <rect class="site-title-capsule" x="0" y="0" :width="titleW" :height="titleH" :rx="titleH / 2" :mask="`url(#${maskId})`"/>
+        <line v-if="invalid" x1="5" :x2="titleW - 5" :y1="titleH / 2" :y2="titleH / 2" stroke="#ff4d4f" stroke-width="2"/>
+      </svg>
+    </span>
   </span>
   <span v-if="(site.views || 0) > 0" class="card-top-bar"><span class="view-count num" :class="{ 'high-views': (site.views || 0) >= 100 }">{{ formatViews(site.views || 0) }}</span></span>
 </a>
@@ -221,17 +261,19 @@ function onLoad(e: Event) {
 .card-top-bar{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:flex-end;align-items:center;z-index:3;pointer-events:none}
 .view-count{pointer-events:auto;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:10px;font-variant-numeric:tabular-nums}
 .view-count.high-views{background:rgba(255,77,79,.85)}
-.card-info{height:var(--title-h);max-width:100%;flex:none;display:flex;align-items:center;justify-content:center;z-index:3}
-.site-title{font-size:clamp(10px,11cqw,14px);line-height:1.25;letter-spacing:.02em;font-weight:700;color:var(--title-color,hsl(220 20% 36%));background:#fff;border-radius:999px;padding:.6cqw 4cqw;box-shadow:0 1px 3px rgba(0,0,0,.28);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;max-width:100%;box-sizing:border-box}
-.site-title.long{font-size:clamp(8.5px,9.3cqw,12px);padding:.6cqw 3cqw}
-:global(.dark .site-title){color:var(--title-color-dark,hsl(220 20% 32%));background:#f4f6fa}
+.card-info{position:relative;height:var(--title-h);width:100%;flex:none;display:flex;align-items:center;justify-content:center;z-index:3}
+.site-title-measure{position:absolute;visibility:hidden;white-space:nowrap;font-size:clamp(10px,11cqw,14px);line-height:1.25;letter-spacing:.02em;font-weight:700;pointer-events:none}
+.site-title-measure.long{font-size:clamp(8.5px,9.3cqw,12px)}
+.site-title-svg{display:block;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.28))}
+.site-title-text{font-weight:700;letter-spacing:.02em;font-family:inherit}
+.site-title-capsule{fill:#fff}
+:global(.dark .site-title-capsule){fill:#f4f6fa}
 .site-card.invalid{opacity:.75}
 .site-card.invalid .site-logo-wrap{filter:grayscale(1);opacity:.55}
 .site-card.invalid::after{content:'已失效';position:absolute;top:39.5%;left:50%;transform:translate(-50%,-50%);z-index:4;font-size:16px;font-weight:700;letter-spacing:2px;text-indent:2px;color:#ff2d2d;-webkit-text-stroke:1px #fff;paint-order:stroke fill;text-shadow:0 1px 4px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.7);pointer-events:none;white-space:nowrap}
 @media(min-width:640px){.site-card.invalid::after{font-size:18px}}
 @media(min-width:1024px){.site-card.invalid::after{font-size:20px}}
 @media(min-width:1440px){.site-card.invalid::after{font-size:22px}}
-.site-card.invalid .site-title{text-decoration:line-through;text-decoration-color:#ff4d4f;text-decoration-thickness:2px}
 @media(hover:none) and (pointer:coarse){.site-card:active{transform:scale(.98)}}
 @media(prefers-reduced-motion:reduce){.site-card,.site-card:hover,.site-card:active{transition:none;transform:none}.site-card::before{animation:none;background:#ff7a00}.site-logo-wrap{transition:none}}
 </style>
