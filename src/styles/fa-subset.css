@@ -22,11 +22,13 @@
 .fa-bilibili::before{content: "\e3d9";}
 .fa-bolt::before{content: "\f0e7";}
 .fa-bomb::before{content: "\f1e2";}
+.fa-book-open::before{content: "\f518";}
 .fa-book::before{content: "\f02d";}
 .fa-bullhorn::before{content: "\f0a1";}
 .fa-calculator::before{content: "\f1ec";}
 .fa-calendar-alt::before{content: "\f073";}
 .fa-calendar-check-o::before{content: "\f274";}
+.fa-calendar-check::before{content: "\f274";}
 .fa-calendar-times::before{content: "\f273";}
 .fa-calendar-week-o::before{content:"\f784"}
 .fa-calendar::before{content: "\f133";}
@@ -48,16 +50,19 @@
 .fa-cloud-upload::before{content: "\f0ee";}
 .fa-cloud::before{content: "\f0c2";}
 .fa-clover::before{content: "\e139";}
+.fa-code::before{content: "\f121";}
 .fa-cog::before{content: "\f013";}
 .fa-coins::before{content: "\f51e";}
 .fa-comments-o::before{content: "\f086";}
 .fa-copy::before{content: "\f0c5";}
+.fa-crop::before{content: "\f125";}
 .fa-cube::before{content: "\f1b2";}
 .fa-cubes::before{content: "\f1b3";}
 .fa-cutlery::before{content: "\f2e7";}
 .fa-database::before{content: "\f1c0";}
 .fa-desktop::before{content: "\f390";}
 .fa-download::before{content: "\f019";}
+.fa-dragon::before{content: "\f6d5";}
 .fa-dropbox::before{content: "\f16b";}
 .fa-edit::before{content: "\f044";}
 .fa-exchange::before{content: "\f0ec";}
@@ -65,6 +70,7 @@
 .fa-exclamation-triangle::before{content: "\f071";}
 .fa-external-link-alt::before{content: "\f35d";}
 .fa-external-link::before{content: "\f08e";}
+.fa-face-smile::before{content: "\f118";}
 .fa-file-audio::before{content: "\f1c7";}
 .fa-file-lines::before{content: "\f15c";}
 .fa-file-text-o::before{content: "\f15c";}
@@ -73,7 +79,10 @@
 .fa-flask-vial::before{content: "\e4f3";}
 .fa-flask::before{content: "\f0c3";}
 .fa-folder-open::before{content: "\f07c";}
+.fa-font::before{content: "\f031";}
 .fa-gamepad::before{content: "\f11b";}
+.fa-gas-pump::before{content: "\f52f";}
+.fa-gauge-high::before{content: "\f625";}
 .fa-gift::before{content: "\f06b";}
 .fa-github::before{content: "\f09b";}
 .fa-globe::before{content: "\f0ac";}
@@ -86,9 +95,11 @@
 .fa-history::before{content: "\f1da";}
 .fa-home::before{content: "\f015";}
 .fa-hourglass-half::before{content: "\f252";}
+.fa-image::before{content: "\f03e";}
 .fa-industry::before{content: "\f275";}
 .fa-info-circle::before{content: "\f05a";}
 .fa-key::before{content: "\f084";}
+.fa-landmark::before{content: "\f66f";}
 .fa-leaf::before{content: "\f06c";}
 .fa-lightbulb::before{content: "\f0eb";}
 .fa-link::before{content: "\f0c1";}
@@ -114,9 +125,11 @@
 .fa-play::before{content: "\f04b";}
 .fa-plus-circle::before{content: "\f055";}
 .fa-plus::before{content: "\2b";}
+.fa-puzzle-piece::before{content: "\f12e";}
 .fa-qq::before{content: "\f1d6";}
 .fa-qrcode::before{content: "\f029";}
 .fa-question-circle::before{content: "\f059";}
+.fa-quote-left::before{content: "\f10d";}
 .fa-recycle::before{content: "\f1b8";}
 .fa-redo::before{content: "\f01e";}
 .fa-refresh::before{content: "\f021";}
@@ -148,6 +161,7 @@
 .fa-user::before{content: "\f007";}
 .fa-users::before{content: "\f0c0";}
 .fa-vial::before{content: "\f492";}
+.fa-video::before{content: "\f03d";}
 .fa-weixin::before{content: "\f1d7";}
 .fa-wrench::before{content: "\f0ad";}
 .fa-yin-yang::before{content: "\f6ad";}
