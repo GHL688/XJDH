@@ -37,7 +37,7 @@ async function confirm() {
   <div class="report-body">
     <p v-if="site" class="text">确定已失效「<strong>{{ site.title }}</strong>」吗？</p>
     <p class="hint" :class="{ ok: verified }">{{ verified ? '验证通过，可以确认反馈' : '完成人机验证后可确认反馈' }}</p>
-    <TurnstileBox ref="tsBox" size="compact" :active="!!site" @verified="verified = $event" />
+    <TurnstileBox ref="tsBox" size="normal" :active="!!site" @verified="verified = $event" />
     <div class="buttons">
       <button type="button" class="btn cancel" @click="emit('close')">取消</button>
       <button type="button" class="btn primary" :class="{ ready: verified && !submitting }" :disabled="!verified || submitting" @click="confirm">{{ submitting ? '提交中…' : '确认反馈' }}</button>

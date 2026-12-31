@@ -42,7 +42,8 @@ defineExpose({
 <div class="ts-wrap"><div ref="box" class="ts-box"></div><p v-if="error" class="ts-err">{{ error }}</p></div>
 </template>
 <style scoped>
-.ts-wrap{margin:10px 0;display:flex;flex-direction:column;align-items:center;min-height:65px}
-.ts-box{display:flex;justify-content:center;max-width:100%}
+.ts-wrap{margin:10px auto;width:min(300px,100%);height:65px;min-height:65px;max-height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ts-box{display:flex;justify-content:center;align-items:center;width:300px;max-width:100%;height:65px;max-height:65px;overflow:hidden}
+.ts-box :deep(iframe){max-width:100%!important;max-height:65px!important}
 .ts-err{color:#ef4444;font-size:12px;margin-top:6px}
 </style>
