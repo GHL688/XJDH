@@ -187,7 +187,7 @@ function onLoad(e: Event) {
 <template>
 <a class="site-card" :class="{ invalid, 'just-viewed': justViewed }" :href="site.url" target="_blank" rel="noopener noreferrer" :title="site.title" :aria-label="site.title" @click="$emit('click', $event)">
   <span class="site-logo-wrap" :style="wrapStyle">
-    <img v-if="imgSrc && imgOk" class="site-logo plate" :src="imgSrc" :alt="site.title" :loading="eager ? 'eager' : 'lazy'" decoding="async" @load="onLoad" @error="imgOk = false">
+    <img v-if="imgSrc && imgOk" class="site-logo" :src="imgSrc" :alt="site.title" :loading="eager ? 'eager' : 'lazy'" decoding="async" @load="onLoad" @error="imgOk = false">
     <span v-else class="site-logo-fallback">{{ site.title.charAt(0) }}</span>
     <span class="card-info"><strong class="site-title">{{ site.title }}</strong></span>
   </span>
@@ -206,17 +206,17 @@ function onLoad(e: Event) {
 :global(.dark .site-card::before){background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(204,92,0,.25) 6%,#cc5c00 12%,#ffaa00 17%,transparent 25%,transparent 50%,rgba(14,165,233,.25) 56%,#0ea5e9 62%,#4361ee 67%,transparent 75%)}
 .site-logo-wrap{--gap:7cqw;--title-h:14cqw;position:absolute;inset:0;background:var(--logo-bg,hsl(220 14% 42%));transition:background-color .35s ease;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;padding:var(--gap) 3cqw;gap:var(--gap);box-sizing:border-box}
 :global(.dark .site-logo-wrap){background:var(--logo-bg-dark,hsl(220 14% 30%))}
-.site-logo{width:86cqw;height:65cqw;flex:none;object-fit:contain;display:block;animation:logo-fade .35s ease both}
-.site-logo.plate{background:#fff;border-radius:12cqw;padding:6cqw;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.site-logo{width:86cqw;height:65cqw;flex:none;object-fit:contain;display:block;padding:4cqw;box-sizing:border-box;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35));animation:logo-fade .35s ease both}
 @keyframes logo-fade{from{opacity:0}to{opacity:1}}
 .site-logo-wrap:has(.site-logo-fallback){background:var(--logo-bg,hsl(220 14% 38%))}
 :global(.dark .site-logo-wrap:has(.site-logo-fallback)){background:var(--logo-bg-dark,hsl(220 14% 26%))}
-.site-logo-fallback{width:86cqw;height:65cqw;flex:none;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:12cqw;box-shadow:0 1px 4px rgba(0,0,0,.28);font-size:26cqw;font-weight:700;color:#3c4454}
+.site-logo-fallback{width:86cqw;height:65cqw;flex:none;display:flex;align-items:center;justify-content:center;font-size:30cqw;font-weight:700;color:transparent;-webkit-text-stroke:1.2px rgba(255,255,255,.92);paint-order:stroke fill;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
 .card-top-bar{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:flex-end;align-items:center;z-index:3;pointer-events:none}
 .view-count{pointer-events:auto;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:10px;font-variant-numeric:tabular-nums}
 .view-count.high-views{background:rgba(255,77,79,.85)}
-.card-info{height:var(--title-h);width:100%;flex:none;display:flex;align-items:center;justify-content:center;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.45)}
-.site-title{font-size:clamp(10px,11cqw,14px);line-height:1.2;letter-spacing:.02em;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;flex:1}
+.card-info{height:var(--title-h);width:100%;flex:none;display:flex;align-items:center;justify-content:center;z-index:3}
+.site-title{font-size:clamp(10px,11cqw,14px);line-height:1.2;letter-spacing:.04em;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;flex:1;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+@supports(-webkit-text-stroke:1px #fff){.site-title{color:transparent;-webkit-text-stroke:.85px rgba(255,255,255,.95);paint-order:stroke fill;text-shadow:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}}
 .site-card.invalid{opacity:.75}
 .site-card.invalid .site-logo-wrap{filter:grayscale(1);opacity:.55}
 .site-card.invalid::after{content:'已失效';position:absolute;top:39.5%;left:50%;transform:translate(-50%,-50%);z-index:4;font-size:16px;font-weight:700;letter-spacing:2px;text-indent:2px;color:#ff2d2d;-webkit-text-stroke:1px #fff;paint-order:stroke fill;text-shadow:0 1px 4px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.7);pointer-events:none;white-space:nowrap}
