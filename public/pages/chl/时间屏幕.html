@@ -8,15 +8,13 @@
         /* 全局主题变量 */
         :root {
             --bg-gradient: linear-gradient(135deg, #6e8efb, #a777e3);
-            --card-bg: rgba(255, 255, 255, 0.1);
+            --card-bg: rgba(255, 255, 255, 0.18);
             --text-color: #ffffff;
             --text-secondary: rgba(255, 255, 255, 0.8);
             --text-disabled: rgba(255, 255, 255, 0.5);
             --shadow-color: rgba(0, 0, 0, 0.2);
             --accent-color: #a777e3;
             --progress-bg: rgba(255, 255, 255, 0.2);
-            --card-blur: 12px;
-            --global-blur: 0px;
             --time-font-weight: 600;
             --touch-size: 48px;
             --border-radius-sm: 8px;
@@ -63,8 +61,8 @@
             content: '';
             position: fixed;
             inset: 0;
-            backdrop-filter: blur(var(--global-blur));
-            -webkit-backdrop-filter: blur(var(--global-blur));
+            
+            
             pointer-events: none;
             z-index: 0;
         }
@@ -73,8 +71,8 @@
             background: var(--card-bg);
             padding: clamp(16px, 4vw, 40px) clamp(20px, 5vw, 60px);
             border-radius: var(--border-radius-lg);
-            backdrop-filter: blur(var(--card-blur));
-            -webkit-backdrop-filter: blur(var(--card-blur));
+            
+            
             box-shadow: 0 8px 32px var(--shadow-color);
             transition: all 0.3s ease;
             position: relative;
@@ -90,7 +88,7 @@
             padding: 4px;
             margin-bottom: 24px;
             gap: 4px;
-            backdrop-filter: blur(var(--card-blur));
+            
         }
         .tab-item {
             padding: 8px 18px;
@@ -219,7 +217,7 @@
             font-size: clamp(12px, 1.3vw, 14px);
             font-weight: 500;
             cursor: pointer;
-            backdrop-filter: blur(var(--card-blur));
+            
             transition: all 0.2s ease;
             min-width: 76px;
             min-height: var(--touch-size);
@@ -375,8 +373,8 @@
             padding: 0 18px;
             border-radius: var(--border-radius-md);
             background: var(--card-bg);
-            backdrop-filter: blur(var(--card-blur));
-            -webkit-backdrop-filter: blur(var(--card-blur));
+            
+            
             border: none;
             color: var(--text-color);
             font-size: clamp(13px, 1.4vw, 15px);
@@ -401,8 +399,8 @@
             right: clamp(12px, 2vw, 20px);
             width: clamp(90%, 300px, 320px);
             background: var(--card-bg);
-            backdrop-filter: blur(calc(var(--card-blur) + 4px));
-            -webkit-backdrop-filter: blur(calc(var(--card-blur) + 4px));
+            
+            
             border-radius: var(--border-radius-lg);
             box-shadow: 0 8px 32px var(--shadow-color);
             padding: clamp(14px, 2vw, 18px);
@@ -521,8 +519,8 @@
             left: 0;
             width: 100%;
             background: var(--card-bg);
-            backdrop-filter: blur(calc(var(--card-blur) + 4px));
-            -webkit-backdrop-filter: blur(calc(var(--card-blur) + 4px));
+            
+            
             border-radius: var(--border-radius-sm);
             box-shadow: 0 4px 16px var(--shadow-color);
             overflow: hidden;
@@ -625,8 +623,8 @@
             transform: translateX(-50%) translateY(20px);
             padding: 10px 20px;
             background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            
+            
             border-radius: var(--border-radius-md);
             color: var(--text-color);
             font-size: 14px;
@@ -653,7 +651,7 @@
         @media (prefers-color-scheme: dark) {
             :root:not([data-theme]) {
                 --bg-gradient: linear-gradient(135deg, #141e30, #243b55);
-                --card-bg: rgba(255, 255, 255, 0.08);
+                --card-bg: rgba(255, 255, 255, 0.15);
                 --text-secondary: rgba(255, 255, 255, 0.7);
                 --shadow-color: rgba(0, 0, 0, 0.3);
                 --accent-color: #3a7bd5;
@@ -705,7 +703,7 @@
     <link rel="icon" type="image/png" href="/assets/logo-512.png">
 </head>
 <body>
-    <a href="/" style="position:fixed;top:clamp(12px,2vw,20px);left:clamp(12px,2vw,20px);z-index:1000;display:inline-flex;align-items:center;height:32px;padding:0 14px;border:1px solid rgba(127,127,127,.28);border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;font-size:13px;line-height:1;white-space:nowrap;height:var(--touch-size,36px);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)">‹ 返回</a>
+    <a href="/" style="position:fixed;top:clamp(12px,2vw,20px);left:clamp(12px,2vw,20px);z-index:1000;display:inline-flex;align-items:center;height:32px;padding:0 14px;border:1px solid rgba(127,127,127,.28);border-radius:999px;background:rgba(127,127,127,.20);color:inherit;text-decoration:none;font-size:13px;line-height:1;white-space:nowrap;height:var(--touch-size,36px);">‹ 返回</a>
     <button class="settings-btn" id="settingsBtn" aria-label="打开设置">设置</button>
     <div class="settings-panel" id="settingsPanel">
         <div class="settings-title">基础显示</div>
@@ -742,14 +740,6 @@
             </div>
         </div>
         <div class="settings-title">视觉定制</div>
-        <div class="setting-item">
-            <span class="setting-label">卡片模糊度</span>
-            <input type="range" min="0" max="30" value="12" class="slider-control" id="cardBlurSlider">
-        </div>
-        <div class="setting-item">
-            <span class="setting-label">全局模糊度</span>
-            <input type="range" min="0" max="20" value="0" class="slider-control" id="globalBlurSlider">
-        </div>
         <div class="setting-item">
             <span class="setting-label">时间字体粗细</span>
             <input type="range" min="400" max="900" step="100" value="600" class="slider-control" id="fontWeightSlider">
@@ -875,8 +865,6 @@
             breatheEffect: false,
             theme: 'default',
             dateFormat: 'ymd',
-            cardBlur: 12,
-            globalBlur: 0,
             fontWeight: 600,
             clockAlert: false,
             lowPower: false,
@@ -1148,8 +1136,6 @@
         }
 
         function updateVisualParams() {
-            document.documentElement.style.setProperty('--card-blur', `${settings.cardBlur}px`);
-            document.documentElement.style.setProperty('--global-blur', `${settings.globalBlur}px`);
             document.documentElement.style.setProperty('--time-font-weight', settings.fontWeight);
         }
         function getFestival(solarY, solarM, solarD, lunarM, lunarD, lunarYear) {
@@ -1603,8 +1589,6 @@
                     if (dateOption) dateOption.click();
                     const progressOption = progressTypeSelect.querySelector(`.select-option[data-value="${settings.progressType}"]`);
                     if (progressOption) progressOption.click();
-                    document.getElementById('cardBlurSlider').value = settings.cardBlur;
-                    document.getElementById('globalBlurSlider').value = settings.globalBlur;
                     document.getElementById('fontWeightSlider').value = settings.fontWeight;
                     applyTheme(settings.theme);
                     toggleWakeLock(settings.wakeLock);
@@ -1716,17 +1700,6 @@
             document.getElementById('progressTypeSelect').addEventListener('change', (e) => {
                 settings.progressType = e.detail.value;
                 updateProgress();
-                saveSettings();
-            });
-
-            document.getElementById('cardBlurSlider').addEventListener('input', (e) => {
-                settings.cardBlur = e.target.value;
-                updateVisualParams();
-                saveSettings();
-            });
-            document.getElementById('globalBlurSlider').addEventListener('input', (e) => {
-                settings.globalBlur = e.target.value;
-                updateVisualParams();
                 saveSettings();
             });
             document.getElementById('fontWeightSlider').addEventListener('input', (e) => {

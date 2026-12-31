@@ -204,7 +204,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKeydown); document
 /* 旧站 css/modules/search.css 原样，变量名映射到 Vue tokens */
 .search-modal{position:fixed;top:0;left:0;width:100%;height:100%;z-index:10002;background:rgba(0,0,0,.4);visibility:hidden;opacity:0;pointer-events:none;transition:opacity .2s ease,visibility .2s ease;display:flex;align-items:flex-start;justify-content:center;padding:calc(50px + 8vh) 12px 12px;box-sizing:border-box}
 .search-modal.active{visibility:visible;opacity:1;pointer-events:auto}
-.modal-content{width:100%;max-width:500px;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:10px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);transform:scale(.85);opacity:0;transition:transform .3s cubic-bezier(.2,.9,.4,1.1),opacity .25s ease;will-change:transform;box-sizing:border-box;position:relative}
+.modal-content{width:100%;max-width:500px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);transform:scale(.85);opacity:0;transition:transform .3s cubic-bezier(.2,.9,.4,1.1),opacity .25s ease;will-change:transform;box-sizing:border-box;position:relative}
 .search-modal.active .modal-content{transform:scale(1);opacity:1}
 .search-bar{display:flex;align-items:center;gap:6px;margin-bottom:10px;position:relative}
 .engine-trigger-btn{width:34px;height:34px;border:1px solid var(--border);border-radius:6px;background:var(--bg-2);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;padding:0}
@@ -214,7 +214,7 @@ onUnmounted(() => { document.removeEventListener('keydown', onKeydown); document
 .search-input:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(67,97,238,.1)}
 .search-submit-btn{padding:0 16px;background:var(--primary);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s;white-space:nowrap;height:34px}
 .search-submit-btn:hover{background:#3a0ca3}
-.engine-dropdown{position:absolute;top:52px;left:12px;width:160px;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);transform-origin:top left;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.1);z-index:100;max-height:200px;overflow-y:auto;visibility:hidden;opacity:0;transform:translateY(-6px) scale(.95);transition:all .2s cubic-bezier(.2,.9,.4,1.1);pointer-events:none}
+.engine-dropdown{position:absolute;top:52px;left:12px;width:160px;background:var(--glass-bg);border:1px solid var(--glass-border);transform-origin:top left;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.1);z-index:100;max-height:200px;overflow-y:auto;visibility:hidden;opacity:0;transform:translateY(-6px) scale(.95);transition:all .2s cubic-bezier(.2,.9,.4,1.1);pointer-events:none}
 .engine-dropdown.active{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
 .engine-dropdown-item{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;color:var(--text-1);cursor:pointer;transition:background .15s}
 .engine-dropdown-item:hover{background:var(--bg-2)}

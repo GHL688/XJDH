@@ -366,7 +366,7 @@ onUnmounted(() => {
 .footer-btn .ui-pen{color:#a855f7}.footer-btn .ui-plane{color:#06b6d4}.footer-btn .ui-info{color:#ec4899}.footer-btn .ui-qq{color:#3b82f6}
 .profile-modal{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.15);animation:profile-fade .2s ease;padding:0 12px;box-sizing:border-box}
 @keyframes profile-fade{from{opacity:0}to{opacity:1}}
-.profile-modal-card{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.12);width:360px;max-width:100%;padding:0;overflow:hidden;animation:profile-scale .3s cubic-bezier(.2,.9,.4,1.1);will-change:transform;box-sizing:border-box}
+.profile-modal-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.12);width:360px;max-width:100%;padding:0;overflow:hidden;animation:profile-scale .3s cubic-bezier(.2,.9,.4,1.1);will-change:transform;box-sizing:border-box}
 @keyframes profile-scale{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 .profile-head{padding:10px 14px 8px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
 .profile-head h3{margin:0;font-size:16px;font-weight:600;color:var(--text-1)}

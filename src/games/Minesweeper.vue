@@ -308,7 +308,7 @@ onUnmounted(stopTimer)
 .cell.wrong { background: #fecaca; color: #b91c1c; }
 .overlay {
   position: absolute; inset: 0; border-radius: 12px; z-index: 2;
-  background: color-mix(in srgb, var(--bg-card, #fff) 88%, transparent); color: var(--text-1, #2b2d42); backdrop-filter: blur(3px);
+  background: color-mix(in srgb, var(--bg-card, #fff) 95%, transparent); color: var(--text-1, #2b2d42); 
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
 }
 .overlay-title { font-size: 24px; font-weight: 700; }

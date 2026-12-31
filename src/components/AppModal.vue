@@ -20,7 +20,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 </template>
 <style scoped>
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:10000;padding:16px}
-.panel{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:var(--radius-lg);will-change:transform;padding:18px;max-width:480px;width:100%}
+.panel{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:0 10px 30px rgba(0,0,0,.15);will-change:transform;padding:18px;max-width:480px;width:100%}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .x{background:none;border:none;cursor:pointer;color:var(--text-2);font-size:15px}
 .modal-enter-active,.modal-leave-active{transition:opacity .28s ease}

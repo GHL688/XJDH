@@ -4,9 +4,9 @@
 --border:#e9ecef;--shadow:0 2px 4px rgba(0,0,0,.05);--radius:6px;--radius-lg:10px;
 --ease:cubic-bezier(.22,1,.36,1);--dur:.22s;
 --font-num:'Maple Mono',ui-monospace,monospace;
---glass-bg:linear-gradient(to bottom,color-mix(in srgb,var(--bg-card) 94%,transparent),color-mix(in srgb,var(--bg-card) 88%,transparent));
---glass-bg-soft:linear-gradient(to bottom,color-mix(in srgb,var(--bg-card) 97%,transparent),color-mix(in srgb,var(--bg-card) 93%,transparent));
---glass-blur:blur(16px) saturate(1.3);
+--glass-bg:linear-gradient(to bottom,color-mix(in srgb,var(--bg-card) 100%,transparent),color-mix(in srgb,var(--bg-card) 98%,transparent));
+--glass-bg-soft:linear-gradient(to bottom,color-mix(in srgb,var(--bg-card) 100%,transparent),color-mix(in srgb,var(--bg-card) 98%,transparent));
+
 --glass-border:color-mix(in srgb,var(--border) 72%,transparent);
 --float-bg:linear-gradient(145deg,rgba(255,255,255,.90),rgba(255,255,255,.78));--float-border:rgba(255,255,255,.65);--float-shadow:0 4px 16px rgba(31,38,135,.14),inset 0 1px 0 rgba(255,255,255,.75);--float-dot:rgba(255,255,255,.95);--float-rank:#d97706;--float-comment:#07a653;--float-weather:#3764f4;
 }
@@ -20,7 +20,7 @@ html{font-size:13px;scroll-behavior:smooth;scrollbar-width:none}
 ::-webkit-scrollbar{display:none;width:0;height:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;overflow-x:hidden;line-height:1.5;color:var(--text-1);background:var(--bg-1);-webkit-font-smoothing:antialiased}
 .num{font-family:var(--font-num)}
-.glass{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border)}
+.glass{background:var(--glass-bg);border:1px solid var(--glass-border)}
 .skeleton{position:relative;overflow:hidden;background:var(--bg-2);border-radius:var(--radius)}
 .skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shimmer 1.4s infinite}
 @keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}

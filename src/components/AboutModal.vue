@@ -95,7 +95,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 </template>
 <style scoped>
 .about-modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:10000;padding:12px;box-sizing:border-box}
-.about-modal-content{display:flex;flex-direction:column;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);max-width:420px;width:100%;max-height:90vh}
+.about-modal-content{display:flex;flex-direction:column;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);max-width:420px;width:100%;max-height:90vh}
 .about-header{position:relative;padding:12px;min-height:100px;display:flex;align-items:stretch;overflow:hidden}
 .about-header-bg{position:absolute;inset:0;background-image:url('/assets/images/wallpaper-about.webp');background-size:cover;background-position:center;z-index:1}
 .about-header-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(67,97,238,.4),rgba(58,12,163,.3));z-index:2}
@@ -125,7 +125,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 .donate-btn{background:#ef4444}.space-btn{background:#f59e0b}
 .about-close-btn{padding:6px 16px;border:none;background:#10b981;color:#fff;border-radius:16px;cursor:pointer;font-size:12px;font-weight:600}
 .donate-modal{position:fixed;inset:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10002;padding:12px;box-sizing:border-box}
-.donate-modal-content{display:flex;flex-direction:column;width:100%;max-width:500px;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.1)}
+.donate-modal-content{display:flex;flex-direction:column;width:100%;max-width:500px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.1)}
 .donate-top{display:flex;gap:16px;padding:16px;min-width:0}
 .donate-card-wrapper{flex:1;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;overflow:hidden;min-width:0}
 .left-buttons-grid{width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;box-sizing:border-box}

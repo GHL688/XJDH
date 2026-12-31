@@ -80,7 +80,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 </template>
 <style scoped>
 .announcement-modal-simple{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:10002;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
-.announcement-modal-container{width:100%;max-width:420px;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+.announcement-modal-container{width:100%;max-width:420px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 .ann-enter-active,.ann-leave-active{transition:opacity .3s ease}
 .ann-enter-active .announcement-modal-container,.ann-leave-active .announcement-modal-container{transition:transform .3s cubic-bezier(.2,.9,.4,1.1),opacity .3s ease}
 .ann-enter-from,.ann-leave-to{opacity:0}

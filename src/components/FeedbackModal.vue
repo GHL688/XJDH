@@ -27,7 +27,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey))
 </template>
 <style scoped>
 .feedback-modal{position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:10000;display:flex;align-items:center;justify-content:center;padding:50px 12px 12px;box-sizing:border-box}
-.feedback-modal-content{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);width:100%;display:flex;flex-direction:column;overflow:hidden}
+.feedback-modal-content{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);width:100%;display:flex;flex-direction:column;overflow:hidden}
 .feedback-modal-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text-1);flex-shrink:0}
 .feedback-modal-header h3{font-size:13px;font-weight:600;display:flex;align-items:center;margin:0;min-width:0}
 .feedback-modal-header h3 :deep(.ui-svg){width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none;margin-right:6px}
