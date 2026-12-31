@@ -53,7 +53,7 @@ async function confirm() {
 .hint.ok{color:#0a9d6e}
 :global(.dark .hint.ok){color:#34d399}
 .buttons{display:flex;gap:12px;margin-top:4px}
-.btn{flex:1;height:44px;border:1px solid var(--border);background:var(--bg-2);color:var(--text-1);border-radius:999px;padding:0 18px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:transform .16s cubic-bezier(.22,1.2,.36,1),background .2s,color .2s,box-shadow .2s,filter .16s;-webkit-tap-highlight-color:transparent}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:44px;border:1px solid var(--border);background:var(--bg-2);color:var(--text-1);border-radius:999px;padding:0 18px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;transition:transform .16s cubic-bezier(.22,1.2,.36,1),background .2s,color .2s,box-shadow .2s,filter .16s;-webkit-tap-highlight-color:transparent}
 .btn.primary{background:var(--bg-2);border-color:var(--border);color:var(--text-2);cursor:not-allowed;box-shadow:none}
 .btn.primary.ready{background:var(--capsule);border-color:var(--capsule);color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(85,120,242,.35)}
 .btn:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.04)}

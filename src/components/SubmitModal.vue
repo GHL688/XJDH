@@ -158,7 +158,7 @@ async function handleSubmit() {
 .check{font-size:12px;margin-top:6px}.check.safe{color:#16a34a}.check.unsafe{color:#ef4444}.check.checking{color:var(--text-2)}
 .draft-hint{font-size:11px;color:var(--text-2);margin:0 0 8px}
 .buttons{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
-.btn{padding:6px 12px;font-size:12px;border-radius:6px;background:var(--bg-2);color:var(--text-2);border:1px solid var(--border);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;line-height:1;min-height:32px;padding:0 14px;font-size:12px;border-radius:6px;background:var(--bg-2);color:var(--text-2);border:1px solid var(--border);cursor:pointer}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 </style>
