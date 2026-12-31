@@ -97,11 +97,20 @@ function loadUserData() {
   form.value = { qq: cfg.qq || '', nickname: cfg.nickname || '', signature: cfg.signature || '' }
 }
 async function loadQuote() {
+  const fallback = '每一天都是新的开始，充满无限可能。'
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' })
   try {
-    const c = new AbortController(); const t = setTimeout(() => c.abort(), 3000)
-    const r = await fetch('https://api.kuleu.com/api/yiyan', { signal: c.signal }); clearTimeout(t)
-    quote.value = r.ok ? ((await r.text()).trim() || '每一天都是新的开始，充满无限可能。') : '每一天都是新的开始，充满无限可能。'
-  } catch { quote.value = '每一天都是新的开始，充满无限可能。' }
+    const cached = JSON.parse(localStorage.getItem('daily_quote') || 'null')
+    if (cached?.date === today && cached.text) { quote.value = cached.text; return }
+  } catch {}
+  try {
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), 4000)
+    // 一言官方接口（文学/诗词/哲学/原创）；旧第三方接口已 301 到 http 被 CSP 拦
+    const r = await fetch('https://v1.hitokoto.cn/?c=d&c=i&c=k&c=e&encode=text&max_length=40', { signal: c.signal }); clearTimeout(t)
+    const text = r.ok ? (await r.text()).trim() : ''
+    quote.value = text || fallback
+    if (text) localStorage.setItem('daily_quote', JSON.stringify({ date: today, text }))
+  } catch { quote.value = fallback }
 }
 async function loadWallpaper() {
   try {
