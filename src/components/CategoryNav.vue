@@ -501,7 +501,7 @@ onUnmounted(() => {
 @media(min-width:640px){.level3-content{gap:10px;padding:12px;grid-template-columns:repeat(7,1fr)}}
 @media(min-width:1024px){.level3-content{gap:12px;padding:14px;grid-template-columns:repeat(9,1fr)}}
 @media(min-width:1440px){.level3-content{gap:14px;padding:14px;grid-template-columns:repeat(10,1fr)}}
-.skeleton-card{aspect-ratio:1/1;background:linear-gradient(100deg,var(--bg-2) 40%,rgba(255,255,255,.55) 50%,var(--bg-2) 60%);background-size:200% 100%;border-radius:6px;animation:uiverse-shimmer 1.4s ease-in-out infinite}
+.skeleton-card{aspect-ratio:4/5;background:linear-gradient(100deg,var(--bg-2) 40%,rgba(255,255,255,.55) 50%,var(--bg-2) 60%);background-size:200% 100%;border-radius:6px;animation:uiverse-shimmer 1.4s ease-in-out infinite}
 @keyframes uiverse-shimmer{0%{background-position:120% 0}100%{background-position:-80% 0}}
 .empty-state{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 0;color:var(--text-2)}
 .empty-icon{font-size:24px;margin-bottom:8px}
@@ -556,5 +556,5 @@ onUnmounted(() => {
 @media(max-width:420px){.site-detail-icon{width:54px;height:54px}.site-detail-open,.site-detail-copy,.site-detail-report{padding:5px 8px;font-size:11px}}
 @media(min-width:640px) and (max-width:1023px){.site-detail-modal{padding:18px}.site-detail-content{padding:18px;width:min(440px,100%)}}
 @media(min-width:1024px){.site-detail-modal{padding:24px}.site-detail-content{padding:20px;width:min(460px,100%)}.site-detail-titles h3{font-size:20px}}
-@media(prefers-reduced-motion:reduce){.skeleton-card{aspect-ratio:1/1;animation:none}.site-detail-modal{transition:none}.site-detail-content::before{animation:none}.site-detail-open,.site-detail-copy,.site-detail-report{transition:none}.site-detail-open:hover,.site-detail-copy:hover,.site-detail-report:hover,.site-detail-open:active,.site-detail-copy:active,.site-detail-report:active{transform:none}}
+@media(prefers-reduced-motion:reduce){.skeleton-card{aspect-ratio:4/5;animation:none}.site-detail-modal{transition:none}.site-detail-content::before{animation:none}.site-detail-open,.site-detail-copy,.site-detail-report{transition:none}.site-detail-open:hover,.site-detail-copy:hover,.site-detail-report:hover,.site-detail-open:active,.site-detail-copy:active,.site-detail-report:active{transform:none}}
 </style>
