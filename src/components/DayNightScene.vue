@@ -64,9 +64,9 @@ const particles = Array.from({ length: 18 }, () => {
 <style scoped>
 /* 海面日夜左升右落·细节1-17
    总时长2.9s：淡入0.45s缓入 → 保持 → 2.45s起淡出0.45s；升起天体2.43s走完右落、落下天体1.35s沉完错开不交叉，均在淡出前；页面1.05s换色
-   天体轨迹 vw/clamp 适配宽窄屏，正弦参数化近似匀速弧线，左升→弧顶→右落走完 */
+   天体真半圆轨迹:圆心=地平线中心,半径clamp适配移动/平板/桌面,弧高=半径,左端升起→弧顶→右端落下 */
 .dn-scene{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;opacity:0;contain:layout paint;
-  --arc-x:clamp(92px,34vw,400px);--arc-y:clamp(168px,29vh,300px);
+  --arc-r:clamp(118px,min(40vw,38vh),440px); /* 真半圆半径:直径=80vw(手机/平板),桌面封顶且不超38vh防贴顶 */
   animation:dn-sceneLife 2.9s cubic-bezier(.45,.05,.35,1) both}
 @keyframes dn-sceneLife{0%{opacity:0}16%{opacity:1}86%{opacity:1}100%{opacity:0}}
 
@@ -168,25 +168,25 @@ const particles = Array.from({ length: 18 }, () => {
   background:radial-gradient(circle,rgba(190,208,255,.42) 0%,rgba(160,185,255,.16) 45%,transparent 68%)}
 .dn-scene.dn-to-night .dn-moon{animation:dn-rise 2.25s linear .18s both}
 .dn-scene.dn-to-day .dn-moon{animation:dn-set 1.3s cubic-bezier(.5,.05,.8,.5) .05s both}
-/* 升起：x=-A·cos(πt) 横向匀速感，y=-Y·sin(.85πt) 弧顶自然减速，末段向右下行走完 */
+/* 升起真半圆:θ180°→0°,x=R·cosθ,y=-R·sinθ,端点在地平线左右,弧顶高=R */
 @keyframes dn-rise{
-  0%{opacity:0;transform:translate(calc(var(--arc-x)*-.978),calc(var(--arc-y)*.208)) scale(.9)}
-  7%{opacity:1}
-  12.5%{opacity:1;transform:translate(calc(var(--arc-x)*-.982),calc(var(--arc-y)*-.187)) scale(.93)}
-  25%{opacity:1;transform:translate(calc(var(--arc-x)*-.834),calc(var(--arc-y)*-.552)) scale(.96)}
-  37.5%{opacity:1;transform:translate(calc(var(--arc-x)*-.556),calc(var(--arc-y)*-.831)) scale(.98)}
-  50%{opacity:1;transform:translate(calc(var(--arc-x)*-.191),calc(var(--arc-y)*-.982)) scale(1)}
-  62.5%{opacity:1;transform:translate(calc(var(--arc-x)*.204),calc(var(--arc-y)*-.979)) scale(1)}
-  75%{opacity:1;transform:translate(calc(var(--arc-x)*.566),calc(var(--arc-y)*-.824)) scale(1)}
-  87.5%{opacity:1;transform:translate(calc(var(--arc-x)*.841),calc(var(--arc-y)*-.541)) scale(.99)}
-  100%{opacity:1;transform:translate(calc(var(--arc-x)*.985),calc(var(--arc-y)*-.174)) scale(.98)}}
+  0%{opacity:0;transform:translate(calc(var(--arc-r)*-.985),calc(var(--arc-r)*.174)) scale(.9)}
+  6%{opacity:1;transform:translate(calc(var(--arc-r)*-1.000),calc(var(--arc-r)*-0.000)) scale(.92)}
+  12.5%{opacity:1;transform:translate(calc(var(--arc-r)*-0.924),calc(var(--arc-r)*-0.383)) scale(0.94)}
+  25%{opacity:1;transform:translate(calc(var(--arc-r)*-0.707),calc(var(--arc-r)*-0.707)) scale(0.97)}
+  37.5%{opacity:1;transform:translate(calc(var(--arc-r)*-0.383),calc(var(--arc-r)*-0.924)) scale(0.99)}
+  50%{opacity:1;transform:translate(calc(var(--arc-r)*0.000),calc(var(--arc-r)*-1.000)) scale(1.00)}
+  62.5%{opacity:1;transform:translate(calc(var(--arc-r)*0.383),calc(var(--arc-r)*-0.924)) scale(0.99)}
+  75%{opacity:1;transform:translate(calc(var(--arc-r)*0.707),calc(var(--arc-r)*-0.707)) scale(0.99)}
+  87.5%{opacity:1;transform:translate(calc(var(--arc-r)*0.924),calc(var(--arc-r)*-0.383)) scale(0.98)}
+  100%{opacity:1;transform:translate(calc(var(--arc-r)*1.000),calc(var(--arc-r)*-0.000)) scale(0.98)}}
 /* 落下：接续升起终点，继续顺时针沉入右侧海平面 */
 @keyframes dn-set{
-  0%{opacity:1;transform:translate(calc(var(--arc-x)*.829),calc(var(--arc-y)*-.559)) scale(.98)}
-  25%{opacity:1;transform:translate(calc(var(--arc-x)*.934),calc(var(--arc-y)*-.358)) scale(.96)}
-  50%{opacity:1;transform:translate(calc(var(--arc-x)*.99),calc(var(--arc-y)*-.139)) scale(.94)}
-  75%{opacity:.9;transform:translate(calc(var(--arc-x)*.996),calc(var(--arc-y)*.087)) scale(.92)}
-  100%{opacity:0;transform:translate(calc(var(--arc-x)*.951),calc(var(--arc-y)*.309)) scale(.9)}}
+  0%{opacity:1;transform:translate(calc(var(--arc-r)*0.766),calc(var(--arc-r)*-0.643)) scale(0.98)}
+  25%{opacity:1;transform:translate(calc(var(--arc-r)*0.891),calc(var(--arc-r)*-0.454)) scale(0.96)}
+  50%{opacity:1;transform:translate(calc(var(--arc-r)*0.961),calc(var(--arc-r)*-0.276)) scale(0.94)}
+  75%{opacity:0.9;transform:translate(calc(var(--arc-r)*0.996),calc(var(--arc-r)*-0.087)) scale(0.92)}
+  100%{opacity:0;transform:translate(calc(var(--arc-r)*0.970),calc(var(--arc-r)*0.242)) scale(0.90)}}
 @keyframes dn-sunBreath{0%,100%{opacity:.82}50%{opacity:1}}
 
 /* 云层三层视差漂移，近云避开天体轨迹区降低不透明度 */
@@ -219,21 +219,22 @@ const particles = Array.from({ length: 18 }, () => {
 .dn-scene.dn-to-night .dn-glitter-sun{animation:dn-glitterSet 1.3s cubic-bezier(.5,.05,.8,.5) .05s both}
 .dn-scene.dn-to-day .dn-glitter-moon{animation:dn-glitterSet 1.3s cubic-bezier(.5,.05,.8,.5) .05s both}
 @keyframes dn-glitterRise{
-  0%{opacity:0;transform:translateX(calc(var(--arc-x)*-.978)) skewX(7deg) scaleX(.8)}
-  12.5%{opacity:.8;transform:translateX(calc(var(--arc-x)*-.982)) skewX(6.9deg) scaleX(.84)}
-  25%{opacity:.95;transform:translateX(calc(var(--arc-x)*-.834)) skewX(5.8deg) scaleX(.9)}
-  37.5%{opacity:1;transform:translateX(calc(var(--arc-x)*-.556)) skewX(3.9deg) scaleX(.96)}
-  50%{opacity:1;transform:translateX(calc(var(--arc-x)*-.191)) skewX(1.3deg) scaleX(1)}
-  62.5%{opacity:1;transform:translateX(calc(var(--arc-x)*.204)) skewX(-1.4deg) scaleX(1.04)}
-  75%{opacity:1;transform:translateX(calc(var(--arc-x)*.566)) skewX(-4deg) scaleX(1.08)}
-  87.5%{opacity:1;transform:translateX(calc(var(--arc-x)*.841)) skewX(-5.9deg) scaleX(1.12)}
-  100%{opacity:.95;transform:translateX(calc(var(--arc-x)*.985)) skewX(-6.9deg) scaleX(1.15)}}
+  0%{opacity:0;transform:translateX(calc(var(--arc-r)*-0.985)) skewX(7deg) scaleX(0.8)}
+  6%{opacity:0.7;transform:translateX(calc(var(--arc-r)*-1.000)) skewX(7deg) scaleX(0.82)}
+  12.5%{opacity:0.85;transform:translateX(calc(var(--arc-r)*-0.924)) skewX(6.5deg) scaleX(0.86)}
+  25%{opacity:0.95;transform:translateX(calc(var(--arc-r)*-0.707)) skewX(5deg) scaleX(0.92)}
+  37.5%{opacity:1;transform:translateX(calc(var(--arc-r)*-0.383)) skewX(2.7deg) scaleX(0.97)}
+  50%{opacity:1;transform:translateX(calc(var(--arc-r)*0.000)) skewX(0deg) scaleX(1)}
+  62.5%{opacity:1;transform:translateX(calc(var(--arc-r)*0.383)) skewX(-2.7deg) scaleX(1.03)}
+  75%{opacity:1;transform:translateX(calc(var(--arc-r)*0.707)) skewX(-5deg) scaleX(1.08)}
+  87.5%{opacity:0.95;transform:translateX(calc(var(--arc-r)*0.924)) skewX(-6.5deg) scaleX(1.12)}
+  100%{opacity:0.9;transform:translateX(calc(var(--arc-r)*1.000)) skewX(-7deg) scaleX(1.15)}}
 @keyframes dn-glitterSet{
-  0%{opacity:.95;transform:translateX(calc(var(--arc-x)*.829)) skewX(-5.8deg) scaleX(1.1)}
-  25%{opacity:.8;transform:translateX(calc(var(--arc-x)*.934)) skewX(-6.5deg) scaleX(1.08)}
-  50%{opacity:.55;transform:translateX(calc(var(--arc-x)*.99)) skewX(-6.9deg) scaleX(1.04)}
-  75%{opacity:.28;transform:translateX(calc(var(--arc-x)*.996)) skewX(-7deg) scaleX(1)}
-  100%{opacity:0;transform:translateX(calc(var(--arc-x)*.951)) skewX(-6.7deg) scaleX(.95)}}
+  0%{opacity:0.9;transform:translateX(calc(var(--arc-r)*0.766)) skewX(-5.4deg) scaleX(1.08)}
+  25%{opacity:0.75;transform:translateX(calc(var(--arc-r)*0.891)) skewX(-6.2deg) scaleX(1.05)}
+  50%{opacity:0.5;transform:translateX(calc(var(--arc-r)*0.961)) skewX(-6.7deg) scaleX(1.02)}
+  75%{opacity:0.25;transform:translateX(calc(var(--arc-r)*0.996)) skewX(-7deg) scaleX(1)}
+  100%{opacity:0;transform:translateX(calc(var(--arc-r)*0.970)) skewX(-6.8deg) scaleX(0.95)}}
 /* 海面波纹短横纹错落漂移 */
 .dn-dashes{position:absolute;left:0;right:0;top:58%;bottom:0}
 .dn-dashes i{position:absolute;height:2px;border-radius:2px;background:#fff;
@@ -287,15 +288,15 @@ const particles = Array.from({ length: 18 }, () => {
 .dn-scene.dn-to-night .dn-horizon-rise{animation:dn-horizonRise 2.25s linear .18s both}
 .dn-scene.dn-to-day .dn-horizon-set,.dn-scene.dn-to-night .dn-horizon-set{animation:dn-horizonSet 1.3s cubic-bezier(.5,.05,.8,.5) .05s both}
 @keyframes dn-horizonRise{
-  0%{opacity:0;transform:translateX(calc(-50% + var(--arc-x)*-.978))}
-  12.5%{opacity:.9;transform:translateX(calc(-50% + var(--arc-x)*-.982))}
-  25%{opacity:1;transform:translateX(calc(-50% + var(--arc-x)*-.834))}
-  50%{opacity:1;transform:translateX(calc(-50% + var(--arc-x)*-.191))}
-  75%{opacity:1;transform:translateX(calc(-50% + var(--arc-x)*.566))}
-  100%{opacity:.85;transform:translateX(calc(-50% + var(--arc-x)*.985))}}
+  0%{opacity:0;transform:translateX(calc(-50% + var(--arc-r)*-0.985))}
+  6%{opacity:0.9;transform:translateX(calc(-50% + var(--arc-r)*-1.000))}
+  25%{opacity:1;transform:translateX(calc(-50% + var(--arc-r)*-0.707))}
+  50%{opacity:1;transform:translateX(calc(-50% + var(--arc-r)*0.000))}
+  75%{opacity:1;transform:translateX(calc(-50% + var(--arc-r)*0.707))}
+  100%{opacity:0.85;transform:translateX(calc(-50% + var(--arc-r)*1.000))}}
 @keyframes dn-horizonSet{
-  0%{opacity:.85;transform:translateX(calc(-50% + var(--arc-x)*.829))}
-  50%{opacity:.5;transform:translateX(calc(-50% + var(--arc-x)*.99))}
-  100%{opacity:0;transform:translateX(calc(-50% + var(--arc-x)*.951))}}
+  0%{opacity:0.85;transform:translateX(calc(-50% + var(--arc-r)*0.766))}
+  50%{opacity:0.5;transform:translateX(calc(-50% + var(--arc-r)*0.961))}
+  100%{opacity:0;transform:translateX(calc(-50% + var(--arc-r)*0.970))}}
 @media (prefers-reduced-motion:reduce){.dn-scene{display:none!important}}
 </style>
