@@ -292,7 +292,7 @@ onUnmounted(() => {
 .sidebar-overlay.active{opacity:1;visibility:visible}
 .sidebar{position:fixed;left:12px;top:60px;width:240px;max-height:calc(100vh - 76px - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px));background:var(--glass-bg-soft);border:1px solid var(--glass-border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:1001;transform:translateX(calc(-100% - 12px));transition:transform .35s cubic-bezier(.2,.9,.4,1.1);display:flex;flex-direction:column;overflow:hidden;will-change:transform;box-sizing:border-box}
 .sidebar.active{transform:translateX(0)}
-.sidebar-wallpaper{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px 10px 0 0;overflow:hidden;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);background-size:cover;background-position:center;flex-shrink:0}
+.sidebar-wallpaper{position:relative;width:100%;aspect-ratio:5/2; /* 细节1：顶部紫区压缩 135px->96px，头像上方空白减少 */border-radius:10px 10px 0 0;overflow:hidden;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);background-size:cover;background-position:center;flex-shrink:0}
 .sidebar-wallpaper-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.1) 0%,rgba(0,0,0,.3) 100%)}
 .sidebar-wallpaper-user-info{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:10px;color:#fff;z-index:2;max-width:calc(100% - 24px)}
 .sidebar-wallpaper-avatar{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.4);overflow:hidden;cursor:pointer;flex-shrink:0;box-sizing:border-box}

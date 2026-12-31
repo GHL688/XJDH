@@ -22,8 +22,8 @@ const imgSrc = computed(() => {
 
 // ---- 主色提取（F方案）----
 // 缓存：域名 -> [浅色底, 深色底] 或 null（提取失败/兜底），7天有效、上限300条
-const COLOR_KEY = 'nav_logo_color_v3'
-type ColorPair = [string, string] | null
+const COLOR_KEY = 'nav_logo_color_v4' // v4: 增加同色衬底标记
+type ColorPair = [string, string, number?] | null // 第三位=1 表示图标与底同色低对比，需浅色衬底
 function readColorCache(): Record<string, ColorPair> {
   try {
     const raw = localStorage.getItem(COLOR_KEY)
@@ -49,6 +49,7 @@ try {
   const cache = readColorCache()
   if (cacheKey.value in cache) { logoBg.value = cache[cacheKey.value]; colorDone = true }
 } catch {}
+const needsPlate = computed(() => logoBg.value?.[2] === 1)
 const wrapStyle = computed(() => logoBg.value
   ? { '--logo-bg': logoBg.value[0], '--logo-bg-dark': logoBg.value[1] } as Record<string, string>
   : undefined)
@@ -119,7 +120,8 @@ function computeBg(data: Uint8ClampedArray, size: number): ColorPair {
     const [vh, vs, vl] = rgbToHsl(...vividRgb)
     const s = clamp(vs, 0.5, 0.8)
     const l = vl > 0.42 ? 0.3 : 0.8
-    return [hslCss(vh, s, l), hslCss(vh, clamp(s, 0.4, 0.7), vl > 0.42 ? 0.23 : 0.72)]
+    const plate = (Math.abs(vl - l) < 0.24 || (vs > 0.75 && Math.abs(vl - l) < 0.35)) ? 1 : 0 // 高饱和同色（如华为云红花/深红底）明度差大也糊 // 图标色与同色系底明度接近（如华为云红）-> 加浅色衬底防糊
+    return [hslCss(vh, s, l), hslCss(vh, clamp(s, 0.4, 0.7), vl > 0.42 ? 0.23 : 0.72), plate]
   }
   // 3) 黑白/灰logo：透明底的深色logo用浅灰底；白底图标用深灰底衬托白方块
   if (transp > 0.3) return ['hsl(220 14% 46%)', 'hsl(220 12% 34%)'] // 中灰底：黑logo与白标题都可读（原浅灰88%白标题看不清）
@@ -186,10 +188,10 @@ function onLoad(e: Event) {
 <template>
 <a class="site-card" :class="{ invalid, 'just-viewed': justViewed }" :href="site.url" target="_blank" rel="noopener noreferrer" :title="site.title" :aria-label="site.title" @click="$emit('click', $event)">
   <span class="site-logo-wrap" :style="wrapStyle">
-    <img v-if="imgSrc && imgOk" class="site-logo" :src="imgSrc" :alt="site.title" :loading="eager ? 'eager' : 'lazy'" decoding="async" @load="onLoad" @error="imgOk = false">
+    <img v-if="imgSrc && imgOk" class="site-logo" :class="{ plate: needsPlate }" :src="imgSrc" :alt="site.title" :loading="eager ? 'eager' : 'lazy'" decoding="async" @load="onLoad" @error="imgOk = false">
     <span v-else class="site-logo-fallback">{{ site.title.charAt(0) }}</span>
   </span>
-  <span class="card-top-bar"><span class="view-count num" :class="{ 'high-views': (site.views || 0) >= 100 }">{{ formatViews(site.views || 0) }}</span></span>
+  <span v-if="(site.views || 0) > 0" class="card-top-bar"><span class="view-count num" :class="{ 'high-views': (site.views || 0) >= 100 }">{{ formatViews(site.views || 0) }}</span></span>
   <span class="card-info"><strong class="site-title">{{ site.title }}</strong></span>
 </a>
 </template>
@@ -206,6 +208,8 @@ function onLoad(e: Event) {
 .site-logo-wrap{position:absolute;inset:0;background:var(--logo-bg,hsl(220 14% 42%));transition:background-color .35s ease;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6% 6% calc(28px + 3%);box-sizing:border-box}
 :global(.dark .site-logo-wrap){background:var(--logo-bg-dark,hsl(220 14% 30%))}
 .site-logo{width:100%;height:100%;object-fit:contain;display:block;animation:logo-fade .35s ease both}
+.site-logo.plate{width:auto;max-width:100%;aspect-ratio:1/1;margin:auto;background:rgba(255,255,255,.94);border-radius:18%;padding:6%;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.28)}
+:global(.dark .site-logo.plate){background:rgba(255,255,255,.92)}
 @keyframes logo-fade{from{opacity:0}to{opacity:1}}
 .site-logo-wrap:has(.site-logo-fallback){background:var(--logo-bg,hsl(220 14% 38%))}
 :global(.dark .site-logo-wrap:has(.site-logo-fallback)){background:var(--logo-bg-dark,hsl(220 14% 26%))}
