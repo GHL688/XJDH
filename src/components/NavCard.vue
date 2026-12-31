@@ -22,7 +22,7 @@ const imgSrc = computed(() => {
 
 // ---- 主色提取（F方案）----
 // 缓存：域名 -> [浅色底, 深色底] 或 null（提取失败/兜底），7天有效、上限300条
-const COLOR_KEY = 'nav_logo_color_v2'
+const COLOR_KEY = 'nav_logo_color_v3'
 type ColorPair = [string, string] | null
 function readColorCache(): Record<string, ColorPair> {
   try {
@@ -122,7 +122,7 @@ function computeBg(data: Uint8ClampedArray, size: number): ColorPair {
     return [hslCss(vh, s, l), hslCss(vh, clamp(s, 0.4, 0.7), vl > 0.42 ? 0.23 : 0.72)]
   }
   // 3) 黑白/灰logo：透明底的深色logo用浅灰底；白底图标用深灰底衬托白方块
-  if (transp > 0.3) return ['hsl(220 14% 88%)', 'hsl(220 12% 76%)']
+  if (transp > 0.3) return ['hsl(220 14% 46%)', 'hsl(220 12% 34%)'] // 中灰底：黑logo与白标题都可读（原浅灰88%白标题看不清）
   return ['hsl(220 12% 20%)', 'hsl(220 12% 14%)']
 }
 
@@ -168,6 +168,8 @@ function scheduleExtract(img: HTMLImageElement) {
 
 function onLoad(e: Event) {
   const img = e.target as HTMLImageElement
+  if (img.naturalWidth <= 1 || img.naturalHeight <= 1) { imgOk.value = false; return } // 接口1x1透明占位图 -> 首字兜底，不留空白卡
+  try { const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d'); if (x) { x.drawImage(img, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data; let alpha = 0; for (let i = 3; i < d.length; i += 4) alpha += d[i]; if (alpha === 0) { imgOk.value = false; return } } } catch {} // 全透明图 -> 首字兜底
   scheduleExtract(img)
   if (!domain.value || !img.src) return
   try {
@@ -201,8 +203,8 @@ function onLoad(e: Event) {
 @keyframes beam-spin{100%{--beam-angle:360deg}}
 :global(.dark .site-card:hover){box-shadow:0 4px 10px -2px rgba(0,0,0,.5),0 15px 25px -5px rgba(0,0,0,.6),0 0 18px rgba(255,122,0,.2)}
 :global(.dark .site-card::before){background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(204,92,0,.25) 6%,#cc5c00 12%,#ffaa00 17%,transparent 25%,transparent 50%,rgba(14,165,233,.25) 56%,#0ea5e9 62%,#4361ee 67%,transparent 75%)}
-.site-logo-wrap{position:absolute;inset:0;background:var(--logo-bg,var(--bg-2));transition:background-color .35s ease;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6% 6% calc(28px + 3%);box-sizing:border-box}
-:global(.dark .site-logo-wrap){background:var(--logo-bg-dark,var(--bg-2))}
+.site-logo-wrap{position:absolute;inset:0;background:var(--logo-bg,hsl(220 14% 42%));transition:background-color .35s ease;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6% 6% calc(28px + 3%);box-sizing:border-box}
+:global(.dark .site-logo-wrap){background:var(--logo-bg-dark,hsl(220 14% 30%))}
 .site-logo{width:100%;height:100%;object-fit:contain;display:block;animation:logo-fade .35s ease both}
 @keyframes logo-fade{from{opacity:0}to{opacity:1}}
 .site-logo-wrap:has(.site-logo-fallback){background:var(--logo-bg,hsl(220 14% 38%))}
@@ -211,7 +213,7 @@ function onLoad(e: Event) {
 .card-top-bar{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:flex-end;align-items:center;z-index:3;pointer-events:none}
 .view-count{pointer-events:auto;font-size:10px;color:#fff;background:rgba(0,0,0,.5);padding:1px 6px;border-radius:10px;font-variant-numeric:tabular-nums}
 .view-count.high-views{background:rgba(255,77,79,.85)}
-.card-info{position:absolute;bottom:0;left:0;right:0;height:28px;background:linear-gradient(to top,rgba(12,14,22,.30),rgba(12,14,22,0));display:flex;align-items:center;justify-content:center;padding:0 10px;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.45)}
+.card-info{position:absolute;bottom:0;left:0;right:0;height:28px;background:linear-gradient(to top,rgba(12,14,22,.30),rgba(12,14,22,0));display:flex;align-items:center;justify-content:center;padding:0 4px;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.65),0 0 8px rgba(0,0,0,.45)}
 .site-title{font-size:11px;letter-spacing:.02em;font-weight:500;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;flex:1}
 .site-card.invalid{opacity:.75}
 .site-card.invalid .site-logo-wrap{filter:grayscale(1);opacity:.55}

@@ -226,9 +226,11 @@ onUnmounted(() => { stopAutoplay(); io?.disconnect(); document.removeEventListen
 .carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.25);border:none;color:#fff;font-size:1rem;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10}
 .carousel-arrow-left{left:8px}.carousel-arrow-right{right:8px}
 .wallpaper-info{position:absolute;bottom:12px;left:0;width:100%;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-end;z-index:10;pointer-events:none}
-.wallpaper-title{font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);margin-top:10px;pointer-events:auto;text-align:center;width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallpaper-title{font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);margin-top:10px;pointer-events:auto;text-align:center;width:calc(100% - 24px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}
+.carousel-dot::after{content:'';position:absolute;inset:-9px -3px}
 .carousel-dots{display:flex;gap:6px;pointer-events:auto}
-.carousel-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer;transition:transform .3s ease,background .3s ease}
+.carousel-arrow::after{content:'';position:absolute;inset:-6px;border-radius:50%}
+.carousel-dot{position:relative;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer;transition:transform .3s ease,background .3s ease}
 .carousel-dot.active{background:#fff;transform:scale(1.3)}
 @media(max-width:768px){.wallpaper-container{height:30vh;min-height:160px}}
 .wallpaper-lightbox{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0);transition:background .35s ease}

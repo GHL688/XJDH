@@ -489,6 +489,7 @@ onUnmounted(() => {
 .search-input-wrapper .search-icon-prefix{position:absolute;left:10px;font-size:12px;color:var(--text-2)}
 .search-input-wrapper input{width:100%;height:32px;padding:4px 28px 4px 30px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--bg-card);color:var(--text-1);outline:none;box-sizing:border-box;font-family:inherit}
 .search-clear-btn{position:absolute;right:6px;width:20px;height:20px;font-size:10px;border:none;background:transparent;color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.search-clear-btn::after{content:'';position:absolute;inset:-10px}
 .search-result-hint{font-size:10px;color:var(--text-2);margin-top:4px;display:block}
 .navigation-body{display:flex;flex-direction:column;width:100%;background:var(--glass-bg-soft);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);border-radius:6px;overflow:hidden;box-sizing:border-box}
 .navigation-left,.navigation-middle{width:100%;border-bottom:1px solid var(--border);position:relative}
@@ -518,6 +519,7 @@ onUnmounted(() => {
 .site-detail-content::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(255,122,0,.25) 6%,#ff7a00 12%,#ffcc00 17%,transparent 25%,transparent 50%,rgba(56,189,248,.25) 56%,#38bdf8 62%,#5578f2 67%,transparent 75%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam-spin 7s linear infinite;pointer-events:none}
 :global(.dark .site-detail-content::before){background:conic-gradient(from var(--beam-angle),transparent 0%,rgba(204,92,0,.25) 6%,#cc5c00 12%,#ffaa00 17%,transparent 25%,transparent 50%,rgba(14,165,233,.25) 56%,#0ea5e9 62%,#4361ee 67%,transparent 75%)}
 @keyframes beam-spin{100%{--beam-angle:360deg}}
+.site-detail-close::after{content:'';position:absolute;inset:-6px}
 .site-detail-close{position:absolute;top:10px;right:12px;width:30px;height:30px;border:none;border-radius:50%;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer;opacity:.6;padding:0;z-index:2}
 .site-detail-close:hover{opacity:1}
 .site-detail-head{display:flex;align-items:center;gap:14px;padding-right:28px}

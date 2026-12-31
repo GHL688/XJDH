@@ -46,8 +46,8 @@ defineEmits<{ search: []; music: []; announcement: [] }>()
 </header>
 </template>
 <style scoped>
-.navbar{position:fixed;top:0;left:0;width:100%;height:50px;background:rgba(255,255,255,.94);border-bottom:1px solid rgba(0,0,0,.05);box-shadow:0 1px 6px rgba(0,0,0,.03);z-index:999;transition:background .3s ease,border-color .3s ease}
-:global(.dark .navbar){background:rgba(18,18,18,.94);border-bottom-color:rgba(255,255,255,.05);box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.navbar{position:fixed;top:0;left:0;width:100%;height:50px;background:rgba(255,255,255,.98);border-bottom:1px solid rgba(0,0,0,.05);box-shadow:0 1px 6px rgba(0,0,0,.03);z-index:999;transition:background .3s ease,border-color .3s ease}
+:global(.dark .navbar){background:rgba(18,18,18,.98);border-bottom-color:rgba(255,255,255,.05);box-shadow:0 1px 6px rgba(0,0,0,.3)}
 .nav-container{display:flex;justify-content:space-between;align-items:center;height:100%;max-width:1000px;margin:0 auto;padding:0 12px;box-sizing:border-box}
 @media(min-width:576px){.nav-container{padding:0 16px}}
 @media(min-width:768px){.nav-container{padding:0 20px}}
@@ -71,6 +71,7 @@ defineEmits<{ search: []; music: []; announcement: [] }>()
 @media(min-width:1200px){.brand-text{font-size:16px}.brand-subtitle{font-size:11px}}
 .nav-actions{display:flex;gap:12px;position:relative}
 .nav-btn{width:30px;height:30px;border:none;background:var(--bg-2);border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s ease;color:var(--text-1);position:relative;padding:0}
+.nav-btn::after{content:'';position:absolute;inset:-6px} /* 触摸区30->42px，视觉不变 */
 .nav-btn:hover{background:var(--primary);color:#fff;transform:translateY(-1px)}
 .nav-btn:active{transform:scale(.92);transition:transform .08s}
 .nav-btn.active{background:rgba(74,144,226,.2);color:var(--primary);transform:scale(1.05)}
