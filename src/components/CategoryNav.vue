@@ -31,6 +31,19 @@ const reportSite = ref<Site | null>(null)
 let renderSeq = 0, level2Seq = 0, statsSeq = 0, searchTimer: any = null, searchAbort: AbortController | null = null
 let dataVersion = ''
 const siteCache = new Map<string, Site[]>()
+// 本地缓存秒开：接口数据仅1-2KB，慢在海外链路延迟；上次数据先渲染，后台刷新更新
+const NAV_CACHE_KEY = 'starlink_nav_cache_v1'
+type NavCache = { ts: number; structure?: Record<string, Cat>; cat?: string; sub?: number; pages?: Record<string, Site[]>; counts?: Record<string, number>; total?: number; invalid?: number }
+function readNavCache(): NavCache { try { const c = JSON.parse(localStorage.getItem(NAV_CACHE_KEY) || '{}'); return c && typeof c === 'object' ? c : {} } catch { return {} } }
+function saveNavCache(patch: Partial<NavCache>) {
+  try {
+    const c = { ...readNavCache(), ...patch, ts: Date.now() }
+    const pages = c.pages || {}; const keys = Object.keys(pages)
+    if (keys.length > 80) keys.slice(0, keys.length - 80).forEach(k => delete pages[k])
+    localStorage.setItem(NAV_CACHE_KEY, JSON.stringify(c))
+  } catch {}
+}
+function cachePage(subId: number, list: Site[]) { const c = readNavCache(); saveNavCache({ pages: { ...(c.pages || {}), [subId]: list } }) }
 const clickThrottle = new Map<number, number>(); const clickSeqMap = new Map<number, number>()
 const level1Nav = ref<HTMLElement | null>(null); const level2Nav = ref<HTMLElement | null>(null)
 const gridEl = ref<HTMLElement | null>(null); const triggerEl = ref<HTMLElement | null>(null)
@@ -41,13 +54,13 @@ function freshUrl(path: string) { const sep = path.includes('?') ? '&' : '?'; re
 async function fetchJson(url: string, timeout = 15000, signal?: AbortSignal) {
   const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), timeout)
   const onAbort = () => ctrl.abort(); signal?.addEventListener('abort', onAbort)
-  try { const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return await r.json() }
+  try { const r = await fetch(url, { signal: ctrl.signal }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return await r.json() }
   finally { clearTimeout(t); signal?.removeEventListener('abort', onAbort) }
 }
 function emitStats() { emit('stats', { total: total.value, invalid: invalid.value, cats: catNames.value.length }) }
 async function updateStats() {
   const seq = ++statsSeq
-  try { const d = await fetchJson(freshUrl('/total-sites-count'), 5000); if (seq !== statsSeq) return; if (d.total !== undefined) { total.value = d.total; if (d.invalid !== undefined) invalid.value = d.invalid; emitStats() } } catch {}
+  try { const d = await fetchJson(freshUrl('/total-sites-count'), 5000); if (seq !== statsSeq) return; if (d.total !== undefined) { total.value = d.total; if (d.invalid !== undefined) invalid.value = d.invalid; saveNavCache({ total: total.value, invalid: invalid.value }); emitStats() } } catch {}
 }
 // 液体拉伸胶囊：先拉长覆盖新旧位置再缩回目标（旧站 __liquidPill，连点取消旧动画）
 function liquidPill(el: HTMLElement, tx: number, ty: number, w: number, h: number, animate: boolean) {
@@ -110,12 +123,19 @@ async function selectSub(subId: number, force = false) {
   refreshIndicators()
   if (force) [...siteCache.keys()].filter(k => k.startsWith(`${subId}_`)).forEach(k => siteCache.delete(k))
   const key = `${subId}_1`
-  if (!force && siteCache.has(key)) { sites.value = siteCache.get(key)!; hasMore.value = sites.value.length >= PAGE_SIZE; loading.value = false; emit('sitesChange', sites.value); animateCardsIn(); setupLoadObserver(); return }
+  if (!force && !siteCache.has(key)) { const cached = readNavCache().pages?.[subId]; if (cached?.length) siteCache.set(key, cached) }
+  if (!force && siteCache.has(key)) {
+    sites.value = siteCache.get(key)!; hasMore.value = sites.value.length >= PAGE_SIZE; loading.value = false
+    saveNavCache({ cat: activeCat.value, sub: subId })
+    emit('sitesChange', sites.value); animateCardsIn(); setupLoadObserver()
+    loadSubSites(subId, 1).then(list => { siteCache.set(key, list); cachePage(subId, list); if (seq === renderSeq && activeSub.value === subId && !searching.value && page.value === 1) { sites.value = list; hasMore.value = list.length >= PAGE_SIZE; emit('sitesChange', sites.value) } }).catch(() => {})
+    return
+  }
   loading.value = true; sites.value = []
   try {
     const list = await loadSubSites(subId, 1)
     if (seq !== renderSeq) return
-    siteCache.set(key, list); sites.value = list; hasMore.value = list.length >= PAGE_SIZE
+    siteCache.set(key, list); cachePage(subId, list); saveNavCache({ cat: activeCat.value, sub: subId }); sites.value = list; hasMore.value = list.length >= PAGE_SIZE
     emit('sitesChange', sites.value); animateCardsIn(); setupLoadObserver()
   } catch { if (seq === renderSeq) loadError.value = '加载失败，请点击重试' }
   finally { if (seq === renderSeq) loading.value = false }
@@ -149,7 +169,7 @@ async function fetchCounts(cat: string) {
   try {
     const counts = await fetchJson(freshUrl(`/subcategory/counts?ids=${ids.join(',')}`), 5000)
     if (seq !== level2Seq || activeCat.value !== cat) return
-    subCounts.value = counts; refreshIndicators()
+    subCounts.value = counts; saveNavCache({ counts }); refreshIndicators()
   } catch {}
 }
 async function selectCat(name: string) {
@@ -157,7 +177,7 @@ async function selectCat(name: string) {
   activeCat.value = name; activeSub.value = null; page.value = 1; hasMore.value = true
   refreshIndicators(); fetchCounts(name)
   const list = subs.value
-  if (list.length) { await selectSub(list[0].id, true) }
+  if (list.length) { await selectSub(list[0].id) }
   else { loading.value = false; sites.value = [] }
   if (seq === renderSeq || activeCat.value === name) updateStats()
 }
@@ -216,7 +236,7 @@ function clearSearch() {
   clearTimeout(searchTimer); query.value = ''
   if (!searching.value) return
   if (activeSub.value) selectSub(activeSub.value, true)
-  else if (subs.value.length) selectSub(subs.value[0].id, true)
+  else if (subs.value.length) selectSub(subs.value[0].id)
 }
 // 滑动切子分类（旧站：横滑 >60px 循环切换）
 let touchX = 0, touchY = 0, swiping = false
@@ -325,6 +345,18 @@ function onReported(s: Site) { s.valid = false; s.is_valid = 0; invalid.value++;
 
 async function init() {
   dataVersion = localStorage.getItem('nav_refresh_required') || '173'
+  const cached = readNavCache()
+  if (cached.structure && Object.keys(cached.structure).length) {
+    structure.value = cached.structure
+    if (cached.counts) subCounts.value = cached.counts
+    if (cached.total !== undefined) { total.value = cached.total; invalid.value = cached.invalid || 0 }
+    const cat = cached.cat && cached.structure[cached.cat] ? cached.cat : catNames.value[0]
+    activeCat.value = cat
+    const subList = cached.structure[cat]?.subcategories || []
+    const sub = cached.sub && subList.some(x => x.id === cached.sub) ? cached.sub : subList[0]?.id
+    if (sub) { activeSub.value = sub; const list = cached.pages?.[sub] || []; if (list.length) { siteCache.set(`${sub}_1`, list); sites.value = list; hasMore.value = list.length >= PAGE_SIZE } }
+    loading.value = false; emitStats(); emit('sitesChange', sites.value); refreshIndicators(); setupLoadObserver()
+  }
   let lastErr: any = null
   // 真机曾出现结构接口连败（同页 stats 正常）：加重试，并依次换无缓存参数/直连主站 API 兜底
   const urls = [freshUrl('/navigation/structure'), `${apiBase()}/navigation/structure`, freshUrl('/navigation/structure'), 'https://xjdh688.ccwu.cc/api/navigation/structure', `${apiBase()}/navigation/structure`]
@@ -332,26 +364,29 @@ async function init() {
     try {
       const st = await fetchJson(urls[attempt])
       if (!st || typeof st !== 'object' || !Object.keys(st).length) throw new Error('No categories')
-      structure.value = st
+      structure.value = st; saveNavCache({ structure: st })
       emitStats()
-      await selectCat(catNames.value[0])
+      const keepCat = catNames.value.includes(activeCat.value) ? activeCat.value : catNames.value[0]
+      const keepSub = activeSub.value
+      await selectCat(keepCat)
+      if (keepSub && subs.value.some(x => x.id === keepSub) && activeSub.value !== keepSub) await selectSub(keepSub)
       if (loadError.value) throw new Error(loadError.value)
       await updateStats()
       return
     } catch (e) { lastErr = e; loadError.value = ''; if (attempt < urls.length - 1) await new Promise(r => setTimeout(r, 800 * (attempt + 1))) }
   }
-  loading.value = false; loadError.value = '加载失败，请刷新页面'
+  loading.value = false; if (!sites.value.length) loadError.value = '加载失败，请刷新页面'
   console.warn('分类导航初始化失败', lastErr)
 }
 async function refreshAll() {
   const seqAtStart = renderSeq
   dataVersion = localStorage.getItem('nav_refresh_required') || String(Date.now())
   siteCache.clear(); subCounts.value = {}
-  try { Object.keys(localStorage).filter(k => k.startsWith('starlink_nav_data_')).forEach(k => localStorage.removeItem(k)) } catch {}
+  try { Object.keys(localStorage).filter(k => k.startsWith('starlink_nav_data_')).forEach(k => localStorage.removeItem(k)); localStorage.removeItem(NAV_CACHE_KEY) } catch {}
   try {
     const st = await fetchJson(freshUrl('/navigation/structure'), 15000)
     if (!Object.keys(st).length) return
-    structure.value = st; emitStats()
+    structure.value = st; saveNavCache({ structure: st }); emitStats()
     if (seqAtStart !== renderSeq) { await updateStats(); return }
     const keepCat = catNames.value.includes(activeCat.value) ? activeCat.value : catNames.value[0]
     const keepSub = activeSub.value
