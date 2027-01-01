@@ -22,7 +22,7 @@ export default defineConfig({
         ],
         navigateFallback: null as any,
         // HTML 不预缓存、不做导航回退：频繁部署时旧 SW 预缓存的 index 会指向已删 chunk 导致白屏
-        globPatterns: ['**/*.{js,css,png,svg,woff2}', 'offline.html'],
+        globPatterns: ['**/*.{js,css,png,svg,woff2}', 'offline.html', 'nav-snapshot.json'],
         globIgnores: ['**/pages/chl/fireworks/sounds.js'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },

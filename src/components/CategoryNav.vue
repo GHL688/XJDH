@@ -5,6 +5,7 @@ import NavCard from './NavCard.vue'
 import ReportModal from './ReportModal.vue'
 import { apiBase, formatViews, type Cat, type Site } from '../api/client'
 import { useUiStore, type Recent } from '../stores/ui'
+import navLite from '../data/nav-lite.json'
 // 分类导航：对照旧站 navigation.js/css + motion.css 逐项复刻
 // 一级/二级液体胶囊、子分类计数徽标、站内搜索、分页无限加载、
 // 卡片详情弹窗（FLIP 原位展开）、访问计数、最近访问、滑动切子分类
@@ -44,6 +45,12 @@ function saveNavCache(patch: Partial<NavCache>) {
   } catch {}
 }
 function cachePage(subId: number, list: Site[]) { const c = readNavCache(); saveNavCache({ pages: { ...(c.pages || {}), [subId]: list } }) }
+// 内置快照兜底：首屏 lite 数据随包内嵌秒开，全量快照静态 JSON 随站发布（SW 预缓存），接口成功后静默更新
+let snapshotPages: Record<string, Site[]> | null = null
+async function loadSnapshot() {
+  if (snapshotPages) return snapshotPages
+  try { const d = await fetchJson('/nav-snapshot.json', 8000); snapshotPages = d.pages || {}; return snapshotPages } catch { return null }
+}
 const clickThrottle = new Map<number, number>(); const clickSeqMap = new Map<number, number>()
 const level1Nav = ref<HTMLElement | null>(null); const level2Nav = ref<HTMLElement | null>(null)
 const gridEl = ref<HTMLElement | null>(null); const triggerEl = ref<HTMLElement | null>(null)
@@ -131,13 +138,24 @@ async function selectSub(subId: number, force = false) {
     loadSubSites(subId, 1).then(list => { siteCache.set(key, list); cachePage(subId, list); if (seq === renderSeq && activeSub.value === subId && !searching.value && page.value === 1) { sites.value = list; hasMore.value = list.length >= PAGE_SIZE; emit('sitesChange', sites.value) } }).catch(() => {})
     return
   }
+  const snap = snapshotPages?.[subId]?.slice(0, PAGE_SIZE)
+  if (snap?.length) {
+    sites.value = snap; hasMore.value = (snapshotPages![subId].length) >= PAGE_SIZE; loading.value = false
+    emit('sitesChange', sites.value); animateCardsIn(); setupLoadObserver()
+    loadSubSites(subId, 1).then(list => { siteCache.set(key, list); cachePage(subId, list); if (seq === renderSeq && activeSub.value === subId && !searching.value && page.value === 1) { sites.value = list; hasMore.value = list.length >= PAGE_SIZE; emit('sitesChange', sites.value) } }).catch(() => {})
+    return
+  }
   loading.value = true; sites.value = []
   try {
     const list = await loadSubSites(subId, 1)
     if (seq !== renderSeq) return
     siteCache.set(key, list); cachePage(subId, list); saveNavCache({ cat: activeCat.value, sub: subId }); sites.value = list; hasMore.value = list.length >= PAGE_SIZE
     emit('sitesChange', sites.value); animateCardsIn(); setupLoadObserver()
-  } catch { if (seq === renderSeq) loadError.value = '加载失败，请点击重试' }
+  } catch {
+    const sp = (await loadSnapshot())?.[subId]?.slice(0, PAGE_SIZE)
+    if (seq === renderSeq && sp?.length) { sites.value = sp; hasMore.value = false; emit('sitesChange', sites.value); animateCardsIn() }
+    else if (seq === renderSeq) loadError.value = '加载失败，请点击重试'
+  }
   finally { if (seq === renderSeq) loading.value = false }
 }
 async function loadMore() {
@@ -150,7 +168,11 @@ async function loadMore() {
     const before = sites.value.length
     sites.value = [...sites.value, ...list]; page.value = nextPage; hasMore.value = list.length >= PAGE_SIZE
     emit('sitesChange', sites.value); animateCardsIn(before)
-  } catch { if (seq === renderSeq) loadMoreError.value = true }
+  } catch {
+    const sp = snapshotPages?.[subAtStart]?.slice((nextPage - 1) * PAGE_SIZE, nextPage * PAGE_SIZE)
+    if (seq === renderSeq && sp?.length) { const before = sites.value.length; sites.value = [...sites.value, ...sp]; page.value = nextPage; hasMore.value = sp.length >= PAGE_SIZE; emit('sitesChange', sites.value); animateCardsIn(before) }
+    else if (seq === renderSeq) loadMoreError.value = true
+  }
   finally { if (seq === renderSeq) loadingMore.value = false; setupLoadObserver() }
 }
 function setupLoadObserver() {
@@ -357,12 +379,21 @@ async function init() {
     if (sub) { activeSub.value = sub; const list = cached.pages?.[sub] || []; if (list.length) { siteCache.set(`${sub}_1`, list); sites.value = list; hasMore.value = list.length >= PAGE_SIZE } }
     loading.value = false; emitStats(); emit('sitesChange', sites.value); refreshIndicators(); setupLoadObserver()
   }
+  loadSnapshot()
+  if (!sites.value.length && (navLite as any).structure) {
+    const lite: any = navLite
+    structure.value = lite.structure; subCounts.value = lite.counts || {}
+    total.value = lite.total || 0; invalid.value = lite.invalid || 0
+    activeCat.value = lite.cat; activeSub.value = lite.sub
+    sites.value = lite.sites || []; hasMore.value = sites.value.length >= PAGE_SIZE
+    loading.value = false; emitStats(); emit('sitesChange', sites.value); refreshIndicators(); setupLoadObserver()
+  }
   let lastErr: any = null
   // 真机曾出现结构接口连败（同页 stats 正常）：加重试，并依次换无缓存参数/直连主站 API 兜底
-  const urls = [freshUrl('/navigation/structure'), `${apiBase()}/navigation/structure`, freshUrl('/navigation/structure'), 'https://xjdh688.ccwu.cc/api/navigation/structure', `${apiBase()}/navigation/structure`]
+  const urls = [freshUrl('/navigation/structure'), `${apiBase()}/navigation/structure`, 'https://xjdh688.ccwu.cc/api/navigation/structure']
   for (let attempt = 0; attempt < urls.length; attempt++) {
     try {
-      const st = await fetchJson(urls[attempt])
+      const st = await fetchJson(urls[attempt], 8000)
       if (!st || typeof st !== 'object' || !Object.keys(st).length) throw new Error('No categories')
       structure.value = st; saveNavCache({ structure: st })
       emitStats()
